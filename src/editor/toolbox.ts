@@ -1,7 +1,7 @@
 /* Palet (toolbox) dinamis: kategori inti + ekstensi aktif; panggung hanya mendapat blok yang berfungsi untuknya. */
 import { CATS, ROW_BY_TYPE, nb, tb } from '../blocks/catalog';
 
-function blockXml(t: string): string {
+export function blockXml(t: string, fields = ''): string {
   if (t.startsWith('<')) return t;
   const r = ROW_BY_TYPE[t];
   let inner = '';
@@ -9,7 +9,7 @@ function blockXml(t: string): string {
     if (a.type === 'input_value' && a.d !== undefined)
       inner += `<value name="${a.name}">${a.check === 'Number' ? nb(a.d) : tb(a.d)}</value>`;
   }
-  return `<block type="${t}">${inner}</block>`;
+  return `<block type="${t}">${fields}${inner}</block>`;
 }
 
 export function buildToolbox(isStage: boolean, exts: ReadonlySet<string>): string {
@@ -18,7 +18,7 @@ export function buildToolbox(isStage: boolean, exts: ReadonlySet<string>): strin
     if (c.ext && !exts.has(c.id)) continue;
     if (isStage && c.noStage) continue;
     const items = isStage && c.stageItems ? c.stageItems : c.items;
-    x += `<category name="${c.name}" colour="${c.c}"${c.custom ? ` custom="${c.custom}"` : ''}>${items.map(blockXml).join('')}</category>`;
+    x += `<category name="${c.name}" colour="${c.c}"${c.custom ? ` custom="${c.custom}"` : ''}>${items.map((t) => blockXml(t)).join('')}</category>`;
   }
   return x + '</xml>';
 }

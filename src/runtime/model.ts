@@ -12,6 +12,12 @@ export interface Live extends Home {
   vx: number;
   vy: number;
   floor: number;
+  /** efek gambar: warna (0–200 = satu putaran) dan kecerahan (-100–100) */
+  color: number;
+  bright: number;
+  rot: 'all' | 'lr' | 'none';
+  /** urutan lapisan (lebih besar = lebih depan) */
+  z: number;
 }
 export interface Target {
   id: string;
@@ -23,6 +29,8 @@ export interface Target {
   live: Live;
   costumes: string[];
   sounds: string[];
+  /** diisi untuk klon: sprite asalnya */
+  cloneOf?: Target;
 }
 export interface Stage extends Target {
   isStage: true;
@@ -41,6 +49,9 @@ export interface Project {
 }
 
 export const MAX_SPRITES = 12;
+let zTop = 0;
+export const nextZ = (): number => ++zTop;
+export const minZ = (): number => -++zTop;
 const liveOf = (h: Home): Live => ({
   ...h,
   say: '',
@@ -51,7 +62,11 @@ const liveOf = (h: Home): Live => ({
   ghost: 0,
   vx: 0,
   vy: 0,
-  floor: -120
+  floor: -120,
+  color: 0,
+  bright: 0,
+  rot: 'all',
+  z: ++zTop
 });
 export function resetLive(t: Target): void {
   t.live = liveOf(t.home);

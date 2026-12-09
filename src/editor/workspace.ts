@@ -2,7 +2,7 @@
 import * as Blockly from 'blockly/core';
 import type { Target } from '../runtime/model';
 import { themeDark, themeLight } from './theme';
-import { buildToolbox } from './toolbox';
+import { blockXml, buildToolbox } from './toolbox';
 import '../codegen/js-runtime';
 
 export let ws: Blockly.WorkspaceSvg;
@@ -37,6 +37,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
     ev.changed();
   });
   unreadable = ev.unreadable;
+  registerDataCategories(ws);
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(el);
   addEventListener('resize', () => resize());
 }
@@ -79,12 +80,94 @@ export function setToolbox(isStage: boolean, exts: ReadonlySet<string>): void {
   setTimeout(hookCats, 40);
 }
 
+/* ---------- palet Variabel & Daftar ---------- */
+const LIST = 'List';
+const escXml = (t: string) =>
+  t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const varField = (name: string, v: Blockly.IVariableModel<Blockly.IVariableState>) =>
+  `<field name="${name}" id="${escXml(v.getId())}" variabletype="${escXml(v.getType())}">${escXml(v.getName())}</field>`;
+const button = (text: string, key: string) =>
+  Blockly.utils.xml.textToDom(`<button text="${escXml(text)}" callbackKey="${key}"></button>`);
+const byName = (a: { getName(): string }, b: { getName(): string }) => a.getName().localeCompare(b.getName());
+
+/** Isi kategori "Variabel": tombol buat variabel + blok untuk variabel pertama + satu pengambil per variabel. */
+export function varsFlyout(w: Blockly.WorkspaceSvg): Element[] {
+  const out = [button('Buat variabel', 'KB_NEW_VAR')];
+  const vars = w.getVariableMap().getVariablesOfType('').sort(byName);
+  const first = vars[0];
+  if (first) {
+    for (const t of ['variables_set', 'math_change'])
+      out.push(
+        Blockly.utils.xml.textToDom(
+          blockXml(t, varField('VAR', first)).replace(
+            '<block type="math_change">',
+            '<block type="math_change"><value name="DELTA"><shadow type="math_number"><field name="NUM">1</field></shadow></value>'
+          )
+        )
+      );
+    for (const t of ['vr_show', 'vr_hide']) out.push(Blockly.utils.xml.textToDom(blockXml(t, varField('VAR', first))));
+    for (const v of vars)
+      out.push(Blockly.utils.xml.textToDom(`<block type="variables_get">${varField('VAR', v)}</block>`));
+  }
+  return out;
+}
+
+/** Isi kategori "Daftar": tombol buat daftar + semua blok daftar untuk daftar pertama. */
+export function listsFlyout(w: Blockly.WorkspaceSvg): Element[] {
+  const out = [button('Buat daftar', 'KB_NEW_LIST')];
+  const first = w.getVariableMap().getVariablesOfType(LIST).sort(byName)[0];
+  if (first) {
+    for (const t of [
+      'ls_add',
+      'ls_del',
+      'ls_clear',
+      'ls_insert',
+      'ls_replace',
+      'ls_item',
+      'ls_index',
+      'ls_len',
+      'ls_has',
+      'ls_show',
+      'ls_hide'
+    ])
+      out.push(Blockly.utils.xml.textToDom(blockXml(t, varField('L', first))));
+  }
+  return out;
+}
+
+/** Tombol "Buat daftar": tanya nama, tolak nama yang sudah dipakai variabel/daftar lain. */
+export function newList(w: Blockly.WorkspaceSvg): void {
+  Blockly.dialog.prompt('Nama daftar baru:', '', (text) => {
+    const name = (text ?? '').trim();
+    if (!name) return;
+    if (Blockly.Variables.nameUsedWithAnyType(name, w)) {
+      Blockly.dialog.alert(`Nama "${name}" sudah dipakai.`);
+      return;
+    }
+    w.getVariableMap().createVariable(name, LIST);
+    w.refreshToolboxSelection(); /* blok daftar langsung muncul */
+  });
+}
+
+function registerDataCategories(w: Blockly.WorkspaceSvg) {
+  w.registerToolboxCategoryCallback('KB_VARS', varsFlyout);
+  w.registerToolboxCategoryCallback('KB_LISTS', listsFlyout);
+  w.registerButtonCallback('KB_NEW_VAR', (b) =>
+    Blockly.Variables.createVariableButtonHandler(b.getTargetWorkspace(), undefined, '')
+  );
+  w.registerButtonCallback('KB_NEW_LIST', (b) => newList(b.getTargetWorkspace()));
+}
+
 /* ---------- simpan & muat ---------- */
 const parse = (xml: string): Element => Blockly.utils.xml.textToDom(xml);
-const varNames = (xml: string): string[] => {
+/** variabel (nama + jenis) yang tertulis di XML sebuah target */
+const varNames = (xml: string): { name: string; type: string }[] => {
   if (!xml || !xml.includes('<variable')) return [];
   try {
-    return Array.from(parse(xml).getElementsByTagName('variable'), (v) => v.textContent ?? '').filter(Boolean);
+    return Array.from(parse(xml).getElementsByTagName('variable'), (v) => ({
+      name: v.textContent ?? '',
+      type: v.getAttribute('type') ?? ''
+    })).filter((v) => v.name);
   } catch {
     return [];
   }
@@ -116,7 +199,8 @@ export function loadFrom(t: Target, all: Target[]): void {
       }
     }
     const vm = ws.getVariableMap();
-    for (const n of new Set(all.flatMap((x) => varNames(x.xml)))) if (!vm.getVariable(n)) vm.createVariable(n);
+    for (const v of all.flatMap((x) => varNames(x.xml)))
+      if (!vm.getVariable(v.name, v.type)) vm.createVariable(v.name, v.type);
   } finally {
     Blockly.Events.enable();
   }

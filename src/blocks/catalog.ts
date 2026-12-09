@@ -3,7 +3,11 @@
 
 export type DropdownOptions = [string, string][];
 export interface Arg {
-  type: 'input_value' | 'field_colour' | 'field_dropdown' | 'field_input';
+  type: 'input_value' | 'field_colour' | 'field_dropdown' | 'field_input' | 'field_variable';
+  /** field_variable: jenis variabel ('' = variabel biasa, 'List' = daftar) */
+  variableTypes?: string[];
+  defaultType?: string;
+  variable?: string;
   name: string;
   check?: string;
   /** nilai bawaan untuk bayangan (shadow) di palet */
@@ -18,6 +22,16 @@ const N = (name: string, d: number | string): Arg => ({ type: 'input_value', nam
 const T = (name: string, d: string): Arg => ({ type: 'input_value', name, d });
 const COL = (name: string, c: string): Arg => ({ type: 'field_colour', name, colour: c });
 const DD = (name: string, o: Arg['options']): Arg => ({ type: 'field_dropdown', name, options: o });
+/** pilihan variabel daftar (list) */
+const LV = (name = 'L'): Arg => ({
+  type: 'field_variable',
+  name,
+  variable: 'daftarku',
+  variableTypes: ['List'],
+  defaultType: 'List'
+});
+/** pilihan variabel biasa */
+const VV = (name = 'VAR'): Arg => ({ type: 'field_variable', name, variable: 'variabelku' });
 
 /* ---------- opsi dropdown dinamis (mengikuti proyek; diisi oleh aplikasi) ---------- */
 export const dynamicOptions = {
@@ -34,6 +48,11 @@ const costumeOpts = opt(() => dynamicOptions.costumes());
 const backdropOpts = opt(() => dynamicOptions.backdrops());
 const soundOpts = opt(() => dynamicOptions.sounds());
 const spriteOpts = opt(() => dynamicOptions.sprites());
+/* sasaran gerak/sensor: mouse, posisi acak, atau sprite lain */
+const MOUSE: [string, string] = ['penunjuk mouse', '_mouse_'];
+const towardsOpts = (): DropdownOptions => [MOUSE, ...dynamicOptions.sprites()];
+const gotoOpts = (): DropdownOptions => [['posisi acak', '_random_'], MOUSE, ...dynamicOptions.sprites()];
+const cloneOpts = (): DropdownOptions => [['diriku', '_self_'], ...dynamicOptions.sprites()];
 export const KEYS: DropdownOptions = [
   ['spasi', ' '],
   ['panah atas', 'ArrowUp'],
@@ -44,6 +63,12 @@ export const KEYS: DropdownOptions = [
   ['d', 'd'],
   ['w', 'w'],
   ['s', 's']
+];
+
+const FX: DropdownOptions = [
+  ['warna', 'color'],
+  ['kecerahan', 'brightness'],
+  ['transparan', 'ghost']
 ];
 
 export const ROWS: Row[] = [
@@ -65,6 +90,23 @@ export const ROWS: Row[] = [
   ['mo_x', 'posisi x', [], 'mo', 'getX', 'r', 'Number'],
   ['mo_y', 'posisi y', [], 'mo', 'getY', 'r', 'Number'],
   ['mo_dir', 'arah', [], 'mo', 'getDir', 'r', 'Number'],
+  ['mo_towards', 'hadap ke %1', [DD('T', towardsOpts)], 'mo', 'pointTowards', 's'],
+  ['mo_gotot', 'ke %1', [DD('T', gotoOpts)], 'mo', 'gotoTarget', 's'],
+  ['mo_glidet', 'meluncur %1 detik ke %2', [N('S', 1), DD('T', gotoOpts)], 'mo', 'glideTo', 's'],
+  [
+    'mo_rotstyle',
+    'atur gaya putar %1',
+    [
+      DD('R', [
+        ['semua arah', 'all'],
+        ['kiri-kanan', 'lr'],
+        ['tidak berputar', 'none']
+      ])
+    ],
+    'mo',
+    'rotStyle',
+    's'
+  ],
   /* Tampilan */
   ['lk_say', 'katakan %1', [T('T', 'Halo!')], 'lk', 'say', 's'],
   ['lk_sayfor', 'katakan %1 selama %2 detik', [T('T', 'Halo!'), N('S', 2)], 'lk', 'say', 's'],
@@ -80,13 +122,60 @@ export const ROWS: Row[] = [
   ['lk_show', 'tampilkan', [], 'lk', 'show', 's'],
   ['lk_hide', 'sembunyikan', [], 'lk', 'hide', 's'],
   ['lk_sizer', 'ukuran', [], 'lk', 'getSize', 'r', 'Number'],
+  ['lk_effect', 'atur efek %1 ke %2', [DD('E', FX), N('N', 50)], 'lk', 'setEffect', 's'],
+  ['lk_ceffect', 'ubah efek %1 sebesar %2', [DD('E', FX), N('N', 25)], 'lk', 'changeEffect', 's'],
+  ['lk_cleareffects', 'hapus efek gambar', [], 'lk', 'clearEffects', 's'],
+  [
+    'lk_front',
+    'pindah ke lapisan %1',
+    [
+      DD('P', [
+        ['paling depan', 'front'],
+        ['paling belakang', 'back']
+      ])
+    ],
+    'lk',
+    'layerTo',
+    's'
+  ],
+  ['lk_layer', 'maju %1 lapisan', [N('N', 1)], 'lk', 'layerBy', 's'],
+  [
+    'lk_costinfo',
+    'kostum %1',
+    [
+      DD('K', [
+        ['nomor', 'number'],
+        ['nama', 'name']
+      ])
+    ],
+    'lk',
+    'costumeInfo',
+    'r'
+  ],
+  [
+    'lk_bdinfo',
+    'latar %1',
+    [
+      DD('K', [
+        ['nomor', 'number'],
+        ['nama', 'name']
+      ])
+    ],
+    'lk',
+    'backdropInfo',
+    'r'
+  ],
   /* Suara */
   ['sd_play', 'mainkan suara %1 sampai selesai', [DD('S', soundOpts)], 'sd', 'playWait', 's'],
   ['sd_start', 'mulai suara %1', [DD('S', soundOpts)], 'sd', 'play', 's'],
   ['sd_vol', 'atur volume ke %1 %', [N('N', 100)], 'sd', 'volume', 's'],
   ['sd_volr', 'volume', [], 'sd', 'getVolume', 'r', 'Number'],
+  ['sd_stopall', 'hentikan semua suara', [], 'sd', 'stopSounds', 's'],
   /* Kontrol */
   ['ct_wait', 'tunggu %1 detik', [N('S', 1)], 'ct', 'wait', 's'],
+  ['ct_sendwait', 'kirim pesan %1 dan tunggu', [T('T', 'sapa')], 'ev', 'sendWait', 's'],
+  ['ct_stopother', 'hentikan skrip lain di sprite ini', [], 'ct', 'stopOthers', 's'],
+  ['ct_clone', 'buat klon dari %1', [DD('T', cloneOpts)], 'ct', 'clone', 's'],
   /* Sensor */
   ['sn_ask', 'tanya %1 dan tunggu', [T('T', 'Siapa namamu?')], 'sn', 'ask', 's'],
   ['sn_answer', 'jawaban', [], 'sn', 'getAnswer', 'r', 'String'],
@@ -98,6 +187,86 @@ export const ROWS: Row[] = [
   ['sn_md', 'mouse ditekan?', [], 'sn', 'mouseDown', 'r', 'Boolean'],
   ['sn_timer', 'timer', [], 'sn', 'timer', 'r', 'Number'],
   ['sn_rtimer', 'reset timer', [], 'sn', 'resetTimer', 's'],
+  ['sn_dist', 'jarak ke %1', [DD('T', towardsOpts)], 'sn', 'distanceTo', 'r', 'Number'],
+  [
+    'sn_of',
+    '%1 dari %2',
+    [
+      DD('P', [
+        ['posisi x', 'x'],
+        ['posisi y', 'y'],
+        ['arah', 'dir'],
+        ['ukuran', 'size'],
+        ['nomor kostum', 'costume']
+      ]),
+      DD('T', spriteOpts)
+    ],
+    'sn',
+    'propOf',
+    'r',
+    'Number'
+  ],
+  [
+    'sn_now',
+    'sekarang: %1',
+    [
+      DD('P', [
+        ['tahun', 'year'],
+        ['bulan', 'month'],
+        ['tanggal', 'date'],
+        ['hari ke- (Minggu=1)', 'day'],
+        ['jam', 'hour'],
+        ['menit', 'minute'],
+        ['detik', 'second']
+      ])
+    ],
+    'sn',
+    'now',
+    'r',
+    'Number'
+  ],
+  /* Operator */
+  ['op_letter', 'huruf ke %1 dari %2', [N('N', 1), T('T', 'apel')], 'op', 'letter', 'r', 'String'],
+  ['op_len', 'panjang %1', [T('T', 'apel')], 'op', 'length', 'r', 'Number'],
+  ['op_contains', '%1 mengandung %2 ?', [T('A', 'apel'), T('B', 'a')], 'op', 'contains', 'b', 'Boolean'],
+  [
+    'op_mathop',
+    '%1 dari %2',
+    [
+      DD('F', [
+        ['nilai mutlak', 'abs'],
+        ['bulatkan ke bawah', 'floor'],
+        ['bulatkan ke atas', 'ceiling'],
+        ['akar kuadrat', 'sqrt'],
+        ['sin', 'sin'],
+        ['cos', 'cos'],
+        ['tan', 'tan'],
+        ['ln', 'ln'],
+        ['log', 'log'],
+        ['e ^', 'exp'],
+        ['10 ^', 'pow10']
+      ]),
+      N('N', 9)
+    ],
+    'op',
+    'mathop',
+    'r',
+    'Number'
+  ],
+  /* Variabel & daftar */
+  ['vr_show', 'tampilkan variabel %1', [VV()], 'vr', 'showVar', 's'],
+  ['vr_hide', 'sembunyikan variabel %1', [VV()], 'vr', 'hideVar', 's'],
+  ['ls_add', 'tambahkan %1 ke %2', [T('T', 'benda'), LV()], 'ls', 'listAdd', 's'],
+  ['ls_del', 'hapus item ke-%1 dari %2', [N('N', 1), LV()], 'ls', 'listDelete', 's'],
+  ['ls_clear', 'hapus semua isi %1', [LV()], 'ls', 'listClear', 's'],
+  ['ls_insert', 'sisipkan %1 di posisi %2 dari %3', [T('T', 'benda'), N('N', 1), LV()], 'ls', 'listInsert', 's'],
+  ['ls_replace', 'ganti item ke-%1 dari %2 dengan %3', [N('N', 1), LV(), T('T', 'benda')], 'ls', 'listReplace', 's'],
+  ['ls_item', 'item ke-%1 dari %2', [N('N', 1), LV()], 'ls', 'listItem', 'r'],
+  ['ls_index', 'posisi %1 di %2', [T('T', 'benda'), LV()], 'ls', 'listIndex', 'r', 'Number'],
+  ['ls_len', 'panjang daftar %1', [LV()], 'ls', 'listLength', 'r', 'Number'],
+  ['ls_has', '%1 berisi %2 ?', [LV(), T('T', 'benda')], 'ls', 'listContains', 'b', 'Boolean'],
+  ['ls_show', 'tampilkan daftar %1', [LV()], 'ls', 'showList', 's'],
+  ['ls_hide', 'sembunyikan daftar %1', [LV()], 'ls', 'hideList', 's'],
   /* Ekstensi: Pena */
   ['pn_down', 'pena turun', [], 'pn', 'penDown', 's'],
   ['pn_up', 'pena naik', [], 'pn', 'penUp', 's'],
@@ -276,17 +445,23 @@ export const ROWS: Row[] = [
 ];
 export const ROW_BY_TYPE: Readonly<Record<string, Row>> = Object.fromEntries(ROWS.map((r) => [r[0], r]));
 
-export type HatKind = 'flag' | 'key' | 'click' | 'stageclick' | 'msg';
+export type HatKind = 'flag' | 'key' | 'click' | 'stageclick' | 'msg' | 'bd' | 'clone';
 export const HAT_KINDS: Readonly<Record<string, HatKind>> = {
   ev_start: 'flag',
   ev_key: 'key',
   ev_click: 'click',
   ev_stage: 'stageclick',
-  ev_recv: 'msg'
+  ev_recv: 'msg',
+  ev_bdswitch: 'bd',
+  ev_clone: 'clone'
 };
 
 export const COLORS: Readonly<Record<string, string>> = {
   ev: '#FFBF00',
+  op: '#59C059',
+  vr: '#FF8C1A',
+  ls: '#FF661A',
+  my: '#FF6680',
   mo: '#4C97FF',
   lk: '#9966FF',
   sd: '#CF63CF',
@@ -326,7 +501,7 @@ export const CATS: Category[] = [
     name: 'Peristiwa',
     c: col('ev'),
     core: 1,
-    items: ['ev_start', 'ev_key', 'ev_click', 'ev_stage', 'ev_recv', 'ct_send']
+    items: ['ev_start', 'ev_key', 'ev_click', 'ev_stage', 'ev_recv', 'ev_bdswitch', 'ct_send', 'ct_sendwait']
   },
   {
     id: 'mo',
@@ -349,7 +524,11 @@ export const CATS: Category[] = [
       'mo_edge',
       'mo_x',
       'mo_y',
-      'mo_dir'
+      'mo_dir',
+      'mo_towards',
+      'mo_gotot',
+      'mo_glidet',
+      'mo_rotstyle'
     ]
   },
   {
@@ -372,10 +551,17 @@ export const CATS: Category[] = [
       'lk_ghost',
       'lk_show',
       'lk_hide',
-      'lk_sizer'
+      'lk_sizer',
+      'lk_effect',
+      'lk_ceffect',
+      'lk_cleareffects',
+      'lk_front',
+      'lk_layer',
+      'lk_costinfo',
+      'lk_bdinfo'
     ]
   },
-  { id: 'sd', name: 'Suara', c: col('sd'), core: 1, items: ['sd_play', 'sd_start', 'sd_vol', 'sd_volr'] },
+  { id: 'sd', name: 'Suara', c: col('sd'), core: 1, items: ['sd_play', 'sd_start', 'sd_stopall', 'sd_vol', 'sd_volr'] },
   {
     id: 'ct',
     name: 'Kontrol',
@@ -388,8 +574,24 @@ export const CATS: Category[] = [
       '<block type="controls_if"></block>',
       '<block type="controls_if"><mutation else="1"></mutation></block>',
       'ct_waituntil',
-      '<block type="controls_whileUntil"></block>',
-      'ct_stop'
+      '<block type="controls_whileUntil"><field name="MODE">UNTIL</field></block>',
+      'ct_stop',
+      'ct_stopother',
+      'ev_clone',
+      'ct_clone',
+      'ct_delclone'
+    ],
+    stageItems: [
+      'ct_wait',
+      `<block type="controls_repeat_ext"><value name="TIMES">${nb(10)}</value></block>`,
+      'ct_forever',
+      '<block type="controls_if"></block>',
+      '<block type="controls_if"><mutation else="1"></mutation></block>',
+      'ct_waituntil',
+      '<block type="controls_whileUntil"><field name="MODE">UNTIL</field></block>',
+      'ct_stop',
+      'ct_stopother',
+      'ct_clone'
     ]
   },
   {
@@ -397,8 +599,33 @@ export const CATS: Category[] = [
     name: 'Sensor',
     c: col('sn'),
     core: 1,
-    stageItems: ['sn_ask', 'sn_answer', 'sn_key', 'sn_mx', 'sn_my', 'sn_md', 'sn_timer', 'sn_rtimer'],
-    items: ['sn_ask', 'sn_answer', 'sn_key', 'sn_touch', 'sn_edge', 'sn_mx', 'sn_my', 'sn_md', 'sn_timer', 'sn_rtimer']
+    stageItems: [
+      'sn_ask',
+      'sn_answer',
+      'sn_key',
+      'sn_mx',
+      'sn_my',
+      'sn_md',
+      'sn_timer',
+      'sn_rtimer',
+      'sn_of',
+      'sn_now'
+    ],
+    items: [
+      'sn_ask',
+      'sn_answer',
+      'sn_key',
+      'sn_touch',
+      'sn_edge',
+      'sn_dist',
+      'sn_mx',
+      'sn_my',
+      'sn_md',
+      'sn_timer',
+      'sn_rtimer',
+      'sn_of',
+      'sn_now'
+    ]
   },
   {
     id: 'op',
@@ -417,10 +644,15 @@ export const CATS: Category[] = [
       '<block type="math_number"></block>',
       '<block type="text"></block>',
       '<block type="text_join"></block>',
-      `<block type="text_length"><value name="VALUE">${tb('abc')}</value></block>`
+      'op_letter',
+      'op_len',
+      'op_contains',
+      'op_mathop'
     ]
   },
-  { id: 'var', name: 'Variabel', c: '#FF8C1A', core: 1, custom: 'VARIABLE', items: [] },
+  { id: 'var', name: 'Variabel', c: col('vr'), core: 1, custom: 'KB_VARS', items: [] },
+  { id: 'ls', name: 'Daftar', c: col('ls'), core: 1, custom: 'KB_LISTS', items: [] },
+  { id: 'my', name: 'Blok Buatanku', c: col('my'), core: 1, custom: 'PROCEDURE', items: [] },
   {
     id: 'pn',
     name: 'Pena',

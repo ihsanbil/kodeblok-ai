@@ -5,11 +5,11 @@ import { gen, helperDefinitions } from '../codegen/js-runtime';
 import { HAT_KINDS, type HatKind } from '../blocks/catalog';
 import { BD_BY_ID } from '../assets/backdrops';
 import { img, spriteUri } from '../assets/sprites';
-import { playSound, tone } from '../assets/sounds';
+import { playSound, stopAllSounds, tone } from '../assets/sounds';
 import { category, reply, sentiment, translate, words } from '../ai/text';
 import { newStats, type Stats } from '../content/missions';
-import { resetLive, targets, type Project, type Target } from './model';
-import { project, rt } from './state';
+import { minZ, nextZ, resetLive, targets, type Project, type Target } from './model';
+import { actors, project, rt } from './state';
 import { clearPen, dirty, isFace, pen, redraw, W, H, yieldReq } from './stage';
 
 export interface RuntimeHost {
@@ -55,6 +55,45 @@ const num = (v: unknown): number => {
   return isFinite(n) ? n : 0;
 };
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+export const MAX_CLONES = 300;
+const MAX_LIST = 200000;
+let cloneSeq = 0;
+const spriteNamed = (name: unknown): Target | undefined => project().sprites.find((s) => s.name === name);
+/** posisi sasaran: mouse, posisi acak, atau sprite (asli) bernama */
+function targetPos(t: unknown): [number, number] | null {
+  if (t === '_mouse_') return [mouse.x, mouse.y];
+  if (t === '_random_') return [Math.round((Math.random() - 0.5) * 480), Math.round((Math.random() - 0.5) * 360)];
+  const s = spriteNamed(t);
+  return s ? [s.live.x, s.live.y] : null;
+}
+const MATH: Record<string, (x: number) => number> = {
+  abs: Math.abs,
+  floor: Math.floor,
+  ceiling: Math.ceil,
+  sqrt: Math.sqrt,
+  sin: (x) => Math.round(Math.sin((x * Math.PI) / 180) * 1e10) / 1e10,
+  cos: (x) => Math.round(Math.cos((x * Math.PI) / 180) * 1e10) / 1e10,
+  tan: (x) => Math.tan((x * Math.PI) / 180),
+  ln: Math.log,
+  log: Math.log10,
+  exp: Math.exp,
+  pow10: (x) => Math.pow(10, x)
+};
+/** indeks daftar ala Scratch (mulai 1); "terakhir"/"last" = item terakhir */
+const listIndex = (l: unknown[], i: unknown): number =>
+  String(i) === 'terakhir' || i === 'last' ? l.length - 1 : Math.floor(num(i)) - 1;
+function showMonitor(kind: 'var' | 'list', name: unknown) {
+  const n = String(name);
+  if (!rt.monitors.some((m) => m.kind === kind && m.name === n)) rt.monitors.push({ kind, name: n });
+  redraw();
+}
+function hideMonitor(kind: 'var' | 'list', name: unknown) {
+  rt.monitors = rt.monitors.filter((m) => !(m.kind === kind && m.name === String(name)));
+  redraw();
+}
+function backdropSwitched(id: string) {
+  run.scripts.filter((s) => s.kind === 'bd' && s.arg === id).forEach((s) => void startScript(s));
+}
 
 /* ---------- keadaan satu kali jalan ---------- */
 export const run = {
@@ -62,6 +101,7 @@ export const run = {
   V: {} as Record<string, unknown>,
   stats: newStats() as Stats,
   answer: '',
+  lists: {} as Record<string, unknown[]>,
   /** teks kode terakhir yang dijalankan (Berkas -> Lihat kode JavaScript) */
   lastJs: ''
 };
@@ -137,11 +177,234 @@ function makeApi(sp: Target, ctx: Ctx) {
       dirty();
     }
   };
+  const list = (n: unknown): unknown[] => (run.lists[String(n)] ??= []);
   const beats = (b: unknown, min: number) => Math.max(min, (num(b) * 60) / tempoBpm) * 1000;
   return {
     hl(id: string) {
       if (sp === rt.selected) host.highlight(id);
     },
+    /** angka ala Scratch: teks kosong/bukan angka = 0 */
+    n: num,
+    stopThis(): never {
+      throw STOP;
+    },
+    async sendWait(m: unknown) {
+      chk();
+      const msg = String(m);
+      stats.msgs++;
+      const started = run.scripts
+        .filter((s) => s.kind === 'msg' && s.arg === msg)
+        .map((s) => {
+          if (s.sp !== sp) stats.team++;
+          return startScript(s);
+        });
+      await Promise.all(started);
+      chk();
+    },
+    async stopOthers() {
+      chk();
+      for (const s of run.scripts) if (s.sp === sp && s.ctx && s.ctx !== ctx) s.ctx.alive = false;
+    },
+    /* klon */
+    async clone(which: unknown) {
+      chk();
+      const src = which === '_self_' ? sp : spriteNamed(which);
+      if (!src || src.isStage || rt.clones.length >= MAX_CLONES) return;
+      const base = src.cloneOf ?? src;
+      const c: Target = { ...src, id: base.id + '~' + ++cloneSeq, live: { ...src.live, say: '', z: 0 }, cloneOf: base };
+      c.live.z = src.live.z - 0.5; /* klon muncul tepat di belakang induknya */
+      rt.clones.push(c);
+      const scs = run.scripts
+        .filter((s) => s.sp === base && s.kind !== 'flag')
+        .map((s): Script => ({ ...s, sp: c, ctx: undefined }));
+      run.scripts.push(...scs);
+      scs.filter((s) => s.kind === 'clone').forEach((s) => void startScript(s));
+      dirty();
+    },
+    deleteClone() {
+      if (!sp.cloneOf) return;
+      rt.clones = rt.clones.filter((c) => c !== sp);
+      for (const s of run.scripts) if (s.sp === sp && s.ctx) s.ctx.alive = false;
+      run.scripts = run.scripts.filter((s) => s.sp !== sp);
+      dirty();
+      throw STOP;
+    },
+    async pointTowards(t: unknown) {
+      chk();
+      const p = targetPos(t);
+      if (!p) return;
+      const dx = p[0] - L.x,
+        dy = p[1] - L.y;
+      if (dx || dy) L.dir = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+      dirty();
+    },
+    async gotoTarget(t: unknown) {
+      chk();
+      const p = targetPos(t);
+      if (p) moveTo(p[0], p[1]);
+    },
+    async glideTo(s: unknown, t: unknown) {
+      chk();
+      const p = targetPos(t);
+      if (!p) return;
+      const t0 = Date.now(),
+        x0 = L.x,
+        y0 = L.y,
+        d = Math.max(0.01, num(s)) * 1000;
+      for (;;) {
+        const k = Math.min(1, (Date.now() - t0) / d);
+        moveTo(x0 + (p[0] - x0) * k, y0 + (p[1] - y0) * k);
+        if (k >= 1) break;
+        await slp(16);
+      }
+    },
+    async rotStyle(r: unknown) {
+      chk();
+      if (r === 'all' || r === 'lr' || r === 'none') L.rot = r;
+      dirty();
+    },
+    async setEffect(e: unknown, n: unknown) {
+      chk();
+      if (e === 'color') L.color = num(n);
+      else if (e === 'brightness') L.bright = clamp(num(n), -100, 100);
+      else if (e === 'ghost') L.ghost = clamp(num(n), 0, 100);
+      dirty();
+    },
+    async changeEffect(e: unknown, n: unknown) {
+      chk();
+      if (e === 'color') L.color += num(n);
+      else if (e === 'brightness') L.bright = clamp(L.bright + num(n), -100, 100);
+      else if (e === 'ghost') L.ghost = clamp(L.ghost + num(n), 0, 100);
+      dirty();
+    },
+    async clearEffects() {
+      chk();
+      L.color = L.bright = L.ghost = 0;
+      dirty();
+    },
+    async layerTo(pos: unknown) {
+      chk();
+      L.z = pos === 'back' ? minZ() : nextZ();
+      dirty();
+    },
+    async layerBy(n: unknown) {
+      chk();
+      const all = actors(),
+        i = all.indexOf(sp),
+        j = clamp(i + Math.round(num(n)), 0, all.length - 1);
+      const other = all[j];
+      if (!other || other === sp) return;
+      L.z = num(n) > 0 ? other.live.z + 0.5 : other.live.z - 0.5;
+      dirty();
+    },
+    costumeInfo: (k: unknown) => (k === 'name' ? L.costume : sp.costumes.indexOf(L.costume) + 1),
+    backdropInfo(k: unknown) {
+      const p = project();
+      return k === 'name' ? (BD_BY_ID[p.backdrop]?.name ?? p.backdrop) : p.stage.bds.indexOf(p.backdrop) + 1;
+    },
+    async stopSounds() {
+      chk();
+      stopAllSounds();
+    },
+    distanceTo(t: unknown) {
+      const p = targetPos(t);
+      return p ? Math.round(Math.hypot(p[0] - L.x, p[1] - L.y) * 100) / 100 : 10000;
+    },
+    propOf(prop: unknown, name: unknown) {
+      const o = spriteNamed(name);
+      if (!o) return 0;
+      const l = o.live;
+      return prop === 'x'
+        ? l.x
+        : prop === 'y'
+          ? l.y
+          : prop === 'dir'
+            ? l.dir
+            : prop === 'size'
+              ? l.size
+              : o.costumes.indexOf(l.costume) + 1;
+    },
+    now(p: unknown) {
+      const d = new Date();
+      const m: Record<string, number> = {
+        year: d.getFullYear(),
+        month: d.getMonth() + 1,
+        date: d.getDate(),
+        day: d.getDay() + 1,
+        hour: d.getHours(),
+        minute: d.getMinutes(),
+        second: d.getSeconds()
+      };
+      return m[String(p)] ?? 0;
+    },
+    /* operator */
+    letter: (i: unknown, t: unknown) => Array.from(String(t))[Math.floor(num(i)) - 1] ?? '',
+    length: (t: unknown) => Array.from(String(t)).length,
+    contains: (a: unknown, b: unknown) => String(a).toLowerCase().includes(String(b).toLowerCase()),
+    mathop(f: unknown, x: unknown) {
+      const r = (MATH[String(f)] ?? ((v: number) => v))(num(x));
+      return isFinite(r) ? r : 0;
+    },
+    /* variabel & daftar */
+    async showVar(n: unknown) {
+      chk();
+      showMonitor('var', n);
+    },
+    async hideVar(n: unknown) {
+      chk();
+      hideMonitor('var', n);
+    },
+    async showList(n: unknown) {
+      chk();
+      showMonitor('list', n);
+    },
+    async hideList(n: unknown) {
+      chk();
+      hideMonitor('list', n);
+    },
+    async listAdd(item: unknown, n: unknown) {
+      chk();
+      const l = list(n);
+      if (l.length < MAX_LIST) l.push(item);
+      redraw();
+    },
+    async listDelete(i: unknown, n: unknown) {
+      chk();
+      const l = list(n),
+        k = listIndex(l, i);
+      if (k >= 0 && k < l.length) l.splice(k, 1);
+      redraw();
+    },
+    async listClear(n: unknown) {
+      chk();
+      list(n).length = 0;
+      redraw();
+    },
+    async listInsert(item: unknown, i: unknown, n: unknown) {
+      chk();
+      const l = list(n),
+        k = listIndex(l, i);
+      if (k >= 0 && k <= l.length && l.length < MAX_LIST) l.splice(k, 0, item);
+      redraw();
+    },
+    async listReplace(i: unknown, n: unknown, item: unknown) {
+      chk();
+      const l = list(n),
+        k = listIndex(l, i);
+      if (k >= 0 && k < l.length) l[k] = item;
+      redraw();
+    },
+    listItem(i: unknown, n: unknown) {
+      const l = list(n);
+      return l[listIndex(l, i)] ?? '';
+    },
+    listIndex(item: unknown, n: unknown) {
+      const s = String(item).toLowerCase();
+      return list(n).findIndex((x) => String(x).toLowerCase() === s) + 1;
+    },
+    listLength: (n: unknown) => list(n).length,
+    listContains: (n: unknown, item: unknown) =>
+      list(n).some((x) => String(x).toLowerCase() === String(item).toLowerCase()),
     async tick() {
       chk();
       if (yieldReq || performance.now() - ctx.ly > 12) {
@@ -164,7 +427,7 @@ function makeApi(sp: Target, ctx: Ctx) {
         .filter((s) => s.kind === 'msg' && s.arg === msg)
         .forEach((s) => {
           if (s.sp !== sp) stats.team++;
-          startScript(s);
+          void startScript(s);
         });
     },
     /* gerak */
@@ -282,6 +545,7 @@ function makeApi(sp: Target, ctx: Ctx) {
         project().backdrop = id;
         host.backdropChanged();
         dirty();
+        backdropSwitched(id);
       }
     },
     async nextBackdrop() {
@@ -291,6 +555,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       p.backdrop = l[(l.indexOf(p.backdrop) + 1) % l.length] ?? p.backdrop;
       host.backdropChanged();
       dirty();
+      backdropSwitched(p.backdrop);
     },
     async size(n: unknown) {
       chk();
@@ -373,9 +638,14 @@ function makeApi(sp: Target, ctx: Ctx) {
     getAnswer: () => run.answer,
     key: (k: unknown) => keys.has(String(k)),
     touch(name: unknown) {
-      const o = project().sprites.find((s) => s.name === name && s !== sp);
-      if (!o || !L.show || !o.live.show) return false;
-      return Math.hypot(L.x - o.live.x, L.y - o.live.y) < (34 * L.size) / 100 + (34 * o.live.size) / 100;
+      if (!L.show) return false;
+      return actors().some(
+        (o) =>
+          o !== sp &&
+          (o.cloneOf ?? o).name === name &&
+          o.live.show &&
+          Math.hypot(L.x - o.live.x, L.y - o.live.y) < (34 * L.size) / 100 + (34 * o.live.size) / 100
+      );
     },
     touchEdge: () => Math.abs(L.x) >= 236 || Math.abs(L.y) >= 176,
     mouseX: () => Math.round(mouse.x),
@@ -604,13 +874,17 @@ export function compile(p: Project): { scripts: Script[]; loose: number } {
       gen.init(hw);
       const tops: { kind: HatKind; arg: string | null; code: string }[] = [];
       for (const b of hw.getTopBlocks(true)) {
+        if (b.type === 'procedures_defnoreturn' || b.type === 'procedures_defreturn') {
+          gen.blockToCode(b); /* mendaftarkan fungsi di definitions_ */
+          continue;
+        }
         const kind = HAT_KINDS[b.type];
         if (!kind) {
           loose++;
           continue;
         }
-        const arg =
-          kind === 'key' ? String(b.getFieldValue('K')) : kind === 'msg' ? String(b.getFieldValue('M')) : null;
+        const field = kind === 'key' ? 'K' : kind === 'msg' ? 'M' : kind === 'bd' ? 'B' : null;
+        const arg = field ? String(b.getFieldValue(field)) : null;
         tops.push({ kind, arg, code: String(gen.blockToCode(b)) });
       }
       const defs = helperDefinitions();
@@ -627,14 +901,15 @@ export function compile(p: Project): { scripts: Script[]; loose: number } {
 
 export const isActive = (): boolean => run.scripts.some((s) => s.ctx && s.ctx.alive && !s.ctx.done);
 
-export function startScript(sc: Script): void {
+export function startScript(sc: Script): Promise<void> {
   if (sc.ctx) {
     sc.ctx.alive = false;
     if (askOwner === sc.ctx && cancelAsk) cancelAsk();
   }
   const ctx: Ctx = { alive: true, done: false, ly: performance.now() };
   sc.ctx = ctx;
-  sc.fn(makeApi(sc.sp, ctx), run.V)
+  const done = sc
+    .fn(makeApi(sc.sp, ctx), run.V)
     .catch((e: unknown) => {
       if (e !== STOP) {
         stopAll();
@@ -648,11 +923,16 @@ export function startScript(sc: Script): void {
       dirty();
     });
   host.changed();
+  return done;
 }
 
 export function stopAll(): void {
   for (const s of run.scripts) if (s.ctx) s.ctx.alive = false;
   rt.armed = false;
+  /* klon hilang saat berhenti, seperti di Scratch */
+  run.scripts = run.scripts.filter((s) => !s.sp.cloneOf);
+  rt.clones = [];
+  stopAllSounds();
   if (cancelAsk) cancelAsk();
   try {
     speechSynthesis.cancel();
@@ -670,7 +950,11 @@ const describe = (s: Script) =>
       ? 'saat tombol ' + s.arg
       : s.kind === 'msg'
         ? 'saat pesan ' + s.arg
-        : 'saat diklik';
+        : s.kind === 'bd'
+          ? 'saat latar ' + s.arg
+          : s.kind === 'clone'
+            ? 'saat aku mulai sebagai klon'
+            : 'saat diklik';
 
 /** Mulai program: pulihkan posisi awal, lalu jalankan semua skrip "saat ▶ diklik". */
 export function start(compiled: Script[]): void {
@@ -679,13 +963,18 @@ export function start(compiled: Script[]): void {
   run.V = {};
   run.stats = newStats();
   run.answer = '';
+  run.lists = {};
+  rt.vars = run.V;
+  rt.lists = run.lists;
+  rt.clones = [];
+  rt.monitors = [];
   targets(p).forEach(resetLive);
   clearPen();
   resetRuntime();
   p.backdrop = p.bdHome;
   run.lastJs = compiled.map((s) => `// ${s.sp.name}: ${describe(s)}\n` + s.code).join('\n');
   rt.armed = true;
-  compiled.filter((s) => s.kind === 'flag').forEach(startScript);
+  compiled.filter((s) => s.kind === 'flag').forEach((s) => void startScript(s));
   host.changed();
   dirty();
 }
@@ -694,7 +983,7 @@ export function start(compiled: Script[]): void {
 export function trigger(match: (s: Script) => boolean): boolean {
   if (!rt.armed) return false;
   const m = run.scripts.filter(match);
-  m.forEach(startScript);
+  m.forEach((s) => void startScript(s));
   return m.length > 0;
 }
 

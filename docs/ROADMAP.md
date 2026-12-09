@@ -44,6 +44,25 @@ Tujuan: kode siap tumbuh tanpa mengubah perilaku yang dilihat pengguna.
 **Kriteria keluar:** semua tes lama lulus di kode baru; ukuran unduhan pertama ≤ 2 MB (gzip); staging bisa diakses guru;
 proyek lama di localStorage terbuka tanpa kehilangan apa pun.
 
+## Fase 0B — Kelengkapan blok & tampilan (permintaan pemilik, 2026-12-09)
+
+Tujuan: murid yang terbiasa Scratch/PictoBlox bisa membuat program yang sama di KodeBlok, dengan tampilan yang rapi di laptop dan tablet.
+Urutan dikerjakan dari atas.
+
+| # | Pekerjaan | Status |
+| --- | --- | --- |
+| 0B.1 | Blok inti setara Scratch: kloning, daftar (list), Blok Buatanku (prosedur), tampilan variabel/daftar di panggung, efek & lapisan, gaya putar, hadap/ke sprite atau mouse, jarak ke, tanggal/waktu, operator teks & matematika, kirim pesan dan tunggu, saat latar berganti, berhenti dengan pilihan, hentikan semua suara | ✅ |
+| 0B.2 | Desain ulang editor: tata letak yang familier (palet kiri, panggung kanan atas, daftar sprite kanan bawah), blok lebih besar dan mudah dibaca, warna kategori konsisten, ikon & ilustrasi sendiri (tanpa menyalin aset/tampilan khas Scratch — ADR-0001) | ⬜ |
+| 0B.3 | Tampilan tablet/Chromebook layar sentuh: target sentuh ≥ 44 px, seret blok nyaman, panggung layar penuh | ⬜ |
+| 0B.4 | Paket blok game: tabrakan, latar bergulir, animasi kostum otomatis, timer game, level | ⬜ |
+| 0B.5 | Ekstensi ala PictoBlox (kamera/deteksi wajah, pengenal suara, ML sederhana) — butuh ADR dulu (privasi anak, model lokal) | ⬜ |
+
+Blok micro:bit dikerjakan di Fase 1 (di bawah) setelah 0B.1–0B.3.
+
+Catatan 0B.1: kategori baru **Daftar** dan **Blok Buatanku**; variabel memakai kategori sendiri (`KB_VARS`). Kata "peubah" dari Blockly diganti "variabel". Klon dibatasi 300 per proyek dan hilang saat Berhenti. Tombol "Buat variabel/daftar" masih kecil — dibesarkan di 0B.2/0B.3.
+
+**Kriteria keluar:** 10 proyek kelas yang biasa dibuat di Scratch (game tangkap, labirin, kuis, animasi cerita, piano, dll.) bisa dibuat ulang tanpa blok yang kurang; uji tampilan di laptop 1366×768, Chromebook, dan tablet Android 10".
+
 ## Fase 1 — micro:bit mode Live (USB)
 
 | # | Pekerjaan | Status |

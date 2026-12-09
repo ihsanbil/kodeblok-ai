@@ -35,6 +35,19 @@ export const isSound = (id: string): boolean => Object.hasOwn(SND_BY_ID, id);
 export const GENRES_SND = ['Semua', 'Efek', 'Game', 'Hewan', 'Musik'];
 
 let audio: AudioContext | null = null;
+let master: GainNode | null = null;
+/** semua suara lewat satu simpul, supaya "hentikan semua suara" cukup memutusnya */
+function out(a: AudioContext): AudioNode {
+  if (!master) {
+    master = a.createGain();
+    master.connect(a.destination);
+  }
+  return master;
+}
+export function stopAllSounds(): void {
+  master?.disconnect();
+  master = null;
+}
 /** AudioContext dibuat saat pertama dipakai (browser mewajibkan aksi pengguna dulu). */
 export function ac(): AudioContext | null {
   try {
@@ -58,7 +71,7 @@ export function tone(type: OscillatorType, f0: number, f1: number, dur: number, 
   g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   o.connect(g);
-  g.connect(a.destination);
+  g.connect(out(a));
   o.start(t0);
   o.stop(t0 + dur + 0.02);
 }
@@ -71,7 +84,7 @@ export function noise(dur: number, gain: number): void {
   g.gain.value = gain;
   s.buffer = buf;
   s.connect(g);
-  g.connect(a.destination);
+  g.connect(out(a));
   s.start();
 }
 /** Mainkan suara; kembalikan durasinya (ms). */

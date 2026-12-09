@@ -9,13 +9,16 @@ type Gen = typeof gen;
 type B = Blockly.Block;
 const v = (b: B, g: Gen, name: string, dflt: string) => g.valueToCode(b, name, Order.NONE) || dflt;
 
-for (const t of ['ev_start', 'ev_key', 'ev_click', 'ev_stage', 'ev_recv']) gen.forBlock[t] = () => '';
+for (const t of ['ev_start', 'ev_key', 'ev_click', 'ev_stage', 'ev_recv', 'ev_bdswitch', 'ev_clone'])
+  gen.forBlock[t] = () => '';
 for (const [type, , args, , fn, kind] of ROWS) {
   gen.forBlock[type] = (b: B, g: Gen) => {
     const vals = args.map((a) =>
       a.type === 'input_value'
         ? v(b, g, a.name, a.check === 'Number' ? '0' : "''")
-        : JSON.stringify(b.getFieldValue(a.name))
+        : a.type === 'field_variable'
+          ? JSON.stringify(b.getField(a.name)?.getText() ?? '')
+          : JSON.stringify(b.getFieldValue(a.name))
     );
     const call = `api.${fn}(${vals.join(',')})`;
     return kind === 's' ? `await ${call};\n` : [call, Order.FUNCTION_CALL];
@@ -23,7 +26,14 @@ for (const [type, , args, , fn, kind] of ROWS) {
 }
 gen.forBlock['ct_forever'] = (b: B, g: Gen) => `while(true){\nawait api.tick();\n${g.statementToCode(b, 'DO')}}\n`;
 gen.forBlock['ct_waituntil'] = (b: B, g: Gen) => `while(!(${v(b, g, 'C', 'false')})){await api.tick();}\n`;
-gen.forBlock['ct_stop'] = () => 'api.halt();\n';
+gen.forBlock['ct_stop'] = (b: B) => (b.getFieldValue('S') === 'this' ? 'api.stopThis();\n' : 'api.halt();\n');
+gen.forBlock['ct_delclone'] = () => 'api.deleteClone();\n';
+/* aritmetika ala Scratch: teks angka (mis. jawaban "5") dihitung sebagai angka, bukan disambung */
+const ARITH: Record<string, string> = { ADD: '+', MINUS: '-', MULTIPLY: '*', DIVIDE: '/', POWER: '**' };
+gen.forBlock['math_arithmetic'] = (b: B, g: Gen) => {
+  const op = ARITH[String(b.getFieldValue('OP'))] ?? '+';
+  return [`(api.n(${v(b, g, 'A', '0')})${op}api.n(${v(b, g, 'B', '0')}))`, Order.ATOMIC];
+};
 gen.forBlock['ct_send'] = (b: B, g: Gen) => `await api.send(${v(b, g, 'T', "''")});\n`;
 /* say/think dengan durasi: argumen kedua ada hanya di varian "selama" */
 const sayLike = (fn: string) => (b: B, g: Gen) =>
@@ -34,9 +44,43 @@ gen.forBlock['lk_think'] = sayLike('think');
 gen.forBlock['lk_thinkfor'] = sayLike('think');
 /* variabel dipakai bersama semua sprite */
 const vn = (b: B) => JSON.stringify(b.getField('VAR')?.getText() ?? '');
-gen.forBlock['variables_get'] = (b: B) => [`(V[${vn(b)}]??0)`, Order.ATOMIC];
+/* di dalam Blok Buatanku, nama parameter dibaca dari __p (lokal), selain itu dari V (bersama) */
+gen.forBlock['variables_get'] = (b: B) => [
+  `((typeof __p!=='undefined'&&Object.hasOwn(__p,${vn(b)}))?__p[${vn(b)}]:(V[${vn(b)}]??0))`,
+  Order.ATOMIC
+];
 gen.forBlock['variables_set'] = (b: B, g: Gen) => `V[${vn(b)}]=${v(b, g, 'VALUE', '0')};\n`;
 gen.forBlock['math_change'] = (b: B, g: Gen) => `V[${vn(b)}]=(Number(V[${vn(b)}])||0)+(${v(b, g, 'DELTA', '1')});\n`;
+/* ---------- Blok Buatanku (prosedur): fungsi async milik target itu ---------- */
+const procName = (name: string) =>
+  'p_' + Array.from(name, (c) => (/[A-Za-z0-9_]/.test(c) ? c : '_' + c.charCodeAt(0).toString(36))).join('');
+const procDef = (ret: boolean) => (b: B, g: Gen) => {
+  const name = procName(String(b.getFieldValue('NAME')));
+  const body = g.statementToCode(b, 'STACK');
+  const r = ret ? `return ${v(b, g, 'RETURN', "''")};\n` : '';
+  (g as unknown as { definitions_: Record<string, string> }).definitions_['%' + name] =
+    `async function ${name}(__p){\n${body}${r}}`;
+  return null;
+};
+const procArgs = (b: B, g: Gen) =>
+  '{' +
+  b
+    .getVarModels()
+    .map((m) => m.getName())
+    .map((n, i) => `${JSON.stringify(n)}:${v(b, g, 'ARG' + i, "''")}`)
+    .join(',') +
+  '}';
+gen.forBlock['procedures_defnoreturn'] = procDef(false);
+gen.forBlock['procedures_defreturn'] = procDef(true);
+gen.forBlock['procedures_callnoreturn'] = (b: B, g: Gen) =>
+  `await ${procName(String(b.getFieldValue('NAME')))}(${procArgs(b, g)});\n`;
+gen.forBlock['procedures_callreturn'] = (b: B, g: Gen) => [
+  `(await ${procName(String(b.getFieldValue('NAME')))}(${procArgs(b, g)}))`,
+  Order.ATOMIC
+];
+gen.forBlock['procedures_ifreturn'] = (b: B, g: Gen) =>
+  `if (${v(b, g, 'CONDITION', 'false')}) {\nreturn${b.getInput('VALUE') ? ' ' + v(b, g, 'VALUE', "''") : ''};\n}\n`;
+
 gen.INFINITE_LOOP_TRAP = 'await api.tick();\n';
 gen.STATEMENT_PREFIX = 'api.hl(%1);\n';
 

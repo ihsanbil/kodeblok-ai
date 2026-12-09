@@ -2,7 +2,7 @@
 import { backdrop } from '../assets/backdrops';
 import { img } from '../assets/sprites';
 import type { Target } from './model';
-import { project, rt, type Face } from './state';
+import { actors, project, rt, type Face } from './state';
 
 export const W = 480,
   H = 360;
@@ -126,7 +126,7 @@ function render() {
   c.drawImage(bgCanvas, 0, 0);
   c.drawImage(penCanvas, 0, 0);
   const bubbles: [string, number, number, number, boolean][] = [];
-  for (const sp of p.sprites) {
+  for (const sp of actors()) {
     const L = sp.live;
     if (!L.show) continue;
     const im = img(L.costume);
@@ -141,7 +141,10 @@ function render() {
     c.fill();
     c.save();
     c.translate(X, Y);
-    c.rotate(((L.dir - 90) * Math.PI) / 180);
+    if (L.rot === 'all') c.rotate(((L.dir - 90) * Math.PI) / 180);
+    else if (L.rot === 'lr' && ((L.dir % 360) + 360) % 360 > 180) c.scale(-1, 1);
+    if (L.color || L.bright)
+      c.filter = `hue-rotate(${(L.color % 200) * 1.8}deg) brightness(${Math.max(0, 100 + L.bright)}%)`;
     c.drawImage(im, -sz / 2, -sz / 2, sz, sz);
     c.restore();
     c.globalAlpha = 1;
@@ -179,7 +182,73 @@ function render() {
       c.fillText(t, 481 - w, 26);
     }
   }
+  drawMonitors(c);
   if (mx) drawFace(mx);
+}
+
+/** kotak nilai variabel/daftar di panggung (kiri atas, di bawah HUD) */
+function drawMonitors(c: CanvasRenderingContext2D) {
+  let y = rt.hud ? 48 : 8;
+  c.font = '700 12px "DM Sans",system-ui,sans-serif';
+  c.textBaseline = 'middle';
+  c.textAlign = 'left';
+  for (const m of rt.monitors) {
+    if (y > H - 20) break;
+    const label = m.name;
+    if (m.kind === 'var') {
+      const v = String(rt.vars[m.name] ?? 0).slice(0, 24);
+      const lw = c.measureText(label).width,
+        vw = Math.max(24, c.measureText(v).width + 12);
+      const w = lw + vw + 22;
+      c.fillStyle = 'rgba(255,255,255,.92)';
+      c.strokeStyle = 'rgba(27,37,64,.25)';
+      c.beginPath();
+      c.roundRect(8, y, w, 24, 6);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#1B2540';
+      c.fillText(label, 15, y + 12);
+      c.fillStyle = '#FF8C1A';
+      c.beginPath();
+      c.roundRect(15 + lw + 6, y + 3, vw, 18, 9);
+      c.fill();
+      c.fillStyle = '#fff';
+      c.textAlign = 'center';
+      c.fillText(v, 15 + lw + 6 + vw / 2, y + 12.5);
+      c.textAlign = 'left';
+      y += 30;
+    } else {
+      const items = rt.lists[m.name] ?? [];
+      const shown = items.slice(0, 8),
+        h = 24 + Math.max(1, shown.length) * 18 + 18;
+      c.fillStyle = 'rgba(255,255,255,.94)';
+      c.strokeStyle = 'rgba(27,37,64,.25)';
+      c.beginPath();
+      c.roundRect(8, y, 130, h, 6);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#1B2540';
+      c.fillText(label, 15, y + 12);
+      shown.forEach((it, i) => {
+        const ry = y + 24 + i * 18;
+        c.fillStyle = '#FF661A';
+        c.beginPath();
+        c.roundRect(28, ry, 104, 16, 4);
+        c.fill();
+        c.fillStyle = '#6E675A';
+        c.fillText(String(i + 1), 13, ry + 8);
+        c.fillStyle = '#fff';
+        c.fillText(String(it).slice(0, 14), 32, ry + 8.5);
+      });
+      if (!items.length) {
+        c.fillStyle = '#6E675A';
+        c.fillText('(kosong)', 15, y + 33);
+      }
+      c.fillStyle = '#6E675A';
+      c.fillText('panjang ' + items.length, 15, y + h - 9);
+      y += h + 6;
+    }
+  }
 }
 
 /** posisi pointer -> koordinat panggung (tengah = 0,0; y ke atas) */
@@ -189,7 +258,7 @@ export function stagePoint(canvas: HTMLCanvasElement, e: { clientX: number; clie
 }
 /** sprite teratas di titik (px, py), atau null */
 export function hit(px: number, py: number): Target | null {
-  const s = project().sprites;
+  const s = actors();
   for (let i = s.length - 1; i >= 0; i--) {
     const t = s[i];
     if (t && t.live.show && Math.hypot(t.live.x - px, t.live.y - py) <= (40 * t.live.size) / 100) return t;
