@@ -5,10 +5,16 @@ Editor coding blok bergaya Scratch untuk siswa dan umum: susun blok, jalankan, d
 ## Menjalankan
 
 Buka `index.html` di browser. Tidak perlu build, server, atau koneksi internet:
-Blockly 10.4.3 dan font sudah disertakan di folder `vendor/`. Salin folder ini **utuh**
+Blockly 13.5.1 (plus plugin `@blockly/field-colour`) dan font sudah disertakan di folder `vendor/`. Salin folder ini **utuh**
 (termasuk `vendor/`) bila ingin memindahkannya ke komputer lain atau ke hosting statis.
 
-Browser yang didukung: Chrome/Edge 90+, Firefox 90+, Safari 14+.
+Browser: Chrome/Edge, Firefox, dan Safari versi terbaru (Blockly resmi mendukung dua versi
+terakhir browser utama). Browser lama mungkin tetap berjalan, tetapi tidak diuji.
+
+Suara klik/tempel blok Blockly hanya berbunyi bila halaman disajikan lewat `http(s)://`
+(mis. hosting statis atau `python3 -m http.server`); saat `index.html` dibuka langsung
+(`file://`) suara editor itu dimatikan karena browser melarang `fetch` berkas lokal.
+Suara di dalam proyek (blok Suara/Musik) tetap berfungsi di keduanya.
 
 ## Fitur
 
@@ -42,7 +48,15 @@ setelah selesai agar proyek tidak terlihat pengguna berikutnya.
 | `js/blocks.js` | Definisi blok, generator kode, palet, daftar ekstensi |
 | `js/app.js` | Runtime, panggung, panel, pustaka, misi, contoh, impor/ekspor |
 | `tests/smoke.js` | Tes regresi end-to-end (Playwright) |
-| `vendor/` | Blockly (Apache-2.0) dan font (SIL OFL 1.1), beserta lisensinya |
+| `vendor/` | Blockly 13.5.1 + plugin field-colour (Apache-2.0) dan font (SIL OFL 1.1), beserta lisensinya |
+
+### Memperbarui Blockly
+
+Unduh paket `blockly` dan `@blockly/field-colour` versi yang sama dari npm, lalu salin
+`blockly_compressed.js`, `blocks_compressed.js`, `javascript_compressed.js`, `msg/id.js`,
+dan folder `media/` ke `vendor/blockly/`, serta `dist/index.js` plugin ke
+`vendor/blockly/plugins/field-colour.js`. Jalankan `npm test`: tes memeriksa versi, plugin
+warna, dan tidak adanya peringatan/error konsol.
 
 ## Tes
 

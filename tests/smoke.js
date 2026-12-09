@@ -21,20 +21,22 @@ const blk = (t, inner = '') => `<block type="${t}">${inner}</block>`;
     await ctx.route(/^https?:/, r => r.abort());
     if (init) await ctx.addInitScript(init);
     const page = await ctx.newPage();
-    const errors = [], dialogs = [];
+    const errors = [], dialogs = [], warnings = [];
     page.on('pageerror', e => errors.push(e.message));
+    page.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') warnings.push(m.text().slice(0, 200)); });
     page.on('dialog', d => { dialogs.push(d.message()); d.dismiss(); });
     await page.goto(URL); await page.waitForTimeout(700);
     await page.evaluate(() => { const t = document.getElementById('tip'); if (t.style.display === 'block') document.getElementById('tipSkip').click(); });
-    return { ctx, page, errors, dialogs };
+    return { ctx, page, errors, dialogs, warnings };
   };
   const importProj = (page, obj) => page.evaluate(t => { document.getElementById('txtArea').value = t; document.getElementById('txtOk').click(); }, JSON.stringify(obj));
   const runFor = async (page, ms) => { await page.evaluate(() => KB.__test.run()); await page.waitForTimeout(ms); };
   const errText = page => page.evaluate(() => { const e = document.getElementById('err'); return e.style.display === 'block' ? e.textContent : ''; });
 
   /* 1. offline, tanpa error; menu Berkas bisa diklik sungguhan */
-  let { ctx, page, errors, dialogs } = await open();
+  let { ctx, page, errors, dialogs, warnings } = await open();
   ok(await page.evaluate(() => !!window.Blockly && !!KB.__test), 'aplikasi termuat tanpa internet');
+  ok(await page.evaluate(() => Blockly.VERSION.split('.')[0] >= 11 && Blockly.registry.hasItem('field', 'field_colour')), 'Blockly 11+ dengan plugin field warna', await page.evaluate(() => Blockly.VERSION));
   await page.click('#fileBtn'); await page.click('[data-act=js]', { timeout: 3000 }).catch(() => {});
   ok(await page.evaluate(() => document.getElementById('txtModal').classList.contains('on')), 'menu Berkas tidak tertutup panel editor');
   await page.click('#txtClose');
@@ -45,6 +47,7 @@ const blk = (t, inner = '') => `<block type="${t}">${inner}</block>`;
     ok(!(await errText(page)), 'contoh "' + ex + '" berjalan tanpa error', await errText(page));
     await page.evaluate(() => KB.__test.stopAll());
   }
+  ok(warnings.length === 0, 'tidak ada peringatan/error konsol saat menjalankan contoh', warnings);
   /* game: bintang jatuh ke roket dan skor bertambah */
   await page.evaluate(() => KB.__test.loadExample('game')); await runFor(page, 2500);
   ok(await page.evaluate(() => KB.__test.score) >= 1, 'game tangkap bintang menambah skor');
@@ -105,7 +108,7 @@ const blk = (t, inner = '') => `<block type="${t}">${inner}</block>`;
     { name: 'A', c: 'blip', xml: '<xml><variables><variable id="v1">poin</variable></variables>' + onFlag(blk('lk_say', val('T', txt('hai')))).slice(5) },
     { name: 'B', c: 'mimi' }] });
   await page.locator('#spriteList button').nth(1).click(); await page.waitForTimeout(100);
-  ok(await page.evaluate(() => !!Blockly.getMainWorkspace().getVariable('poin')), 'variabel bersama muncul di sprite lain');
+  ok(await page.evaluate(() => !!Blockly.getMainWorkspace().getVariableMap().getVariable('poin')), 'variabel bersama muncul di sprite lain');
   await page.locator('#spriteList button').nth(0).click(); await page.waitForTimeout(100);
   const nBlocks = await page.evaluate(() => Blockly.getMainWorkspace().getAllBlocks(false).length);
   await page.evaluate(() => Blockly.getMainWorkspace().undo(false)); await page.waitForTimeout(100);

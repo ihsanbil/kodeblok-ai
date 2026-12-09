@@ -4,8 +4,8 @@
 const $ = id => document.getElementById(id);
 const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-if (!window.Blockly || !KB.buildToolbox) { const e = $('err'); e.style.display = 'block'; e.textContent = 'Pustaka blok gagal dimuat. Pastikan folder vendor/ ikut tersalin bersama index.html, lalu muat ulang.'; return; }
-const gen = Blockly.JavaScript.javascriptGenerator || Blockly.JavaScript;
+if (!window.Blockly || !KB.buildToolbox || !KB.gen) { const e = $('err'); e.style.display = 'block'; e.textContent = 'Pustaka blok gagal dimuat. Pastikan folder vendor/ ikut tersalin bersama index.html, lalu muat ulang.'; return; }
+const gen = KB.gen;
 const AsyncFn = Object.getPrototypeOf(async function () {}).constructor;
 const STOP = { stop: true };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -103,7 +103,7 @@ const saveCur = () => {
   if (!cur || !ws) return;
   const dom = Blockly.Xml.workspaceToDom(ws);
   Array.from(dom.children).filter(c => c.tagName.toLowerCase() === 'variables').forEach(c => dom.removeChild(c));
-  const vars = ws.getAllVariables();
+  const vars = ws.getVariableMap().getAllVariables();
   if (vars.length) dom.insertBefore(Blockly.Xml.variablesToDom(vars), dom.firstChild);
   cur.xml = Blockly.Xml.domToText(dom);
 };
@@ -133,7 +133,8 @@ function loadWs(xml) {
   try {
     ws.clear();
     if (xml) { try { Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), ws); } catch (e) { console.error(e); toast('Sebagian kode tidak bisa dibaca dan dilewati.'); } }
-    sharedVarNames().forEach(n => { if (!ws.getVariable(n)) ws.createVariable(n); });
+    const vm = ws.getVariableMap();
+    sharedVarNames().forEach(n => { if (!vm.getVariable(n)) vm.createVariable(n); });
   } finally { Blockly.Events.enable(); }
   ws.clearUndo(); checkEmpty();
 }
@@ -152,19 +153,21 @@ function selectTarget(t) {
 /* ================= Blockly ================= */
 let dark = LS.get(KEY_THEME) ? LS.get(KEY_THEME) === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 const ws = Blockly.inject('blocklyDiv', {
+  /* media lokal; suara klik Blockly dimuat lewat fetch, yang tidak berfungsi saat index.html dibuka langsung (file://) */
+  media: 'vendor/blockly/media/', sounds: location.protocol !== 'file:',
   toolbox: KB.buildToolbox(false, new Set(['pn'])), renderer: 'zelos', theme: dark ? KB.themeDark : KB.themeLight,
   grid: { spacing: 26, length: 2, colour: dark ? '#323C63' : '#F0E3CE', snap: true },
   zoom: { controls: false, wheel: true, pinch: true, startScale: .9, minScale: .4, maxScale: 1.5 }, trashcan: false, move: { scrollbars: true, drag: true, wheel: true }
 });
 let catObs = null;
 function styleCats() {
-  document.querySelectorAll('#blocklyDiv .blocklyTreeRow').forEach(r => {
+  document.querySelectorAll('#blocklyDiv .blocklyToolboxCategory').forEach(r => {
     const c = r.style.borderLeftColor;
     if (c && c !== 'currentcolor' && !r.dataset.cd) { r.dataset.cd = '1'; r.style.setProperty('--cat', c); r.parentNode.style.setProperty('--cat', c); r.style.borderLeft = '0'; }
   });
 }
 function hookCats() {
-  try { if (catObs) catObs.disconnect(); const tc = document.querySelector('#blocklyDiv .blocklyToolboxContents'); if (tc) { catObs = new MutationObserver(styleCats); catObs.observe(tc, { subtree: true, attributes: true, attributeFilter: ['style'] }); } } catch (e) {}
+  try { if (catObs) catObs.disconnect(); const tc = document.querySelector('#blocklyDiv .blocklyToolbox'); if (tc) { catObs = new MutationObserver(styleCats); catObs.observe(tc, { subtree: true, attributes: true, attributeFilter: ['style'] }); } } catch (e) {}
   styleCats(); Blockly.svgResize(ws);
 }
 function applyTheme() {
@@ -784,7 +787,7 @@ $('presentBtn').onclick = () => document.body.classList.toggle('present');
 
 /* ================= Panduan awal ================= */
 const STEPS = [
- { sel: '.blocklyToolboxDiv', view: 'code', t: 'Palet blok', p: 'Semua blok ada di sini, dikelompokkan per warna. Mulai dari Peristiwa, lalu coba Gerak dan Tampilan.' },
+ { sel: '.blocklyToolbox', view: 'code', t: 'Palet blok', p: 'Semua blok ada di sini, dikelompokkan per warna. Mulai dari Peristiwa, lalu coba Gerak dan Tampilan.' },
  { sel: '#extBtn', view: 'code', t: 'Tambah ekstensi', p: 'Butuh fitur lain? Tambahkan Musik, AI Teks, Robot Virtual, Skor, Fisika, dan lainnya dari sini.' },
  { sel: '#codeView', view: 'code', t: 'Area kode', p: 'Seret blok ke sini lalu tempelkan satu per satu di bawah blok kuning. Tiap sprite punya kodenya sendiri.' },
  { sel: '#flagBtn', view: 'stage', t: 'Tombol Jalankan', p: 'Tekan untuk melihat hasilnya. Blok yang sedang bekerja akan menyala.' },

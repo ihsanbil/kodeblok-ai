@@ -2,7 +2,10 @@
 window.KB = window.KB || {};
 (function (KB) {
 'use strict';
-const gen = Blockly.JavaScript.javascriptGenerator || Blockly.JavaScript;
+const gen = (window.javascript && window.javascript.javascriptGenerator) || Blockly.JavaScript;
+/* Sejak Blockly 11 field warna ada di plugin @blockly/field-colour */
+if (typeof window.registerFieldColour === 'function') window.registerFieldColour();
+KB.gen = gen;
 const N = (name, d) => ({ type: 'input_value', name, check: 'Number', d });
 const T = (name, d) => ({ type: 'input_value', name, d });
 const COL = (name, c) => ({ type: 'field_colour', name, colour: c });

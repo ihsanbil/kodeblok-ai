@@ -80,14 +80,15 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .empty svg{animation:floaty 4s ease-in-out infinite}
 
 /* palet bola ala Scratch */
-.blocklyToolboxDiv{min-width:78px!important;padding:4px 0 80px!important;border-right:0!important}
-.blocklyToolboxCategory{margin:0!important}
-.blocklyTreeRow{height:auto!important;display:flex!important;justify-content:center;padding:3px 2px 2px!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important}
+/* palet kategori (nama kelas Blockly 12+) */
+.blocklyToolbox{min-width:78px!important;padding:4px 0 80px!important;border-right:0!important}
+.blocklyToolboxCategoryContainer{margin:0!important;outline:none}
+.blocklyToolboxCategory{height:auto!important;display:flex!important;justify-content:center;padding:3px 2px 2px!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important}
 .blocklyTreeRowContentContainer{display:flex!important;flex-direction:column;align-items:center;gap:2px}
-.blocklyTreeIcon{display:block!important;visibility:visible!important;width:34px!important;height:34px!important;margin-bottom:2px!important;border-radius:50%;background:var(--cat,#999);border:3px solid #fff!important;box-shadow:0 4px 0 rgba(0,0,0,.18),inset 0 -5px 0 rgba(0,0,0,.1)!important;transition:transform .25s var(--spring)}
-.blocklyTreeLabel{font-size:10.5px!important;font-weight:700;color:var(--ink)!important;line-height:1.1;text-align:center;margin:0!important;padding:0!important}
-.blocklyToolboxCategory:hover .blocklyTreeIcon{transform:scale(1.18) rotate(-6deg)}
-.blocklyToolboxCategory[aria-selected=true] .blocklyTreeIcon{transform:scale(1.15);box-shadow:0 0 0 4px var(--cat),0 6px 0 4px rgba(0,0,0,.12)!important}
+.blocklyToolboxCategoryIcon{display:block!important;visibility:visible!important;width:34px!important;height:34px!important;margin-bottom:2px!important;border-radius:50%;background:var(--cat,#999);border:3px solid #fff!important;box-shadow:0 4px 0 rgba(0,0,0,.18),inset 0 -5px 0 rgba(0,0,0,.1)!important;transition:transform .25s var(--spring)}
+.blocklyToolboxCategoryLabel{font-size:10.5px!important;font-weight:700;color:var(--ink)!important;line-height:1.1;text-align:center;margin:0!important;padding:0!important}
+.blocklyToolboxCategory:hover .blocklyToolboxCategoryIcon{transform:scale(1.18) rotate(-6deg)}
+.blocklyToolboxSelected .blocklyToolboxCategoryIcon{transform:scale(1.15);box-shadow:0 0 0 4px var(--cat),0 6px 0 4px rgba(0,0,0,.12)!important}
 
 /* tab kostum & suara */
 .libview{position:absolute;inset:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
