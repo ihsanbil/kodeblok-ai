@@ -2,6 +2,17 @@
 
 Editor coding blok bergaya Scratch untuk siswa dan umum: susun blok, jalankan, dan lihat sprite beraksi di panggung.
 
+## Dokumen perencanaan
+
+| Dokumen | Isi |
+| --- | --- |
+| [docs/PRD.md](docs/PRD.md) | Kebutuhan produk: pengguna, fitur & prioritas, non-fungsional, risiko, keputusan terbuka |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Fase kerja 0–6 beserta kriteria keluar dan status |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Arsitektur target, lapisan hardware, data model, keamanan, pengujian |
+| [docs/HARDWARE.md](docs/HARDWARE.md) | Board & robot kit, dukungan browser, checklist uji hardware |
+| [docs/adr/](docs/adr/) | Catatan keputusan arsitektur |
+| [AGENTS.md](AGENTS.md) | Aturan kerja untuk agen AI & pengembang (dibaca Claude Code lewat CLAUDE.md) |
+
 ## Menjalankan
 
 Buka `index.html` di browser. Tidak perlu build, server, atau koneksi internet:
