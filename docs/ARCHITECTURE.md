@@ -5,11 +5,17 @@
 
 ## 1. Kondisi saat ini (Desember 2026)
 
-- Aplikasi statis tanpa build: `index.html`, `css/app.css`, `js/lib.js` (aset), `js/blocks.js` (blok & palet), `js/app.js` (sisanya, ±900 baris).
-- Blockly 13.5.1 + `@blockly/field-colour` di `vendor/`, dimuat lewat `<script>`. Semua aset lokal, tanpa CDN.
-- Proyek disimpan di `localStorage` (JSON tanpa nomor versi), divalidasi oleh `cleanDef()` di `js/app.js`.
+Setelah Fase 0:
+- Vite + TypeScript (`strict`), titik masuk `src/main.ts`. Blockly 13.5.1 + `@blockly/field-colour` dari npm. Aset di-host sendiri; PWA (vite-plugin-pwa/Workbox).
+- Modul TypeScript: `src/project/` (validasi `cleanDef`, format v2 + migrasi v1, `.kbk`, codec XML↔JSON Blockly),
+  `src/content/missions.ts` (+ `content/missions/*.json`), `src/ai/text.ts`, `src/storage/local.ts`.
+- **Belum dipecah:** runtime, panggung, dan UI masih di `src/app/legacy.js` (JS, ±870 baris, pindahan `js/app.js`),
+  `src/app/blocks.js`, `src/app/lib.js`, berbagi objek `KB` (`src/app/kb.js`). Pemecahan ke `editor/`, `runtime/`,
+  `codegen/`, `blocks/` sesuai §3 dilanjutkan bertahap (ROADMAP 0.3).
+- Di memori, kode blok tiap target masih berupa XML; di penyimpanan/berkas memakai JSON Blockly (format v2, §5).
+  Konversi dilakukan oleh `src/project/blockly-codec.ts`.
 - Kode blok dikompilasi menjadi `AsyncFunction` yang memanggil objek `api` per sprite (lihat `makeApi`).
-- Tes: `tests/smoke.js` (Playwright, offline), dijalankan `npm test` dan GitHub Actions.
+- Tes: Vitest (`tests/unit`) + @playwright/test (`tests/e2e`, terhadap `vite preview`, desktop & ponsel), lewat `npm test` dan GitHub Actions.
 
 ## 2. Gambaran target
 
@@ -197,20 +203,34 @@ Indeks untuk setiap foreign key yang dipakai filter (`projects.owner_id`, `class
 
 ## 7. Format proyek v2
 
+Diterapkan di Fase 0 (`src/project/format.ts`). Bentuk yang disimpan di `localStorage` (`kb3-project`) dan di dalam `.kbk`:
+
 ```jsonc
 {
   "schemaVersion": 2,
-  "meta": { "title": "...", "appVersion": "x.y.z", "createdAt": "...", "updatedAt": "..." },
-  "stage": { "workspace": { /* Blockly JSON serialization */ }, "backdrops": ["putih"], "sounds": [] },
-  "sprites": [ { "name": "Blip", "workspace": {}, "home": {}, "costumes": [], "sounds": [] } ],
-  "hardware": { "board": "microbit", "mode": "live" },   // atau null
-  "extensions": ["pn", "microbit"],
-  "assets": { "u1a2b": { "type": "image", "mime": "image/png", "file": "assets/u1a2b.png" } }
+  "app": "kodeblok",
+  "name": "Proyekku",
+  "extensions": ["pn", "sc"],
+  "pristine": false,              // true = contoh yang belum diubah (misi tidak dihitung)
+  "current": 0,                   // target yang terbuka; -1 = panggung
+  "stage": { "backdrop": "putih", "backdrops": ["putih"], "sounds": [], "blocks": { /* JSON Blockly */ } },
+  "sprites": [ { "name": "Blip", "costumes": ["blip"], "sounds": [], "home": { "x": 0, "y": 0, "dir": 90, "size": 100, "show": true, "costume": "blip" }, "blocks": null } ],
+  "assets": { "u1a2b": { "name": "foto", "type": "image/png", "data": "data:image/png;base64,..." } }
 }
 ```
-- Berkas `.kbk` = ZIP berisi `project.json` + `assets/`. Disimpan di Storage per proyek.
-- Workspace memakai serialisasi JSON Blockly (bukan XML) mulai v2; migrasi v1→v2 mengonversi XML lama.
-- Semua data dari luar (file, cloud, localStorage) melewati validasi skema sebelum dipakai.
+- `blocks` = serialisasi JSON Blockly (semua variabel ikut, termasuk yang belum dipakai blok). Bila konversi gagal,
+  kode disimpan apa adanya sebagai `{ "legacyXml": "..." }` supaya tidak ada pekerjaan yang hilang.
+- Format v1 (tanpa `schemaVersion`, kode XML) dibaca dan dimigrasi otomatis; salinan asli v1 di `localStorage`
+  disimpan sekali di `kb3-project-v1-backup`. Proyek dengan `schemaVersion` lebih baru ditolak dengan pesan
+  "muat ulang untuk memperbarui" dan tidak ditimpa (disalin ke `kb3-project-unreadable`).
+- Satu pintu validasi: `readProject()` → v2 diubah ke bentuk internal → `cleanDef()` (ID aset, data URI PNG,
+  katalog latar/suara/ekstensi, batas angka & ukuran, nama unik).
+- Berkas `.kbk` = ZIP (`fflate`) berisi `project.json` (seperti di atas, tetapi aset berupa
+  `"file": "assets/<id>.png"`) + `assets/<id>.png`. Batas: berkas ≤ 20 MB, tiap isi ≤ 10 MB, total isi ≤ 40 MB;
+  hanya `project.json` dan `assets/u*.png` yang dibaca.
+- Field opsional baru (mis. `hardware` di Fase 1) tidak menaikkan `schemaVersion`; perubahan yang tidak kompatibel menaikkannya
+  disertai fungsi migrasi dan tes.
+- Status misi disimpan di `kb3-missions` sebagai daftar ID misi (nomor urut lama dimigrasi).
 
 ## 8. Keamanan & privasi
 

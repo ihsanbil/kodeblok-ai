@@ -19,31 +19,35 @@ Baca sebelum mengerjakan fitur:
 
 ## 2. Kondisi kode saat ini
 
-Aplikasi statis **tanpa build** (Fase 0 akan memindahkannya ke Vite + TypeScript, lihat ADR-0004):
+Vite + TypeScript `strict` (Fase 0, ADR-0004). Blockly 13.5.1 & `@blockly/field-colour` dari npm — jangan disalin ke repo.
 
-| Berkas | Isi |
+| Berkas/folder | Isi |
 | --- | --- |
-| `index.html` | Kerangka halaman, ikon SVG, urutan `<script>` |
-| `css/app.css` | Semua gaya (tema terang/gelap lewat CSS variable) |
-| `js/lib.js` | Aset: sprite SVG, latar (canvas), suara sintetis, polyfill |
-| `js/blocks.js` | Definisi blok (tabel `ROWS`), generator JS, tema Blockly, palet (`CATS`), daftar ekstensi |
-| `js/app.js` | Runtime, panggung, panel, pustaka, misi, contoh, impor/ekspor, validasi proyek (`cleanDef`) |
-| `vendor/` | Blockly 13.5.1, plugin field-colour, font — **jangan diedit manual** |
-| `tests/smoke.js` | Tes e2e Playwright (offline) |
+| `index.html` | Kerangka halaman, ikon SVG; memuat `src/main.ts` |
+| `src/app/` | Kode lama (JS) yang belum dipecah: `lib.js` (aset), `blocks.js` (blok, generator, palet `CATS`, ekstensi), `legacy.js` (runtime, panggung, UI) — berbagi objek `KB` dari `kb.js` |
+| `src/project/` | `validate.ts` (`cleanDef`), `format.ts` (v2 + migrasi v1), `kbk.ts` (berkas ZIP), `blockly-codec.ts` (XML↔JSON) |
+| `src/content/missions.ts` + `content/missions/*.json` | Misi sebagai data (syarat deklaratif, tanpa kode) |
+| `src/ai/`, `src/storage/` | AI teks offline; `localStorage` yang aman dari error |
+| `src/styles/`, `src/assets/fonts/`, `public/` | Gaya, font (OFL), ikon PWA |
+| `tests/unit/` | Vitest (jsdom) |
+| `tests/e2e/` | @playwright/test terhadap `vite preview`; `*.spec.*` = desktop, `*.m.ts` = ponsel (iPhone 13) |
+
+Kode **baru** ditulis di TypeScript di luar `src/app/`. Saat menyentuh `src/app/legacy.js`, utamakan memindahkan
+bagian itu ke modul TS (ROADMAP 0.3) daripada menambah kode di sana.
 
 Perintah:
 ```bash
-npm install                        # sekali (Playwright)
+npm ci                             # sekali (Node 22)
 npx playwright install chromium    # sekali
-npm test                           # cek sintaks + tes e2e — WAJIB lulus sebelum commit
-python3 -m http.server 8000        # jalankan lokal di http://localhost:8000 (suara editor aktif)
+npm run dev                        # http://localhost:5173
+npm test                           # typecheck + lint/format + unit + build + e2e — WAJIB lulus sebelum commit
+npm run format                     # rapikan format (Prettier)
 ```
-Setelah Fase 0, perintah ini berubah: perbarui bagian ini di PR yang sama.
 
 ## 3. Aturan wajib
 
 ### Keamanan & privasi (pengguna adalah anak-anak)
-- Semua data proyek (impor, file, localStorage, cloud) adalah **input tak tepercaya**: validasi dulu (`cleanDef` / skema v2).
+- Semua data proyek (impor, file, localStorage, cloud) adalah **input tak tepercaya**: validasi dulu lewat `readProject()` di `src/project/format.ts` (satu pintu untuk v1 & v2).
 - Jangan memasukkan data pengguna ke `innerHTML` tanpa `esc()`. Utamakan `textContent`.
 - Kode yang dijalankan hanya berasal dari **generator blok**, tidak pernah dari teks di dalam proyek.
 - Tidak ada rahasia (kunci service role, token) di kode klien atau di repo. Gunakan variabel lingkungan / secret.

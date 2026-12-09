@@ -15,17 +15,21 @@ Editor coding blok bergaya Scratch untuk siswa dan umum: susun blok, jalankan, d
 
 ## Menjalankan
 
-Buka `index.html` di browser. Tidak perlu build, server, atau koneksi internet:
-Blockly 13.5.1 (plus plugin `@blockly/field-colour`) dan font sudah disertakan di folder `vendor/`. Salin folder ini **utuh**
-(termasuk `vendor/`) bila ingin memindahkannya ke komputer lain atau ke hosting statis.
+```bash
+npm ci                              # sekali (Node 22)
+npm run dev                         # server pengembangan di http://localhost:5173
+npm run build && npm run preview    # versi produksi di http://localhost:4173
+```
+
+Hasil `npm run build` ada di `dist/` dan bisa di-host di hosting statis mana pun (jalur relatif, boleh di subfolder).
+Semua aset (Blockly, font, ikon) di-host sendiri; tanpa CDN. Setelah kunjungan pertama, aplikasi bisa dibuka
+**tanpa internet** (PWA) dan bisa dipasang ke layar utama Chromebook/Android.
 
 Browser: Chrome/Edge, Firefox, dan Safari versi terbaru (Blockly resmi mendukung dua versi
 terakhir browser utama). Browser lama mungkin tetap berjalan, tetapi tidak diuji.
 
-Suara klik/tempel blok Blockly hanya berbunyi bila halaman disajikan lewat `http(s)://`
-(mis. hosting statis atau `python3 -m http.server`); saat `index.html` dibuka langsung
-(`file://`) suara editor itu dimatikan karena browser melarang `fetch` berkas lokal.
-Suara di dalam proyek (blok Suara/Musik) tetap berfungsi di keduanya.
+Proyek tersimpan otomatis di browser (format v2). Menu **Berkas → Simpan ke berkas (.kbk)** mengunduh proyek
+sebagai berkas yang bisa dibuka lagi lewat **Buka berkas…** di perangkat mana pun.
 
 ## Fitur
 
@@ -51,37 +55,39 @@ setelah selesai agar proyek tidak terlihat pengguna berikutnya.
 
 ## Struktur
 
-| Berkas | Isi |
+| Berkas/folder | Isi |
 | --- | --- |
 | `index.html` | Kerangka halaman dan ikon |
-| `css/app.css` | Tampilan |
-| `js/lib.js` | Pustaka sprite, latar, suara |
-| `js/blocks.js` | Definisi blok, generator kode, palet, daftar ekstensi |
-| `js/app.js` | Runtime, panggung, panel, pustaka, misi, contoh, impor/ekspor |
-| `tests/smoke.js` | Tes regresi end-to-end (Playwright) |
-| `vendor/` | Blockly 13.5.1 + plugin field-colour (Apache-2.0) dan font (SIL OFL 1.1), beserta lisensinya |
+| `src/main.ts` | Titik masuk |
+| `src/app/` | Kode lama yang dipindah apa adanya: `lib.js` (aset), `blocks.js` (blok & palet), `legacy.js` (runtime & UI) — dipecah bertahap |
+| `src/project/` | Validasi, format v2 + migrasi v1, berkas `.kbk` (TypeScript strict) |
+| `src/content/`, `content/missions/` | Misi sebagai data |
+| `src/ai/`, `src/storage/` | AI teks offline, penyimpanan lokal |
+| `tests/unit/` | Tes unit (Vitest) |
+| `tests/e2e/` | Tes end-to-end (@playwright/test) terhadap hasil build, desktop & ponsel |
+| `.github/workflows/` | `test.yml` (CI), `deploy.yml` (GitHub Pages: produksi + staging per branch) |
 
-### Memperbarui Blockly
-
-Unduh paket `blockly` dan `@blockly/field-colour` versi yang sama dari npm, lalu salin
-`blockly_compressed.js`, `blocks_compressed.js`, `javascript_compressed.js`, `msg/id.js`,
-dan folder `media/` ke `vendor/blockly/`, serta `dist/index.js` plugin ke
-`vendor/blockly/plugins/field-colour.js`. Jalankan `npm test`: tes memeriksa versi, plugin
-warna, dan tidak adanya peringatan/error konsol.
+Blockly, plugin, dan pesan bahasa Indonesia diimpor dari npm (versi terkunci di `package-lock.json`).
+Untuk memperbarui: `npm install blockly@<versi> @blockly/field-colour@<versi> -E`, lalu `npm test`.
 
 ## Tes
 
 ```bash
-npm install
 npx playwright install chromium   # sekali saja
-npm test
+npm test                          # typecheck, lint+format, unit, build, e2e
 ```
 
-Tes berjalan sepenuhnya offline dan memeriksa: semua contoh proyek berjalan tanpa error,
-menu bisa diklik, impor proyek berbahaya ditolak, misi tidak bisa didapat tanpa mengubah
-kode, dan regresi lain yang pernah ditemukan. Tes yang sama berjalan otomatis di GitHub Actions.
+Tes e2e memblokir semua akses internet selain server lokal dan memeriksa: semua contoh proyek berjalan tanpa error,
+menu bisa diklik, impor proyek berbahaya ditolak, misi tidak bisa didapat tanpa mengubah kode, migrasi proyek lama,
+berkas `.kbk`, mode offline, tampilan ponsel, dan regresi lain yang pernah ditemukan.
+
+## Deploy
+
+`deploy.yml` menerbitkan hasil build ke branch `gh-pages` setelah tes lulus: `main` → akar situs (produksi),
+branch lain → `preview/<nama-branch>/` (staging, dihapus saat branch dihapus). Aktifkan sekali di
+**Settings → Pages → Source: Deploy from a branch → `gh-pages` / root**.
 
 ## Lisensi
 
-Belum ditentukan untuk kode KodeBlok sendiri. Komponen pihak ketiga di `vendor/` memakai
-lisensinya masing-masing (lihat berkas LICENSE/OFL di sana).
+Belum ditentukan untuk kode KodeBlok sendiri. Dependensi npm memakai lisensinya masing-masing
+(Blockly & plugin: Apache-2.0; fflate: MIT). Font di `src/assets/fonts/` memakai SIL OFL 1.1 (lihat `OFL.txt`).

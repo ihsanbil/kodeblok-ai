@@ -30,6 +30,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,mp3,ogg,wav,cur,json}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
+        /* SW produksi (akar situs) jangan melayani halaman staging di preview/<branch>/ */
+        navigateFallbackDenylist: [/\/preview\//],
         clientsClaim: true,
         skipWaiting: true,
         cleanupOutdatedCaches: true

@@ -32,14 +32,14 @@ Tujuan: kode siap tumbuh tanpa mengubah perilaku yang dilihat pengguna.
 | # | Pekerjaan | Status |
 | --- | --- | --- |
 | 0.1 | Setujui ADR-0001 (mesin sendiri) & ADR-0004 (Vite + TypeScript) | ✅ |
-| 0.2 | Siapkan Vite + TypeScript (`strict`), ESLint, Prettier; Blockly & plugin dari npm (bukan file vendor) | ⬜ |
-| 0.3 | Pecah `js/app.js` ke modul `src/` sesuai [ARCHITECTURE](ARCHITECTURE.md) §3, satu modul per PR, tes e2e tetap hijau | ⬜ |
-| 0.4 | Format proyek v2 (`schemaVersion`), validasi dengan skema, migrasi dari format v1 (localStorage & file salinan lama) | ⬜ |
-| 0.5 | Simpan/buka proyek sebagai file `.kbk` (unduh/unggah), selain salin-tempel teks | ⬜ |
-| 0.6 | Unit test (Vitest) untuk runtime, validasi proyek, AI teks; e2e Playwright yang sudah ada dipindah ke `@playwright/test` | ⬜ |
-| 0.7 | PWA (service worker) — editor bisa dibuka offline | ⬜ |
-| 0.8 | Deploy otomatis: staging per branch + produksi dari `main` (Cloudflare Pages/Netlify) | ⬜ |
-| 0.9 | Misi bawaan dipindah ke berkas data (`content/missions/*.json`) | ⬜ |
+| 0.2 | Siapkan Vite + TypeScript (`strict`), ESLint, Prettier; Blockly & plugin dari npm (bukan file vendor) | ✅ |
+| 0.3 | Pecah `js/app.js` ke modul `src/` sesuai [ARCHITECTURE](ARCHITECTURE.md) §3, satu modul per PR, tes e2e tetap hijau | 🟡 sebagian: `project`, `content`, `ai`, `storage` sudah TS; runtime/editor/UI masih di `src/app/legacy.js` |
+| 0.4 | Format proyek v2 (`schemaVersion`), validasi dengan skema, migrasi dari format v1 (localStorage & file salinan lama) | ✅ |
+| 0.5 | Simpan/buka proyek sebagai file `.kbk` (unduh/unggah), selain salin-tempel teks | ✅ |
+| 0.6 | Unit test (Vitest) untuk runtime, validasi proyek, AI teks; e2e Playwright yang sudah ada dipindah ke `@playwright/test` | ✅ (unit runtime menyusul bersama pemecahan runtime di 0.3) |
+| 0.7 | PWA (service worker) — editor bisa dibuka offline | ✅ |
+| 0.8 | Deploy otomatis: staging per branch + produksi dari `main` (GitHub Pages lewat branch `gh-pages`) | 🟡 workflow siap; pemilik perlu mengaktifkan Pages sekali |
+| 0.9 | Misi bawaan dipindah ke berkas data (`content/missions/*.json`) | ✅ |
 
 **Kriteria keluar:** semua tes lama lulus di kode baru; ukuran unduhan pertama ≤ 2 MB (gzip); staging bisa diakses guru;
 proyek lama di localStorage terbuka tanpa kehilangan apa pun.
