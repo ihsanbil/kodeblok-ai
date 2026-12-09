@@ -945,16 +945,16 @@ export function stopAll(): void {
 
 const describe = (s: Script) =>
   s.kind === 'flag'
-    ? 'saat ▶ diklik'
+    ? 'when ▶ clicked'
     : s.kind === 'key'
-      ? 'saat tombol ' + s.arg
+      ? 'when key ' + s.arg
       : s.kind === 'msg'
-        ? 'saat pesan ' + s.arg
+        ? 'when I receive ' + s.arg
         : s.kind === 'bd'
-          ? 'saat latar ' + s.arg
+          ? 'when backdrop ' + s.arg
           : s.kind === 'clone'
-            ? 'saat aku mulai sebagai klon'
-            : 'saat diklik';
+            ? 'when I start as a clone'
+            : 'when clicked';
 
 /** Mulai program: pulihkan posisi awal, lalu jalankan semua skrip "saat ▶ diklik". */
 export function start(compiled: Script[]): void {

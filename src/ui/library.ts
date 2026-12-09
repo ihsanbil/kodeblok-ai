@@ -4,6 +4,7 @@ import { custom, GENRES_SPRITE, SPRITES, spriteUri } from '../assets/sprites';
 import { GENRES_SND, playSound, SOUNDS } from '../assets/sounds';
 import { dirty } from '../runtime/stage';
 import { $, $in, bindModal, esc, icon, toast } from './dom';
+import { t } from '../i18n';
 import { app, cur, project } from '../app/state';
 import { addSprite, scheduleSave } from '../app/project';
 import { renderSprites, renderStagePane } from './panels';
@@ -27,7 +28,7 @@ interface LibOptions {
 let lib: (LibOptions & { genre: string; q: string }) | null = null;
 
 function openLib(o: LibOptions) {
-  lib = { genre: 'Semua', q: '', ...o };
+  lib = { genre: 'All', q: '', ...o };
   $('libTitle').textContent = o.title;
   $in('libSearch').value = '';
   $('libModal').classList.add('on');
@@ -40,7 +41,7 @@ function renderLib() {
   ch.replaceChildren();
   for (const g of s.genres) {
     const b = document.createElement('button');
-    b.textContent = g;
+    b.textContent = t(g);
     b.setAttribute('aria-pressed', String(g === s.genre));
     b.onclick = () => {
       s.genre = g;
@@ -55,11 +56,11 @@ function renderLib() {
     .items()
     .filter(
       (i) =>
-        (s.genre === 'Semua' || i.genre === s.genre) &&
-        (!q || i.name.toLowerCase().includes(q) || i.genre.toLowerCase().includes(q))
+        (s.genre === 'All' || i.genre === s.genre) &&
+        (!q || i.name.toLowerCase().includes(q) || t(i.genre).toLowerCase().includes(q))
     );
   if (!items.length) {
-    grid.innerHTML = '<p class="hintline">Tidak ada yang cocok.</p>';
+    grid.innerHTML = `<p class="hintline">${esc(t('Nothing matches.'))}</p>`;
     return;
   }
   for (const it of items) {
@@ -75,7 +76,7 @@ function renderLib() {
     if (s.kind === 'snd') {
       const p = document.createElement('button');
       p.className = 'play';
-      p.setAttribute('aria-label', 'Putar');
+      p.setAttribute('aria-label', t('Play'));
       p.innerHTML = icon('play');
       p.onclick = (e) => {
         e.stopPropagation();
@@ -97,10 +98,10 @@ function renderLib() {
 let closeLib: () => void = () => {};
 
 const spriteItems = (): Item[] =>
-  SPRITES.map((s) => ({ id: s.id, name: s.name, genre: s.genre, thumb: spriteUri(s.id) })).concat(
-    Object.entries(custom).map(([k, c]) => ({ id: k, name: c.name, genre: 'Unggahan', thumb: c.uri }))
+  SPRITES.map((s) => ({ id: s.id, name: t(s.name), genre: s.genre, thumb: spriteUri(s.id) })).concat(
+    Object.entries(custom).map(([k, c]) => ({ id: k, name: c.name, genre: 'Uploads', thumb: c.uri }))
   );
-const spriteGenres = () => GENRES_SPRITE.concat(Object.keys(custom).length ? ['Unggahan'] : []);
+const spriteGenres = () => GENRES_SPRITE.concat(Object.keys(custom).length ? ['Uploads'] : []);
 
 /** pakai kostum untuk sprite yang sedang diedit */
 export function useCostume(id: string): void {
@@ -115,7 +116,7 @@ export function useCostume(id: string): void {
 }
 export const openSpriteLib = (): void =>
   openLib({
-    title: 'Pilih Sprite',
+    title: t('Choose a Sprite'),
     kind: 'sprite',
     genres: spriteGenres(),
     items: spriteItems,
@@ -123,7 +124,7 @@ export const openSpriteLib = (): void =>
   });
 export const openCostumeLib = (): void =>
   openLib({
-    title: 'Pilih Kostum',
+    title: t('Choose a Costume'),
     kind: 'sprite',
     genres: spriteGenres(),
     items: spriteItems,
@@ -131,10 +132,10 @@ export const openCostumeLib = (): void =>
   });
 export const openBdLib = (): void =>
   openLib({
-    title: 'Pilih Latar',
+    title: t('Choose a Backdrop'),
     kind: 'bd',
     genres: GENRES_BD,
-    items: () => BACKDROPS.map((b) => ({ id: b.id, name: b.name, genre: b.genre, thumb: bdThumb(b.id) })),
+    items: () => BACKDROPS.map((b) => ({ id: b.id, name: t(b.name), genre: b.genre, thumb: bdThumb(b.id) })),
     onPick: (it) => {
       const p = project();
       if (!p.stage.bds.includes(it.id)) p.stage.bds.push(it.id);
@@ -143,26 +144,26 @@ export const openBdLib = (): void =>
       if (app.tab === 'cost') renderCostView();
       dirty();
       scheduleSave();
-      toast('Latar ' + it.name + ' dipilih.');
+      toast(t('Backdrop {name} chosen.', { name: it.name }));
     }
   });
 export const openSoundLib = (): void =>
   openLib({
-    title: 'Pilih Suara',
+    title: t('Choose a Sound'),
     kind: 'snd',
     multi: true,
     genres: GENRES_SND,
-    items: () => SOUNDS.map((s) => ({ id: s.id, name: s.name, genre: s.genre })),
+    items: () => SOUNDS.map((s) => ({ id: s.id, name: t(s.name), genre: s.genre })),
     onPick: (it) => {
-      const t = cur();
-      if (t.sounds.includes(it.id)) {
-        toast(it.name + ' sudah ada.');
+      const tg = cur();
+      if (tg.sounds.includes(it.id)) {
+        toast(t('{name} is already there.', { name: it.name }));
         return;
       }
-      t.sounds.push(it.id);
+      tg.sounds.push(it.id);
       renderSoundView();
       scheduleSave();
-      toast(it.name + ' ditambahkan.');
+      toast(t('{name} added.', { name: it.name }));
     }
   });
 
@@ -183,11 +184,11 @@ export function uploadImage(cb: (im: { id: string; name: string }) => void): voi
         c.height = Math.max(1, Math.round(im.height * k));
         c.getContext('2d')?.drawImage(im, 0, 0, c.width, c.height);
         const id = 'u' + Date.now().toString(36),
-          name = (file.name || 'Gambar').replace(/\.[^.]+$/, '').slice(0, 14) || 'Gambar';
+          name = (file.name || t('Image')).replace(/\.[^.]+$/, '').slice(0, 14) || t('Image');
         custom[id] = { name, uri: c.toDataURL('image/png') };
         cb({ id, name });
       };
-      im.onerror = () => toast('Gambar tidak bisa dibaca.');
+      im.onerror = () => toast(t("The image can't be read."));
       im.src = String(rd.result);
     };
     rd.readAsDataURL(file);

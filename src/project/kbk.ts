@@ -3,6 +3,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { CUSTOM_ID } from './validate';
 import { ProjectError, type ProjectV2 } from './format';
+import { t } from '../i18n';
 
 export const KBK_EXT = '.kbk';
 export const KBK_MIME = 'application/x-kodeblok';
@@ -37,7 +38,7 @@ export function packKbk(p: ProjectV2): Uint8Array {
 
 /** Kembalikan objek proyek mentah (belum divalidasi) dengan gambar sebagai data URI. */
 export function unpackKbk(bytes: Uint8Array): unknown {
-  if (bytes.length > MAX_KBK_BYTES) throw new ProjectError('Berkas terlalu besar (maksimal 20 MB).');
+  if (bytes.length > MAX_KBK_BYTES) throw new ProjectError(t('The file is too big (max 20 MB).'));
   let total = 0;
   let entries: Record<string, Uint8Array>;
   try {
@@ -46,23 +47,23 @@ export function unpackKbk(bytes: Uint8Array): unknown {
         if (f.name !== 'project.json' && !ASSET_PATH.test(f.name)) return false;
         total += f.originalSize;
         if (f.originalSize > MAX_ENTRY_BYTES || total > MAX_TOTAL_BYTES)
-          throw new ProjectError('Isi berkas terlalu besar.');
+          throw new ProjectError(t('The file contents are too big.'));
         return true;
       }
     });
   } catch (e) {
     if (e instanceof ProjectError) throw e;
-    throw new ProjectError('Ini bukan berkas proyek KodeBlok (.kbk).');
+    throw new ProjectError(t('This is not a KodeBlok project file (.kbk).'));
   }
   const pj = entries['project.json'];
-  if (!pj) throw new ProjectError('Ini bukan berkas proyek KodeBlok (.kbk).');
+  if (!pj) throw new ProjectError(t('This is not a KodeBlok project file (.kbk).'));
   let raw: unknown;
   try {
     raw = JSON.parse(strFromU8(pj));
   } catch {
-    throw new ProjectError('Berkas proyek rusak.');
+    throw new ProjectError(t('The project file is damaged.'));
   }
-  if (!raw || typeof raw !== 'object') throw new ProjectError('Berkas proyek rusak.');
+  if (!raw || typeof raw !== 'object') throw new ProjectError(t('The project file is damaged.'));
   const obj = raw as Record<string, unknown>;
   const assets: Record<string, { name: unknown; type: 'image/png'; data: string }> = {};
   if (obj.assets && typeof obj.assets === 'object') {
@@ -80,5 +81,5 @@ export function unpackKbk(bytes: Uint8Array): unknown {
 export function kbkFileName(projectName: string): string {
   const BAD = '\\/:*?"<>|';
   const clean = Array.from(projectName, (c) => (c.charCodeAt(0) < 32 || BAD.includes(c) ? ' ' : c)).join('');
-  return (clean.replace(/ +/g, ' ').trim().slice(0, 40) || 'proyek') + KBK_EXT;
+  return (clean.replace(/ +/g, ' ').trim().slice(0, 40) || 'project') + KBK_EXT;
 }

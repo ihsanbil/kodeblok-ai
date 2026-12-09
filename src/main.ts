@@ -21,8 +21,11 @@ import { initFileMenu, openFile } from './ui/filemenu';
 import { initTour, showStep, tourSeen } from './ui/tour';
 import { checkEmpty, loadExample, loadSaved, scheduleSave, serialize } from './app/project';
 import { project } from './app/state';
+import { t } from './i18n';
+import { initLang, translatePage } from './ui/lang';
 
 function boot() {
+  translatePage();
   initStage($<HTMLCanvasElement>('stage'), $<HTMLCanvasElement>('matrix'));
   setOnImageLoad(dirty);
   injectEditor($('blocklyDiv'), dark, {
@@ -38,7 +41,7 @@ function boot() {
       scheduleSave();
     },
     varDeleted: (name) => dropVariable(targets(project()), rt.selected, name),
-    unreadable: () => toast('Sebagian kode tidak bisa dibaca dan dilewati.')
+    unreadable: () => toast(t('Some code could not be read and was skipped.'))
   });
   initControls();
   initPanels();
@@ -48,6 +51,7 @@ function boot() {
   initMissions();
   initFileMenu();
   initTour();
+  initLang();
   applyTheme();
   const loadedSaved = loadSaved();
   status();
@@ -65,7 +69,7 @@ try {
   console.error(e);
   const el = $('err');
   el.style.display = 'block';
-  el.textContent = 'KodeBlok gagal dimuat. Muat ulang halaman.';
+  el.textContent = t('KodeBlok failed to load. Reload the page.');
 }
 
 /* kait untuk tes e2e (tidak dipakai aplikasi) */

@@ -1,4 +1,5 @@
 /* Misi: periksa setelah program berjalan, tampilkan daftar & bintang. */
+import { t } from '../i18n';
 import { isDone, migrateDoneList, MISSIONS } from '../content/missions';
 import { run } from '../runtime/engine';
 import { rt } from '../runtime/state';
@@ -53,12 +54,12 @@ export function evalMissions(): void {
     }
     done.add(m.id);
     changed = true;
-    toast('★ Misi selesai: ' + m.title);
+    toast('★ ' + t('Mission complete: {title}', { title: t(m.title) }));
     confetti();
   }
   if (hint && !hintShown) {
     hintShown = true;
-    toast('Ini masih kode contoh. Ubah atau tambah kodemu sendiri supaya misi dihitung ★');
+    toast(t('This is still the example code. Change it or add your own code so missions count ★'));
   }
   if (changed) storage.set(KEY_MISSIONS, JSON.stringify([...done]));
   $('mBadge').textContent = done.size + '/' + MISSIONS.length;
@@ -69,16 +70,16 @@ function drawMissions() {
   $('mBar').style.width = (done.size / MISSIONS.length) * 100 + '%';
   $('mSub').textContent =
     done.size === MISSIONS.length
-      ? 'Semua misi selesai. Kamu keren sekali!'
-      : 'Selesaikan tantangan, kumpulkan bintang.';
+      ? t("All missions complete. You're awesome!")
+      : t('Finish challenges, collect stars.');
   const l = $('mList');
   l.replaceChildren();
   MISSIONS.forEach((m, i) => {
     const d = document.createElement('div');
     d.className = 'mi' + (done.has(m.id) ? ' done' : '');
     d.innerHTML = `<div class="n">${done.has(m.id) ? icon('check') : i + 1}</div><div><b></b><span></span></div>`;
-    (d.querySelector('b') as HTMLElement).textContent = m.title;
-    (d.querySelector('span') as HTMLElement).textContent = m.desc;
+    (d.querySelector('b') as HTMLElement).textContent = t(m.title);
+    (d.querySelector('span') as HTMLElement).textContent = t(m.desc);
     l.appendChild(d);
   });
 }

@@ -4,6 +4,7 @@ import { toV2, ProjectError } from '../project/format';
 import { blocklyCodec } from '../project/blockly-codec';
 import { kbkFileName, KBK_MIME, MAX_KBK_BYTES, packKbk, unpackKbk } from '../project/kbk';
 import { $, $in, bindModal, toast } from './dom';
+import { t } from '../i18n';
 import { project } from '../app/state';
 import { currentDef, loadExample, replaceProject, saveCur, serialize } from '../app/project';
 
@@ -28,22 +29,25 @@ function saveFile() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast('Proyek disimpan ke berkas ' + a.download);
+    toast(t('Project saved to file {file}', { file: a.download }));
   } catch (e) {
     console.error(e);
-    toast('Gagal menyimpan berkas. Coba lagi.');
+    toast(t('Could not save the file. Try again.'));
   }
 }
 export async function openFile(file: File | undefined): Promise<void> {
   if (!file) return;
   if (file.size > MAX_KBK_BYTES) {
-    toast('Berkas terlalu besar (maksimal 20 MB).');
+    toast(t('The file is too big (max 20 MB).'));
     return;
   }
   try {
-    replaceProject(unpackKbk(new Uint8Array(await file.arrayBuffer())), 'Proyek dibuka: ' + file.name);
+    replaceProject(
+      unpackKbk(new Uint8Array(await file.arrayBuffer())),
+      t('Project opened: {file}', { file: file.name })
+    );
   } catch (e) {
-    toast(errText(e, 'Berkas ini tidak bisa dibuka. Pastikan berkasnya berakhiran .kbk.'));
+    toast(errText(e, t("This file can't be opened. Make sure its name ends with .kbk.")));
   }
 }
 function showJs() {
@@ -58,7 +62,12 @@ function showJs() {
       js = '';
     }
   }
-  openText('Kode JavaScript', 'Kode ini dihasilkan otomatis dari blokmu.', js || '// belum ada kode', false);
+  openText(
+    t('JavaScript code'),
+    t('This code is made automatically from your blocks.'),
+    js || '// ' + t('no code yet'),
+    false
+  );
 }
 
 export function initFileMenu(): void {
@@ -80,13 +89,13 @@ export function initFileMenu(): void {
       $in('fileIn').click();
     } else if (act === 'export')
       openText(
-        'Salin proyek',
-        'Salin teks ini dan simpan di tempat aman. Tempel lagi lewat Berkas → Impor proyek.',
+        t('Copy project'),
+        t('Copy this text and keep it somewhere safe. Paste it back with File → Import project.'),
         serialize(),
         false
       );
     else if (act === 'import')
-      openText('Impor proyek', 'Tempel teks proyek yang tadi disalin, lalu tekan Impor.', '', true);
+      openText(t('Import project'), t('Paste the project text you copied, then press Import.'), '', true);
     else if (act === 'js') showJs();
   };
   $in('fileIn').onchange = () => void openFile($in('fileIn').files?.[0]);
@@ -94,8 +103,8 @@ export function initFileMenu(): void {
   $('txtCopy').onclick = () => {
     const a = $<HTMLTextAreaElement>('txtArea');
     a.select();
-    const fail = () => toast('Tekan Ctrl+C untuk menyalin.');
-    if (navigator.clipboard) navigator.clipboard.writeText(a.value).then(() => toast('Tersalin.'), fail);
+    const fail = () => toast(t('Press Ctrl+C to copy.'));
+    if (navigator.clipboard) navigator.clipboard.writeText(a.value).then(() => toast(t('Copied.')), fail);
     else fail();
   };
   $('txtOk').onclick = () => {
@@ -103,14 +112,14 @@ export function initFileMenu(): void {
     try {
       raw = JSON.parse($<HTMLTextAreaElement>('txtArea').value);
     } catch {
-      toast('Teks proyek tidak valid.');
+      toast(t('The project text is not valid.'));
       return;
     }
     try {
-      replaceProject(raw, 'Proyek diimpor.');
+      replaceProject(raw, t('Project imported.'));
       $('txtModal').classList.remove('on');
     } catch (e) {
-      toast(errText(e, 'Teks proyek tidak valid.'));
+      toast(errText(e, t('The project text is not valid.')));
     }
   };
 }

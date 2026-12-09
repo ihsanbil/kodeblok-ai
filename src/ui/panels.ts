@@ -6,6 +6,7 @@ import { rt } from '../runtime/state';
 import { targets, type Home } from '../runtime/model';
 import { renameSpriteRefs } from '../editor/workspace';
 import { $, $in, esc, toast } from './dom';
+import { t as tr } from '../i18n';
 import { app, cur, project } from '../app/state';
 import { addSprite, saveCur, scheduleSave, selectTarget, thumbOf } from '../app/project';
 import { openBdLib, openSpriteLib, uploadImage } from './library';
@@ -96,7 +97,7 @@ export function initPanels(): void {
     const v = f.n.value.trim().slice(0, 14);
     if (v === t.name) return;
     if (!v || project().sprites.some((s) => s !== t && s.name === v)) {
-      toast('Nama kosong atau sudah dipakai sprite lain.');
+      toast(tr('The name is empty or another sprite already uses it.'));
       f.n.value = t.name;
       return;
     }
@@ -129,7 +130,7 @@ export function initPanels(): void {
       p = project();
     if (t.isStage) return;
     if (p.sprites.length < 2) {
-      toast('Minimal harus ada satu sprite.');
+      toast(tr('There must be at least one sprite.'));
       return;
     }
     saveCur(); /* kode terakhir ikut tersimpan, supaya Urungkan mengembalikan sprite apa adanya */
@@ -137,7 +138,7 @@ export function initPanels(): void {
     p.sprites.splice(i, 1);
     rt.selected = null;
     selectTarget(p.sprites[Math.max(0, i - 1)] ?? p.stage);
-    toast('Sprite dihapus.', () => {
+    toast(tr('Sprite deleted.'), () => {
       p.sprites.splice(i, 0, t);
       selectTarget(t);
     });

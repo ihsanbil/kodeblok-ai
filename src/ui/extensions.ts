@@ -1,6 +1,7 @@
 /* Jendela Ekstensi: tambah/lepas kategori blok tambahan. */
 import { EXTS, EXTS_SOON } from '../blocks/catalog';
 import { $, bindModal, toast } from './dom';
+import { t } from '../i18n';
 import { project } from '../app/state';
 import { refreshToolbox, scheduleSave } from '../app/project';
 
@@ -24,7 +25,7 @@ export function renderExts(): void {
       e.c,
       `<path d="${e.icon}" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`
     );
-    fill(b, e.name, e.d, on ? 'Aktif ✓ (lepas)' : 'Tambahkan');
+    fill(b, t(e.name), t(e.d), on ? t('Added ✓ (remove)') : t('Add'));
     b.onclick = () => toggleExt(e.id);
     g.appendChild(b);
   }
@@ -35,7 +36,7 @@ export function renderExts(): void {
       e.c,
       '<circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>'
     );
-    fill(b, e.name, e.d, 'Segera hadir');
+    fill(b, t(e.name), t(e.d), t('Coming soon'));
     g.appendChild(b);
   }
   $('robotDock').classList.toggle('on', ext.includes('rb'));
@@ -43,13 +44,15 @@ export function renderExts(): void {
 function toggleExt(id: string) {
   const ext = project().ext,
     i = ext.indexOf(id),
-    nm = EXTS.find((e) => e.id === id)?.name ?? id;
+    nm = t(EXTS.find((e) => e.id === id)?.name ?? id);
   if (i >= 0) ext.splice(i, 1);
   else ext.push(id);
   renderExts();
   refreshToolbox();
   scheduleSave();
-  toast(i >= 0 ? 'Ekstensi ' + nm + ' dilepas.' : 'Ekstensi ' + nm + ' ditambahkan ke palet.');
+  toast(
+    i >= 0 ? t('{name} extension removed.', { name: nm }) : t('{name} extension added to the palette.', { name: nm })
+  );
 }
 export function initExtensions(): void {
   $('extBtn').onclick = () => {

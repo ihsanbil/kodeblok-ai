@@ -77,7 +77,7 @@ describe('format v2 & migrasi', () => {
     expect(back.def).toEqual({ ...def, custom: { ua: def.custom.ua } });
   });
   it('menolak versi yang lebih baru dengan pesan jelas', () => {
-    expect(() => readProject({ schemaVersion: 3, sprites: [{}] }, fake, cat)).toThrow(/versi lebih baru/);
+    expect(() => readProject({ schemaVersion: 3, sprites: [{}] }, fake, cat)).toThrow(/newer version/);
     expect(() => parseProjectText('{rusak', fake, cat)).toThrow(ProjectError);
   });
   it('kode yang tidak bisa dibaca dilewati dan dilaporkan', () => {
@@ -122,16 +122,16 @@ describe('berkas .kbk', () => {
     expect(unpackKbk(bytes)).toEqual(JSON.parse(JSON.stringify(v2)));
   });
   it('menolak berkas yang bukan proyek', () => {
-    expect(() => unpackKbk(strToU8('halo'))).toThrow(/bukan berkas proyek/);
-    expect(() => unpackKbk(zipSync({ 'lain.txt': strToU8('x') }))).toThrow(/bukan berkas proyek/);
-    expect(() => unpackKbk(zipSync({ 'project.json': strToU8('{rusak') }))).toThrow(/rusak/);
+    expect(() => unpackKbk(strToU8('halo'))).toThrow(/not a KodeBlok project file/);
+    expect(() => unpackKbk(zipSync({ 'lain.txt': strToU8('x') }))).toThrow(/not a KodeBlok project file/);
+    expect(() => unpackKbk(zipSync({ 'project.json': strToU8('{rusak') }))).toThrow(/damaged/);
   });
   it('menolak isi yang terlalu besar (bom zip)', () => {
     const big = zipSync({ 'project.json': new Uint8Array(11 * 1024 * 1024) });
-    expect(() => unpackKbk(big)).toThrow(/terlalu besar/);
+    expect(() => unpackKbk(big)).toThrow(/too big/);
   });
   it('nama berkas aman', () => {
     expect(kbkFileName('Proyek: berkas/1')).toBe('Proyek berkas 1.kbk');
-    expect(kbkFileName('  ')).toBe('proyek.kbk');
+    expect(kbkFileName('  ')).toBe('project.kbk');
   });
 });

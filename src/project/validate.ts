@@ -1,6 +1,7 @@
 /* Validasi proyek dari impor, berkas, atau localStorage.
    Teks proyek bisa dibuat siapa saja, jadi semua isinya dianggap input tak tepercaya. */
 
+import { t } from '../i18n';
 export interface Catalog {
   isSprite(id: string): boolean;
   isBackdrop(id: string): boolean;
@@ -56,7 +57,7 @@ const uniq = <T>(a: T[]): T[] => Array.from(new Set(a));
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
 export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
-  if (!isObj(d) || !Array.isArray(d.sprites) || !d.sprites.length) throw new Error('Proyek tidak valid');
+  if (!isObj(d) || !Array.isArray(d.sprites) || !d.sprites.length) throw new Error(t('The project is not valid'));
   const custom: Record<string, CustomImage> = {};
   if (isObj(d.custom)) {
     for (const [k, c] of Object.entries(d.custom)) {
@@ -99,7 +100,7 @@ export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
   const bd0 = okBd(d.backdrop) ? d.backdrop : (bds[0] ?? 'putih');
   if (!bds.includes(bd0)) bds.unshift(bd0);
   return {
-    name: str(d.name, 40, '').trim() || 'Proyek tanpa nama',
+    name: str(d.name, 40, '').trim() || t('Untitled project'),
     backdrop: bd0,
     custom,
     pristine: d.pristine === true,

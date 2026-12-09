@@ -7,7 +7,7 @@ export const app = { tab: 'code' as Tab };
 export { project };
 /** target yang sedang diedit; sama dengan target yang disorot di panggung */
 export function cur(): Target {
-  if (!rt.selected) throw new Error('Belum ada target terpilih');
+  if (!rt.selected) throw new Error('No target selected');
   return rt.selected;
 }
 export const hasCur = (): boolean => !!rt.selected;

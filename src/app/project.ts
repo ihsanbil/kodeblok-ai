@@ -13,6 +13,7 @@ import { clearPen, dirty, invalidateBackdrop } from '../runtime/stage';
 import { rt } from '../runtime/state';
 import { isEmpty, loadFrom, resize, saveTo, setToolbox } from '../editor/workspace';
 import { $, $in, toast } from '../ui/dom';
+import { t as tr } from '../i18n';
 import { app, cur, project } from './state';
 import { renderSprites, renderStagePane, syncProps } from '../ui/panels';
 import { renderCostView, renderSoundView, setTab } from '../ui/tabs';
@@ -98,10 +99,19 @@ export function scheduleSave(): void {
     if (!saveWarned) {
       saveWarned = true;
       toast(
-        'Proyek TIDAK tersimpan: penyimpanan browser penuh atau diblokir. Pakai Berkas → Simpan ke berkas, atau hapus kostum unggahan yang besar.'
+        tr(
+          'Project NOT saved: the browser storage is full or blocked. Use File → Save to file, or delete big uploaded costumes.'
+        )
       );
     }
   }, 700);
+}
+
+/** Save right away (e.g. before reloading the page). Returns false if the browser storage is full or blocked. */
+export function saveNow(): boolean {
+  clearTimeout(saveT);
+  saveCur();
+  return storage.set(KEY_STORE, serialize());
 }
 
 export const checkEmpty = (): void => {
@@ -124,7 +134,7 @@ export function selectTarget(t: Target): void {
   syncProps();
   $('cName').textContent = t.name;
   $<HTMLImageElement>('cImg').src = t.isStage ? bdThumb(project().backdrop) : thumbOf(t);
-  $('costTabName').textContent = t.isStage ? 'Latar' : 'Kostum';
+  $('costTabName').textContent = t.isStage ? tr('Backdrops') : tr('Costumes');
   if (app.tab === 'cost') renderCostView();
   if (app.tab === 'sound') renderSoundView();
   setTimeout(resize, 0);
@@ -137,7 +147,7 @@ export const thumbOf = (t: Target): string => spriteUri(t.live.costume);
 export function loadDef(raw: unknown): void {
   const res = readProject(raw, blocklyCodec, CATALOG),
     def = res.def;
-  if (res.problems.length) setTimeout(() => toast('Sebagian kode tidak bisa dibaca dan dilewati.'), 50);
+  if (res.problems.length) setTimeout(() => toast(tr('Some code could not be read and was skipped.')), 50);
   stopAll();
   resetIds();
   setCustom(def.custom);
@@ -181,14 +191,14 @@ export function replaceProject(raw: unknown, msg: string): void {
   setTab('code');
   toast(msg, () => {
     loadDef(JSON.parse(prev));
-    toast('Proyek sebelumnya dikembalikan.');
+    toast(tr('Previous project restored.'));
   });
 }
 
 export function loadExample(k: string): void {
   const ex = EXAMPLES[k];
   if (!ex) return;
-  replaceProject({ ...ex(), pristine: true }, 'Proyek dimuat. Tekan Jalankan!');
+  replaceProject({ ...ex(), pristine: true }, tr('Project loaded. Press Run!'));
 }
 
 const uniqName = (base: string): string => {
@@ -200,7 +210,7 @@ const uniqName = (base: string): string => {
 export function addSprite(costume: string, name?: string): void {
   const p = project();
   if (p.sprites.length >= MAX_SPRITES) {
-    toast('Maksimal 12 sprite per proyek.');
+    toast(tr('At most {n} sprites per project.', { n: MAX_SPRITES }));
     return;
   }
   const sp = mkSprite(
@@ -211,7 +221,7 @@ export function addSprite(costume: string, name?: string): void {
   );
   p.sprites.push(sp);
   selectTarget(sp);
-  toast(sp.name + ' ditambahkan. Beri dia kode sendiri!');
+  toast(tr('{name} added. Give it its own code!', { name: sp.name }));
 }
 
 /** Saat aplikasi dibuka: muat proyek tersimpan (migrasi v1 bila perlu) atau contoh awal. Kembalikan true bila proyek tersimpan dimuat. */
@@ -228,7 +238,7 @@ export function loadSaved(): boolean {
     } catch (e) {
       /* jangan timpa proyek yang tidak terbaca (mis. dari versi lebih baru): simpan salinannya dulu */
       storage.set(KEY_UNREADABLE, s);
-      console.warn('Proyek tersimpan tidak bisa dibuka, memuat contoh.', e);
+      console.warn('Saved project could not be opened; loading an example.', e);
     }
   }
   const ex = EXAMPLES.square;

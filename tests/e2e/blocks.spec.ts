@@ -28,11 +28,11 @@ const openCat = (page: Page, name: string) =>
 
 test('kategori Variabel, Daftar, dan Blok Buatanku bisa dibuka; daftar baru bisa dibuat', async ({ page }) => {
   const errors = await boot(page);
-  await openCat(page, 'Daftar');
+  await openCat(page, 'Lists');
   const flyout = page.locator('.blocklyFlyout:visible');
-  await expect(flyout.getByText('Buat daftar')).toBeVisible();
-  await flyout.getByText('Buat daftar').click();
-  await expect(page.locator('.blocklyDialogPrompt')).toHaveText('Nama daftar baru:');
+  await expect(flyout.getByText('Make a List')).toBeVisible();
+  await flyout.getByText('Make a List').click();
+  await expect(page.locator('.blocklyDialogPrompt')).toHaveText('New list name:');
   await page.locator('.blocklyDialogInput').fill('belanja');
   await page.locator('.blocklyDialogInput').press('Enter');
   await expect
@@ -45,15 +45,15 @@ test('kategori Variabel, Daftar, dan Blok Buatanku bisa dibuka; daftar baru bisa
       )
     )
     .toEqual(['belanja']);
-  await expect(flyout.getByText('tambahkan')).toBeVisible();
+  await expect(flyout.getByText('add', { exact: true })).toBeVisible();
 
-  await openCat(page, 'Variabel');
-  await flyout.getByText('Buat variabel').click();
-  await expect(page.locator('.blocklyDialogPrompt')).toHaveText('Nama variabel baru:');
+  await openCat(page, 'Variables');
+  await flyout.getByText('Make a Variable').click();
+  await expect(page.locator('.blocklyDialogPrompt')).toHaveText('New variable name:');
   await page.locator('.blocklyDialogInput').fill('nyawaku');
   await page.locator('.blocklyDialogInput').press('Enter');
   await expect(flyout.getByText('nyawaku').first()).toBeVisible();
-  await openCat(page, 'Blok Buatanku');
+  await openCat(page, 'My Blocks');
   await expect(flyout.locator('.blocklyDraggable').first()).toBeVisible();
   /* pindah ke panggung lalu kembali: daftar tetap berjenis daftar (regresi: jenis hilang saat dibagi antar target) */
   await page.click('#stageSel');

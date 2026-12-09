@@ -1,7 +1,9 @@
 /* Bantuan DOM kecil: ambil elemen, escape HTML, toast, takarir. */
+import { t as tr } from '../i18n';
+
 export function $<T extends HTMLElement = HTMLElement>(id: string): T {
   const e = document.getElementById(id);
-  if (!e) throw new Error('Elemen #' + id + ' tidak ada');
+  if (!e) throw new Error('Element #' + id + ' not found');
   return e as T;
 }
 export const $in = (id: string): HTMLInputElement => $<HTMLInputElement>(id);
@@ -20,7 +22,7 @@ export function toast(m: string, undo?: () => void): void {
   t.textContent = m;
   if (undo) {
     const b = document.createElement('button');
-    b.textContent = 'Urungkan';
+    b.textContent = tr('Undo');
     b.onclick = () => {
       undo();
       t.classList.remove('on');

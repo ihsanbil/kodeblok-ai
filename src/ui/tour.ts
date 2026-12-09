@@ -1,53 +1,12 @@
 /* Panduan awal (tur) untuk pengguna baru. */
 import { storage } from '../storage/local';
 import { $ } from './dom';
+import { t as tr } from '../i18n';
+import { STEPS } from '../content/tour';
 import { setView } from './controls';
 
 export const KEY_SEEN = 'kb3-seen';
-const STEPS = [
-  {
-    sel: '.blocklyToolbox',
-    view: 'code',
-    t: 'Palet blok',
-    p: 'Semua blok ada di sini, dikelompokkan per warna. Mulai dari Peristiwa, lalu coba Gerak dan Tampilan.'
-  },
-  {
-    sel: '#extBtn',
-    view: 'code',
-    t: 'Tambah ekstensi',
-    p: 'Butuh fitur lain? Tambahkan Musik, AI Teks, Robot Virtual, Skor, Fisika, dan lainnya dari sini.'
-  },
-  {
-    sel: '#codeView',
-    view: 'code',
-    t: 'Area kode',
-    p: 'Seret blok ke sini lalu tempelkan satu per satu di bawah blok kuning. Tiap sprite punya kodenya sendiri.'
-  },
-  {
-    sel: '#flagBtn',
-    view: 'stage',
-    t: 'Tombol Jalankan',
-    p: 'Tekan untuk melihat hasilnya. Blok yang sedang bekerja akan menyala.'
-  },
-  {
-    sel: '#stageWrap',
-    view: 'stage',
-    t: 'Panggung',
-    p: 'Di sinilah sprite beraksi. Saat belum jalan, kamu bisa menyeret sprite untuk mengatur posisi awalnya.'
-  },
-  {
-    sel: '#spritePane',
-    view: 'stage',
-    t: 'Daftar sprite',
-    p: 'Tombol + membuka pustaka sprite berdasarkan genre: hewan, fantasi, makanan, dan banyak lagi.'
-  },
-  {
-    sel: '#stagePane',
-    view: 'stage',
-    t: 'Panggung & latar',
-    p: 'Pilih Panggung untuk memberinya kode dan mengganti latar dari pustaka.'
-  }
-] as const;
+
 let step = -1;
 const small = () => innerWidth <= 900;
 
@@ -81,10 +40,10 @@ export function showStep(i: number): void {
         width: r.width + 12 + 'px',
         height: r.height + 12 + 'px'
       });
-      $('tipT').textContent = s.t;
-      $('tipP').textContent = s.p;
+      $('tipT').textContent = tr(s.t);
+      $('tipP').textContent = tr(s.p);
       $('tipN').textContent = i + 1 + ' / ' + STEPS.length;
-      $('tipNext').textContent = i === STEPS.length - 1 ? 'Selesai' : 'Lanjut';
+      $('tipNext').textContent = i === STEPS.length - 1 ? tr('Done') : tr('Next');
       tip.style.display = 'block';
       const tw = tip.offsetWidth,
         th = tip.offsetHeight;

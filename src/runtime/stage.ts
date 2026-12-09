@@ -1,4 +1,5 @@
 /* Menggambar panggung (480x360): latar, jejak pena, sprite, gelembung bicara, HUD skor, dan wajah LED robot. */
+import { t } from '../i18n';
 import { backdrop } from '../assets/backdrops';
 import { img } from '../assets/sprites';
 import type { Target } from './model';
@@ -18,7 +19,7 @@ export const isFace = (f: string): f is Face => f in FACES;
 
 const ctx2d = (c: HTMLCanvasElement): CanvasRenderingContext2D => {
   const x = c.getContext('2d');
-  if (!x) throw new Error('Canvas tidak didukung');
+  if (!x) throw new Error('Canvas is not supported');
   return x;
 };
 const offscreen = () => {
@@ -242,10 +243,10 @@ function drawMonitors(c: CanvasRenderingContext2D) {
       });
       if (!items.length) {
         c.fillStyle = '#6E675A';
-        c.fillText('(kosong)', 15, y + 33);
+        c.fillText(t('(empty)'), 15, y + 33);
       }
       c.fillStyle = '#6E675A';
-      c.fillText('panjang ' + items.length, 15, y + h - 9);
+      c.fillText(t('length {n}', { n: items.length }), 15, y + h - 9);
       y += h + 6;
     }
   }

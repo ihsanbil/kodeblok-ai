@@ -16,6 +16,7 @@ import { dirty, hit, invalidateBackdrop, stagePoint } from '../runtime/stage';
 import { rt } from '../runtime/state';
 import { highlight, resize, setTheme, zoom } from '../editor/workspace';
 import { storage } from '../storage/local';
+import { t } from '../i18n';
 import { $, $in, caption, icon, toast } from './dom';
 import { project } from '../app/state';
 import { saveCur, scheduleSave, selectTarget } from '../app/project';
@@ -43,15 +44,15 @@ export function status(): void {
   document.body.classList.toggle('running', running);
   document.querySelectorAll<HTMLButtonElement>('.stopBtn').forEach((b) => (b.disabled = !(rt.armed || running)));
   $('chip').className = 'chip' + (running ? ' run' : rt.armed ? ' wait' : '');
-  $('chipT').textContent = running ? 'Berjalan' : rt.armed ? 'Menunggu aksi' : 'Siap';
+  $('chipT').textContent = running ? t('Running') : rt.armed ? t('Waiting for action') : t('Ready');
 }
 
 function showError(e: unknown) {
   console.error(e);
   const d = String((e as { message?: unknown } | null)?.message ?? e);
   const m = /is not defined|Unexpected|is not a function/.test(d)
-    ? 'Blip bingung: ada blok yang belum lengkap atau tidak dikenal. (Detail: ' + d + ')'
-    : 'Terjadi kesalahan: ' + d;
+    ? t('Blip is confused: a block is incomplete or unknown. (Details: {d})', { d })
+    : t('Something went wrong: {d}', { d });
   const el = $('err');
   el.textContent = m;
   el.style.display = 'block';
@@ -100,8 +101,8 @@ export function runProject(): void {
   if (!scripts.length) {
     toast(
       loose
-        ? 'Blokmu belum dipasang di bawah blok kuning di kategori Peristiwa.'
-        : 'Belum ada kode. Ambil blok kuning dari kategori Peristiwa dulu ya.'
+        ? t('Your blocks are not attached under a yellow block from the Events category.')
+        : t('No code yet. Start with a yellow block from the Events category.')
     );
     return;
   }
@@ -114,7 +115,7 @@ export function runProject(): void {
   syncProps();
   renderSprites();
   renderStagePane();
-  if (loose) toast('Ada blok yang menganggur karena tidak terpasang di bawah blok kuning.');
+  if (loose) toast(t('Some blocks do nothing because they are not attached under a yellow block.'));
   if (innerWidth <= 900) setView('stage');
 }
 

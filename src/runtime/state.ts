@@ -22,6 +22,6 @@ export const rt = {
 /** semua sprite yang tampil di panggung (asli + klon), urut lapisan dari belakang ke depan */
 export const actors = (): Target[] => [...project().sprites, ...rt.clones].sort((a, b) => a.live.z - b.live.z);
 export function project(): Project {
-  if (!rt.proj) throw new Error('Belum ada proyek');
+  if (!rt.proj) throw new Error('No project yet');
   return rt.proj;
 }

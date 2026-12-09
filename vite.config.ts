@@ -11,10 +11,10 @@ export default defineConfig({
       injectRegister: 'script-defer',
       includeAssets: ['icon.svg', 'blockly-media/**/*'],
       manifest: {
-        name: 'KodeBlok – Studio Coding Blok',
+        name: 'KodeBlok – Block Coding Studio',
         short_name: 'KodeBlok',
-        description: 'Studio coding blok berbahasa Indonesia untuk anak dan remaja.',
-        lang: 'id',
+        description: 'A block coding studio for kids and teens, in English and Indonesian.',
+        lang: 'en',
         start_url: './',
         scope: './',
         display: 'standalone',

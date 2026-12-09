@@ -1,6 +1,11 @@
-/* Contoh proyek (format v1: kode blok XML). Dimuat lewat readProject() seperti proyek lain. */
+/* Example projects (format v1: block code as XML), built in the app language. Loaded through readProject() like any project. */
+import { t } from '../i18n';
+import { sentiment } from '../ai/text';
 const nb = (v: number | string) => `<block type="math_number"><field name="NUM">${v}</field></block>`;
-const tb = (v: string) => `<block type="text"><field name="TEXT">${v}</field></block>`;
+/** text block in the app language */
+const tb = (v: string) => `<block type="text"><field name="TEXT">${t(v)}</field></block>`;
+/** text block whose text is already final (not translated) */
+const txt = (v: string) => `<block type="text"><field name="TEXT">${v}</field></block>`;
 const blk = (t: string, inner?: string) => `<block type="${t}">${inner || ''}</block>`;
 const val = (n: string, b: string) => `<value name="${n}">${b}</value>`;
 const fld = (n: string, v: string) => `<field name="${n}">${v}</field>`;
@@ -21,13 +26,13 @@ const ifb = (cond: string, body: string) =>
 const forever = (body: string) => `<block type="ct_forever"><statement name="DO">${body}</statement></block>`;
 export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
   blank: () => ({
-    name: 'Proyek baru',
+    name: t('New project'),
     backdrop: 'putih',
     ext: ['pn'],
     sprites: [{ name: 'Blip', c: 'blip', x: 0, y: 0 }]
   }),
   square: () => ({
-    name: 'Menggambar persegi',
+    name: t('Drawing a square'),
     backdrop: 'putih',
     ext: ['pn'],
     sprites: [
@@ -51,7 +56,7 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
     ]
   }),
   robot: () => ({
-    name: 'Robot menyapa',
+    name: t('Robot says hello'),
     backdrop: 'langit',
     ext: ['rb', 'sp'],
     sprites: [
@@ -66,23 +71,23 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
           chain(
             blk('rb_led', fld('C', '#00cc66')),
             blk('rb_face', fld('F', 'smile')),
-            blk('sn_ask', val('T', tb('Siapa namamu?'))),
+            blk('sn_ask', val('T', tb("What's your name?"))),
             blk(
               'lk_sayfor',
               val(
                 'T',
-                `<block type="text_join"><mutation items="2"></mutation>${val('ADD0', tb('Halo, '))}${val('ADD1', '<block type="sn_answer"></block>')}</block>`
+                `<block type="text_join"><mutation items="2"></mutation>${val('ADD0', tb('Hello, '))}${val('ADD1', '<block type="sn_answer"></block>')}</block>`
               ) + val('S', nb(2))
             ),
             blk('rb_beep', fld('N', '523.25') + val('S', nb(0.3))),
-            blk('sp_speak', val('T', tb('Senang bertemu denganmu')))
+            blk('sp_speak', val('T', tb('Nice to meet you')))
           )
         ])
       }
     ]
   }),
   mood: () => ({
-    name: 'Cek perasaan',
+    name: t('Feeling check'),
     backdrop: 'padang',
     ext: ['ai', 'rb'],
     sprites: [
@@ -95,15 +100,15 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
           'ev_start',
           '',
           chain(
-            blk('sn_ask', val('T', tb('Bagaimana harimu? (contoh: aku senang sekali)'))),
-            `<block type="controls_if"><mutation elseif="1" else="1"></mutation>${val('IF0', cmp('EQ', sentOf(), tb('positif')))}<statement name="DO0">${chain(blk('rb_face', fld('F', 'smile')), blk('rb_led', fld('C', '#00cc66')), blk('lk_say', val('T', tb('Wah, ikut senang!'))))}</statement>${val('IF1', cmp('EQ', sentOf(), tb('negatif')))}<statement name="DO1">${chain(blk('rb_face', fld('F', 'sad')), blk('rb_led', fld('C', '#3366ff')), blk('lk_say', val('T', tb('Semangat ya, besok lebih baik.'))))}</statement><statement name="ELSE">${chain(blk('rb_face', fld('F', 'wow')), blk('lk_say', val('T', tb('Ceritakan lebih banyak dong!'))))}</statement></block>`
+            blk('sn_ask', val('T', tb('How was your day? (e.g. I am very happy)'))),
+            `<block type="controls_if"><mutation elseif="1" else="1"></mutation>${val('IF0', cmp('EQ', sentOf(), txt(sentiment('happy'))))}<statement name="DO0">${chain(blk('rb_face', fld('F', 'smile')), blk('rb_led', fld('C', '#00cc66')), blk('lk_say', val('T', tb("Yay, I'm happy too!"))))}</statement>${val('IF1', cmp('EQ', sentOf(), txt(sentiment('sad'))))}<statement name="DO1">${chain(blk('rb_face', fld('F', 'sad')), blk('rb_led', fld('C', '#3366ff')), blk('lk_say', val('T', tb('Cheer up, tomorrow will be better.'))))}</statement><statement name="ELSE">${chain(blk('rb_face', fld('F', 'wow')), blk('lk_say', val('T', tb('Tell me more!'))))}</statement></block>`
           )
         ])
       }
     ]
   }),
   duet: () => ({
-    name: 'Dua sprite ngobrol',
+    name: t('Two sprites chatting'),
     backdrop: 'langit',
     ext: ['pn'],
     sprites: [
@@ -116,8 +121,8 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
           'ev_start',
           '',
           chain(
-            blk('lk_sayfor', val('T', tb('Halo Mimi!')) + val('S', nb(2))),
-            blk('ct_send', val('T', tb('sapa'))),
+            blk('lk_sayfor', val('T', tb('Hi Mimi!')) + val('S', nb(2))),
+            blk('ct_send', val('T', tb('hello'))),
             blk('mo_move', val('N', nb(60)))
           )
         ])
@@ -129,9 +134,9 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
         y: -60,
         xml: X([
           'ev_recv',
-          fld('M', 'sapa'),
+          fld('M', t('hello')),
           chain(
-            blk('lk_sayfor', val('T', tb('Halo Blip!')) + val('S', nb(2))),
+            blk('lk_sayfor', val('T', tb('Hi Blip!')) + val('S', nb(2))),
             blk('mo_turn_r', val('N', nb(360))),
             blk('lk_size', val('N', nb(130)))
           )
@@ -140,7 +145,7 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
     ]
   }),
   game: () => ({
-    name: 'Game tangkap bintang',
+    name: t('Catch the stars'),
     backdrop: 'angkasa',
     ext: ['sc'],
     sprites: [
@@ -157,7 +162,7 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
           `<block type="ev_key" x="30" y="220">${fld('K', 'ArrowLeft')}<next>${blk('mo_cx', val('N', nb(-24)))}</next></block><block type="ev_key" x="30" y="320">${fld('K', 'ArrowRight')}<next>${blk('mo_cx', val('N', nb(24)))}</next></block></xml>`
       },
       {
-        name: 'Bintang',
+        name: t('Star'),
         c: 'bintang',
         x: 0,
         y: 150,
@@ -188,7 +193,7 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
     ]
   }),
   musik: () => ({
-    name: 'Nyanyi nada',
+    name: t('Sing the notes'),
     backdrop: 'malam',
     ext: ['mu'],
     sprites: [
@@ -202,16 +207,16 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
           '',
           chain(
             blk('mu_instr', fld('I', 'triangle')),
-            blk('lk_say', val('T', tb('♪ do re mi ♪'))),
+            blk('lk_say', val('T', txt('♪ do re mi ♪'))),
             ...[60, 62, 64, 65, 67, 65, 64, 62, 60].map((n) => blk('mu_note', val('N', nb(n)) + val('B', nb(0.5)))),
-            blk('lk_say', val('T', tb('Selesai!')))
+            blk('lk_say', val('T', tb('Done!')))
           )
         ])
       }
     ]
   }),
   chat: () => ({
-    name: 'Chatbot sederhana',
+    name: t('Simple chatbot'),
     backdrop: 'kamar',
     ext: ['ai'],
     sprites: [
@@ -225,7 +230,7 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
           '',
           forever(
             chain(
-              blk('sn_ask', val('T', tb('Ngobrol yuk! Tulis sesuatu:'))),
+              blk('sn_ask', val('T', tb("Let's chat! Type something:"))),
               blk(
                 'lk_sayfor',
                 val('T', '<block type="ai_reply">' + val('T', '<block type="sn_answer"></block>') + '</block>') +

@@ -1,6 +1,6 @@
 /* Misi sebagai data (content/missions/*.json): guru/penulis konten bisa menambah misi tanpa mengubah kode.
    Syarat bersifat deklaratif; tidak ada kode yang dijalankan dari berkas misi. */
-import dasar from '../../content/missions/dasar.json';
+import basics from '../../content/missions/basics.json';
 
 export const STATS = [
   'said',
@@ -45,12 +45,12 @@ function parseCondition(c: unknown): Condition {
     if (typeof c.usesBlock === 'string' && /^[a-z_]+$/.test(c.usesBlock)) return { usesBlock: c.usesBlock };
     if (typeof c.spritesMin === 'number') return { spritesMin: c.spritesMin };
   }
-  throw new Error('Syarat misi tidak dikenal: ' + JSON.stringify(c));
+  throw new Error('Unknown mission condition: ' + JSON.stringify(c));
 }
 
 /** Validasi paket misi; gagal keras supaya kesalahan konten ketahuan saat tes, bukan di kelas. */
 export function parseMissionPack(raw: unknown): Mission[] {
-  if (!isObj(raw) || !Array.isArray(raw.missions)) throw new Error('Paket misi tidak valid');
+  if (!isObj(raw) || !Array.isArray(raw.missions)) throw new Error('Invalid mission pack');
   const ids = new Set<string>();
   return raw.missions.map((m): Mission => {
     if (
@@ -61,8 +61,8 @@ export function parseMissionPack(raw: unknown): Mission[] {
       !Array.isArray(m.all) ||
       !m.all.length
     )
-      throw new Error('Misi tidak valid: ' + JSON.stringify(m));
-    if (ids.has(m.id)) throw new Error('ID misi ganda: ' + m.id);
+      throw new Error('Invalid mission: ' + JSON.stringify(m));
+    if (ids.has(m.id)) throw new Error('Duplicate mission ID: ' + m.id);
     ids.add(m.id);
     return { id: m.id, title: m.title, desc: m.desc, all: m.all.map(parseCondition) };
   });
@@ -88,4 +88,4 @@ export function migrateDoneList(raw: unknown, missions: Mission[]): string[] {
   return [...out];
 }
 
-export const MISSIONS: Mission[] = parseMissionPack(dasar);
+export const MISSIONS: Mission[] = parseMissionPack(basics);

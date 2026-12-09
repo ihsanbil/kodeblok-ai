@@ -1,74 +1,89 @@
-/* Mendaftarkan semua blok KodeBlok ke Blockly (sekali, saat modul dimuat). */
+/* Registers every KodeBlok block with Blockly (once, when this module loads), in the current language. */
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
+import * as En from 'blockly/msg/en';
 import * as Id from 'blockly/msg/id';
 import { registerFieldColour } from '@blockly/field-colour';
-import { dynamicOptions, KEYS, ROWS } from './catalog';
+import { dynamicOptions, KEYS, ROWS, type Arg, type DropdownOptions } from './catalog';
+import { lang, t } from '../i18n';
 
-Blockly.setLocale(Id as unknown as Record<string, string>);
-/* "peubah" terlalu teknis untuk anak: pakai "variabel" */
-Object.assign(Blockly.Msg, {
-  NEW_VARIABLE: 'Buat variabel...',
-  NEW_VARIABLE_TITLE: 'Nama variabel baru:',
-  RENAME_VARIABLE: 'Ganti nama variabel...',
-  RENAME_VARIABLE_TITLE: "Ganti nama variabel '%1' menjadi:",
-  DELETE_VARIABLE: "Hapus variabel '%1'",
-  DELETE_VARIABLE_CONFIRMATION: "Hapus %1 blok yang memakai variabel '%2'?",
-  VARIABLE_ALREADY_EXISTS: "Nama '%1' sudah dipakai.",
-  VARIABLE_ALREADY_EXISTS_FOR_ANOTHER_TYPE: "Nama '%1' sudah dipakai (oleh %2).",
-  VARIABLE_ALREADY_EXISTS_FOR_A_PARAMETER: "Nama '%1' sudah dipakai di blok buatan '%2'.",
-  CANNOT_DELETE_VARIABLE_PROCEDURE: "Variabel '%1' tidak bisa dihapus karena dipakai blok buatan '%2'.",
-  VARIABLES_GET_TOOLTIP: 'Nilai variabel ini.',
-  VARIABLES_SET_TOOLTIP: 'Isi variabel ini dengan nilai.',
-  MATH_CHANGE_TOOLTIP: "Tambahkan angka ke variabel '%1'."
-});
-/* Sejak Blockly 11 field warna ada di plugin @blockly/field-colour */
+Blockly.setLocale((lang === 'id' ? Id : En) as unknown as Record<string, string>);
+if (lang === 'id') {
+  /* Blockly's Indonesian says "peubah", which is too technical for children: use "variabel" */
+  Object.assign(Blockly.Msg, {
+    NEW_VARIABLE: 'Buat variabel...',
+    NEW_VARIABLE_TITLE: 'Nama variabel baru:',
+    RENAME_VARIABLE: 'Ganti nama variabel...',
+    RENAME_VARIABLE_TITLE: "Ganti nama variabel '%1' menjadi:",
+    DELETE_VARIABLE: "Hapus variabel '%1'",
+    DELETE_VARIABLE_CONFIRMATION: "Hapus %1 blok yang memakai variabel '%2'?",
+    VARIABLE_ALREADY_EXISTS: "Nama '%1' sudah dipakai.",
+    VARIABLE_ALREADY_EXISTS_FOR_ANOTHER_TYPE: "Nama '%1' sudah dipakai (oleh %2).",
+    VARIABLE_ALREADY_EXISTS_FOR_A_PARAMETER: "Nama '%1' sudah dipakai di blok buatan '%2'.",
+    CANNOT_DELETE_VARIABLE_PROCEDURE: "Variabel '%1' tidak bisa dihapus karena dipakai blok buatan '%2'.",
+    VARIABLES_GET_TOOLTIP: 'Nilai variabel ini.',
+    VARIABLES_SET_TOOLTIP: 'Isi variabel ini dengan nilai.',
+    MATH_CHANGE_TOOLTIP: "Tambahkan angka ke variabel '%1'."
+  });
+}
+/* Since Blockly 11 the colour field lives in the @blockly/field-colour plugin */
 registerFieldColour();
+
+/** translate dropdown labels; the stored values stay the same in every language */
+const trOpts = (o: DropdownOptions): DropdownOptions => o.map(([label, value]) => [t(label), value]);
+function trArg(a: Arg): Record<string, unknown> {
+  const out: Record<string, unknown> = Object.fromEntries(Object.entries(a).filter(([k]) => k !== 'd'));
+  const o = a.options;
+  /* dynamic lists (functions) translate their own fixed choices in catalog.ts */
+  if (o && typeof o !== 'function') out.options = trOpts(o);
+  if (a.variable) out.variable = t(a.variable);
+  return out;
+}
 
 type JsonBlock = Record<string, unknown>;
 const blocks: JsonBlock[] = ROWS.map(([type, msg, args, cat, , kind, out]) => {
   const b: JsonBlock = {
     type,
-    message0: msg,
-    args0: args.map((a) => Object.fromEntries(Object.entries(a).filter(([k]) => k !== 'd'))),
+    message0: t(msg),
+    args0: args.map(trArg),
     inputsInline: true,
     style: cat + '_blocks'
   };
   if (kind === 's') {
     b.previousStatement = null;
     b.nextStatement = null;
-  } else b.output = out ?? null; /* null = keluaran bebas jenis */
+  } else b.output = out ?? null; /* null = output of any type */
   return b;
 });
-/* blok topi (awal skrip), ulangi terus, tunggu sampai, berhenti */
+/* hat blocks (start of a script), forever, wait until, stop */
 blocks.push(
-  { type: 'ev_start', message0: 'saat ▶ Jalankan diklik', nextStatement: null, style: 'ev_blocks' },
+  { type: 'ev_start', message0: t('when ▶ Run clicked'), nextStatement: null, style: 'ev_blocks' },
   {
     type: 'ev_key',
-    message0: 'saat tombol %1 ditekan',
-    args0: [{ type: 'field_dropdown', name: 'K', options: KEYS }],
+    message0: t('when %1 key pressed'),
+    args0: [{ type: 'field_dropdown', name: 'K', options: trOpts(KEYS) }],
     nextStatement: null,
     style: 'ev_blocks'
   },
-  { type: 'ev_click', message0: 'saat sprite ini diklik', nextStatement: null, style: 'ev_blocks' },
-  { type: 'ev_stage', message0: 'saat panggung diklik', nextStatement: null, style: 'ev_blocks' },
+  { type: 'ev_click', message0: t('when this sprite clicked'), nextStatement: null, style: 'ev_blocks' },
+  { type: 'ev_stage', message0: t('when stage clicked'), nextStatement: null, style: 'ev_blocks' },
   {
     type: 'ev_recv',
-    message0: 'saat menerima pesan %1',
-    args0: [{ type: 'field_input', name: 'M', text: 'sapa' }],
+    message0: t('when I receive %1'),
+    args0: [{ type: 'field_input', name: 'M', text: t('hello') }],
     nextStatement: null,
     style: 'ev_blocks'
   },
   {
     type: 'ct_forever',
-    message0: 'ulangi terus %1',
+    message0: t('forever %1'),
     args0: [{ type: 'input_statement', name: 'DO' }],
     previousStatement: null,
     style: 'ct_blocks'
   },
   {
     type: 'ct_waituntil',
-    message0: 'tunggu sampai %1',
+    message0: t('wait until %1'),
     args0: [{ type: 'input_value', name: 'C', check: 'Boolean' }],
     previousStatement: null,
     nextStatement: null,
@@ -76,15 +91,15 @@ blocks.push(
   },
   {
     type: 'ct_stop',
-    message0: 'berhenti %1',
+    message0: t('stop %1'),
     args0: [
       {
         type: 'field_dropdown',
         name: 'S',
-        options: [
-          ['semua', 'all'],
-          ['skrip ini', 'this']
-        ]
+        options: trOpts([
+          ['all', 'all'],
+          ['this script', 'this']
+        ])
       }
     ],
     previousStatement: null,
@@ -92,21 +107,21 @@ blocks.push(
   },
   {
     type: 'ev_bdswitch',
-    message0: 'saat latar berganti ke %1',
+    message0: t('when backdrop switches to %1'),
     args0: [
       {
         type: 'field_dropdown',
         name: 'B',
         options: () => {
           const l = dynamicOptions.backdrops();
-          return l.length ? l : [['(kosong)', '']];
+          return l.length ? l : [[t('(empty)'), '']];
         }
       }
     ],
     nextStatement: null,
     style: 'ev_blocks'
   },
-  { type: 'ev_clone', message0: 'saat aku mulai sebagai klon', nextStatement: null, style: 'ct_blocks' },
-  { type: 'ct_delclone', message0: 'hapus klon ini', previousStatement: null, style: 'ct_blocks' }
+  { type: 'ev_clone', message0: t('when I start as a clone'), nextStatement: null, style: 'ct_blocks' },
+  { type: 'ct_delclone', message0: t('delete this clone'), previousStatement: null, style: 'ct_blocks' }
 );
 Blockly.common.defineBlocksWithJsonArray(blocks);

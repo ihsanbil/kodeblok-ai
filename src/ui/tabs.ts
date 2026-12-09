@@ -1,10 +1,11 @@
 /* Tab Kode / Kostum (atau Latar) / Suara di area editor. */
 import { bdName, bdThumb } from '../assets/backdrops';
 import { spriteName, spriteUri } from '../assets/sprites';
-import { playSound, SND_BY_ID } from '../assets/sounds';
+import { playSound, SND_BY_ID, sndName } from '../assets/sounds';
 import { dirty } from '../runtime/stage';
 import { resize } from '../editor/workspace';
 import { $, esc, icon } from './dom';
+import { t as tr } from '../i18n';
 import { app, cur, project, type Tab } from '../app/state';
 import { scheduleSave } from '../app/project';
 import { openBdLib, openCostumeLib, openSoundLib, uploadImage, useCostume } from './library';
@@ -46,7 +47,7 @@ function card(
   if (onRm) {
     const r = document.createElement('button');
     r.className = 'rm';
-    r.setAttribute('aria-label', 'Hapus');
+    r.setAttribute('aria-label', tr('Delete'));
     r.innerHTML = icon('x');
     r.onclick = (e) => {
       e.stopPropagation();
@@ -83,8 +84,8 @@ export function renderCostView(): void {
   const t = cur(),
     p = project();
   if (t.isStage) {
-    const { tools, grid } = view('costView', 'Latar panggung');
-    tools.appendChild(toolBtn('tbtn run', 'plus', 'Pilih latar', openBdLib));
+    const { tools, grid } = view('costView', tr('Stage backdrops'));
+    tools.appendChild(toolBtn('tbtn run', 'plus', tr('Choose a backdrop'), openBdLib));
     p.stage.bds.forEach((id, i) =>
       grid.appendChild(
         card(
@@ -114,9 +115,9 @@ export function renderCostView(): void {
     );
     return;
   }
-  const { tools, grid } = view('costView', 'Kostum ' + t.name);
-  tools.appendChild(toolBtn('tbtn run', 'plus', 'Pilih kostum', openCostumeLib));
-  tools.appendChild(toolBtn('tbtn', 'upload', 'Unggah gambar', () => uploadImage((im) => useCostume(im.id))));
+  const { tools, grid } = view('costView', tr('Costumes of {name}', { name: t.name }));
+  tools.appendChild(toolBtn('tbtn run', 'plus', tr('Choose a costume'), openCostumeLib));
+  tools.appendChild(toolBtn('tbtn', 'upload', tr('Upload image'), () => uploadImage((im) => useCostume(im.id))));
   t.costumes.forEach((id, i) =>
     grid.appendChild(
       card(
@@ -142,12 +143,12 @@ export function renderCostView(): void {
 
 export function renderSoundView(): void {
   const t = cur();
-  const { tools, grid } = view('soundView', 'Suara ' + t.name);
-  tools.appendChild(toolBtn('tbtn run', 'plus', 'Pilih suara', openSoundLib));
+  const { tools, grid } = view('soundView', tr('Sounds of {name}', { name: t.name }));
+  tools.appendChild(toolBtn('tbtn run', 'plus', tr('Choose a sound'), openSoundLib));
   if (!t.sounds.length) {
     const p = document.createElement('p');
     p.className = 'hintline';
-    p.textContent = 'Belum ada suara untuk ' + t.name + '.';
+    p.textContent = tr('{name} has no sounds yet.', { name: t.name });
     grid.appendChild(p);
   }
   t.sounds.forEach((id, i) => {
@@ -156,7 +157,7 @@ export function renderSoundView(): void {
     const d = card(
       'snd',
       '',
-      s.name,
+      sndName(id),
       i + 1,
       false,
       () => playSound(id, 100),
@@ -167,7 +168,7 @@ export function renderSoundView(): void {
       }
     );
     d.insertAdjacentHTML('afterbegin', `<div class="ic">${icon('note')}</div>`);
-    const play = toolBtn('play', 'play', 'Putar', () => playSound(id, 100));
+    const play = toolBtn('play', 'play', tr('Play'), () => playSound(id, 100));
     play.addEventListener('click', (e) => e.stopPropagation());
     d.appendChild(play);
     grid.appendChild(d);

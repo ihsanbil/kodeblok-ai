@@ -66,7 +66,7 @@ test('smoke: aplikasi, contoh, keamanan, dan regresi audit', async ({ browser })
 
   /* 5. latar pilihan pengguna tidak di-reset saat Jalankan */
   await page.evaluate(() => KB.__test.loadExample('square'));
-  await page.click('#addBd'); await page.locator('#libGrid .card', { hasText: 'Pantai' }).click();
+  await page.click('#addBd'); await page.locator('#libGrid .card', { hasText: 'Beach' }).click();
   await runFor(page, 200);
   ok(await page.evaluate(() => KB.__test.proj.backdrop) === 'pantai', 'latar pilihan tetap setelah Jalankan');
   await page.evaluate(() => KB.__test.stopAll());
@@ -126,7 +126,7 @@ test('smoke: aplikasi, contoh, keamanan, dan regresi audit', async ({ browser })
   /* 13. AI perasaan: negasi dengan kata pelunak */
   await importProj(page, { name: 's', ext: ['ai'], sprites: [{ name: 'A', c: 'blip', xml: onFlag(blk('lk_say', val('T', blk('ai_sentiment', val('T', txt('aku tidak terlalu senang')))))) }] });
   await runFor(page, 200);
-  ok(await page.evaluate(() => KB.__test.proj.sprites[0].live.say) === 'negatif', '"tidak terlalu senang" = negatif');
+  ok(await page.evaluate(() => KB.__test.proj.sprites[0].live.say) === 'negative', '"tidak terlalu senang" = negative');
 
   /* 14. gambar unggahan yang tidak dipakai tidak ikut disimpan */
   const saved = await page.evaluate(() => { KB.custom.uzz = { name: 'x', uri: 'data:image/png;base64,AAAA' }; return KB.__test.serialize(); });
@@ -136,7 +136,7 @@ test('smoke: aplikasi, contoh, keamanan, dan regresi audit', async ({ browser })
   /* 15. gagal simpan diberitahukan */
   ({ ctx, page, errors } = await open(() => { Storage.prototype.setItem = function () { throw new Error('QuotaExceededError'); }; }));
   await page.fill('#pname', 'abc'); await page.waitForTimeout(1000);
-  ok(/TIDAK tersimpan/.test(await page.textContent('#toast')), 'peringatan saat penyimpanan gagal');
+  ok(/NOT saved/.test(await page.textContent('#toast')), 'peringatan saat penyimpanan gagal');
   await ctx.close();
 
   /* 16. browser tanpa canvas roundRect */

@@ -116,18 +116,18 @@ test('simpan ke berkas .kbk lalu buka lagi menghasilkan proyek yang sama (bisa d
 
   await page.evaluate(() => (KB as unknown as { __test: { loadExample(k: string): void } }).__test.loadExample('duet'));
   await page.setInputFiles('#fileIn', { name: 'x.kbk', mimeType: 'application/octet-stream', buffer: bytes });
-  await expect(page.locator('#toast')).toContainText('Proyek dibuka');
+  await expect(page.locator('#toast')).toContainText('Project opened');
   const after = JSON.parse(await page.evaluate(() => KB.__test.serialize()));
   expect(after).toEqual(before);
 
   /* Urungkan mengembalikan proyek sebelum berkas dibuka */
   await page.click('#toast button');
-  await expect(page.locator('#pname')).toHaveValue('Dua sprite ngobrol');
+  await expect(page.locator('#pname')).toHaveValue('Two sprites chatting');
 
   /* berkas yang bukan .kbk ditolak dengan pesan yang jelas */
   await page.setInputFiles('#fileIn', { name: 'foto.kbk', mimeType: 'image/png', buffer: Buffer.from('bukan zip') });
-  await expect(page.locator('#toast')).toContainText('bukan berkas proyek');
-  await expect(page.locator('#pname')).toHaveValue('Dua sprite ngobrol');
+  await expect(page.locator('#toast')).toContainText('not a KodeBlok project file');
+  await expect(page.locator('#pname')).toHaveValue('Two sprites chatting');
   expect(errors).toEqual([]);
 });
 
@@ -147,7 +147,7 @@ test('memuat contoh dari menu bisa diurungkan (pekerjaan siswa tidak hilang)', a
   await page.fill('#pname', 'Karyaku');
   await page.click('#fileBtn');
   await page.click('[data-ex=robot]');
-  await expect(page.locator('#pname')).toHaveValue('Robot menyapa');
+  await expect(page.locator('#pname')).toHaveValue('Robot says hello');
   await page.click('#toast button');
   await expect(page.locator('#pname')).toHaveValue('Karyaku');
 });

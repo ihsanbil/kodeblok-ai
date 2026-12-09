@@ -1,22 +1,25 @@
-/* AI teks sederhana yang berjalan offline (tanpa layanan luar): perasaan, kategori, terjemahan kamus, balasan. */
+/* Simple text AI that works offline (no outside service): feeling, word group, dictionary translation, chat reply.
+   Understands English and Indonesian words; answers in the app language. */
+import { t } from '../i18n';
 const POS =
-  'bagus senang suka hebat keren cinta mantap bahagia indah baik asyik seru gembira puas lucu good great love happy nice awesome amazing wonderful fun'.split(
+  'bagus senang suka hebat keren cinta mantap bahagia indah baik asyik seru gembira puas lucu good great love happy nice awesome amazing wonderful fun glad excited cool best beautiful like'.split(
     ' '
   );
 const NEG =
-  'buruk sedih benci jelek marah bosan kesal takut payah capek lelah gagal sakit bad sad hate angry terrible awful tired boring scared'.split(
+  'buruk sedih benci jelek marah bosan kesal takut payah capek lelah gagal sakit bad sad hate angry terrible awful tired boring scared upset worst ugly sick lonely'.split(
     ' '
   );
-const NOT = ['tidak', 'bukan', 'nggak', 'gak', 'not', 'no', 'tak', 'belum', 'kurang'];
+const NOT = ['tidak', 'bukan', 'nggak', 'gak', 'not', 'no', 'tak', 'belum', 'kurang', 'never', 'dont', 'isnt', 'wasnt'];
 const SOFT = ['terlalu', 'begitu', 'sangat', 'amat', 'cukup', 'really', 'very', 'so', 'too'];
+/* group name (English, translated on output) -> words in both languages */
 const CATS: Record<string, string> = {
-  hewan:
+  animal:
     'kucing anjing kelinci burung ikan sapi kambing ayam bebek kuda singa harimau gajah katak penguin panda kura cat dog bird fish horse lion tiger elephant frog',
-  buah: 'apel jeruk mangga pisang anggur semangka nanas durian pepaya melon apple orange banana grape mango',
-  warna: 'merah biru hijau kuning ungu hitam putih oranye coklat pink red blue green yellow purple black white',
-  kendaraan: 'mobil motor sepeda bus kereta pesawat kapal truk roket car bike train plane ship rocket',
-  makanan: 'nasi roti pizza burger donat kue sate bakso mie rice bread cake noodle',
-  angka: 'satu dua tiga empat lima enam tujuh delapan sembilan sepuluh one two three four five'
+  fruit: 'apel jeruk mangga pisang anggur semangka nanas durian pepaya melon apple orange banana grape mango',
+  color: 'merah biru hijau kuning ungu hitam putih oranye coklat pink red blue green yellow purple black white',
+  vehicle: 'mobil motor sepeda bus kereta pesawat kapal truk roket car bike train plane ship rocket',
+  food: 'nasi roti pizza burger donat kue sate bakso mie rice bread cake noodle',
+  numbers: 'satu dua tiga empat lima enam tujuh delapan sembilan sepuluh one two three four five'
 };
 const DICT: [string, string][] = [
   ['selamat pagi', 'good morning'],
@@ -61,12 +64,14 @@ const DICT: [string, string][] = [
   ['coding', 'coding'],
   ['robot', 'robot']
 ];
-export const words = (t: unknown): string[] =>
-  String(t)
+export const words = (s: unknown): string[] =>
+  String(s)
     .toLowerCase()
     .match(/[a-zà-ÿ]+/g) || [];
-export function sentiment(t: unknown): 'positif' | 'negatif' | 'netral' {
-  const w = words(t);
+export type Feeling = 'positive' | 'negative' | 'neutral';
+/** feeling of a text, as a fixed English code (use feelingWord() to show it) */
+export function feeling(s: unknown): Feeling {
+  const w = words(s);
   let sc = 0;
   w.forEach((x, i) => {
     let v = POS.includes(x) ? 1 : NEG.includes(x) ? -1 : 0;
@@ -77,17 +82,19 @@ export function sentiment(t: unknown): 'positif' | 'negatif' | 'netral' {
     }
     sc += v;
   });
-  return sc > 0 ? 'positif' : sc < 0 ? 'negatif' : 'netral';
+  return sc > 0 ? 'positive' : sc < 0 ? 'negative' : 'neutral';
 }
-export function category(t: unknown): string {
-  const w = words(t);
+/** what the "feeling" block reports: the feeling word in the app language */
+export const sentiment = (s: unknown): string => t(feeling(s));
+export function category(s: unknown): string {
+  const w = words(s);
   for (const k in CATS) {
-    if (w.some((x) => (CATS[k] ?? '').split(' ').includes(x))) return k;
+    if (w.some((x) => (CATS[k] ?? '').split(' ').includes(x))) return t(k);
   }
-  return 'lainnya';
+  return t('other');
 }
-export function translate(t: unknown, to: string): string {
-  let s = ' ' + String(t).toLowerCase() + ' ';
+export function translate(text: unknown, to: string): string {
+  let s = ' ' + String(text).toLowerCase() + ' ';
   const pairs = DICT.map((p): [string, string] => (to === 'en' ? p : [p[1], p[0]])).sort(
     (a, b) => b[0].length - a[0].length
   );
@@ -97,19 +104,19 @@ export function translate(t: unknown, to: string): string {
   });
   return s.trim();
 }
-export function reply(t: unknown): string {
-  const q = String(t).toLowerCase();
-  if (/\b(halo|hai|hi|hello)\b/.test(q)) return 'Halo! Senang bertemu denganmu.';
-  if (/siapa (kamu|namamu)|nama kamu/.test(q)) return 'Aku Blip, robot belajar coding.';
-  if (/apa kabar|how are you/.test(q)) return 'Aku baik! Kamu bagaimana?';
-  if (/terima kasih|makasih|thanks/.test(q)) return 'Sama-sama!';
-  if (/umur|usia/.test(q)) return 'Aku masih baru, baru dibuat hari ini.';
-  if (/coding|kode|program/.test(q)) return 'Coding itu seperti menyusun puzzle perintah. Seru, kan?';
-  if (/bye|dadah|sampai jumpa/.test(q)) return 'Sampai jumpa lagi!';
-  const s = sentiment(q);
-  return s === 'positif'
-    ? 'Wah, ikut senang mendengarnya!'
-    : s === 'negatif'
-      ? 'Semangat ya, aku di sini.'
-      : 'Hmm, ceritakan lebih banyak dong.';
+export function reply(text: unknown): string {
+  const q = String(text).toLowerCase();
+  if (/\b(halo|hai|hi|hello)\b/.test(q)) return t('Hello! Nice to meet you.');
+  if (/siapa (kamu|namamu)|nama kamu|who are you|your name/.test(q)) return t("I'm Blip, a robot learning to code.");
+  if (/apa kabar|how are you/.test(q)) return t("I'm fine! How about you?");
+  if (/terima kasih|makasih|thanks|thank you/.test(q)) return t("You're welcome!");
+  if (/umur|usia|how old|your age/.test(q)) return t("I'm brand new, I was made today.");
+  if (/coding|code|kode|program/.test(q)) return t('Coding is like building a puzzle of instructions. Fun, right?');
+  if (/bye|dadah|sampai jumpa|see you/.test(q)) return t('See you later!');
+  const s = feeling(q);
+  return s === 'positive'
+    ? t("Yay, I'm happy to hear that!")
+    : s === 'negative'
+      ? t("Cheer up, I'm here for you.")
+      : t('Hmm, tell me more.');
 }

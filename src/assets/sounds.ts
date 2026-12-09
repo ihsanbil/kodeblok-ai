@@ -1,4 +1,5 @@
 /* Suara bawaan, disintesis dengan WebAudio (tanpa berkas audio) */
+import { t } from '../i18n';
 type Tone = [OscillatorType, number, number, number, number, number?];
 export interface SoundAsset {
   id: string;
@@ -12,27 +13,29 @@ const SN: SoundAsset[] = [];
 const sn = (genre: string, id: string, name: string, o: { t?: Tone[]; noise?: number; gain?: number }): void => {
   SN.push({ id, name, genre, ...o });
 };
-sn('Efek', 'pop', 'Pop', { t: [['sine', 700, 180, .12, .4]] });
-sn('Efek', 'ding', 'Ding', { t: [['sine', 1320, 1320, .55, .3], ['sine', 1980, 1980, .4, .12]] });
-sn('Efek', 'sirene', 'Sirene', { t: [['sine', 500, 900, .4, .22], ['sine', 900, 500, .4, .22, .4]] });
-sn('Efek', 'ledakan', 'Ledakan', { noise: .6, gain: .5 });
-sn('Game', 'koin', 'Koin', { t: [['square', 988, 988, .07, .14], ['square', 1319, 1319, .3, .14, .07]] });
+sn('Effects', 'pop', 'Pop', { t: [['sine', 700, 180, .12, .4]] });
+sn('Effects', 'ding', 'Ding', { t: [['sine', 1320, 1320, .55, .3], ['sine', 1980, 1980, .4, .12]] });
+sn('Effects', 'sirene', 'Siren', { t: [['sine', 500, 900, .4, .22], ['sine', 900, 500, .4, .22, .4]] });
+sn('Effects', 'ledakan', 'Explosion', { noise: .6, gain: .5 });
+sn('Game', 'koin', 'Coin', { t: [['square', 988, 988, .07, .14], ['square', 1319, 1319, .3, .14, .07]] });
 sn('Game', 'laser', 'Laser', { t: [['sawtooth', 1500, 200, .25, .14]] });
-sn('Game', 'naik', 'Naik level', { t: [['square', 392, 392, .1, .12], ['square', 523, 523, .1, .12, .1], ['square', 659, 659, .1, .12, .2], ['square', 784, 784, .3, .12, .3]] });
+sn('Game', 'naik', 'Level up', { t: [['square', 392, 392, .1, .12], ['square', 523, 523, .1, .12, .1], ['square', 659, 659, .1, .12, .2], ['square', 784, 784, .3, .12, .3]] });
 sn('Game', 'kalah', 'Game over', { t: [['sawtooth', 440, 110, .7, .16]] });
-sn('Hewan', 'kicau', 'Kicau burung', { t: [['sine', 2200, 3000, .08, .14], ['sine', 3000, 2400, .08, .14, .12], ['sine', 2400, 3200, .1, .14, .26]] });
-sn('Hewan', 'meong', 'Meong', { t: [['triangle', 500, 800, .15, .24], ['triangle', 800, 450, .35, .24, .15]] });
-sn('Hewan', 'kodok', 'Kodok', { t: [['square', 120, 90, .12, .18], ['square', 130, 95, .12, .18, .18]] });
-sn('Musik', 'drum', 'Drum', { t: [['sine', 150, 40, .28, .6]] });
-sn('Musik', 'tepuk', 'Tepuk tangan', { noise: .12, gain: .4 });
-sn('Musik', 'snare', 'Snare', { noise: .18, gain: .35, t: [['triangle', 220, 120, .1, .3]] });
-sn('Musik', 'hihat', 'Hi-hat', { noise: .05, gain: .22 });
+sn('Animals', 'kicau', 'Bird tweet', { t: [['sine', 2200, 3000, .08, .14], ['sine', 3000, 2400, .08, .14, .12], ['sine', 2400, 3200, .1, .14, .26]] });
+sn('Animals', 'meong', 'Meow', { t: [['triangle', 500, 800, .15, .24], ['triangle', 800, 450, .35, .24, .15]] });
+sn('Animals', 'kodok', 'Frog', { t: [['square', 120, 90, .12, .18], ['square', 130, 95, .12, .18, .18]] });
+sn('Music', 'drum', 'Drum', { t: [['sine', 150, 40, .28, .6]] });
+sn('Music', 'tepuk', 'Clap', { noise: .12, gain: .4 });
+sn('Music', 'snare', 'Snare', { noise: .18, gain: .35, t: [['triangle', 220, 120, .1, .3]] });
+sn('Music', 'hihat', 'Hi-hat', { noise: .05, gain: .22 });
 
 export const SOUNDS: readonly SoundAsset[] = SN.filter((s) => s.id !== 'snare' && s.id !== 'hihat');
 export const SOUNDS_ALL: readonly SoundAsset[] = SN;
 export const SND_BY_ID: Readonly<Record<string, SoundAsset>> = Object.fromEntries(SN.map((s) => [s.id, s]));
 export const isSound = (id: string): boolean => Object.hasOwn(SND_BY_ID, id);
-export const GENRES_SND = ['Semua', 'Efek', 'Game', 'Hewan', 'Musik'];
+/** sound name shown to the user */
+export const sndName = (id: string): string => t(SND_BY_ID[id]?.name ?? id);
+export const GENRES_SND = ['All', 'Effects', 'Game', 'Animals', 'Music'];
 
 let audio: AudioContext | null = null;
 let master: GainNode | null = null;

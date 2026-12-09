@@ -3,6 +3,7 @@ import * as Blockly from 'blockly/core';
 import type { Target } from '../runtime/model';
 import { themeDark, themeLight } from './theme';
 import { blockXml, buildToolbox } from './toolbox';
+import { t } from '../i18n';
 import '../codegen/js-runtime';
 
 export let ws: Blockly.WorkspaceSvg;
@@ -92,7 +93,7 @@ const byName = (a: { getName(): string }, b: { getName(): string }) => a.getName
 
 /** Isi kategori "Variabel": tombol buat variabel + blok untuk variabel pertama + satu pengambil per variabel. */
 export function varsFlyout(w: Blockly.WorkspaceSvg): Element[] {
-  const out = [button('Buat variabel', 'KB_NEW_VAR')];
+  const out = [button(t('Make a Variable'), 'KB_NEW_VAR')];
   const vars = w.getVariableMap().getVariablesOfType('').sort(byName);
   const first = vars[0];
   if (first) {
@@ -114,7 +115,7 @@ export function varsFlyout(w: Blockly.WorkspaceSvg): Element[] {
 
 /** Isi kategori "Daftar": tombol buat daftar + semua blok daftar untuk daftar pertama. */
 export function listsFlyout(w: Blockly.WorkspaceSvg): Element[] {
-  const out = [button('Buat daftar', 'KB_NEW_LIST')];
+  const out = [button(t('Make a List'), 'KB_NEW_LIST')];
   const first = w.getVariableMap().getVariablesOfType(LIST).sort(byName)[0];
   if (first) {
     for (const t of [
@@ -137,11 +138,11 @@ export function listsFlyout(w: Blockly.WorkspaceSvg): Element[] {
 
 /** Tombol "Buat daftar": tanya nama, tolak nama yang sudah dipakai variabel/daftar lain. */
 export function newList(w: Blockly.WorkspaceSvg): void {
-  Blockly.dialog.prompt('Nama daftar baru:', '', (text) => {
+  Blockly.dialog.prompt(t('New list name:'), '', (text) => {
     const name = (text ?? '').trim();
     if (!name) return;
     if (Blockly.Variables.nameUsedWithAnyType(name, w)) {
-      Blockly.dialog.alert(`Nama "${name}" sudah dipakai.`);
+      Blockly.dialog.alert(t('The name "{name}" is already used.', { name }));
       return;
     }
     w.getVariableMap().createVariable(name, LIST);

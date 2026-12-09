@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FF6B3D">
-<title>KodeBlok AI – Studio Coding Blok</title>
+<title>KodeBlok AI – Block Coding Studio</title>
 </head>
 <body data-view="code">
 <div class="deco" aria-hidden="true">
@@ -45,52 +45,53 @@
   <span class="bt">KodeBlok</span> <small>AI</small>
  </div>
  <div class="menu" id="fileMenu">
-  <button class="tbtn" id="fileBtn" aria-label="Berkas" title="Berkas" aria-haspopup="true" aria-expanded="false"><svg><use href="#i-code"/></svg>▾</button>
+  <button class="tbtn" id="fileBtn" aria-label="File" title="File" aria-haspopup="true" aria-expanded="false"><svg><use href="#i-code"/></svg>▾</button>
   <input type="file" id="fileIn" accept=".kbk,application/zip,application/x-kodeblok" hidden>
   <div class="dd" id="fileDD" role="menu">
-   <b>Mulai baru</b>
-   <button data-ex="blank">Proyek kosong</button>
-   <b>Contoh proyek</b>
-   <button data-ex="square">Menggambar persegi</button>
-   <button data-ex="robot">Robot menyapa</button>
-   <button data-ex="mood">Cek perasaan (AI)</button>
-   <button data-ex="duet">Dua sprite ngobrol</button>
-   <button data-ex="game">Game tangkap bintang</button>
-   <button data-ex="musik">Nyanyi nada</button>
-   <button data-ex="chat">Chatbot sederhana</button>
-   <b>Proyek</b>
-   <button data-act="save">Simpan ke berkas (.kbk)</button>
-   <button data-act="open">Buka berkas…</button>
-   <button data-act="export">Salin proyek (cadangan)</button>
-   <button data-act="import">Impor proyek…</button>
-   <button data-act="js">Lihat kode JavaScript</button>
+   <b>Start new</b>
+   <button data-ex="blank">Empty project</button>
+   <b>Example projects</b>
+   <button data-ex="square">Drawing a square</button>
+   <button data-ex="robot">Robot says hello</button>
+   <button data-ex="mood">Feeling check (AI)</button>
+   <button data-ex="duet">Two sprites chatting</button>
+   <button data-ex="game">Catch the stars</button>
+   <button data-ex="musik">Sing the notes</button>
+   <button data-ex="chat">Simple chatbot</button>
+   <b>Project</b>
+   <button data-act="save">Save to file (.kbk)</button>
+   <button data-act="open">Open file…</button>
+   <button data-act="export">Copy project (backup)</button>
+   <button data-act="import">Import project…</button>
+   <button data-act="js">See JavaScript code</button>
   </div>
  </div>
- <input class="pname" id="pname" value="Proyek pertamaku" aria-label="Nama proyek" maxlength="40">
+ <input class="pname" id="pname" value="My first project" aria-label="Project name" maxlength="40">
  <span class="sp"></span>
  <button class="tbtn" id="missionBtn"><svg><use href="#i-star"/></svg><span class="badge" id="mBadge">0/8</span></button>
- <button class="ibtn" id="helpBtn" aria-label="Panduan"><svg><use href="#i-help"/></svg></button>
- <button class="ibtn" id="themeBtn" aria-label="Ganti tema"><svg><use href="#i-moon"/></svg></button>
+ <button class="ibtn" id="helpBtn" aria-label="Guide"><svg><use href="#i-help"/></svg></button>
+ <button class="ibtn" id="langBtn" aria-label="Language"><span id="langCode">EN</span></button>
+ <button class="ibtn" id="themeBtn" aria-label="Change theme"><svg><use href="#i-moon"/></svg></button>
  <div class="runwrap mobile-run">
-  <button class="tbtn run flagBtn" aria-label="Jalankan"><svg><use href="#i-play"/></svg></button>
-  <button class="tbtn stopb stopBtn" aria-label="Berhenti"><svg><use href="#i-stop"/></svg></button>
+  <button class="tbtn run flagBtn" aria-label="Run"><svg><use href="#i-play"/></svg></button>
+  <button class="tbtn stopb stopBtn" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>
  </div>
 </header>
 
 <main class="work">
  <section class="edit" id="editPane">
   <div class="etabs" role="tablist">
-   <button role="tab" data-tab="code" aria-selected="true"><svg><use href="#i-code"/></svg><span class="tl">Kode</span></button>
-   <button role="tab" data-tab="cost" aria-selected="false"><svg><use href="#i-brush"/></svg><span id="costTabName" class="tl">Kostum</span></button>
-   <button role="tab" data-tab="sound" aria-selected="false"><svg><use href="#i-note"/></svg><span class="tl">Suara</span></button>
+   <button role="tab" data-tab="code" aria-selected="true"><svg><use href="#i-code"/></svg><span class="tl">Code</span></button>
+   <button role="tab" data-tab="cost" aria-selected="false"><svg><use href="#i-brush"/></svg><span id="costTabName" class="tl">Costumes</span></button>
+   <button role="tab" data-tab="sound" aria-selected="false"><svg><use href="#i-note"/></svg><span class="tl">Sounds</span></button>
    <span class="who"><img id="cImg" alt=""><span id="cName">Blip</span></span>
-   <span class="zb"><button id="zOut" aria-label="Perkecil">−</button><button id="zIn" aria-label="Perbesar">+</button></span>
+   <span class="zb"><button id="zOut" aria-label="Zoom out">−</button><button id="zIn" aria-label="Zoom in">+</button></span>
   </div>
   <div class="ebody">
    <div class="view on" id="codeView">
     <div id="blocklyDiv"></div>
-    <button class="extbtn" id="extBtn" aria-label="Tambah ekstensi"><svg><use href="#i-puzzle"/></svg><span>Ekstensi</span></button>
-    <div class="empty" id="emptyHint"><div><svg width="70" height="70" viewBox="0 0 100 100"><g stroke="#1B2540" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="22"/><circle cx="50" cy="8" r="6" fill="#FFC857"/><rect x="12" y="22" width="76" height="64" rx="24" fill="#FF6B3D"/><rect x="24" y="38" width="52" height="28" rx="13" fill="#1B2540"/><circle cx="40" cy="52" r="5.5" fill="#5BE3FF" stroke="none"/><circle cx="60" cy="52" r="5.5" fill="#5BE3FF" stroke="none"/><path d="M42 74q8 5 16 0" fill="none"/></g></svg><b>Area kodemu masih kosong</b>Buka kategori <b class="hl">Peristiwa</b>, ambil blok kuning, lalu susun blok lain di bawahnya.</div></div>
+    <button class="extbtn" id="extBtn" aria-label="Add extension"><svg><use href="#i-puzzle"/></svg><span>Extensions</span></button>
+    <div class="empty" id="emptyHint"><div><svg width="70" height="70" viewBox="0 0 100 100"><g stroke="#1B2540" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="22"/><circle cx="50" cy="8" r="6" fill="#FFC857"/><rect x="12" y="22" width="76" height="64" rx="24" fill="#FF6B3D"/><rect x="24" y="38" width="52" height="28" rx="13" fill="#1B2540"/><circle cx="40" cy="52" r="5.5" fill="#5BE3FF" stroke="none"/><circle cx="60" cy="52" r="5.5" fill="#5BE3FF" stroke="none"/><path d="M42 74q8 5 16 0" fill="none"/></g></svg><b>Your code area is empty</b><span data-t-html>Open the <b class="hl">Events</b> category, grab a yellow block, then stack other blocks under it.</span></div></div>
    </div>
    <div class="view" id="costView"></div>
    <div class="view" id="soundView"></div>
@@ -99,18 +100,18 @@
 
  <aside class="right" id="rightPane">
   <div class="stagehead">
-   <button class="tbtn run flagBtn" id="flagBtn" aria-label="Jalankan"><svg><use href="#i-play"/></svg></button>
-   <button class="tbtn stopb stopBtn" id="stopBtn" aria-label="Berhenti"><svg><use href="#i-stop"/></svg></button>
-   <span class="chip" id="chip"><i></i><span id="chipT">Siap</span></span>
+   <button class="tbtn run flagBtn" id="flagBtn" aria-label="Run"><svg><use href="#i-play"/></svg></button>
+   <button class="tbtn stopb stopBtn" id="stopBtn" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>
+   <span class="chip" id="chip"><i></i><span id="chipT">Ready</span></span>
    <span class="sp"></span>
-   <button class="ibtn sm" id="sizeBtn" aria-label="Ukuran panggung"><svg><use href="#i-small"/></svg></button>
-   <button class="ibtn sm" id="presentBtn" aria-label="Layar penuh"><svg><use href="#i-expand"/></svg></button>
+   <button class="ibtn sm" id="sizeBtn" aria-label="Stage size"><svg><use href="#i-small"/></svg></button>
+   <button class="ibtn sm" id="presentBtn" aria-label="Full screen"><svg><use href="#i-expand"/></svg></button>
   </div>
   <section class="stagebox" id="stageWrap">
-   <canvas id="stage" width="480" height="360" aria-label="Panggung"></canvas>
+   <canvas id="stage" width="480" height="360" aria-label="Stage"></canvas>
    <div class="hudcap" id="caption"></div>
    <div class="robotdock" id="robotDock"><canvas id="matrix" width="96" height="96"></canvas><div class="rinfo"><span class="led" id="led"></span><b id="note">–</b></div></div>
-   <div class="askbar" id="askbar"><input id="askin" placeholder="Ketik jawabanmu…" autocomplete="off"><button class="tbtn" id="askok">Kirim</button></div>
+   <div class="askbar" id="askbar"><input id="askin" placeholder="Type your answer…" autocomplete="off"><button class="tbtn" id="askok">Send</button></div>
    <div class="err" id="err"></div>
   </section>
   <div class="lowrow">
@@ -119,71 +120,71 @@
      <label class="f-name">Sprite<input type="text" id="pName" maxlength="14"></label>
      <label>x<input type="number" id="pX"></label>
      <label>y<input type="number" id="pY"></label>
-     <label class="f-show">Tampil
-      <span class="seg"><button id="pShowOn" aria-label="Tampilkan"><svg><use href="#i-eye"/></svg></button><button id="pShowOff" aria-label="Sembunyikan"><svg><use href="#i-eyeoff"/></svg></button></span></label>
-     <label>Ukuran<input type="number" id="pSize" min="5" max="500"></label>
-     <label>Arah<input type="number" id="pDir"></label>
+     <label class="f-show">Visible
+      <span class="seg"><button id="pShowOn" aria-label="Show"><svg><use href="#i-eye"/></svg></button><button id="pShowOff" aria-label="Hide"><svg><use href="#i-eyeoff"/></svg></button></span></label>
+     <label>Size<input type="number" id="pSize" min="5" max="500"></label>
+     <label>Direction<input type="number" id="pDir"></label>
     </div>
     <div class="sgrid" id="spriteList"></div>
     <div class="fab" id="spriteFab">
-     <button class="fabmain" id="fabMain" aria-label="Tambah sprite" aria-expanded="false"><svg><use href="#i-plus"/></svg></button>
+     <button class="fabmain" id="fabMain" aria-label="Add sprite" aria-expanded="false"><svg><use href="#i-plus"/></svg></button>
      <div class="fabmenu" id="fabMenu">
-      <button data-f="pick" aria-label="Pilih sprite"><svg><use href="#i-puzzle"/></svg><span>Pilih sprite</span></button>
-      <button data-f="surprise" aria-label="Kejutan"><svg><use href="#i-dice"/></svg><span>Kejutan</span></button>
-      <button data-f="upload" aria-label="Unggah gambar"><svg><use href="#i-upload"/></svg><span>Unggah gambar</span></button>
+      <button data-f="pick" aria-label="Choose a sprite"><svg><use href="#i-puzzle"/></svg><span>Choose a sprite</span></button>
+      <button data-f="surprise" aria-label="Surprise"><svg><use href="#i-dice"/></svg><span>Surprise</span></button>
+      <button data-f="upload" aria-label="Upload image"><svg><use href="#i-upload"/></svg><span>Upload image</span></button>
      </div>
     </div>
-    <button class="del" id="delSprite" aria-label="Hapus sprite"><svg><use href="#i-trash"/></svg></button>
+    <button class="del" id="delSprite" aria-label="Delete sprite"><svg><use href="#i-trash"/></svg></button>
    </section>
    <section class="stagepane" id="stagePane">
-    <div class="sphead">Panggung</div>
-    <button class="bdthumb" id="stageSel" aria-label="Pilih panggung"><img id="bdImg" alt=""></button>
-    <div class="bdcount">Latar <b id="bdCount">1</b></div>
-    <button class="fabmain sm" id="addBd" aria-label="Pilih latar"><svg><use href="#i-plus"/></svg></button>
+    <div class="sphead">Stage</div>
+    <button class="bdthumb" id="stageSel" aria-label="Choose the stage"><img id="bdImg" alt=""></button>
+    <div class="bdcount">Backdrops <b id="bdCount">1</b></div>
+    <button class="fabmain sm" id="addBd" aria-label="Choose a backdrop"><svg><use href="#i-plus"/></svg></button>
    </section>
   </div>
  </aside>
 </main>
 
-<nav class="bnav"><button data-v="code">Kode</button><button data-v="stage">Panggung &amp; Sprite</button></nav>
+<nav class="bnav"><button data-v="code">Code</button><button data-v="stage">Stage &amp; Sprites</button></nav>
 <input type="file" id="fileUp" accept="image/png,image/jpeg,image/svg+xml,image/gif,image/webp" hidden>
 
 <div class="modal" id="mModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
  <div class="sheet">
-  <button class="ibtn x" id="mClose" aria-label="Tutup"><svg><use href="#i-x"/></svg></button>
-  <h2 id="mTitle">Misi Coding</h2>
-  <p class="sub" id="mSub">Selesaikan tantangan, kumpulkan bintang.</p>
+  <button class="ibtn x" id="mClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="mTitle">Coding Missions</h2>
+  <p class="sub" id="mSub">Finish challenges, collect stars.</p>
   <div class="bar"><i id="mBar"></i></div>
   <div id="mList"></div>
  </div>
 </div>
 <div class="modal" id="libModal" role="dialog" aria-modal="true" aria-labelledby="libTitle">
  <div class="sheet wide">
-  <button class="ibtn x" id="libClose" aria-label="Tutup"><svg><use href="#i-x"/></svg></button>
-  <h2 id="libTitle">Pustaka</h2>
-  <div class="libtools"><input type="search" id="libSearch" placeholder="Cari…" aria-label="Cari"><div class="chips" id="libChips"></div></div>
+  <button class="ibtn x" id="libClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="libTitle">Library</h2>
+  <div class="libtools"><input type="search" id="libSearch" placeholder="Search…" aria-label="Search"><div class="chips" id="libChips"></div></div>
   <div class="libgrid" id="libGrid"></div>
  </div>
 </div>
 <div class="modal" id="extModal" role="dialog" aria-modal="true" aria-labelledby="extTitle">
  <div class="sheet wide">
-  <button class="ibtn x" id="extClose" aria-label="Tutup"><svg><use href="#i-x"/></svg></button>
-  <h2 id="extTitle">Pilih Ekstensi</h2>
-  <p class="sub">Tambahkan kategori blok baru ke palet. Bisa dilepas kapan saja.</p>
+  <button class="ibtn x" id="extClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="extTitle">Choose an Extension</h2>
+  <p class="sub">Add new block categories to the palette. You can remove them any time.</p>
   <div class="extgrid" id="extGrid"></div>
  </div>
 </div>
 <div class="modal" id="txtModal" role="dialog" aria-modal="true" aria-labelledby="txtTitle">
  <div class="sheet wide">
-  <button class="ibtn x" id="txtClose" aria-label="Tutup"><svg><use href="#i-x"/></svg></button>
-  <h2 id="txtTitle">Teks</h2>
+  <button class="ibtn x" id="txtClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="txtTitle">Text</h2>
   <p class="sub" id="txtSub"></p>
   <textarea id="txtArea" spellcheck="false"></textarea>
-  <div class="row"><button class="tbtn" id="txtCopy">Salin</button><button class="tbtn run" id="txtOk">Impor</button></div>
+  <div class="row"><button class="tbtn" id="txtCopy">Copy</button><button class="tbtn run" id="txtOk">Import</button></div>
  </div>
 </div>
 <div id="spot"></div>
-<div id="tip" role="dialog" aria-live="polite"><h3 id="tipT"></h3><p id="tipP"></p><div class="row"><small id="tipN"></small><button class="link" id="tipSkip">Lewati</button><button class="tbtn run" id="tipNext" style="min-height:36px">Lanjut</button></div></div>
+<div id="tip" role="dialog" aria-live="polite"><h3 id="tipT"></h3><p id="tipP"></p><div class="row"><small id="tipN"></small><button class="link" id="tipSkip">Skip</button><button class="tbtn run" id="tipNext" style="min-height:36px">Next</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script type="module" src="/src/main.ts"></script>

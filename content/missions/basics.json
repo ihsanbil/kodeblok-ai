@@ -1,0 +1,107 @@
+{
+  "id": "basics",
+  "title": "Basic missions",
+  "missions": [
+    {
+      "id": "halo-dunia",
+      "title": "Hello, World!",
+      "desc": "Make a sprite talk with the “say” block.",
+      "all": [
+        {
+          "stat": "said",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "jalan-jalan",
+      "title": "Take a walk",
+      "desc": "Move a sprite more than 150 steps with the “move” block.",
+      "all": [
+        {
+          "stat": "moved",
+          "min": 150
+        }
+      ]
+    },
+    {
+      "id": "persegi",
+      "title": "Perfect square",
+      "desc": "Draw a square: pen down, then repeat move and turn.",
+      "all": [
+        {
+          "stat": "lines",
+          "min": 4
+        },
+        {
+          "usesBlock": "controls_repeat_ext"
+        }
+      ]
+    },
+    {
+      "id": "robot-ramah",
+      "title": "Friendly robot",
+      "desc": "Ask the user's name, then change the robot's face (Robot extension).",
+      "all": [
+        {
+          "stat": "face",
+          "min": 1
+        },
+        {
+          "stat": "asked",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "detektif-perasaan",
+      "title": "Feeling detective",
+      "desc": "Use the AI feeling block inside an “if” block.",
+      "all": [
+        {
+          "stat": "sentiment",
+          "min": 1
+        },
+        {
+          "usesBlock": "controls_if"
+        }
+      ]
+    },
+    {
+      "id": "kerja-tim",
+      "title": "Teamwork",
+      "desc": "Add a second sprite and make them send messages to each other.",
+      "all": [
+        {
+          "spritesMin": 2
+        },
+        {
+          "stat": "team",
+          "min": 1
+        }
+      ]
+    },
+    {
+      "id": "musisi-cilik",
+      "title": "Little musician",
+      "desc": "Add the Music extension, then play at least 3 notes.",
+      "all": [
+        {
+          "stat": "notes",
+          "min": 3
+        }
+      ]
+    },
+    {
+      "id": "pemain-game",
+      "title": "Game player",
+      "desc": "Make the score go up at least 3 points with the Score extension.",
+      "all": [
+        {
+          "stat": "score",
+          "min": 3
+        }
+      ]
+    }
+  ]
+}

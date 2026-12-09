@@ -1,6 +1,7 @@
 /* Format proyek v2 (schemaVersion 2) dan migrasi dari format lama (v1, tanpa schemaVersion).
    v1: kode blok berupa teks XML per sprite. v2: kode blok berupa JSON serialisasi Blockly,
    gambar unggahan dikumpulkan di `assets`. Lihat docs/ARCHITECTURE.md §5. */
+import { t } from '../i18n';
 import { cleanDef, MAX_CODE, type Catalog, type Home, type ProjectDef } from './validate';
 
 export const SCHEMA_VERSION = 2;
@@ -80,18 +81,18 @@ export function toV2(def: ProjectDef, codec: BlockCodec): ProjectV2 {
 function blocksToXml(b: unknown, codec: BlockCodec, problems: string[]): string {
   if (b === null || b === undefined) return '';
   if (!isObj(b)) {
-    problems.push('kode');
+    problems.push('code');
     return '';
   }
   if (JSON.stringify(b).length > MAX_CODE) {
-    problems.push('kode terlalu besar');
+    problems.push('code too large');
     return '';
   }
   if (typeof b.legacyXml === 'string') return b.legacyXml;
   try {
     return codec.toXml(b);
   } catch {
-    problems.push('kode');
+    problems.push('code');
     return '';
   }
 }
@@ -137,12 +138,12 @@ export interface ReadResult {
 }
 
 export function readProject(raw: unknown, codec: BlockCodec, cat: Catalog): ReadResult {
-  if (!isObj(raw)) throw new ProjectError('Proyek tidak valid');
+  if (!isObj(raw)) throw new ProjectError(t('The project is not valid'));
   const v = raw.schemaVersion;
   if (v === undefined) return { def: cleanDef(raw, cat), from: 1, problems: [] };
-  if (typeof v !== 'number' || !Number.isInteger(v) || v < 2) throw new ProjectError('Versi proyek tidak dikenal');
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 2) throw new ProjectError(t('Unknown project version'));
   if (v > SCHEMA_VERSION)
-    throw new ProjectError('Proyek ini dibuat dengan KodeBlok versi lebih baru. Muat ulang halaman untuk memperbarui.');
+    throw new ProjectError(t('This project was made with a newer version of KodeBlok. Reload the page to update.'));
   const problems: string[] = [];
   return { def: cleanDef(fromV2(raw, codec, problems), cat), from: 2, problems };
 }
@@ -153,7 +154,7 @@ export function parseProjectText(text: string, codec: BlockCodec, cat: Catalog):
   try {
     raw = JSON.parse(text);
   } catch {
-    throw new ProjectError('Teks proyek tidak valid.');
+    throw new ProjectError(t('The project text is not valid.'));
   }
   return readProject(raw, codec, cat);
 }
