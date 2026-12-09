@@ -17,6 +17,9 @@ svg{flex:none}
 
 /* ===== bar atas ===== */
 .top,.work,.bnav{position:relative;z-index:1}
+/* menu Berkas harus di atas area kerja; saat presentasi panggung di atas segalanya */
+.top{z-index:3}
+body.present .work{z-index:4}
 .top{display:flex;align-items:center;gap:10px;margin:12px 14px;padding:8px 10px 8px 14px;background:var(--panel);border-radius:999px;box-shadow:var(--sh)}
 .brand{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-weight:800;font-size:20px;letter-spacing:-.02em;white-space:nowrap}
 .brand .bt{background:linear-gradient(90deg,#FF6B3D,#FFAA00 35%,#2FBF71 65%,#4C97FF);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px}

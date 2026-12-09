@@ -1,0 +1,11 @@
+{
+  "name": "kodeblok-ai",
+  "private": true,
+  "description": "Editor coding blok untuk siswa (tanpa build step).",
+  "scripts": {
+    "test": "node --check js/lib.js && node --check js/blocks.js && node --check js/app.js && node tests/smoke.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

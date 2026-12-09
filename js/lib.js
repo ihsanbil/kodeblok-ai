@@ -2,6 +2,14 @@
 window.KB = window.KB || {};
 (function (KB) {
 'use strict';
+/* Polyfill roundRect untuk browser lama (Safari < 16, Chrome < 99) yang masih banyak di perangkat sekolah */
+if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.max(0, Math.min(typeof r === 'number' ? r : 0, w / 2, h / 2));
+    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); return this;
+  };
+}
 const G = '<g stroke="#1B2540" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">';
 const eye = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r || 4}" fill="#1B2540" stroke="none"/>`;
 const eyes = (y, dx, r) => eye(50 - dx, y, r) + eye(50 + dx, y, r);
@@ -52,7 +60,7 @@ add('Transportasi', 'sepeda', 'Sepeda', '<circle cx="24" cy="66" r="18" fill="no
 add('Alam', 'bintang', 'Bintang', '<polygon points="50,7 62,36 93,38 69,58 77,89 50,72 23,89 31,58 7,38 38,36" fill="#FFC857"/>' + eyes(50, 9, 3.8) + smile(61, 8));
 add('Alam', 'awan', 'Awan', '<path d="M26 76a18 18 0 0 1 2-36 22 22 0 0 1 42-6 20 20 0 0 1 4 42z" fill="#fff"/>' + eyes(58, 12, 3.5) + smile(66, 5));
 add('Alam', 'pohon', 'Pohon', '<rect x="42" y="56" width="16" height="36" rx="4" fill="#8A5A34"/><circle cx="50" cy="34" r="26" fill="#4CCB6A"/><circle cx="30" cy="52" r="16" fill="#4CCB6A"/><circle cx="70" cy="52" r="16" fill="#4CCB6A"/><circle cx="42" cy="30" r="4" fill="#E5484D" stroke-width="2"/><circle cx="62" cy="44" r="4" fill="#E5484D" stroke-width="2"/>');
-add('Alam', 'bunga', 'Bunga', '<path d="M50 52v42" fill="none" stroke="#4CCB6A" stroke-width="5"/><path d="M50 78q16-16 28-6-8 14-28 6z" fill="#4CCB6A" stroke-width="2.5"/><circle cx="50" cy="20" r="12" fill="#FF8FB1"/><circle cx="72" cy="36" r="12" fill="#FF8FB1"/><circle cx="64" cy="62" r="0"/><circle cx="28" cy="36" r="12" fill="#FF8FB1"/><circle cx="36" cy="56" r="12" fill="#FF8FB1"/><circle cx="64" cy="56" r="12" fill="#FF8FB1"/><circle cx="50" cy="40" r="12" fill="#FFC857"/>');
+add('Alam', 'bunga', 'Bunga', '<path d="M50 52v42" fill="none" stroke="#4CCB6A" stroke-width="5"/><path d="M50 78q16-16 28-6-8 14-28 6z" fill="#4CCB6A" stroke-width="2.5"/><circle cx="50" cy="20" r="12" fill="#FF8FB1"/><circle cx="72" cy="36" r="12" fill="#FF8FB1"/><circle cx="28" cy="36" r="12" fill="#FF8FB1"/><circle cx="36" cy="56" r="12" fill="#FF8FB1"/><circle cx="64" cy="56" r="12" fill="#FF8FB1"/><circle cx="50" cy="40" r="12" fill="#FFC857"/>');
 add('Alam', 'matahari', 'Matahari', '<path d="M50 6v14M50 80v14M6 50h14M80 50h14M19 19l10 10M71 71l10 10M81 19L71 29M29 71L19 81" fill="none" stroke="#FFAA00" stroke-width="5"/><circle cx="50" cy="50" r="26" fill="#FFD84D"/>' + eyes(46, 9, 3.5) + smile(57, 8));
 add('Alam', 'bulan', 'Bulan', '<path d="M64 8a42 42 0 1 0 28 68A36 36 0 0 1 64 8z" fill="#FFE9A8"/><circle cx="36" cy="56" r="4" fill="#E8CF85" stroke-width="2"/><circle cx="48" cy="76" r="3" fill="#E8CF85" stroke-width="2"/>');
 add('Alam', 'hati', 'Hati', '<path d="M50 90C8 60 6 28 27 20c12-4 21 2 23 11 2-9 11-15 23-11 21 8 19 40-23 70z" fill="#FF4F79"/><path d="M30 34q-6 6-4 14" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>');
@@ -166,6 +174,7 @@ KB.BACKDROPS = B;
 KB.BD_BY_ID = {}; B.forEach(b => { KB.BD_BY_ID[b.id] = b; });
 KB.bdThumbs = {};
 KB.bdThumb = id => {
+  if (!KB.BD_BY_ID[id]) id = 'putih';   /* id tak dikenal (mis. dari proyek impor) tidak boleh membuat crash */
   if (KB.bdThumbs[id]) return KB.bdThumbs[id];
   const cv = document.createElement('canvas'); cv.width = 480; cv.height = 360;
   KB.BD_BY_ID[id].draw(cv.getContext('2d'));

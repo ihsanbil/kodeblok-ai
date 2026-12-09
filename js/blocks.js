@@ -150,7 +150,6 @@ ROWS.forEach(r => {
     const vals = args.map(a => a.type === 'input_value'
       ? (g.valueToCode(b, a.name, 99) || (a.check === 'Number' ? '0' : "''"))
       : JSON.stringify(b.getFieldValue(a.name)));
-    /* varian "selama N detik": hanya kirim durasi jika blok punya input S */
     const call = `api.${fn}(${vals.join(',')})`;
     return kind === 's' ? `await ${call};\n` : [call, 2];
   };
@@ -192,24 +191,23 @@ const bx = t => {
   if (r) r[2].forEach(a => { if (a.type === 'input_value' && d[a.name] !== undefined) inner += `<value name="${a.name}">${a.check === 'Number' ? nb(d[a.name]) : tb(d[a.name])}</value>`; });
   return `<block type="${t}">${inner}</block>`;
 };
-const num = (t, n, v) => `<value name="${n}">${nb(v)}</value>`;
 const CATS = [
  { id: 'ev', name: 'Peristiwa', c: COLORS.ev, core: 1, items: ['ev_start', 'ev_key', 'ev_click', 'ev_stage', 'ev_recv', 'ct_send'] },
  { id: 'mo', name: 'Gerak', c: COLORS.mo, core: 1, noStage: 1, items: ['mo_move', 'mo_turn_r', 'mo_turn_l', 'mo_goto', 'mo_random', 'mo_glide', 'mo_point', 'mo_cx', 'mo_cy', 'mo_sx', 'mo_sy', 'mo_edge', 'mo_x', 'mo_y', 'mo_dir'] },
- { id: 'lk', name: 'Tampilan', c: COLORS.lk, core: 1, items: ['lk_say', 'lk_sayfor', 'lk_think', 'lk_thinkfor', 'lk_costume', 'lk_nextcostume', 'lk_backdrop', 'lk_nextbackdrop', 'lk_size', 'lk_csize', 'lk_ghost', 'lk_show', 'lk_hide', 'lk_sizer'] },
+ { id: 'lk', name: 'Tampilan', c: COLORS.lk, core: 1, stageItems: ['lk_backdrop', 'lk_nextbackdrop'], items: ['lk_say', 'lk_sayfor', 'lk_think', 'lk_thinkfor', 'lk_costume', 'lk_nextcostume', 'lk_backdrop', 'lk_nextbackdrop', 'lk_size', 'lk_csize', 'lk_ghost', 'lk_show', 'lk_hide', 'lk_sizer'] },
  { id: 'sd', name: 'Suara', c: COLORS.sd, core: 1, items: ['sd_play', 'sd_start', 'sd_vol', 'sd_volr'] },
  { id: 'ct', name: 'Kontrol', c: COLORS.ct, core: 1, items: ['ct_wait', `<block type="controls_repeat_ext"><value name="TIMES">${nb(10)}</value></block>`, 'ct_forever', '<block type="controls_if"></block>', '<block type="controls_if"><mutation else="1"></mutation></block>', 'ct_waituntil', '<block type="controls_whileUntil"></block>', 'ct_stop'] },
- { id: 'sn', name: 'Sensor', c: COLORS.sn, core: 1, items: ['sn_ask', 'sn_answer', 'sn_key', 'sn_touch', 'sn_edge', 'sn_mx', 'sn_my', 'sn_md', 'sn_timer', 'sn_rtimer'] },
+ { id: 'sn', name: 'Sensor', c: COLORS.sn, core: 1, stageItems: ['sn_ask', 'sn_answer', 'sn_key', 'sn_mx', 'sn_my', 'sn_md', 'sn_timer', 'sn_rtimer'], items: ['sn_ask', 'sn_answer', 'sn_key', 'sn_touch', 'sn_edge', 'sn_mx', 'sn_my', 'sn_md', 'sn_timer', 'sn_rtimer'] },
  { id: 'op', name: 'Operator', c: '#59C059', core: 1, items: [`<block type="math_arithmetic"><value name="A">${nb(1)}</value><value name="B">${nb(1)}</value></block>`, `<block type="math_random_int"><value name="FROM">${nb(1)}</value><value name="TO">${nb(10)}</value></block>`, `<block type="math_modulo"><value name="DIVIDEND">${nb(10)}</value><value name="DIVISOR">${nb(3)}</value></block>`, `<block type="math_round"><value name="NUM">${nb('3.7')}</value></block>`, '<block type="logic_compare"></block>', '<block type="logic_operation"></block>', '<block type="logic_negate"></block>', '<block type="logic_boolean"></block>', '<block type="math_number"></block>', '<block type="text"></block>', '<block type="text_join"></block>', `<block type="text_length"><value name="VALUE">${tb('abc')}</value></block>`] },
  { id: 'var', name: 'Variabel', c: '#FF8C1A', core: 1, custom: 'VARIABLE', items: [] },
- { id: 'pn', name: 'Pena', c: COLORS.pn, ext: 1, items: ['pn_down', 'pn_up', 'pn_color', 'pn_size', 'pn_stamp', 'pn_clear'] },
+ { id: 'pn', name: 'Pena', c: COLORS.pn, ext: 1, stageItems: ['pn_clear'], items: ['pn_down', 'pn_up', 'pn_color', 'pn_size', 'pn_stamp', 'pn_clear'] },
  { id: 'mu', name: 'Musik', c: COLORS.mu, ext: 1, items: ['mu_note', 'mu_rest', 'mu_drum', 'mu_instr', 'mu_tempo'] },
  { id: 'sp', name: 'Bicara', c: COLORS.sp, ext: 1, items: ['sp_speak', 'sp_lang'] },
  { id: 'ai', name: 'AI Teks', c: COLORS.ai, ext: 1, items: ['ai_sentiment', 'ai_category', 'ai_translate', 'ai_words', 'ai_reply'] },
  { id: 'rb', name: 'Robot', c: COLORS.rb, ext: 1, items: ['rb_face', 'rb_led', 'rb_beep'] },
  { id: 'sh', name: 'Bentuk', c: COLORS.sh, ext: 1, items: ['sh_rect', 'sh_circle', 'sh_line', 'sh_text'] },
  { id: 'sc', name: 'Skor', c: COLORS.sc, ext: 1, items: ['sc_hud', 'sc_set', 'sc_add', 'sc_get', 'lv_set', 'lv_add', 'lv_get'] },
- { id: 'gm', name: 'Fisika', c: COLORS.gm, ext: 1, items: ['gm_setv', 'gm_jump', 'gm_phys', 'gm_floor', 'gm_ground'] }
+ { id: 'gm', name: 'Fisika', c: COLORS.gm, ext: 1, noStage: 1, items: ['gm_setv', 'gm_jump', 'gm_phys', 'gm_floor', 'gm_ground'] }
 ];
 KB.CATS = CATS;
 KB.buildToolbox = (isStage, exts) => {
@@ -217,7 +215,9 @@ KB.buildToolbox = (isStage, exts) => {
   CATS.forEach(c => {
     if (c.ext && !exts.has(c.id)) return;
     if (isStage && c.noStage) return;
-    x += `<category name="${c.name}" colour="${c.c}"${c.custom ? ` custom="${c.custom}"` : ''}>${c.items.map(bx).join('')}</category>`;
+    /* panggung tidak punya posisi/kostum: hanya blok yang benar-benar berfungsi untuk panggung */
+    const items = isStage && c.stageItems ? c.stageItems : c.items;
+    x += `<category name="${c.name}" colour="${c.c}"${c.custom ? ` custom="${c.custom}"` : ''}>${items.map(bx).join('')}</category>`;
   });
   return x + '</xml>';
 };
@@ -227,7 +227,7 @@ KB.EXTS = [
  { id: 'pn', name: 'Pena', c: COLORS.pn, d: 'Gambar garis dan bentuk dengan menggerakkan sprite.', icon: 'M5 19l4-1 10-10-3-3L6 15z' },
  { id: 'mu', name: 'Musik', c: COLORS.mu, d: 'Mainkan nada, drum, dan atur tempo serta instrumen.', icon: 'M9 18V6l10-2v12M9 18a3 3 0 11-3-3M19 16a3 3 0 11-3-3' },
  { id: 'sp', name: 'Bicara', c: COLORS.sp, d: 'Sprite bisa berbicara dengan suara (Indonesia atau Inggris).', icon: 'M4 5h16v10H9l-5 4z' },
- { id: 'ai', name: 'AI Teks', c: COLORS.ai, d: 'Deteksi perasaan, penerjemah mini, golongan kata, dan chatbot sederhana.', icon: 'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' },
+ { id: 'ai', name: 'AI Teks', c: COLORS.ai, d: 'AI sederhana berbasis aturan dan daftar kata (bukan model AI sungguhan, jalan tanpa internet): perasaan, penerjemah kata, golongan kata, chatbot.', icon: 'M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' },
  { id: 'rb', name: 'Robot Virtual', c: COLORS.rb, d: 'Wajah LED 8×8, lampu warna, dan buzzer ala robot edukasi.', icon: 'M6 8h12v10H6zM12 3v5M9 13h.01M15 13h.01' },
  { id: 'sh', name: 'Bentuk & Teks', c: COLORS.sh, d: 'Gambar persegi, lingkaran, garis, dan tulisan langsung di panggung.', icon: 'M4 4h8v8H4zM14 14a4 4 0 108 0 4 4 0 10-8 0' },
  { id: 'sc', name: 'Skor & Nyawa', c: COLORS.sc, d: 'Papan skor dan nyawa otomatis untuk membuat game.', icon: 'M12 3l3 6 6 1-4.5 4.5L18 21l-6-3-6 3 1.5-6.5L3 10l6-1z' },
@@ -235,6 +235,6 @@ KB.EXTS = [
 ];
 KB.EXTS_SOON = [
  { name: 'Kamera & Wajah', d: 'Deteksi wajah dan objek lewat kamera. Butuh hosting sendiri.', c: '#9966FF' },
- { name: 'Robot Nyata', d: 'Hubungkan Arduino, ESP32, atau Quarky lewat USB/Bluetooth.', c: '#12B5CB' }
+ { name: 'Robot Nyata', d: 'Hubungkan papan mikrokontroler (mis. Arduino atau ESP32) lewat USB/Bluetooth.', c: '#12B5CB' }
 ];
 })(window.KB);

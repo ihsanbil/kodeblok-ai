@@ -2,8 +2,9 @@
 (function (KB) {
 'use strict';
 const $ = id => document.getElementById(id);
-const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-if (!window.Blockly || !KB.buildToolbox) { const e = $('err'); e.style.display = 'block'; e.textContent = 'Pustaka blok gagal dimuat. Periksa koneksi internet lalu muat ulang.'; return; }
+const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+if (!window.Blockly || !KB.buildToolbox) { const e = $('err'); e.style.display = 'block'; e.textContent = 'Pustaka blok gagal dimuat. Pastikan folder vendor/ ikut tersalin bersama index.html, lalu muat ulang.'; return; }
 const gen = Blockly.JavaScript.javascriptGenerator || Blockly.JavaScript;
 const AsyncFn = Object.getPrototypeOf(async function () {}).constructor;
 const STOP = { stop: true };
@@ -30,34 +31,112 @@ KB.onImg = () => dirty();
 
 function serialize() {
   saveCur();
+  /* hanya simpan gambar unggahan yang benar-benar dipakai, supaya kuota localStorage tidak habis */
+  const used = new Set(), custom = {};
+  proj.sprites.forEach(s => s.costumes.forEach(c => used.add(c)));
+  Object.keys(KB.custom).forEach(k => { if (used.has(k)) custom[k] = KB.custom[k]; });
   return JSON.stringify({
-    name: $('pname').value, backdrop: proj.backdrop, ext: proj.ext, custom: KB.custom,
+    name: $('pname').value, backdrop: proj.bdHome, ext: proj.ext, custom, pristine: !!proj.pristine,
     stage: { xml: proj.stage.xml, bds: proj.stage.bds, sounds: proj.stage.sounds },
     sprites: proj.sprites.map(s => ({ name: s.name, xml: s.xml, home: s.home, costumes: s.costumes, sounds: s.sounds })),
     cur: cur && cur.isStage ? -1 : proj.sprites.indexOf(cur)
   });
 }
-function loadDef(def) {
-  stopAll(); uid = 0;
-  KB.custom = Object.assign({}, def.custom || {});
-  proj = { backdrop: def.backdrop || 'putih', ext: (def.ext || ['pn']).slice(), stage: null, sprites: [] };
-  const sd = def.stage || {};
-  proj.stage = mkStage(sd.bds || [proj.backdrop], sd.xml, sd.sounds);
-  if (!proj.stage.bds.includes(proj.backdrop)) proj.stage.bds.unshift(proj.backdrop);
-  def.sprites.forEach(d => {
-    const h = d.home || {}, c = h.costume || d.c || 'blip';
-    const sp = mkSprite(d.name, c, h.x != null ? h.x : d.x, h.y != null ? h.y : d.y, { xml: d.xml || '', costumes: (d.costumes && d.costumes.length ? d.costumes : [c]).slice(), sounds: (d.sounds || []).slice() });
-    if (h.x != null) Object.assign(sp.home, h);
-    if (d.size) sp.home.size = d.size;
-    resetLive(sp); proj.sprites.push(sp);
+/* Validasi proyek dari impor/localStorage: teks proyek bisa dibuat siapa saja, jadi jangan dipercaya. */
+const PNG_URI = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
+function cleanDef(d) {
+  if (!d || typeof d !== 'object' || !Array.isArray(d.sprites) || !d.sprites.length) throw new Error('Proyek tidak valid');
+  const str = (v, n, dflt) => (typeof v === 'string' ? v : dflt).slice(0, n);
+  const fin = (v, dflt) => (typeof v === 'number' && isFinite(v) ? v : dflt);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const custom = {};
+  if (d.custom && typeof d.custom === 'object') Object.keys(d.custom).forEach(k => {
+    const c = d.custom[k];
+    if (/^u[a-z0-9]{1,16}$/.test(k) && c && typeof c.uri === 'string' && PNG_URI.test(c.uri)) custom[k] = { name: str(c.name, 14, '').trim() || 'Gambar', uri: c.uri };
   });
-  $('pname').value = def.name || 'Proyek tanpa nama';
-  cur = null; penx.clearRect(0, 0, 480, 360); bgKey = ''; resetRuntime();
-  selectTarget(def.cur === -1 ? proj.stage : proj.sprites[Math.min(Math.max(def.cur || 0, 0), proj.sprites.length - 1)]);
-  renderStagePane(); renderExts(); dirty();
+  const okCos = c => typeof c === 'string' && !!(KB.SPRITE_BY_ID[c] || custom[c]);
+  const okBd = b => typeof b === 'string' && !!KB.BD_BY_ID[b];
+  const okSnd = x => typeof x === 'string' && !!KB.SND_BY_ID[x];
+  const uniq = a => Array.from(new Set(a));
+  const names = new Set();
+  const sprites = d.sprites.slice(0, 12).map(s => {
+    s = s && typeof s === 'object' ? s : {};
+    const h = s.home && typeof s.home === 'object' ? s.home : {};
+    const cos = (Array.isArray(s.costumes) ? s.costumes : []).filter(okCos);
+    const c0 = [h.costume, s.c].find(okCos) || cos[0] || 'blip';
+    if (!cos.includes(c0)) cos.unshift(c0);
+    const base = str(s.name, 14, '').trim() || 'Sprite'; let name = base, n = 1;
+    while (names.has(name)) name = base.slice(0, 12) + (++n);
+    names.add(name);
+    return {
+      name, xml: str(s.xml, 2000000, ''), costumes: uniq(cos), sounds: uniq((Array.isArray(s.sounds) ? s.sounds : []).filter(okSnd)),
+      home: { x: clamp(fin(h.x, fin(s.x, 0)), -240, 240), y: clamp(fin(h.y, fin(s.y, 0)), -180, 180), dir: fin(h.dir, 90), size: clamp(fin(h.size, fin(s.size, 100)), 5, 500), show: h.show !== false, costume: c0 }
+    };
+  });
+  const st = d.stage && typeof d.stage === 'object' ? d.stage : {};
+  const bds = (Array.isArray(st.bds) ? st.bds : []).filter(okBd);
+  const bd0 = okBd(d.backdrop) ? d.backdrop : (bds[0] || 'putih');
+  if (!bds.includes(bd0)) bds.unshift(bd0);
+  return {
+    name: str(d.name, 40, '').trim() || 'Proyek tanpa nama', backdrop: bd0, custom, pristine: d.pristine === true,
+    ext: Array.isArray(d.ext) ? uniq(d.ext.filter(e => KB.EXTS.some(x => x.id === e))) : ['pn'],
+    stage: { xml: str(st.xml, 2000000, ''), bds: uniq(bds), sounds: uniq((Array.isArray(st.sounds) ? st.sounds : []).filter(okSnd)) },
+    sprites, cur: Number.isInteger(d.cur) ? d.cur : 0
+  };
 }
-const saveCur = () => { if (cur && ws) cur.xml = Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(ws)); };
-function loadWs(xml) { ws.clear(); if (xml) { try { Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), ws); } catch (e) {} } checkEmpty(); }
+function loadDef(raw) {
+  const def = cleanDef(raw);
+  stopAll(); uid = 0;
+  KB.custom = def.custom;
+  proj = { backdrop: def.backdrop, bdHome: def.backdrop, ext: def.ext, pristine: def.pristine, stage: mkStage(def.stage.bds, def.stage.xml, def.stage.sounds), sprites: [] };
+  def.sprites.forEach(d => {
+    const sp = mkSprite(d.name, d.home.costume, d.home.x, d.home.y, { xml: d.xml, costumes: d.costumes, sounds: d.sounds });
+    Object.assign(sp.home, d.home); resetLive(sp); proj.sprites.push(sp);
+  });
+  $('pname').value = def.name;
+  cur = null; penx.clearRect(0, 0, 480, 360); bgKey = ''; resetRuntime(); stats = newStats(); missionHint = false;
+  selectTarget(def.cur === -1 ? proj.stage : proj.sprites[Math.min(Math.max(def.cur, 0), proj.sprites.length - 1)]);
+  renderStagePane(); renderExts(); dirty(); scheduleSave();
+}
+/* Blockly hanya menyimpan variabel yang dipakai blok; simpan semua supaya variabel baru tidak hilang saat pindah sprite */
+const saveCur = () => {
+  if (!cur || !ws) return;
+  const dom = Blockly.Xml.workspaceToDom(ws);
+  Array.from(dom.children).filter(c => c.tagName.toLowerCase() === 'variables').forEach(c => dom.removeChild(c));
+  const vars = ws.getAllVariables();
+  if (vars.length) dom.insertBefore(Blockly.Xml.variablesToDom(vars), dom.firstChild);
+  cur.xml = Blockly.Xml.domToText(dom);
+};
+/* variabel dihapus di satu sprite: hapus juga dari daftar variabel target lain (blok yang masih memakainya akan membuatnya lagi) */
+function dropVarEverywhere(name) {
+  [proj.stage].concat(proj.sprites).forEach(t => {
+    if (t === cur || !t.xml || t.xml.indexOf('<variable') < 0) return;
+    try {
+      const dom = Blockly.utils.xml.textToDom(t.xml); let ch = false;
+      Array.from(dom.getElementsByTagName('variable')).forEach(v => { if (v.textContent === name) { v.parentNode.removeChild(v); ch = true; } });
+      if (ch) t.xml = Blockly.Xml.domToText(dom);
+    } catch (e) {}
+  });
+}
+/* nama variabel dari semua sprite & panggung: variabel dipakai bersama, jadi harus muncul di palet semua target */
+function sharedVarNames() {
+  const names = new Set();
+  [proj.stage].concat(proj.sprites).forEach(t => {
+    if (!t.xml || t.xml.indexOf('<variable') < 0) return;
+    try { Array.from(Blockly.utils.xml.textToDom(t.xml).getElementsByTagName('variable')).forEach(v => { if (v.textContent) names.add(v.textContent); }); } catch (e) {}
+  });
+  return names;
+}
+function loadWs(xml) {
+  /* event dimatikan: memuat kode bukan perubahan oleh pengguna (tidak masuk undo, tidak menghapus status "contoh asli") */
+  Blockly.Events.disable();
+  try {
+    ws.clear();
+    if (xml) { try { Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), ws); } catch (e) { console.error(e); toast('Sebagian kode tidak bisa dibaca dan dilewati.'); } }
+    sharedVarNames().forEach(n => { if (!ws.getVariable(n)) ws.createVariable(n); });
+  } finally { Blockly.Events.enable(); }
+  ws.clearUndo(); checkEmpty();
+}
 function refreshToolbox() { try { ws.updateToolbox(KB.buildToolbox(!!(cur && cur.isStage), new Set(proj.ext))); } catch (e) {} setTimeout(hookCats, 40); }
 function selectTarget(t) {
   saveCur(); const wasStage = cur && cur.isStage; cur = t;
@@ -67,7 +146,7 @@ function selectTarget(t) {
   $('cName').textContent = t.name; $('cImg').src = t.isStage ? KB.bdThumb(proj.backdrop) : KB.spriteUri(t.live.costume);
   $('costTabName').textContent = t.isStage ? 'Latar' : 'Kostum';
   if (tab === 'cost') renderCostView(); if (tab === 'sound') renderSoundView();
-  setTimeout(() => Blockly.svgResize(ws), 0); dirty();
+  setTimeout(() => Blockly.svgResize(ws), 0); dirty(); scheduleSave();
 }
 
 /* ================= Blockly ================= */
@@ -99,8 +178,15 @@ $('zIn').onclick = () => ws.zoomCenter(1); $('zOut').onclick = () => ws.zoomCent
 if (window.ResizeObserver) new ResizeObserver(() => Blockly.svgResize(ws)).observe($('blocklyDiv'));
 addEventListener('resize', () => Blockly.svgResize(ws));
 const checkEmpty = () => $('emptyHint').classList.toggle('on', ws.getAllBlocks(false).length === 0);
-let svT; const scheduleSave = () => { clearTimeout(svT); svT = setTimeout(() => LS.set(KEY_STORE, serialize()), 700); };
-ws.addChangeListener(ev => { if (ev.isUiEvent) return; checkEmpty(); scheduleSave(); });
+let svT, saveWarned = false;
+const scheduleSave = () => {
+  clearTimeout(svT);
+  svT = setTimeout(() => {
+    if (LS.set(KEY_STORE, serialize())) { saveWarned = false; return; }
+    if (!saveWarned) { saveWarned = true; toast('Proyek TIDAK tersimpan: penyimpanan browser penuh atau diblokir. Pakai Berkas → Salin proyek, atau hapus kostum unggahan yang besar.'); }
+  }, 700);
+};
+ws.addChangeListener(ev => { if (ev.isUiEvent) return; if (ev.type === Blockly.Events.VAR_DELETE && ev.varName) dropVarEverywhere(ev.varName); if (proj && proj.pristine) { proj.pristine = false; stats = newStats(); } checkEmpty(); scheduleSave(); });
 $('pname').oninput = scheduleSave;
 
 /* ================= Panggung (kanvas) ================= */
@@ -110,7 +196,11 @@ const bgc = document.createElement('canvas'); bgc.width = 480; bgc.height = 360;
 const mx = $('matrix').getContext('2d');
 const FACES = { smile: ['00000000', '01100110', '01100110', '00000000', '10000001', '01000010', '00111100', '00000000'], sad: ['00000000', '01100110', '01100110', '00000000', '00111100', '01000010', '10000001', '00000000'], wow: ['00000000', '01100110', '01100110', '00000000', '00011000', '00100100', '00100100', '00011000'], heart: ['01100110', '11111111', '11111111', '11111111', '01111110', '00111100', '00011000', '00000000'], wink: ['00000000', '00000110', '01100110', '00000000', '10000001', '01000010', '00111100', '00000000'], off: ['00000000', '00000000', '00000000', '00000000', '00000000', '00000000', '00000000', '00000000'] };
 let face = 'off', raf = 0;
-const dirty = () => { if (!raf) raf = requestAnimationFrame(render); };
+/* dirty(): ada perubahan visual sprite -> loop menunggu frame berikutnya (animasi terlihat).
+   redraw(): cukup gambar ulang (HUD skor), loop tidak perlu melambat. */
+let yieldReq = false;
+const redraw = () => { if (!raf) raf = requestAnimationFrame(render); };
+const dirty = () => { yieldReq = true; redraw(); };
 function drawFace() {
   mx.fillStyle = '#111827'; mx.fillRect(0, 0, 96, 96); const rows = FACES[face] || FACES.off;
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { mx.beginPath(); mx.arc(6.5 + c * 11.8, 6.5 + r * 11.8, 4.3, 0, 7); mx.fillStyle = rows[r][c] === '1' ? '#4DE1FF' : '#232C45'; mx.fill(); }
@@ -126,7 +216,7 @@ function bubble(t, x, y, r, think) {
   cx.fillStyle = '#1B2540'; cx.textBaseline = 'middle'; cx.textAlign = 'left'; cx.fillText(t, bx + 11, by + h / 2 + 1, w - 18);
 }
 function render() {
-  raf = 0;
+  raf = 0; yieldReq = false;
   const bid = KB.BD_BY_ID[proj.backdrop] ? proj.backdrop : 'putih';
   if (bgKey !== bid) { const c = bgc.getContext('2d'); c.clearRect(0, 0, 480, 360); KB.BD_BY_ID[bid].draw(c); bgKey = bid; }
   cx.drawImage(bgc, 0, 0); cx.drawImage(penc, 0, 0);
@@ -174,11 +264,12 @@ cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', 
 /* ================= AI teks sederhana (offline) ================= */
 const POS = 'bagus senang suka hebat keren cinta mantap bahagia indah baik asyik seru gembira puas lucu good great love happy nice awesome amazing wonderful fun'.split(' ');
 const NEG = 'buruk sedih benci jelek marah bosan kesal takut payah capek lelah gagal sakit bad sad hate angry terrible awful tired boring scared'.split(' ');
-const NOT = ['tidak', 'bukan', 'nggak', 'gak', 'not', 'no', 'tak', 'belum'];
+const NOT = ['tidak', 'bukan', 'nggak', 'gak', 'not', 'no', 'tak', 'belum', 'kurang'];
+const SOFT = ['terlalu', 'begitu', 'sangat', 'amat', 'cukup', 'really', 'very', 'so', 'too'];
 const CATS = { hewan: 'kucing anjing kelinci burung ikan sapi kambing ayam bebek kuda singa harimau gajah katak penguin panda kura cat dog bird fish horse lion tiger elephant frog', buah: 'apel jeruk mangga pisang anggur semangka nanas durian pepaya melon apple orange banana grape mango', warna: 'merah biru hijau kuning ungu hitam putih oranye coklat pink red blue green yellow purple black white', kendaraan: 'mobil motor sepeda bus kereta pesawat kapal truk roket car bike train plane ship rocket', makanan: 'nasi roti pizza burger donat kue sate bakso mie rice bread cake noodle', angka: 'satu dua tiga empat lima enam tujuh delapan sembilan sepuluh one two three four five' };
 const DICT = [['selamat pagi', 'good morning'], ['selamat malam', 'good night'], ['selamat siang', 'good afternoon'], ['terima kasih', 'thank you'], ['sampai jumpa', 'see you'], ['apa kabar', 'how are you'], ['halo', 'hello'], ['aku', 'i'], ['kamu', 'you'], ['saya', 'i'], ['suka', 'like'], ['makan', 'eat'], ['minum', 'drink'], ['belajar', 'learn'], ['bermain', 'play'], ['kucing', 'cat'], ['anjing', 'dog'], ['buku', 'book'], ['rumah', 'house'], ['sekolah', 'school'], ['teman', 'friend'], ['senang', 'happy'], ['sedih', 'sad'], ['besar', 'big'], ['kecil', 'small'], ['air', 'water'], ['nasi', 'rice'], ['apel', 'apple'], ['merah', 'red'], ['biru', 'blue'], ['hijau', 'green'], ['satu', 'one'], ['dua', 'two'], ['tiga', 'three'], ['dan', 'and'], ['yang', 'that'], ['ini', 'this'], ['itu', 'that'], ['dengan', 'with'], ['coding', 'coding'], ['robot', 'robot']];
 const words = t => String(t).toLowerCase().match(/[a-zà-ÿ]+/g) || [];
-function sentiment(t) { const w = words(t); let sc = 0; w.forEach((x, i) => { let v = POS.includes(x) ? 1 : NEG.includes(x) ? -1 : 0; if (v && i > 0 && NOT.includes(w[i - 1])) v = -v; sc += v; }); return sc > 0 ? 'positif' : sc < 0 ? 'negatif' : 'netral'; }
+function sentiment(t) { const w = words(t); let sc = 0; w.forEach((x, i) => { let v = POS.includes(x) ? 1 : NEG.includes(x) ? -1 : 0; if (v) { let j = i - 1; while (j >= 0 && i - j <= 2 && SOFT.includes(w[j])) j--; if (j >= 0 && NOT.includes(w[j])) v = -v; } sc += v; }); return sc > 0 ? 'positif' : sc < 0 ? 'negatif' : 'netral'; }
 function category(t) { const w = words(t); for (const k in CATS) { if (w.some(x => CATS[k].split(' ').includes(x))) return k; } return 'lainnya'; }
 function translate(t, to) {
   let s = ' ' + String(t).toLowerCase() + ' ';
@@ -199,10 +290,11 @@ function reply(t) {
 }
 
 /* ================= Runtime ================= */
-let scripts = [], V = {}, armed = false, ANS = '', stats = {}, cancelAsk = null;
+let scripts = [], V = {}, armed = false, ANS = '', stats = {}, cancelAsk = null, askOwner = null, askChain = Promise.resolve(), missionHint = false;
+const hlT = new Map();
 let volume = 100, tempoBpm = 120, instr = 'triangle', speechLang = 'id-ID', score = 0, lives = 3, hud = false, timerT0 = Date.now(), capT = 0;
 const keys = new Set();
-const newStats = () => ({ said: 0, moved: 0, lines: 0, face: 0, asked: 0, sentiment: 0, msgs: 0, notes: 0, score: 0, sounds: 0 });
+const newStats = () => ({ said: 0, moved: 0, lines: 0, face: 0, asked: 0, sentiment: 0, msgs: 0, team: 0, notes: 0, score: 0, sounds: 0 });
 stats = newStats();
 function resetRuntime() {
   face = 'off'; $('led').style.background = '#ddd'; $('note').textContent = '–'; $('caption').classList.remove('on');
@@ -220,11 +312,16 @@ function makeApi(sp, ctx) {
   const colorFill = c => { penx.fillStyle = c; penx.strokeStyle = c; };
   const bubbleSet = async (t, sec, think) => { chk(); t = String(t); L.say = t; L.think = think; stats.said++; dirty(); if (sec !== undefined) { await slp(num(sec) * 1000); if (L.say === t) L.say = ''; dirty(); } };
   const api = {
-    hl(id) { if (sp !== cur) return; const b = ws.getBlockById(id); if (!b) return; b.setHighlighted(true); setTimeout(() => { try { b.setHighlighted(false); } catch (e) {} }, 150); },
-    async tick() { await slp(16); },
+    hl(id) {
+      if (sp !== cur) return;
+      const t = hlT.get(id);
+      if (t) clearTimeout(t); else { const b = ws.getBlockById(id); if (!b) return; b.setHighlighted(true); }
+      hlT.set(id, setTimeout(() => { hlT.delete(id); try { const b = ws.getBlockById(id); if (b) b.setHighlighted(false); } catch (e) {} }, 150));
+    },
+    async tick() { chk(); if (yieldReq || performance.now() - ctx.ly > 12) { await slp(16); ctx.ly = performance.now(); } },
     async wait(ms) { await slp(Math.max(0, num(ms) * 1000)); },
     halt() { stopAll(); throw STOP; },
-    async send(m) { chk(); m = String(m); stats.msgs++; scripts.filter(s => s.kind === 'msg' && s.arg === m).forEach(startScript); },
+    async send(m) { chk(); m = String(m); stats.msgs++; scripts.filter(s => s.kind === 'msg' && s.arg === m).forEach(s => { if (s.sp !== sp) stats.team++; startScript(s); }); },
     /* gerak */
     async move(n) { chk(); const r = L.dir * Math.PI / 180; moveTo(L.x + Math.sin(r) * num(n), L.y + Math.cos(r) * num(n)); },
     async turnR(d) { chk(); L.dir = ((L.dir + num(d)) % 360 + 360) % 360; dirty(); },
@@ -239,8 +336,8 @@ function makeApi(sp, ctx) {
     getX() { return L.x; }, getY() { return L.y; }, getDir() { return L.dir; },
     /* tampilan */
     say(t, s) { return bubbleSet(t, s, false); }, think(t, s) { return bubbleSet(t, s, true); },
-    async costume(c) { chk(); if (KB.spriteUri(c)) { L.costume = c; if (!sp.costumes.includes(c)) sp.costumes.push(c); dirty(); if (sp === cur) $('cImg').src = KB.spriteUri(c); renderSprites(); } },
-    async nextCostume() { chk(); const i = sp.costumes.indexOf(L.costume); if (sp.costumes.length) { L.costume = sp.costumes[(i + 1) % sp.costumes.length]; dirty(); renderSprites(); } },
+    async costume(c) { chk(); if (KB.spriteUri(c)) { L.costume = c; if (!sp.costumes.includes(c)) sp.costumes.push(c); dirty(); updateThumb(sp); } },
+    async nextCostume() { chk(); const i = sp.costumes.indexOf(L.costume); if (sp.costumes.length) { L.costume = sp.costumes[(i + 1) % sp.costumes.length]; dirty(); updateThumb(sp); } },
     async backdrop(b) { chk(); if (KB.BD_BY_ID[b]) { proj.backdrop = b; renderStagePane(); dirty(); } },
     async nextBackdrop() { chk(); const l = proj.stage.bds, i = l.indexOf(proj.backdrop); proj.backdrop = l[(i + 1) % l.length]; renderStagePane(); dirty(); },
     async size(n) { chk(); L.size = Math.max(5, Math.min(500, num(n))); dirty(); },
@@ -254,15 +351,20 @@ function makeApi(sp, ctx) {
     async volume(n) { chk(); volume = Math.max(0, Math.min(100, num(n))); }, getVolume() { return volume; },
     /* sensor */
     ask(q) {
-      chk(); stats.asked++; L.say = String(q); L.think = false; dirty();
-      return new Promise((res, rej) => {
-        if (cancelAsk) cancelAsk();
-        const bar = $('askbar'), inp = $('askin'); bar.classList.add('on'); inp.value = ''; setTimeout(() => inp.focus(), 30);
-        const fin = () => { bar.classList.remove('on'); $('askok').onclick = null; inp.onkeydown = null; cancelAsk = null; L.say = ''; dirty(); };
-        const ok = () => { ANS = inp.value; fin(); res(); };
-        cancelAsk = () => { fin(); rej(STOP); };
-        $('askok').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+      chk(); stats.asked++;
+      /* beberapa sprite boleh bertanya bersamaan: pertanyaan diantre, bukan saling membatalkan */
+      const p = askChain.then(() => {
+        chk(); askOwner = ctx; L.say = String(q); L.think = false; dirty();
+        return new Promise((res, rej) => {
+          const bar = $('askbar'), inp = $('askin'); bar.classList.add('on'); inp.value = ''; setTimeout(() => inp.focus(), 30);
+          const fin = () => { bar.classList.remove('on'); $('askok').onclick = null; inp.onkeydown = null; cancelAsk = null; askOwner = null; L.say = ''; dirty(); };
+          const ok = () => { ANS = inp.value; fin(); res(); };
+          cancelAsk = () => { fin(); rej(STOP); };
+          $('askok').onclick = ok; inp.onkeydown = e => { if (e.key === 'Enter') ok(); };
+        });
       }).then(() => chk());
+      askChain = p.catch(() => {});
+      return p;
     },
     getAnswer() { return ANS; }, key(k) { return keys.has(k); },
     touch(name) { const o = proj.sprites.find(s => s.name === name && s !== sp); if (!o || !L.show || !o.live.show) return false; return Math.hypot(L.x - o.live.x, L.y - o.live.y) < (34 * L.size / 100 + 34 * o.live.size / 100); },
@@ -294,8 +396,8 @@ function makeApi(sp, ctx) {
     async line(x, y, x2, y2, c) { chk(); colorFill(c); penx.lineWidth = L.ps; penx.lineCap = 'round'; penx.beginPath(); penx.moveTo(240 + num(x), 180 - num(y)); penx.lineTo(240 + num(x2), 180 - num(y2)); penx.stroke(); dirty(); },
     async text(t, x, y, s, c) { chk(); colorFill(c); penx.font = `800 ${Math.max(6, num(s))}px "DM Sans",system-ui,sans-serif`; penx.textAlign = 'center'; penx.textBaseline = 'middle'; penx.fillText(String(t), 240 + num(x), 180 - num(y)); dirty(); },
     /* skor & fisika */
-    async scoreSet(n) { chk(); score = num(n); stats.score = Math.max(stats.score, score); dirty(); }, async scoreAdd(n) { chk(); score += num(n); stats.score = Math.max(stats.score, score); dirty(); }, scoreGet() { return score; },
-    async livesSet(n) { chk(); lives = num(n); dirty(); }, async livesAdd(n) { chk(); lives += num(n); dirty(); }, livesGet() { return lives; },
+    async scoreSet(n) { chk(); score = num(n); stats.score = Math.max(stats.score, score); redraw(); }, async scoreAdd(n) { chk(); score += num(n); stats.score = Math.max(stats.score, score); redraw(); }, scoreGet() { return score; },
+    async livesSet(n) { chk(); lives = num(n); redraw(); }, async livesAdd(n) { chk(); lives += num(n); redraw(); }, livesGet() { return lives; },
     async hud(v) { chk(); hud = v === '1'; dirty(); },
     async setV(x, y) { chk(); L.vx = num(x); L.vy = num(y); },
     async jump(n) { chk(); if (L.y <= L.floor + .5) L.vy = num(n); },
@@ -309,26 +411,30 @@ function compile() {
   [proj.stage].concat(proj.sprites).forEach(sp => {
     hw.clear(); if (sp.xml) { try { Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(sp.xml), hw); } catch (e) {} }
     gen.init(hw);
+    const tops = [];
     hw.getTopBlocks(true).forEach(b => {
       const kind = KB.HAT_KINDS[b.type]; if (!kind) { loose++; return; }
       const arg = kind === 'key' ? b.getFieldValue('K') : kind === 'msg' ? b.getFieldValue('M') : null;
-      const code = gen.blockToCode(b);
-      out.push({ sp, kind, arg, code, fn: new AsyncFn('api', 'V', code) });
+      tops.push({ kind, arg, code: gen.blockToCode(b) });
     });
+    /* fungsi bantu dari generator Blockly (mis. mathRandomInt untuk blok "acak"); deklarasi var tidak dipakai karena variabel ada di V */
+    const defs = Object.keys(gen.definitions_ || {}).filter(k => k !== 'variables').map(k => gen.definitions_[k]).join('\n');
+    tops.forEach(t => { const code = (defs ? defs + '\n' : '') + t.code; out.push({ sp, kind: t.kind, arg: t.arg, code, fn: new AsyncFn('api', 'V', code) }); });
   });
   hw.dispose(); out.loose = loose; return out;
 }
 function startScript(sc) {
-  if (sc.ctx) sc.ctx.alive = false;
-  const ctx = { alive: true, done: false }; sc.ctx = ctx;
+  if (sc.ctx) { sc.ctx.alive = false; if (askOwner === sc.ctx && cancelAsk) cancelAsk(); }
+  const ctx = { alive: true, done: false, ly: performance.now() }; sc.ctx = ctx;
   sc.fn(makeApi(sc.sp, ctx), V).catch(e => { if (e !== STOP) showErr(e); }).finally(() => { ctx.done = true; afterScript(); });
   status();
 }
 const isActive = () => scripts.some(s => s.ctx && s.ctx.alive && !s.ctx.done);
 function afterScript() { if (!isActive() && !scripts.some(s => s.kind !== 'flag')) armed = false; status(); evalMissions(); dirty(); }
 function showErr(e) {
-  let m = String(e && e.message || e);
-  if (/is not defined|Unexpected|is not a function/.test(m)) m = 'Blip bingung: ada blok yang belum lengkap. Cek kotak yang masih kosong.';
+  console.error(e);
+  const d = String(e && e.message || e);
+  const m = /is not defined|Unexpected|is not a function/.test(d) ? 'Blip bingung: ada blok yang belum lengkap atau tidak dikenal. (Detail: ' + d + ')' : 'Terjadi kesalahan: ' + d;
   const el = $('err'); el.textContent = m; el.style.display = 'block'; stopAll();
 }
 function stopAll() {
@@ -348,7 +454,7 @@ function run() {
   if (!sc.length) { toast(sc.loose ? 'Blokmu belum dipasang di bawah blok kuning di kategori Peristiwa.' : 'Belum ada kode. Ambil blok kuning dari kategori Peristiwa dulu ya.'); return; }
   $('err').style.display = 'none';
   scripts = sc; V = {}; stats = newStats(); ANS = '';
-  proj.sprites.forEach(resetLive); resetLive(proj.stage); penx.clearRect(0, 0, 480, 360); resetRuntime(); proj.backdrop = proj.stage.bds[0] || proj.backdrop;
+  proj.sprites.forEach(resetLive); resetLive(proj.stage); penx.clearRect(0, 0, 480, 360); resetRuntime(); proj.backdrop = proj.bdHome;
   syncProps(); renderSprites(); renderStagePane(); KB.ac();
   window.__lastJs = sc.map(s => `// ${s.sp.name}: ${s.kind === 'flag' ? 'saat ▶ diklik' : s.kind === 'key' ? 'saat tombol ' + s.arg : s.kind === 'msg' ? 'saat pesan ' + s.arg : 'saat diklik'}\n` + s.code).join('\n');
   armed = true;
@@ -382,14 +488,40 @@ function setHome(k, v) { if (!cur || cur.isStage) return; cur.home[k] = v; cur.l
 P.x.oninput = () => setHome('x', num(P.x.value)); P.y.oninput = () => setHome('y', num(P.y.value));
 P.s.oninput = () => setHome('size', Math.max(5, Math.min(500, num(P.s.value) || 100))); P.d.oninput = () => setHome('dir', num(P.d.value));
 $('pShowOn').onclick = () => { setHome('show', true); syncProps(); }; $('pShowOff').onclick = () => { setHome('show', false); syncProps(); };
-P.n.oninput = () => { const v = P.n.value.trim(); if (cur && !cur.isStage && v && !proj.sprites.some(s => s !== cur && s.name === v)) { cur.name = v; $('cName').textContent = v; renderSprites(); scheduleSave(); } };
+/* ganti nama sprite + perbarui blok "menyentuh ...?" yang merujuk nama lama (di semua sprite) */
+function renameRefs(oldN, newN) {
+  saveCur();
+  [proj.stage].concat(proj.sprites).forEach(t => {
+    if (t === cur || !t.xml || t.xml.indexOf('sn_touch') < 0) return;
+    try {
+      const dom = Blockly.utils.xml.textToDom(t.xml); let ch = false;
+      Array.from(dom.getElementsByTagName('block')).filter(b => b.getAttribute('type') === 'sn_touch').forEach(b => {
+        Array.from(b.children).forEach(f => { if (f.tagName.toLowerCase() === 'field' && f.getAttribute('name') === 'W' && f.textContent === oldN) { f.textContent = newN; ch = true; } });
+      });
+      if (ch) t.xml = Blockly.Xml.domToText(dom);
+    } catch (e) {}
+  });
+  ws.getAllBlocks(false).forEach(b => { if (b.type === 'sn_touch' && b.getFieldValue('W') === oldN) b.setFieldValue(newN, 'W'); });
+}
+P.n.onchange = () => {
+  if (!cur || cur.isStage) return;
+  const v = P.n.value.trim().slice(0, 14);
+  if (v === cur.name) return;
+  if (!v || proj.sprites.some(s => s !== cur && s.name === v)) { toast('Nama kosong atau sudah dipakai sprite lain.'); P.n.value = cur.name; return; }
+  const old = cur.name; cur.name = v; renameRefs(old, v);
+  $('cName').textContent = v; renderSprites(); scheduleSave();
+};
 P.n.onblur = () => { if (cur) P.n.value = cur.name; };
 function renderSprites() {
   const box = $('spriteList'); box.innerHTML = '';
   proj.sprites.forEach(sp => {
     const b = document.createElement('button'); b.className = 'sth'; b.setAttribute('aria-pressed', sp === cur); b.title = sp.name;
-    b.innerHTML = `<img alt="" src="${KB.spriteUri(sp.live.costume)}"><span></span>`; b.lastChild.textContent = sp.name; b.onclick = () => selectTarget(sp); box.appendChild(b);
+    b.innerHTML = `<img alt="" src="${esc(KB.spriteUri(sp.live.costume))}"><span></span>`; b.lastChild.textContent = sp.name; b.onclick = () => selectTarget(sp); box.appendChild(b);
   });
+}
+function updateThumb(sp) {
+  const b = $('spriteList').children[proj.sprites.indexOf(sp)]; if (b && b.firstChild) b.firstChild.src = KB.spriteUri(sp.live.costume);
+  if (sp === cur) $('cImg').src = KB.spriteUri(sp.live.costume);
 }
 function renderStagePane() {
   $('bdImg').src = KB.bdThumb(KB.BD_BY_ID[proj.backdrop] ? proj.backdrop : 'putih'); $('bdCount').textContent = proj.stage.bds.length;
@@ -452,7 +584,7 @@ function renderLib() {
   if (!items.length) { grid.innerHTML = '<p class="hintline">Tidak ada yang cocok.</p>'; return; }
   items.forEach(it => {
     const d = document.createElement('div'); d.className = 'card' + (s.kind === 'bd' ? ' bd' : s.kind === 'snd' ? ' snd' : ''); d.tabIndex = 0; d.setAttribute('role', 'button');
-    d.innerHTML = (s.kind === 'snd' ? '<div class="ic"><svg><use href="#i-note"/></svg></div>' : `<img alt="" loading="lazy" src="${it.thumb}">`) + '<span class="nm"></span>';
+    d.innerHTML = (s.kind === 'snd' ? '<div class="ic"><svg><use href="#i-note"/></svg></div>' : `<img alt="" loading="lazy" src="${esc(it.thumb)}">`) + '<span class="nm"></span>';
     d.querySelector('.nm').textContent = it.name;
     if (s.kind === 'snd') { const p = document.createElement('button'); p.className = 'play'; p.setAttribute('aria-label', 'Putar'); p.innerHTML = '<svg><use href="#i-play"/></svg>'; p.onclick = e => { e.stopPropagation(); KB.playSound(it.id, 100); }; d.appendChild(p); }
     const pick = () => { s.onPick(it); if (!s.multi) closeLib(); };
@@ -470,7 +602,7 @@ function openCostumeLib() {
   openLib({ title: 'Pilih Kostum', kind: 'sprite', genres: spriteGenres(), items: spriteItems, onPick: it => { if (!cur.costumes.includes(it.id)) cur.costumes.push(it.id); cur.home.costume = cur.live.costume = it.id; renderCostView(); renderSprites(); $('cImg').src = KB.spriteUri(it.id); dirty(); scheduleSave(); } });
 }
 function openBdLib() {
-  openLib({ title: 'Pilih Latar', kind: 'bd', genres: KB.GENRES_BD, items: () => KB.BACKDROPS.map(b => ({ id: b.id, name: b.name, genre: b.genre, thumb: KB.bdThumb(b.id) })), onPick: it => { if (!proj.stage.bds.includes(it.id)) proj.stage.bds.push(it.id); proj.backdrop = it.id; renderStagePane(); if (tab === 'cost') renderCostView(); dirty(); scheduleSave(); toast('Latar ' + it.name + ' dipilih.'); } });
+  openLib({ title: 'Pilih Latar', kind: 'bd', genres: KB.GENRES_BD, items: () => KB.BACKDROPS.map(b => ({ id: b.id, name: b.name, genre: b.genre, thumb: KB.bdThumb(b.id) })), onPick: it => { if (!proj.stage.bds.includes(it.id)) proj.stage.bds.push(it.id); proj.backdrop = proj.bdHome = it.id; renderStagePane(); if (tab === 'cost') renderCostView(); dirty(); scheduleSave(); toast('Latar ' + it.name + ' dipilih.'); } });
 }
 function openSoundLib() {
   openLib({ title: 'Pilih Suara', kind: 'snd', multi: true, genres: KB.GENRES_SND, items: () => KB.SOUNDS.map(s => ({ id: s.id, name: s.name, genre: s.genre })), onPick: it => { if (!cur.sounds.includes(it.id)) { cur.sounds.push(it.id); renderSoundView(); scheduleSave(); toast(it.name + ' ditambahkan.'); } else toast(it.name + ' sudah ada.'); } });
@@ -486,7 +618,7 @@ function setTab(t) {
 document.querySelectorAll('.etabs [role=tab]').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
 const mkCard = (cls, src, name, no, pressed, onSel, onRm) => {
   const d = document.createElement('div'); d.className = 'card ' + cls; d.tabIndex = 0; d.setAttribute('role', 'button'); d.setAttribute('aria-pressed', !!pressed);
-  d.innerHTML = (src ? `<img alt="" src="${src}">` : '') + (no ? `<span class="no">${no}</span>` : '') + '<span class="nm"></span>'; d.querySelector('.nm').textContent = name;
+  d.innerHTML = (src ? `<img alt="" src="${esc(src)}">` : '') + (no ? `<span class="no">${no}</span>` : '') + '<span class="nm"></span>'; d.querySelector('.nm').textContent = name;
   d.onclick = onSel; d.onkeydown = e => { if (e.key === 'Enter') onSel(); };
   if (onRm) { const r = document.createElement('button'); r.className = 'rm'; r.setAttribute('aria-label', 'Hapus'); r.innerHTML = '<svg><use href="#i-x"/></svg>'; r.onclick = e => { e.stopPropagation(); onRm(); }; d.appendChild(r); }
   return d;
@@ -498,9 +630,9 @@ function renderCostView() {
     w.innerHTML = '<h3>Latar panggung</h3><div class="tools"></div><div class="cgrid"></div>';
     const t = w.querySelector('.tools'); const add = document.createElement('button'); add.className = 'tbtn run'; add.innerHTML = '<svg><use href="#i-plus"/></svg>'; add.onclick = openBdLib; add.setAttribute('aria-label','Pilih latar'); t.appendChild(add);
     const g = w.querySelector('.cgrid');
-    proj.stage.bds.forEach((id, i) => g.appendChild(mkCard('bd', KB.bdThumb(id), bdName(id), i + 1, id === proj.backdrop, () => { proj.backdrop = id; renderStagePane(); renderCostView(); dirty(); scheduleSave(); }, proj.stage.bds.length > 1 ? () => { proj.stage.bds.splice(i, 1); if (proj.backdrop === id) proj.backdrop = proj.stage.bds[0]; renderStagePane(); renderCostView(); dirty(); scheduleSave(); } : null)));
+    proj.stage.bds.forEach((id, i) => g.appendChild(mkCard('bd', KB.bdThumb(id), bdName(id), i + 1, id === proj.backdrop, () => { proj.backdrop = proj.bdHome = id; renderStagePane(); renderCostView(); dirty(); scheduleSave(); }, proj.stage.bds.length > 1 ? () => { proj.stage.bds.splice(i, 1); if (proj.bdHome === id) proj.bdHome = proj.stage.bds[0]; if (!proj.stage.bds.includes(proj.backdrop)) proj.backdrop = proj.bdHome; renderStagePane(); renderCostView(); dirty(); scheduleSave(); } : null)));
   } else {
-    w.innerHTML = `<h3>Kostum ${cur.name}</h3><div class="tools"></div><div class="cgrid"></div>`;
+    w.innerHTML = `<h3>Kostum ${esc(cur.name)}</h3><div class="tools"></div><div class="cgrid"></div>`;
     const t = w.querySelector('.tools');
     const add = document.createElement('button'); add.className = 'tbtn run'; add.innerHTML = '<svg><use href="#i-plus"/></svg>'; add.onclick = openCostumeLib; t.appendChild(add);
     const up = document.createElement('button'); up.className = 'tbtn'; up.innerHTML = '<svg><use href="#i-upload"/></svg>'; up.onclick = () => uploadImage(img => { if (!cur.costumes.includes(img.id)) cur.costumes.push(img.id); cur.home.costume = cur.live.costume = img.id; renderCostView(); renderSprites(); dirty(); scheduleSave(); }); t.appendChild(up);
@@ -511,10 +643,10 @@ function renderCostView() {
 function renderSoundView() {
   const v = $('soundView'); v.innerHTML = '';
   const w = document.createElement('div'); w.className = 'libview'; v.appendChild(w);
-  w.innerHTML = `<h3>Suara ${cur.name}</h3><div class="tools"></div><div class="cgrid"></div>`;
+  w.innerHTML = `<h3>Suara ${esc(cur.name)}</h3><div class="tools"></div><div class="cgrid"></div>`;
   const add = document.createElement('button'); add.className = 'tbtn run'; add.innerHTML = '<svg><use href="#i-plus"/></svg>'; add.onclick = openSoundLib; w.querySelector('.tools').appendChild(add);
   const g = w.querySelector('.cgrid');
-  if (!cur.sounds.length) g.innerHTML = '<p class="hintline">Belum ada suara untuk ' + cur.name + '.</p>';
+  if (!cur.sounds.length) g.innerHTML = '<p class="hintline">Belum ada suara untuk ' + esc(cur.name) + '.</p>';
   cur.sounds.forEach((id, i) => {
     const s = KB.SND_BY_ID[id]; if (!s) return;
     const d = mkCard('snd', '', s.name, i + 1, false, () => KB.playSound(id, 100), () => { cur.sounds.splice(i, 1); renderSoundView(); scheduleSave(); });
@@ -555,7 +687,7 @@ const MISSIONS = [
  { t: 'Persegi sempurna', d: 'Gambar persegi: pena turun, lalu ulangi geser dan putar.', ok: () => stats.lines >= 4 && xmlAll().includes('controls_repeat_ext') },
  { t: 'Robot ramah', d: 'Tanya nama pengguna lalu ubah wajah robot (ekstensi Robot).', ok: () => stats.face > 0 && stats.asked > 0 },
  { t: 'Detektif perasaan', d: 'Pakai blok AI perasaan di dalam blok “jika”.', ok: () => stats.sentiment > 0 && xmlAll().includes('controls_if') },
- { t: 'Kerja tim', d: 'Tambah sprite kedua dan buat keduanya saling kirim pesan.', ok: () => proj.sprites.length > 1 && stats.msgs > 0 },
+ { t: 'Kerja tim', d: 'Tambah sprite kedua dan buat keduanya saling kirim pesan.', ok: () => proj.sprites.length > 1 && stats.team > 0 },
  { t: 'Musisi cilik', d: 'Tambahkan ekstensi Musik lalu mainkan minimal 3 nada.', ok: () => stats.notes >= 3 },
  { t: 'Pemain game', d: 'Buat skor naik minimal 3 poin dengan ekstensi Skor.', ok: () => stats.score >= 3 }
 ];
@@ -569,8 +701,10 @@ function confetti() {
   }
 }
 function evalMissions() {
-  if (!proj) return; let ch = false;
-  MISSIONS.forEach((m, i) => { if (!done.has(i) && m.ok()) { done.add(i); ch = true; toast('★ Misi selesai: ' + m.t); confetti(); } });
+  if (!proj) return; let ch = false, hint = false;
+  /* proyek contoh yang belum diubah tidak dihitung: bintang harus didapat dari kode sendiri */
+  MISSIONS.forEach((m, i) => { if (done.has(i) || !m.ok()) return; if (proj.pristine) { hint = true; return; } done.add(i); ch = true; toast('★ Misi selesai: ' + m.t); confetti(); });
+  if (hint && !missionHint) { missionHint = true; toast('Ini masih kode contoh. Ubah atau tambah kodemu sendiri supaya misi dihitung ★'); }
   if (ch) LS.set(KEY_MISSIONS, JSON.stringify([...done]));
   $('mBadge').textContent = done.size + '/' + MISSIONS.length;
   if ($('mModal').classList.contains('on')) drawMissions();
@@ -610,7 +744,7 @@ const EX = {
    { name: 'Blip', c: 'blip', x: -120, y: -60, xml: X(['ev_start', '', chain(blk('lk_sayfor', val('T', tb('Halo Mimi!')) + val('S', nb(2))), blk('ct_send', val('T', tb('sapa'))), blk('mo_move', val('N', nb(60))))]) },
    { name: 'Mimi', c: 'mimi', x: 120, y: -60, xml: X(['ev_recv', fld('M', 'sapa'), chain(blk('lk_sayfor', val('T', tb('Halo Blip!')) + val('S', nb(2))), blk('mo_turn_r', val('N', nb(360))), blk('lk_size', val('N', nb(130))))]) }] }),
  game: () => ({ name: 'Game tangkap bintang', backdrop: 'angkasa', ext: ['sc'], sprites: [
-   { name: 'Blip', c: 'roket', x: 0, y: -130, xml: '<xml>' + X(['ev_start', '', chain(blk('sc_hud', fld('V', '1')), blk('sc_set', val('N', nb(0))))]).replace('<xml>', '').replace('</xml>', '').replace('x="30" y="30"', 'x="30" y="30"') +
+   { name: 'Blip', c: 'roket', x: 0, y: -130, xml: '<xml>' + X(['ev_start', '', chain(blk('sc_hud', fld('V', '1')), blk('sc_set', val('N', nb(0))))]).replace('<xml>', '').replace('</xml>', '') +
      `<block type="ev_key" x="30" y="220">${fld('K', 'ArrowLeft')}<next>${blk('mo_cx', val('N', nb(-24)))}</next></block><block type="ev_key" x="30" y="320">${fld('K', 'ArrowRight')}<next>${blk('mo_cx', val('N', nb(24)))}</next></block></xml>` },
    { name: 'Bintang', c: 'bintang', x: 0, y: 150, size: 70, sounds: ['koin'], xml: X(['ev_start', '', forever(chain(blk('mo_cy', val('N', nb(-6))),
      ifb('<block type="sn_touch">' + fld('W', 'Blip') + '</block>', chain(blk('sc_add', val('N', nb(1))), blk('sd_start', fld('S', 'koin')), blk('mo_goto', val('X', rnd(-200, 200)) + val('Y', nb(170))))),
@@ -619,7 +753,7 @@ const EX = {
    ...[60, 62, 64, 65, 67, 65, 64, 62, 60].map(n => blk('mu_note', val('N', nb(n)) + val('B', nb(0.5)))), blk('lk_say', val('T', tb('Selesai!'))))]) }] }),
  chat: () => ({ name: 'Chatbot sederhana', backdrop: 'kamar', ext: ['ai'], sprites: [{ name: 'Blip', c: 'blip', x: 0, y: -20, xml: X(['ev_start', '', forever(chain(blk('sn_ask', val('T', tb('Ngobrol yuk! Tulis sesuatu:'))), blk('lk_sayfor', val('T', '<block type="ai_reply">' + val('T', '<block type="sn_answer"></block>') + '</block>') + val('S', nb(3)))))]) }] })
 };
-function loadExample(k) { loadDef(EX[k]()); setTab('code'); toast('Proyek dimuat. Tekan Jalankan!'); }
+function loadExample(k) { loadDef(Object.assign(EX[k](), { pristine: true })); setTab('code'); toast('Proyek dimuat. Tekan Jalankan!'); }
 
 /* ================= Menu Berkas ================= */
 $('fileBtn').onclick = e => { e.stopPropagation(); const d = $('fileDD'); d.classList.toggle('on'); $('fileBtn').setAttribute('aria-expanded', d.classList.contains('on')); };
@@ -635,7 +769,7 @@ function openText(title, sub, text, canImport) {
 }
 $('txtClose').onclick = () => $('txtModal').classList.remove('on'); $('txtModal').onclick = e => { if (e.target === $('txtModal')) $('txtModal').classList.remove('on'); };
 $('txtCopy').onclick = () => { const a = $('txtArea'); a.select(); try { navigator.clipboard.writeText(a.value).then(() => toast('Tersalin.'), () => toast('Tekan Ctrl+C untuk menyalin.')); } catch (e) { toast('Tekan Ctrl+C untuk menyalin.'); } };
-$('txtOk').onclick = () => { try { const d = JSON.parse($('txtArea').value); if (!d.sprites || !d.sprites.length) throw 0; loadDef(d); setTab('code'); $('txtModal').classList.remove('on'); toast('Proyek diimpor.'); } catch (e) { toast('Teks proyek tidak valid.'); } };
+$('txtOk').onclick = () => { try { loadDef(JSON.parse($('txtArea').value)); setTab('code'); $('txtModal').classList.remove('on'); toast('Proyek diimpor.'); } catch (e) { toast('Teks proyek tidak valid.'); } };
 
 /* ================= UI umum ================= */
 function setView(v) { document.body.dataset.view = v; if (v === 'code') setTimeout(() => Blockly.svgResize(ws), 30); }
@@ -680,9 +814,9 @@ $('tipNext').onclick = () => showStep(step + 1); $('tipSkip').onclick = () => sh
 /* ================= Mulai ================= */
 applyTheme();
 let first = true;
-try { const s = LS.get(KEY_STORE); if (s) { const d = JSON.parse(s); if (d && d.sprites && d.sprites.length) { loadDef(d); first = false; } } } catch (e) {}
-if (first) loadDef(EX.square());
+try { const s = LS.get(KEY_STORE); if (s) { loadDef(JSON.parse(s)); first = false; } } catch (e) { console.error('Proyek tersimpan rusak, memuat contoh.', e); }
+if (first) loadDef(Object.assign(EX.square(), { pristine: true }));
 status(); evalMissions(); setTab('code');
 setTimeout(() => { hookCats(); if (!LS.get(KEY_SEEN) && first) showStep(0); }, 300);
-KB.__test = { loadExample, get proj() { return proj; }, run, stopAll };
+KB.__test = { loadExample, get proj() { return proj; }, get score() { return score; }, get done() { return [...done]; }, run, stopAll, serialize };
 })(window.KB);
