@@ -12,6 +12,8 @@ async function boot(page: Page) {
   page.on('console', (m) => {
     if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
   });
+  /* tur pengenalan dimatikan: kalau muncul belakangan, ia menutupi tombol yang diklik tes */
+  await page.addInitScript(() => localStorage.setItem('kb3-seen', '1'));
   await page.goto('./');
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
   await page.evaluate(() => {
@@ -53,6 +55,17 @@ test('kategori Variabel, Daftar, dan Blok Buatanku bisa dibuka; daftar baru bisa
   await expect(flyout.getByText('nyawaku').first()).toBeVisible();
   await openCat(page, 'Blok Buatanku');
   await expect(flyout.locator('.blocklyDraggable').first()).toBeVisible();
+  /* pindah ke panggung lalu kembali: daftar tetap berjenis daftar (regresi: jenis hilang saat dibagi antar target) */
+  await page.click('#stageSel');
+  await page.locator('#spriteList button').first().click();
+  expect(
+    await page.evaluate(() =>
+      KB.Blockly.getMainWorkspace()
+        .getVariableMap()
+        .getVariablesOfType('List')
+        .map((v) => v.getName())
+    )
+  ).toEqual(['belanja']);
   /* variabel & daftar baru ikut tersimpan di proyek */
   const saved = await page.evaluate(() => KB.__test.serialize());
   expect(saved).toContain('nyawaku');
