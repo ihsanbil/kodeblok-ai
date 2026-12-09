@@ -1,10 +1,16 @@
 /* Blok, generator kode, toolbox dinamis, dan ekstensi */
-window.KB = window.KB || {};
+import * as Blockly from 'blockly/core';
+import 'blockly/blocks';
+import { javascriptGenerator } from 'blockly/javascript';
+import * as Id from 'blockly/msg/id';
+import { registerFieldColour } from '@blockly/field-colour';
+import { KB } from './kb.js';
 (function (KB) {
 'use strict';
-const gen = (window.javascript && window.javascript.javascriptGenerator) || Blockly.JavaScript;
+Blockly.setLocale(Id);
+const gen = javascriptGenerator;
 /* Sejak Blockly 11 field warna ada di plugin @blockly/field-colour */
-if (typeof window.registerFieldColour === 'function') window.registerFieldColour();
+registerFieldColour();
 KB.gen = gen;
 const N = (name, d) => ({ type: 'input_value', name, check: 'Number', d });
 const T = (name, d) => ({ type: 'input_value', name, d });
@@ -240,4 +246,4 @@ KB.EXTS_SOON = [
  { name: 'Kamera & Wajah', d: 'Deteksi wajah dan objek lewat kamera. Butuh hosting sendiri.', c: '#9966FF' },
  { name: 'Robot Nyata', d: 'Hubungkan papan mikrokontroler (mis. Arduino atau ESP32) lewat USB/Bluetooth.', c: '#12B5CB' }
 ];
-})(window.KB);
+})(KB);

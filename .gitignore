@@ -1,3 +1,6 @@
 node_modules/
-package-lock.json
 test-results/
+dist/
+dev-dist/
+public/blockly-media/
+playwright-report/

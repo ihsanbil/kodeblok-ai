@@ -1,0 +1,11 @@
+dist
+node_modules
+public/blockly-media
+src/app
+index.html
+*.md
+package-lock.json
+src/styles
+src/assets
+tests/e2e/smoke.spec.js
+public

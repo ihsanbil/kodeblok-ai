@@ -31,7 +31,7 @@ Tujuan: kode siap tumbuh tanpa mengubah perilaku yang dilihat pengguna.
 
 | # | Pekerjaan | Status |
 | --- | --- | --- |
-| 0.1 | Setujui ADR-0001 (mesin sendiri) & ADR-0004 (Vite + TypeScript) | ⬜ |
+| 0.1 | Setujui ADR-0001 (mesin sendiri) & ADR-0004 (Vite + TypeScript) | ✅ |
 | 0.2 | Siapkan Vite + TypeScript (`strict`), ESLint, Prettier; Blockly & plugin dari npm (bukan file vendor) | ⬜ |
 | 0.3 | Pecah `js/app.js` ke modul `src/` sesuai [ARCHITECTURE](ARCHITECTURE.md) §3, satu modul per PR, tes e2e tetap hijau | ⬜ |
 | 0.4 | Format proyek v2 (`schemaVersion`), validasi dengan skema, migrasi dari format v1 (localStorage & file salinan lama) | ⬜ |

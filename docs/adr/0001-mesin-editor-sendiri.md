@@ -1,6 +1,6 @@
 # ADR-0001: Mesin editor sendiri di atas Blockly, bukan fork Scratch
 
-- Status: Diusulkan (menunggu persetujuan pemilik produk)
+- Status: Diterima (disetujui pemilik produk 2026-12-09)
 - Tanggal: 2026-12-09
 
 ## Konteks
@@ -21,7 +21,7 @@ Fakta yang dicek 2026-12-09 di npm: `scratch-gui`, `@scratch/scratch-gui`, dan `
 | Identitas & merek | Bebas | Tampilan mirip Scratch; harus mengganti merek dan aset Scratch |
 | Integrasi hardware & kelas | Dirancang sejak awal | Harus menyesuaikan arsitektur ekstensi Scratch |
 
-## Keputusan (usulan)
+## Keputusan
 Pilih **A**: lanjutkan mesin sendiri di atas Blockly. Jangan menyalin kode, aset (gambar, suara, kostum), atau
 tampilan khas Scratch/PictoBlox. Kebutuhan memakai proyek Scratch lama dipenuhi lewat impor sebagian `.sb3` (PRD A7).
 

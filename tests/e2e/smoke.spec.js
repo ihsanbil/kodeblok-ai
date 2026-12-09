@@ -1,10 +1,10 @@
 /* Tes regresi KodeBlok: jalankan dengan `npm test` (butuh Playwright + Chromium).
    Semua permintaan jaringan diblokir: aplikasi harus berjalan penuh secara offline. */
-const { chromium } = require('playwright');
-const path = require('path');
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
-let failed = 0;
-const ok = (cond, name, extra) => { console.log((cond ? 'PASS ' : 'FAIL ') + name + (cond || extra === undefined ? '' : '  -> ' + JSON.stringify(extra))); if (!cond) failed++; };
+import { test, expect } from '@playwright/test';
+const URL = 'http://localhost:4173/';
+/* hanya server lokal yang boleh diakses; permintaan ke luar diblokir */
+const external = u => /^https?:/.test(u.href) && !/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u.href);
+const ok = (cond, name, extra) => expect.soft(!!cond, name + (cond || extra === undefined ? '' : '  -> ' + JSON.stringify(extra))).toBe(true);
 
 /* pembuat XML kecil */
 const num = v => `<block type="math_number"><field name="NUM">${v}</field></block>`;
@@ -14,11 +14,11 @@ const chain = (...a) => a.reduceRight((acc, b) => acc ? b.replace(/<\/block>$/, 
 const onFlag = body => `<xml><block type="ev_start" x="20" y="20"><next>${body}</next></block></xml>`;
 const blk = (t, inner = '') => `<block type="${t}">${inner}</block>`;
 
-(async () => {
-  const browser = await chromium.launch();
+test('smoke: aplikasi, contoh, keamanan, dan regresi audit', async ({ browser }) => {
+  test.setTimeout(120000);
   const open = async (init) => {
     const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
-    await ctx.route(/^https?:/, r => r.abort());
+    await ctx.route(external, r => r.abort());
     if (init) await ctx.addInitScript(init);
     const page = await ctx.newPage();
     const errors = [], dialogs = [], warnings = [];
@@ -35,8 +35,8 @@ const blk = (t, inner = '') => `<block type="${t}">${inner}</block>`;
 
   /* 1. offline, tanpa error; menu Berkas bisa diklik sungguhan */
   let { ctx, page, errors, dialogs, warnings } = await open();
-  ok(await page.evaluate(() => !!window.Blockly && !!KB.__test), 'aplikasi termuat tanpa internet');
-  ok(await page.evaluate(() => Blockly.VERSION.split('.')[0] >= 11 && Blockly.registry.hasItem('field', 'field_colour')), 'Blockly 11+ dengan plugin field warna', await page.evaluate(() => Blockly.VERSION));
+  ok(await page.evaluate(() => !!KB.Blockly && !!KB.__test), 'aplikasi termuat tanpa internet');
+  ok(await page.evaluate(() => KB.Blockly.VERSION.split('.')[0] >= 11 && KB.Blockly.registry.hasItem('field', 'field_colour')), 'Blockly 11+ dengan plugin field warna', await page.evaluate(() => KB.Blockly.VERSION));
   await page.click('#fileBtn'); await page.click('[data-act=js]', { timeout: 3000 }).catch(() => {});
   ok(await page.evaluate(() => document.getElementById('txtModal').classList.contains('on')), 'menu Berkas tidak tertutup panel editor');
   await page.click('#txtClose');
@@ -75,7 +75,7 @@ const blk = (t, inner = '') => `<block type="${t}">${inner}</block>`;
   await page.evaluate(() => KB.__test.loadExample('square'));
   const doneBefore = (await page.evaluate(() => KB.__test.done)).length; await runFor(page, 3000);
   ok((await page.evaluate(() => KB.__test.done)).length === doneBefore, 'contoh asli tidak memberi misi gratis');
-  await page.evaluate(() => { const ws = Blockly.getMainWorkspace(); const b = ws.newBlock('lk_say'); b.initSvg(); b.render(); });
+  await page.evaluate(() => { const ws = KB.Blockly.getMainWorkspace(); const b = ws.newBlock('lk_say'); b.initSvg(); b.render(); });
   await runFor(page, 3000);
   ok((await page.evaluate(() => KB.__test.done)).length > doneBefore, 'setelah kode diubah, misi dihitung');
   await page.evaluate(() => KB.__test.stopAll());
@@ -108,11 +108,11 @@ const blk = (t, inner = '') => `<block type="${t}">${inner}</block>`;
     { name: 'A', c: 'blip', xml: '<xml><variables><variable id="v1">poin</variable></variables>' + onFlag(blk('lk_say', val('T', txt('hai')))).slice(5) },
     { name: 'B', c: 'mimi' }] });
   await page.locator('#spriteList button').nth(1).click(); await page.waitForTimeout(100);
-  ok(await page.evaluate(() => !!Blockly.getMainWorkspace().getVariableMap().getVariable('poin')), 'variabel bersama muncul di sprite lain');
+  ok(await page.evaluate(() => !!KB.Blockly.getMainWorkspace().getVariableMap().getVariable('poin')), 'variabel bersama muncul di sprite lain');
   await page.locator('#spriteList button').nth(0).click(); await page.waitForTimeout(100);
-  const nBlocks = await page.evaluate(() => Blockly.getMainWorkspace().getAllBlocks(false).length);
-  await page.evaluate(() => Blockly.getMainWorkspace().undo(false)); await page.waitForTimeout(100);
-  const nAfter = await page.evaluate(() => Blockly.getMainWorkspace().getAllBlocks(false).length);
+  const nBlocks = await page.evaluate(() => KB.Blockly.getMainWorkspace().getAllBlocks(false).length);
+  await page.evaluate(() => KB.Blockly.getMainWorkspace().undo(false)); await page.waitForTimeout(100);
+  const nAfter = await page.evaluate(() => KB.Blockly.getMainWorkspace().getAllBlocks(false).length);
   ok(nBlocks === 3 && nAfter === nBlocks, 'undo tidak menghapus kode saat pindah sprite', [nBlocks, nAfter]);
 
   /* 12. dua sprite bertanya bersamaan: keduanya dijawab */
@@ -145,7 +145,4 @@ const blk = (t, inner = '') => `<block type="${t}">${inner}</block>`;
   ok(errors.length === 0, 'berjalan di browser tanpa roundRect', errors);
   await ctx.close();
 
-  await browser.close();
-  console.log(failed ? `\n${failed} tes GAGAL` : '\nSemua tes lulus');
-  process.exit(failed ? 1 : 0);
-})().catch(e => { console.error(e); process.exit(1); });
+});

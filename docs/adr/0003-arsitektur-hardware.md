@@ -1,13 +1,13 @@
 # ADR-0003: Driver board + transport + protokol; MicroPython lebih dulu
 
-- Status: Diusulkan
+- Status: Diterima (disetujui pemilik produk 2026-12-09)
 - Tanggal: 2026-12-09
 
 ## Konteks
 Pemilik produk ingin banyak board dan robot kit, dengan mode Live dan Upload. Tanpa arsitektur yang memisahkan
 hal-hal ini, setiap board baru akan menyentuh editor, runtime, dan UI.
 
-## Keputusan (usulan)
+## Keputusan
 1. Pisahkan tiga lapisan: **Transport** (WebUSB/Web Serial/Web Bluetooth), **BoardDriver** (koneksi, firmware, upload),
    dan **HardwareExtension** (blok + generator). Robot kit = ekstensi di atas driver board.
 2. Mode Live memakai **KSP**, protokol teks sederhana buatan sendiri, untuk board yang menjalankan firmware MicroPython KodeBlok;

@@ -1,5 +1,5 @@
 /* Pustaka aset KodeBlok: sprite (SVG), latar (canvas), suara (sintesis) */
-window.KB = window.KB || {};
+import { KB } from './kb.js';
 (function (KB) {
 'use strict';
 /* Polyfill roundRect untuk browser lama (Safari < 16, Chrome < 99) yang masih banyak di perangkat sekolah */
@@ -230,4 +230,4 @@ KB.playSound = (id, vol) => {
   if (s.noise) { KB.noise(s.noise, (s.gain || .4) * v); dur = Math.max(dur, s.noise); }
   return dur * 1000;
 };
-})(window.KB);
+})(KB);

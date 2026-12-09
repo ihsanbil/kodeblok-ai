@@ -1,6 +1,6 @@
 # ADR-0002: Supabase untuk akun, database, dan penyimpanan
 
-- Status: Diusulkan
+- Status: Diterima (disetujui pemilik produk 2026-12-09)
 - Tanggal: 2026-12-09
 
 ## Konteks
@@ -12,7 +12,7 @@ dengan anggaran kecil dan satu pengembang.
 2. Firebase (Firestore + Auth + Storage).
 3. Server sendiri (mis. Node/Express + Postgres) di VPS.
 
-## Keputusan (usulan)
+## Keputusan
 Pilih **Supabase**: Postgres relasional cocok dengan data kelas/tugas/nilai; RLS memaksa aturan akses di database
 sehingga bug di klien tidak membocorkan data siswa; ada paket gratis untuk mulai; bisa dijalankan lokal (`supabase start`);
 data bisa dipindah karena standar Postgres. Pemilik sudah punya akses Supabase.
