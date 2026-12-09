@@ -1,0 +1,57 @@
+{
+  "id": "dasar",
+  "title": "Misi dasar",
+  "missions": [
+    {
+      "id": "halo-dunia",
+      "title": "Halo, Dunia!",
+      "desc": "Buat sprite berbicara dengan blok “katakan”.",
+      "all": [{ "stat": "said", "min": 1 }]
+    },
+    {
+      "id": "jalan-jalan",
+      "title": "Jalan-jalan",
+      "desc": "Gerakkan sprite lebih dari 150 langkah memakai blok “geser”.",
+      "all": [{ "stat": "moved", "min": 150 }]
+    },
+    {
+      "id": "persegi",
+      "title": "Persegi sempurna",
+      "desc": "Gambar persegi: pena turun, lalu ulangi geser dan putar.",
+      "all": [{ "stat": "lines", "min": 4 }, { "usesBlock": "controls_repeat_ext" }]
+    },
+    {
+      "id": "robot-ramah",
+      "title": "Robot ramah",
+      "desc": "Tanya nama pengguna lalu ubah wajah robot (ekstensi Robot).",
+      "all": [
+        { "stat": "face", "min": 1 },
+        { "stat": "asked", "min": 1 }
+      ]
+    },
+    {
+      "id": "detektif-perasaan",
+      "title": "Detektif perasaan",
+      "desc": "Pakai blok AI perasaan di dalam blok “jika”.",
+      "all": [{ "stat": "sentiment", "min": 1 }, { "usesBlock": "controls_if" }]
+    },
+    {
+      "id": "kerja-tim",
+      "title": "Kerja tim",
+      "desc": "Tambah sprite kedua dan buat keduanya saling kirim pesan.",
+      "all": [{ "spritesMin": 2 }, { "stat": "team", "min": 1 }]
+    },
+    {
+      "id": "musisi-cilik",
+      "title": "Musisi cilik",
+      "desc": "Tambahkan ekstensi Musik lalu mainkan minimal 3 nada.",
+      "all": [{ "stat": "notes", "min": 3 }]
+    },
+    {
+      "id": "pemain-game",
+      "title": "Pemain game",
+      "desc": "Buat skor naik minimal 3 poin dengan ekstensi Skor.",
+      "all": [{ "stat": "score", "min": 3 }]
+    }
+  ]
+}

@@ -1,10 +1,15 @@
 /* KodeBlok AI: runtime, panel, pustaka, ekstensi, misi, contoh */
 import * as Blockly from 'blockly/core';
 import { KB } from './kb.js';
+import { sentiment, category, translate, reply, words } from '../ai/text';
+import { storage as LS } from '../storage/local';
+import { readProject, parseProjectText, toV2, ProjectError } from '../project/format';
+import { blocklyCodec } from '../project/blockly-codec';
+import { packKbk, unpackKbk, kbkFileName, MAX_KBK_BYTES } from '../project/kbk';
+import { MISSIONS, isDone, migrateDoneList, newStats } from '../content/missions';
 (function (KB) {
 'use strict';
 const $ = id => document.getElementById(id);
-const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } } };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 if (!KB.buildToolbox || !KB.gen) { const e = $('err'); e.style.display = 'block'; e.textContent = 'Pustaka blok gagal dimuat. Muat ulang halaman.'; return; }
 const gen = KB.gen;
@@ -13,7 +18,7 @@ const AsyncFn = Object.getPrototypeOf(async function () {}).constructor;
 const STOP = { stop: true };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const num = v => { v = Number(v); return isFinite(v) ? v : 0; };
-const KEY_STORE = 'kb3-project', KEY_MISSIONS = 'kb3-missions', KEY_SEEN = 'kb3-seen', KEY_THEME = 'kb3-theme';
+const KEY_STORE = 'kb3-project', KEY_BACKUP_V1 = 'kb3-project-v1-backup', KEY_MISSIONS = 'kb3-missions', KEY_SEEN = 'kb3-seen', KEY_THEME = 'kb3-theme';
 
 /* ================= Model proyek ================= */
 let proj = null, cur = null, uid = 0, tab = 'code';
@@ -32,63 +37,23 @@ KB.opts.sounds = () => { const seen = new Set(), l = []; proj.sprites.concat([pr
 KB.opts.sprites = () => proj.sprites.map(s => [s.name, s.name]);
 KB.onImg = () => dirty();
 
-function serialize() {
+/* proyek di memori -> bentuk data (kode blok XML); validasi & format berkas ada di src/project/ */
+function currentDef() {
   saveCur();
-  /* hanya simpan gambar unggahan yang benar-benar dipakai, supaya kuota localStorage tidak habis */
-  const used = new Set(), custom = {};
-  proj.sprites.forEach(s => s.costumes.forEach(c => used.add(c)));
-  Object.keys(KB.custom).forEach(k => { if (used.has(k)) custom[k] = KB.custom[k]; });
-  return JSON.stringify({
-    name: $('pname').value, backdrop: proj.bdHome, ext: proj.ext, custom, pristine: !!proj.pristine,
-    stage: { xml: proj.stage.xml, bds: proj.stage.bds, sounds: proj.stage.sounds },
-    sprites: proj.sprites.map(s => ({ name: s.name, xml: s.xml, home: s.home, costumes: s.costumes, sounds: s.sounds })),
-    cur: cur && cur.isStage ? -1 : proj.sprites.indexOf(cur)
-  });
-}
-/* Validasi proyek dari impor/localStorage: teks proyek bisa dibuat siapa saja, jadi jangan dipercaya. */
-const PNG_URI = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
-function cleanDef(d) {
-  if (!d || typeof d !== 'object' || !Array.isArray(d.sprites) || !d.sprites.length) throw new Error('Proyek tidak valid');
-  const str = (v, n, dflt) => (typeof v === 'string' ? v : dflt).slice(0, n);
-  const fin = (v, dflt) => (typeof v === 'number' && isFinite(v) ? v : dflt);
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const custom = {};
-  if (d.custom && typeof d.custom === 'object') Object.keys(d.custom).forEach(k => {
-    const c = d.custom[k];
-    if (/^u[a-z0-9]{1,16}$/.test(k) && c && typeof c.uri === 'string' && PNG_URI.test(c.uri)) custom[k] = { name: str(c.name, 14, '').trim() || 'Gambar', uri: c.uri };
-  });
-  const okCos = c => typeof c === 'string' && !!(KB.SPRITE_BY_ID[c] || custom[c]);
-  const okBd = b => typeof b === 'string' && !!KB.BD_BY_ID[b];
-  const okSnd = x => typeof x === 'string' && !!KB.SND_BY_ID[x];
-  const uniq = a => Array.from(new Set(a));
-  const names = new Set();
-  const sprites = d.sprites.slice(0, 12).map(s => {
-    s = s && typeof s === 'object' ? s : {};
-    const h = s.home && typeof s.home === 'object' ? s.home : {};
-    const cos = (Array.isArray(s.costumes) ? s.costumes : []).filter(okCos);
-    const c0 = [h.costume, s.c].find(okCos) || cos[0] || 'blip';
-    if (!cos.includes(c0)) cos.unshift(c0);
-    const base = str(s.name, 14, '').trim() || 'Sprite'; let name = base, n = 1;
-    while (names.has(name)) name = base.slice(0, 12) + (++n);
-    names.add(name);
-    return {
-      name, xml: str(s.xml, 2000000, ''), costumes: uniq(cos), sounds: uniq((Array.isArray(s.sounds) ? s.sounds : []).filter(okSnd)),
-      home: { x: clamp(fin(h.x, fin(s.x, 0)), -240, 240), y: clamp(fin(h.y, fin(s.y, 0)), -180, 180), dir: fin(h.dir, 90), size: clamp(fin(h.size, fin(s.size, 100)), 5, 500), show: h.show !== false, costume: c0 }
-    };
-  });
-  const st = d.stage && typeof d.stage === 'object' ? d.stage : {};
-  const bds = (Array.isArray(st.bds) ? st.bds : []).filter(okBd);
-  const bd0 = okBd(d.backdrop) ? d.backdrop : (bds[0] || 'putih');
-  if (!bds.includes(bd0)) bds.unshift(bd0);
   return {
-    name: str(d.name, 40, '').trim() || 'Proyek tanpa nama', backdrop: bd0, custom, pristine: d.pristine === true,
-    ext: Array.isArray(d.ext) ? uniq(d.ext.filter(e => KB.EXTS.some(x => x.id === e))) : ['pn'],
-    stage: { xml: str(st.xml, 2000000, ''), bds: uniq(bds), sounds: uniq((Array.isArray(st.sounds) ? st.sounds : []).filter(okSnd)) },
-    sprites, cur: Number.isInteger(d.cur) ? d.cur : 0
+    name: $('pname').value, backdrop: proj.bdHome, ext: proj.ext.slice(), custom: Object.assign({}, KB.custom), pristine: !!proj.pristine,
+    stage: { xml: proj.stage.xml, bds: proj.stage.bds.slice(), sounds: proj.stage.sounds.slice() },
+    sprites: proj.sprites.map(s => ({ name: s.name, xml: s.xml, home: Object.assign({}, s.home), costumes: s.costumes.slice(), sounds: s.sounds.slice() })),
+    cur: cur && cur.isStage ? -1 : proj.sprites.indexOf(cur)
   };
 }
+/* format v2; hanya gambar unggahan yang dipakai yang ikut disimpan, supaya kuota localStorage tidak habis */
+const serialize = () => JSON.stringify(toV2(currentDef(), blocklyCodec));
+const CAT = { isSprite: id => !!KB.SPRITE_BY_ID[id], isBackdrop: id => !!KB.BD_BY_ID[id], isSound: id => !!KB.SND_BY_ID[id], extensions: KB.EXTS.map(x => x.id) };
+/* raw: objek proyek v1/v2 yang belum divalidasi */
 function loadDef(raw) {
-  const def = cleanDef(raw);
+  const res = readProject(raw, blocklyCodec, CAT), def = res.def;
+  if (res.problems.length) setTimeout(() => toast('Sebagian kode tidak bisa dibaca dan dilewati.'), 50);
   stopAll(); uid = 0;
   KB.custom = def.custom;
   proj = { backdrop: def.backdrop, bdHome: def.backdrop, ext: def.ext, pristine: def.pristine, stage: mkStage(def.stage.bds, def.stage.xml, def.stage.sounds), sprites: [] };
@@ -268,39 +233,11 @@ const endDrag = () => { mouse.down = false; if (drag) { drag = null; cv.style.cu
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
 
 /* ================= AI teks sederhana (offline) ================= */
-const POS = 'bagus senang suka hebat keren cinta mantap bahagia indah baik asyik seru gembira puas lucu good great love happy nice awesome amazing wonderful fun'.split(' ');
-const NEG = 'buruk sedih benci jelek marah bosan kesal takut payah capek lelah gagal sakit bad sad hate angry terrible awful tired boring scared'.split(' ');
-const NOT = ['tidak', 'bukan', 'nggak', 'gak', 'not', 'no', 'tak', 'belum', 'kurang'];
-const SOFT = ['terlalu', 'begitu', 'sangat', 'amat', 'cukup', 'really', 'very', 'so', 'too'];
-const CATS = { hewan: 'kucing anjing kelinci burung ikan sapi kambing ayam bebek kuda singa harimau gajah katak penguin panda kura cat dog bird fish horse lion tiger elephant frog', buah: 'apel jeruk mangga pisang anggur semangka nanas durian pepaya melon apple orange banana grape mango', warna: 'merah biru hijau kuning ungu hitam putih oranye coklat pink red blue green yellow purple black white', kendaraan: 'mobil motor sepeda bus kereta pesawat kapal truk roket car bike train plane ship rocket', makanan: 'nasi roti pizza burger donat kue sate bakso mie rice bread cake noodle', angka: 'satu dua tiga empat lima enam tujuh delapan sembilan sepuluh one two three four five' };
-const DICT = [['selamat pagi', 'good morning'], ['selamat malam', 'good night'], ['selamat siang', 'good afternoon'], ['terima kasih', 'thank you'], ['sampai jumpa', 'see you'], ['apa kabar', 'how are you'], ['halo', 'hello'], ['aku', 'i'], ['kamu', 'you'], ['saya', 'i'], ['suka', 'like'], ['makan', 'eat'], ['minum', 'drink'], ['belajar', 'learn'], ['bermain', 'play'], ['kucing', 'cat'], ['anjing', 'dog'], ['buku', 'book'], ['rumah', 'house'], ['sekolah', 'school'], ['teman', 'friend'], ['senang', 'happy'], ['sedih', 'sad'], ['besar', 'big'], ['kecil', 'small'], ['air', 'water'], ['nasi', 'rice'], ['apel', 'apple'], ['merah', 'red'], ['biru', 'blue'], ['hijau', 'green'], ['satu', 'one'], ['dua', 'two'], ['tiga', 'three'], ['dan', 'and'], ['yang', 'that'], ['ini', 'this'], ['itu', 'that'], ['dengan', 'with'], ['coding', 'coding'], ['robot', 'robot']];
-const words = t => String(t).toLowerCase().match(/[a-zà-ÿ]+/g) || [];
-function sentiment(t) { const w = words(t); let sc = 0; w.forEach((x, i) => { let v = POS.includes(x) ? 1 : NEG.includes(x) ? -1 : 0; if (v) { let j = i - 1; while (j >= 0 && i - j <= 2 && SOFT.includes(w[j])) j--; if (j >= 0 && NOT.includes(w[j])) v = -v; } sc += v; }); return sc > 0 ? 'positif' : sc < 0 ? 'negatif' : 'netral'; }
-function category(t) { const w = words(t); for (const k in CATS) { if (w.some(x => CATS[k].split(' ').includes(x))) return k; } return 'lainnya'; }
-function translate(t, to) {
-  let s = ' ' + String(t).toLowerCase() + ' ';
-  const pairs = DICT.map(p => to === 'en' ? p : [p[1], p[0]]).sort((a, b) => b[0].length - a[0].length);
-  pairs.forEach(p => { s = s.split(' ' + p[0] + ' ').join(' ' + p[1] + ' '); s = s.split(' ' + p[0] + ' ').join(' ' + p[1] + ' '); });
-  return s.trim();
-}
-function reply(t) {
-  const q = String(t).toLowerCase();
-  if (/\b(halo|hai|hi|hello)\b/.test(q)) return 'Halo! Senang bertemu denganmu.';
-  if (/siapa (kamu|namamu)|nama kamu/.test(q)) return 'Aku Blip, robot belajar coding.';
-  if (/apa kabar|how are you/.test(q)) return 'Aku baik! Kamu bagaimana?';
-  if (/terima kasih|makasih|thanks/.test(q)) return 'Sama-sama!';
-  if (/umur|usia/.test(q)) return 'Aku masih baru, baru dibuat hari ini.';
-  if (/coding|kode|program/.test(q)) return 'Coding itu seperti menyusun puzzle perintah. Seru, kan?';
-  if (/bye|dadah|sampai jumpa/.test(q)) return 'Sampai jumpa lagi!';
-  const s = sentiment(q); return s === 'positif' ? 'Wah, ikut senang mendengarnya!' : s === 'negatif' ? 'Semangat ya, aku di sini.' : 'Hmm, ceritakan lebih banyak dong.';
-}
-
 /* ================= Runtime ================= */
 let scripts = [], V = {}, armed = false, ANS = '', stats = {}, cancelAsk = null, askOwner = null, askChain = Promise.resolve(), missionHint = false;
 const hlT = new Map();
 let volume = 100, tempoBpm = 120, instr = 'triangle', speechLang = 'id-ID', score = 0, lives = 3, hud = false, timerT0 = Date.now(), capT = 0;
 const keys = new Set();
-const newStats = () => ({ said: 0, moved: 0, lines: 0, face: 0, asked: 0, sentiment: 0, msgs: 0, team: 0, notes: 0, score: 0, sounds: 0 });
 stats = newStats();
 function resetRuntime() {
   face = 'off'; $('led').style.background = '#ddd'; $('note').textContent = '–'; $('caption').classList.remove('on');
@@ -686,18 +623,9 @@ $('extBtn').onclick = () => { renderExts(); $('extModal').classList.add('on'); }
 $('extClose').onclick = () => $('extModal').classList.remove('on'); $('extModal').onclick = e => { if (e.target === $('extModal')) $('extModal').classList.remove('on'); };
 
 /* ================= Misi ================= */
-const xmlAll = () => proj.sprites.concat([proj.stage]).map(s => s.xml).join('');
-const MISSIONS = [
- { t: 'Halo, Dunia!', d: 'Buat sprite berbicara dengan blok “katakan”.', ok: () => stats.said > 0 },
- { t: 'Jalan-jalan', d: 'Gerakkan sprite lebih dari 150 langkah memakai blok “geser”.', ok: () => stats.moved >= 150 },
- { t: 'Persegi sempurna', d: 'Gambar persegi: pena turun, lalu ulangi geser dan putar.', ok: () => stats.lines >= 4 && xmlAll().includes('controls_repeat_ext') },
- { t: 'Robot ramah', d: 'Tanya nama pengguna lalu ubah wajah robot (ekstensi Robot).', ok: () => stats.face > 0 && stats.asked > 0 },
- { t: 'Detektif perasaan', d: 'Pakai blok AI perasaan di dalam blok “jika”.', ok: () => stats.sentiment > 0 && xmlAll().includes('controls_if') },
- { t: 'Kerja tim', d: 'Tambah sprite kedua dan buat keduanya saling kirim pesan.', ok: () => proj.sprites.length > 1 && stats.team > 0 },
- { t: 'Musisi cilik', d: 'Tambahkan ekstensi Musik lalu mainkan minimal 3 nada.', ok: () => stats.notes >= 3 },
- { t: 'Pemain game', d: 'Buat skor naik minimal 3 poin dengan ekstensi Skor.', ok: () => stats.score >= 3 }
-];
-let done = new Set(); try { JSON.parse(LS.get(KEY_MISSIONS) || '[]').forEach(i => done.add(i)); } catch (e) {}
+/* misi dari content/missions/*.json; status selesai disimpan sebagai ID misi */
+const usesBlock = t => proj.sprites.concat([proj.stage]).some(s => s.xml.includes('type="' + t + '"'));
+let done = new Set(); try { migrateDoneList(JSON.parse(LS.get(KEY_MISSIONS) || '[]'), MISSIONS).forEach(i => done.add(i)); } catch (e) {}
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const cols = ['#FF6B3D', '#FFC857', '#2FBF71', '#4C97FF', '#E64980', '#9966FF'];
@@ -709,7 +637,8 @@ function confetti() {
 function evalMissions() {
   if (!proj) return; let ch = false, hint = false;
   /* proyek contoh yang belum diubah tidak dihitung: bintang harus didapat dari kode sendiri */
-  MISSIONS.forEach((m, i) => { if (done.has(i) || !m.ok()) return; if (proj.pristine) { hint = true; return; } done.add(i); ch = true; toast('★ Misi selesai: ' + m.t); confetti(); });
+  const mctx = { stats, usesBlock, spriteCount: proj.sprites.length };
+  MISSIONS.forEach(m => { if (done.has(m.id) || !isDone(m, mctx)) return; if (proj.pristine) { hint = true; return; } done.add(m.id); ch = true; toast('★ Misi selesai: ' + m.title); confetti(); });
   if (hint && !missionHint) { missionHint = true; toast('Ini masih kode contoh. Ubah atau tambah kodemu sendiri supaya misi dihitung ★'); }
   if (ch) LS.set(KEY_MISSIONS, JSON.stringify([...done]));
   $('mBadge').textContent = done.size + '/' + MISSIONS.length;
@@ -719,7 +648,7 @@ function drawMissions() {
   $('mBar').style.width = (done.size / MISSIONS.length * 100) + '%';
   $('mSub').textContent = done.size === MISSIONS.length ? 'Semua misi selesai. Kamu keren sekali!' : 'Selesaikan tantangan, kumpulkan bintang.';
   const l = $('mList'); l.innerHTML = '';
-  MISSIONS.forEach((m, i) => { const d = document.createElement('div'); d.className = 'mi' + (done.has(i) ? ' done' : ''); d.innerHTML = `<div class="n">${done.has(i) ? '<svg><use href="#i-check"/></svg>' : i + 1}</div><div><b></b><span></span></div>`; d.querySelector('b').textContent = m.t; d.querySelector('span').textContent = m.d; l.appendChild(d); });
+  MISSIONS.forEach((m, i) => { const d = document.createElement('div'); d.className = 'mi' + (done.has(m.id) ? ' done' : ''); d.innerHTML = `<div class="n">${done.has(m.id) ? '<svg><use href="#i-check"/></svg>' : i + 1}</div><div><b></b><span></span></div>`; d.querySelector('b').textContent = m.title; d.querySelector('span').textContent = m.desc; l.appendChild(d); });
 }
 $('missionBtn').onclick = () => { drawMissions(); $('mModal').classList.add('on'); };
 $('mClose').onclick = () => $('mModal').classList.remove('on'); $('mModal').onclick = e => { if (e.target === $('mModal')) $('mModal').classList.remove('on'); };
@@ -766,6 +695,8 @@ $('fileBtn').onclick = e => { e.stopPropagation(); const d = $('fileDD'); d.clas
 $('fileDD').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; $('fileDD').classList.remove('on');
   if (b.dataset.ex) return loadExample(b.dataset.ex);
+  if (b.dataset.act === 'save') return saveFile();
+  if (b.dataset.act === 'open') { $('fileIn').value = ''; return $('fileIn').click(); }
   if (b.dataset.act === 'export') openText('Salin proyek', 'Salin teks ini dan simpan di tempat aman. Tempel lagi lewat Berkas → Impor proyek.', serialize(), false);
   if (b.dataset.act === 'import') openText('Impor proyek', 'Tempel teks proyek yang tadi disalin, lalu tekan Impor.', '', true);
   if (b.dataset.act === 'js') { let js = window.__lastJs; if (!js) { try { const sc = compile(); js = sc.map(s => `// ${s.sp.name}\n` + s.code).join('\n'); } catch (err) { js = '// belum ada kode'; } } openText('Kode JavaScript', 'Kode ini dihasilkan otomatis dari blokmu.', js || '// belum ada kode', false); }
@@ -775,7 +706,32 @@ function openText(title, sub, text, canImport) {
 }
 $('txtClose').onclick = () => $('txtModal').classList.remove('on'); $('txtModal').onclick = e => { if (e.target === $('txtModal')) $('txtModal').classList.remove('on'); };
 $('txtCopy').onclick = () => { const a = $('txtArea'); a.select(); try { navigator.clipboard.writeText(a.value).then(() => toast('Tersalin.'), () => toast('Tekan Ctrl+C untuk menyalin.')); } catch (e) { toast('Tekan Ctrl+C untuk menyalin.'); } };
-$('txtOk').onclick = () => { try { loadDef(JSON.parse($('txtArea').value)); setTab('code'); $('txtModal').classList.remove('on'); toast('Proyek diimpor.'); } catch (e) { toast('Teks proyek tidak valid.'); } };
+/* ganti proyek yang sedang dibuka; proyek lama bisa dikembalikan lewat tombol Urungkan */
+function replaceProject(raw, msg) {
+  const prev = serialize();
+  loadDef(raw); setTab('code');
+  toast(msg, () => { loadDef(JSON.parse(prev)); toast('Proyek sebelumnya dikembalikan.'); });
+}
+const projectErrText = (e, dflt) => (e instanceof ProjectError && e.message) || dflt;
+$('txtOk').onclick = () => {
+  let raw; try { raw = JSON.parse($('txtArea').value); } catch (e) { toast('Teks proyek tidak valid.'); return; }
+  try { replaceProject(raw, 'Proyek diimpor.'); $('txtModal').classList.remove('on'); } catch (e) { toast(projectErrText(e, 'Teks proyek tidak valid.')); }
+};
+function saveFile() {
+  try {
+    const blob = new Blob([packKbk(toV2(currentDef(), blocklyCodec))], { type: 'application/x-kodeblok' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = kbkFileName($('pname').value);
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Proyek disimpan ke berkas ' + a.download);
+  } catch (e) { console.error(e); toast('Gagal menyimpan berkas. Coba lagi.'); }
+}
+async function openFile(file) {
+  if (!file) return;
+  if (file.size > MAX_KBK_BYTES) { toast('Berkas terlalu besar (maksimal 20 MB).'); return; }
+  try { replaceProject(unpackKbk(new Uint8Array(await file.arrayBuffer())), 'Proyek dibuka: ' + file.name); }
+  catch (e) { toast(projectErrText(e, 'Berkas ini tidak bisa dibuka. Pastikan berkasnya berakhiran .kbk.')); }
+}
+$('fileIn').onchange = () => openFile($('fileIn').files[0]);
 
 /* ================= UI umum ================= */
 function setView(v) { document.body.dataset.view = v; if (v === 'code') setTimeout(() => Blockly.svgResize(ws), 30); }
@@ -820,9 +776,21 @@ $('tipNext').onclick = () => showStep(step + 1); $('tipSkip').onclick = () => sh
 /* ================= Mulai ================= */
 applyTheme();
 let first = true;
-try { const s = LS.get(KEY_STORE); if (s) { loadDef(JSON.parse(s)); first = false; } } catch (e) { console.error('Proyek tersimpan rusak, memuat contoh.', e); }
+try {
+  const s = LS.get(KEY_STORE);
+  if (s) {
+    const raw = JSON.parse(s);
+    /* proyek format lama: simpan salinan aslinya sebelum ditimpa format v2, supaya tidak ada yang hilang */
+    if (raw && raw.schemaVersion === undefined && !LS.get(KEY_BACKUP_V1)) LS.set(KEY_BACKUP_V1, s);
+    loadDef(raw); first = false;
+  }
+} catch (e) {
+  /* jangan timpa proyek yang tidak terbaca (mis. dari versi lebih baru): simpan salinannya dulu */
+  const s = LS.get(KEY_STORE); if (s) LS.set('kb3-project-unreadable', s);
+  console.warn('Proyek tersimpan tidak bisa dibuka, memuat contoh.', e);
+}
 if (first) loadDef(Object.assign(EX.square(), { pristine: true }));
 status(); evalMissions(); setTab('code');
 setTimeout(() => { hookCats(); if (!LS.get(KEY_SEEN) && first) showStep(0); }, 300);
-KB.__test = { loadExample, get proj() { return proj; }, get score() { return score; }, get done() { return [...done]; }, run, stopAll, serialize };
+KB.__test = { openFile, loadExample, get proj() { return proj; }, get score() { return score; }, get done() { return [...done]; }, run, stopAll, serialize };
 })(KB);

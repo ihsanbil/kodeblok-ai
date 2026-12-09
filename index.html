@@ -46,6 +46,7 @@
  </div>
  <div class="menu" id="fileMenu">
   <button class="tbtn" id="fileBtn" aria-label="Berkas" title="Berkas" aria-haspopup="true" aria-expanded="false"><svg><use href="#i-code"/></svg>▾</button>
+  <input type="file" id="fileIn" accept=".kbk,application/zip,application/x-kodeblok" hidden>
   <div class="dd" id="fileDD" role="menu">
    <b>Mulai baru</b>
    <button data-ex="blank">Proyek kosong</button>
@@ -58,6 +59,8 @@
    <button data-ex="musik">Nyanyi nada</button>
    <button data-ex="chat">Chatbot sederhana</button>
    <b>Proyek</b>
+   <button data-act="save">Simpan ke berkas (.kbk)</button>
+   <button data-act="open">Buka berkas…</button>
    <button data-act="export">Salin proyek (cadangan)</button>
    <button data-act="import">Impor proyek…</button>
    <button data-act="js">Lihat kode JavaScript</button>
