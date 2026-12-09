@@ -7,16 +7,46 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.strict,
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
-  /* Modul lama hasil pindahan dari js/: aturan dilonggarkan sampai dipecah ke TypeScript (ROADMAP 0.3). */
+  /* Batas modul (docs/ARCHITECTURE.md §3) */
   {
-    files: ['src/app/**/*.js'],
+    files: ['src/runtime/**', 'src/codegen/**', 'src/blocks/**'],
     rules: {
-      'no-empty': 'off',
-      'no-unused-vars': 'off',
-      '@typescript-eslint/no-unused-vars': 'off',
-      'no-cond-assign': 'off',
-      'no-sequences': 'off',
-      '@typescript-eslint/no-unused-expressions': 'off'
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/editor/*', '**/ui/*', '**/app/*'],
+              message: 'runtime/codegen/blocks tidak boleh bergantung pada editor atau UI.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    files: ['src/project/**', 'src/content/**', 'src/ai/**', 'src/storage/**', 'src/assets/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/editor/*', '**/ui/*', '**/app/*', '**/runtime/*'],
+              message: 'Modul data/logika murni tidak boleh bergantung pada UI, editor, atau runtime.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    files: ['src/editor/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/ui/*', '**/app/*'], message: 'editor tidak boleh bergantung pada UI aplikasi.' }] }
+      ]
     }
   },
   {

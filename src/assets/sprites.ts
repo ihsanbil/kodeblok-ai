@@ -1,21 +1,23 @@
-/* Pustaka aset KodeBlok: sprite (SVG), latar (canvas), suara (sintesis) */
-import { KB } from './kb.js';
-(function (KB) {
-'use strict';
-/* Polyfill roundRect untuk browser lama (Safari < 16, Chrome < 99) yang masih banyak di perangkat sekolah */
-if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) {
-  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
-    r = Math.max(0, Math.min(typeof r === 'number' ? r : 0, w / 2, h / 2));
-    this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r);
-    this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); return this;
-  };
+/* Sprite bawaan (SVG buatan sendiri) dan gambar unggahan pengguna */
+export interface SpriteAsset {
+  id: string;
+  name: string;
+  genre: string;
+  svg: string;
 }
+export interface CustomImage {
+  name: string;
+  uri: string;
+}
+
 const G = '<g stroke="#1B2540" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">';
-const eye = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r || 4}" fill="#1B2540" stroke="none"/>`;
-const eyes = (y, dx, r) => eye(50 - dx, y, r) + eye(50 + dx, y, r);
-const smile = (y, w) => `<path d="M${50 - w} ${y}q${w} ${w * .9} ${w * 2} 0" fill="none"/>`;
-const S = [];
-const add = (genre, id, name, body) => S.push({ id, name, genre, svg: G + body + '</g>' });
+const eye = (x: number, y: number, r?: number) => `<circle cx="${x}" cy="${y}" r="${r || 4}" fill="#1B2540" stroke="none"/>`;
+const eyes = (y: number, dx: number, r?: number) => eye(50 - dx, y, r) + eye(50 + dx, y, r);
+const smile = (y: number, w: number) => `<path d="M${50 - w} ${y}q${w} ${w * 0.9} ${w * 2} 0" fill="none"/>`;
+const S: SpriteAsset[] = [];
+const add = (genre: string, id: string, name: string, body: string): void => {
+  S.push({ id, name, genre, svg: G + body + '</g>' });
+};
 
 /* ---------- HEWAN ---------- */
 add('Hewan', 'mimi', 'Mimi', '<path d="M19 42L23 12 45 29z" fill="#1FA58E"/><path d="M81 42L77 12 55 29z" fill="#1FA58E"/><ellipse cx="50" cy="58" rx="35" ry="30" fill="#1FA58E"/>' + eyes(53, 13, 4.5) + '<path d="M44 66q6 5 12 0M50 60v5" fill="none"/><path d="M14 58h15M15 68l14-4M86 58H71M85 68l-14-4" fill="none" stroke-width="2.5"/>');
@@ -111,123 +113,45 @@ add('Bangunan', 'toko', 'Toko', '<rect x="12" y="38" width="76" height="52" fill
 /* ---------- HURUF & ANGKA ---------- */
 (function () {
   const cols = ['#FF6B3D', '#4C97FF', '#1FA58E', '#9966FF', '#E64980', '#F2B01E', '#2FBF71'];
-  const mk = (g, id, label, nm, i) => add(g, id, nm, `<rect x="10" y="10" width="80" height="80" rx="22" fill="${cols[i % cols.length]}"/><text x="50" y="68" font-size="56" font-weight="800" text-anchor="middle" fill="#fff" stroke="none" font-family="Arial,Helvetica,sans-serif">${label}</text>`);
+  const mk = (g: string, id: string, label: string, nm: string, i: number) => add(g, id, nm, `<rect x="10" y="10" width="80" height="80" rx="22" fill="${cols[i % cols.length]}"/><text x="50" y="68" font-size="56" font-weight="800" text-anchor="middle" fill="#fff" stroke="none" font-family="Arial,Helvetica,sans-serif">${label}</text>`);
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((l, i) => mk('Huruf & Angka', 'h_' + l, l, 'Huruf ' + l, i));
   '0123456789'.split('').forEach((l, i) => mk('Huruf & Angka', 'n_' + l, l, 'Angka ' + l, i + 3));
 })();
 
-KB.GENRES_SPRITE = ['Semua', 'Hewan', 'Karakter', 'Fantasi', 'Makanan', 'Luar angkasa', 'Transportasi', 'Alam', 'Bangunan', 'Musik', 'Fashion', 'Benda', 'Olahraga', 'Huruf & Angka'];
-KB.SPRITES = S;
-KB.SPRITE_BY_ID = {};
-S.forEach(s => { KB.SPRITE_BY_ID[s.id] = s; });
-KB.custom = {};                       // gambar unggahan pengguna: id -> {name, uri}
-KB.spriteName = id => (KB.SPRITE_BY_ID[id] && KB.SPRITE_BY_ID[id].name) || (KB.custom[id] && KB.custom[id].name) || id;
-KB.spriteUri = id => KB.SPRITE_BY_ID[id]
-  ? 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + KB.SPRITE_BY_ID[id].svg + '</svg>')
-  : (KB.custom[id] ? KB.custom[id].uri : '');
-KB.IMG = {};
-KB.img = id => {
-  if (!KB.IMG[id] || KB.IMG[id].__src !== KB.spriteUri(id)) {
-    const i = new Image(); i.__src = KB.spriteUri(id); i.onload = () => KB.onImg && KB.onImg(); i.src = i.__src; KB.IMG[id] = i;
+export const GENRES_SPRITE = ['Semua', 'Hewan', 'Karakter', 'Fantasi', 'Makanan', 'Luar angkasa', 'Transportasi', 'Alam', 'Bangunan', 'Musik', 'Fashion', 'Benda', 'Olahraga', 'Huruf & Angka'];
+export const SPRITES: readonly SpriteAsset[] = S;
+export const SPRITE_BY_ID: Readonly<Record<string, SpriteAsset>> = Object.fromEntries(S.map((s) => [s.id, s]));
+export const isSprite = (id: string): boolean => Object.hasOwn(SPRITE_BY_ID, id);
+
+/** Gambar unggahan pengguna: id -> {name, uri}. Objeknya tetap; isinya diganti lewat setCustom(). */
+export const custom: Record<string, CustomImage> = {};
+export function setCustom(next: Record<string, CustomImage>): void {
+  for (const k of Object.keys(custom)) Reflect.deleteProperty(custom, k);
+  Object.assign(custom, next);
+}
+
+export const spriteName = (id: string): string => SPRITE_BY_ID[id]?.name ?? custom[id]?.name ?? id;
+export function spriteUri(id: string): string {
+  const s = SPRITE_BY_ID[id];
+  if (s) return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + s.svg + '</svg>');
+  return custom[id]?.uri ?? '';
+}
+
+/** Dipanggil saat gambar selesai dimuat (panggung perlu digambar ulang). */
+export let onImageLoad: () => void = () => {};
+export const setOnImageLoad = (fn: () => void): void => {
+  onImageLoad = fn;
+};
+const IMG = new Map<string, { src: string; img: HTMLImageElement }>();
+export function img(id: string): HTMLImageElement {
+  const src = spriteUri(id);
+  let e = IMG.get(id);
+  if (!e || e.src !== src) {
+    const i = new Image();
+    i.onload = () => onImageLoad();
+    i.src = src;
+    e = { src, img: i };
+    IMG.set(id, e);
   }
-  return KB.IMG[id];
-};
-
-/* ================= LATAR ================= */
-const R = (c, col, x, y, w, h) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
-const C = (c, col, x, y, r) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
-const GR = (c, y0, y1, a, b) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, y0, 480, y1 - y0); };
-const P = (c, col, pts) => { c.fillStyle = col; c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); c.fill(); };
-const RNG = seed => { let s = seed; return () => (s = (s * 9301 + 49297) % 233280) / 233280; };
-const cloud = (c, x, y, s) => { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 22 * s, 0, 7); c.arc(x + 24 * s, y + 6 * s, 18 * s, 0, 7); c.arc(x - 24 * s, y + 8 * s, 16 * s, 0, 7); c.fill(); };
-const stars = (c, n, seed, h) => { const r = RNG(seed); c.fillStyle = '#fff'; for (let i = 0; i < n; i++) { c.globalAlpha = .4 + r() * .6; c.beginPath(); c.arc(r() * 480, r() * h, r() * 1.5 + .3, 0, 7); c.fill(); } c.globalAlpha = 1; };
-const tree = (c, x, y, s, col) => { P(c, '#6B4423', [[x - 3 * s, y], [x + 3 * s, y], [x + 3 * s, y - 16 * s], [x - 3 * s, y - 16 * s]]); P(c, col, [[x - 16 * s, y - 12 * s], [x + 16 * s, y - 12 * s], [x, y - 44 * s]]); P(c, col, [[x - 12 * s, y - 28 * s], [x + 12 * s, y - 28 * s], [x, y - 58 * s]]); };
-const grid = c => { c.strokeStyle = '#EFE6D3'; c.lineWidth = 1; for (let i = 0; i <= 480; i += 40) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 360); c.stroke(); } for (let j = 0; j <= 360; j += 40) { c.beginPath(); c.moveTo(0, j); c.lineTo(480, j); c.stroke(); } c.strokeStyle = '#DCCFB4'; c.beginPath(); c.moveTo(240, 0); c.lineTo(240, 360); c.moveTo(0, 180); c.lineTo(480, 180); c.stroke(); };
-const B = [];
-const bd = (genre, id, name, draw) => B.push({ id, name, genre, draw });
-
-bd('Polos', 'putih', 'Kertas petak', c => { R(c, '#FFFDF8', 0, 0, 480, 360); grid(c); });
-bd('Polos', 'krem', 'Krem polos', c => { R(c, '#FFF3E2', 0, 0, 480, 360); });
-bd('Polos', 'biru', 'Biru lembut', c => { GR(c, 0, 360, '#4C97FF', '#A9D3FF'); });
-bd('Polos', 'papan', 'Papan tulis', c => { R(c, '#8A5A34', 0, 0, 480, 360); R(c, '#2F5D50', 14, 14, 452, 332); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.moveTo(40, 120); c.lineTo(200, 120); c.moveTo(40, 160); c.lineTo(150, 160); c.stroke(); R(c, '#E9E2D0', 40, 330, 60, 10); });
-bd('Alam', 'langit', 'Langit siang', c => { GR(c, 0, 360, '#8FD3FF', '#EAF7FF'); cloud(c, 90, 70, 1); cloud(c, 300, 50, 1.3); cloud(c, 400, 110, .8); R(c, '#7BC74D', 0, 300, 480, 60); R(c, '#5FAE35', 0, 300, 480, 8); });
-bd('Alam', 'padang', 'Padang rumput', c => { R(c, '#BFE6A0', 0, 0, 480, 360); c.fillStyle = '#A5D883'; for (let i = 0; i < 14; i++) c.fillRect((i * 83) % 480, (i * 57) % 360, 26, 6); R(c, '#8FCB68', 0, 0, 480, 16); });
-bd('Alam', 'pantai', 'Pantai', c => { GR(c, 0, 150, '#7FD4FF', '#D6F1FF'); C(c, '#FFD84D', 400, 70, 34); R(c, '#3FA9F5', 0, 150, 480, 80); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(i * 64, 175 + (i % 2) * 14); c.quadraticCurveTo(i * 64 + 16, 165, i * 64 + 32, 175 + (i % 2) * 14); c.stroke(); } R(c, '#F4DDA0', 0, 225, 480, 135); });
-bd('Alam', 'gunung', 'Gunung', c => { GR(c, 0, 360, '#A8DCFF', '#F2FAFF'); cloud(c, 380, 60, .8); P(c, '#7C8DB5', [[0, 300], [130, 110], [260, 300]]); P(c, '#98A8CC', [[160, 300], [320, 80], [480, 300]]); P(c, '#fff', [[110, 140], [130, 110], [150, 140], [138, 134], [128, 144], [120, 134]]); P(c, '#fff', [[290, 118], [320, 80], [350, 118], [334, 110], [318, 124], [304, 110]]); R(c, '#5FAE35', 0, 296, 480, 64); });
-bd('Alam', 'hutan', 'Hutan', c => { GR(c, 0, 360, '#CFEFD0', '#7FC48A'); [[40, 330, 1.4, '#2E8B57'], [130, 340, 1.8, '#1F7A4B'], [240, 335, 1.5, '#2E8B57'], [340, 345, 2, '#1F7A4B'], [440, 330, 1.4, '#2E8B57']].forEach(t => tree(c, t[0], t[1], t[2], t[3])); R(c, '#3E8E4D', 0, 330, 480, 30); });
-bd('Alam', 'salju', 'Salju', c => { GR(c, 0, 360, '#B7D8F5', '#EAF4FF'); const r = RNG(5); c.fillStyle = '#fff'; for (let i = 0; i < 60; i++) { c.beginPath(); c.arc(r() * 480, r() * 300, 1.5 + r() * 2, 0, 7); c.fill(); } c.beginPath(); c.ellipse(120, 340, 220, 60, 0, 0, 7); c.ellipse(400, 350, 200, 50, 0, 0, 7); c.fill(); tree(c, 60, 300, 1.2, '#3E8E6A'); tree(c, 430, 310, 1.4, '#3E8E6A'); });
-bd('Alam', 'gurun', 'Gurun', c => { GR(c, 0, 360, '#FFD9A0', '#FFF1D6'); C(c, '#FFB347', 90, 90, 36); c.fillStyle = '#F2C27A'; c.beginPath(); c.ellipse(120, 360, 260, 90, 0, 0, 7); c.fill(); c.fillStyle = '#E8B066'; c.beginPath(); c.ellipse(400, 370, 240, 80, 0, 0, 7); c.fill(); R(c, '#4C9F58', 350, 230, 14, 70); R(c, '#4C9F58', 332, 250, 12, 30); R(c, '#4C9F58', 332, 270, 30, 10); R(c, '#4C9F58', 366, 246, 12, 26); });
-bd('Waktu', 'malam', 'Malam berbintang', c => { GR(c, 0, 360, '#0E1430', '#26355E'); stars(c, 70, 7, 300); C(c, '#FFE9A8', 400, 70, 28); C(c, '#18224A', 412, 62, 26); R(c, '#0B1026', 0, 320, 480, 40); });
-bd('Waktu', 'senja', 'Senja', c => { GR(c, 0, 360, '#4B3F8F', '#FF9E5E'); C(c, '#FFD27A', 240, 250, 60); R(c, '#2B2250', 0, 270, 480, 90); P(c, '#2B2250', [[0, 270], [60, 230], [120, 270]]); P(c, '#2B2250', [[300, 270], [380, 210], [460, 270]]); stars(c, 30, 11, 140); });
-bd('Luar angkasa', 'angkasa', 'Luar angkasa', c => { R(c, '#090B1A', 0, 0, 480, 360); stars(c, 90, 3, 360); C(c, '#FF6B3D', 90, 270, 46); C(c, '#E5532A', 75, 258, 12); C(c, '#E5532A', 105, 290, 9); C(c, '#3CCDB3', 400, 80, 24); c.strokeStyle = '#FFC857'; c.lineWidth = 4; c.beginPath(); c.ellipse(400, 80, 40, 10, -.4, 0, 7); c.stroke(); });
-bd('Luar angkasa', 'bulanperm', 'Permukaan bulan', c => { R(c, '#0A0D1E', 0, 0, 480, 360); stars(c, 70, 9, 240); C(c, '#4C97FF', 360, 90, 40); C(c, '#4CCB6A', 350, 80, 14); C(c, '#4CCB6A', 376, 104, 10); c.fillStyle = '#B8BCC8'; c.beginPath(); c.ellipse(240, 400, 360, 130, 0, 0, 7); c.fill(); C(c, '#9AA0B0', 140, 290, 22); C(c, '#9AA0B0', 330, 300, 16); C(c, '#9AA0B0', 250, 280, 10); });
-bd('Tempat', 'kota', 'Kota', c => { GR(c, 0, 360, '#8FD3FF', '#FFE8CC'); const r = RNG(3); for (let i = 0; i < 9; i++) { const w = 40 + r() * 30, h = 90 + r() * 140, x = i * 55; R(c, i % 2 ? '#5B6B9A' : '#46557F', x, 330 - h, w, h); c.fillStyle = '#FFE08A'; for (let y = 340 - h; y < 320; y += 22) for (let xx = x + 8; xx < x + w - 8; xx += 14) c.fillRect(xx, y, 6, 9); } R(c, '#3A4260', 0, 330, 480, 30); });
-bd('Tempat', 'kamar', 'Kamar', c => { R(c, '#FFE3C2', 0, 0, 480, 250); R(c, '#C98A55', 0, 250, 480, 110); R(c, '#fff', 300, 50, 110, 100); R(c, '#8FD3FF', 308, 58, 94, 84); c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.moveTo(355, 58); c.lineTo(355, 142); c.moveTo(308, 100); c.lineTo(402, 100); c.stroke(); R(c, '#FF6B3D', 40, 200, 150, 50); R(c, '#FF9E7A', 40, 180, 150, 26); });
-bd('Tempat', 'kelas', 'Ruang kelas', c => { R(c, '#E8F1DD', 0, 0, 480, 270); R(c, '#C9A06A', 0, 270, 480, 90); R(c, '#2F5D50', 90, 40, 300, 130); c.strokeStyle = '#8A5A34'; c.lineWidth = 8; c.strokeRect(90, 40, 300, 130); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 3; c.beginPath(); c.moveTo(120, 80); c.lineTo(260, 80); c.moveTo(120, 110); c.lineTo(220, 110); c.stroke(); });
-bd('Tempat', 'laut', 'Bawah laut', c => { GR(c, 0, 360, '#3FA9F5', '#0B4F8A'); const r = RNG(2); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; for (let i = 0; i < 16; i++) { c.beginPath(); c.arc(r() * 480, r() * 340, 3 + r() * 7, 0, 7); c.stroke(); } c.strokeStyle = '#2FBF71'; c.lineWidth = 7; c.lineCap = 'round'; [[60, 360], [110, 360], [380, 360], [430, 360]].forEach(p => { c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[0] + 14, p[1] - 40, p[0], p[1] - 80); c.stroke(); }); R(c, '#F4DDA0', 0, 335, 480, 25); });
-bd('Tempat', 'jalan', 'Jalan raya', c => { GR(c, 0, 220, '#8FD3FF', '#E6F6FF'); cloud(c, 120, 60, 1); cloud(c, 350, 90, .9); R(c, '#7BC74D', 0, 190, 480, 40); R(c, '#4A5068', 0, 230, 480, 130); c.fillStyle = '#FFE08A'; for (let i = 0; i < 6; i++) c.fillRect(i * 90 + 20, 292, 50, 8); });
-bd('Olahraga', 'lapbola', 'Lapangan bola', c => { for (let i = 0; i < 8; i++) R(c, i % 2 ? '#4CAF50' : '#58BD5B', i * 60, 0, 60, 360); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 4; c.strokeRect(20, 20, 440, 320); c.beginPath(); c.moveTo(240, 20); c.lineTo(240, 340); c.stroke(); c.beginPath(); c.arc(240, 180, 46, 0, 7); c.stroke(); c.strokeRect(20, 110, 70, 140); c.strokeRect(390, 110, 70, 140); });
-bd('Olahraga', 'lapbasket', 'Lapangan basket', c => { R(c, '#D9A066', 0, 0, 480, 360); c.fillStyle = 'rgba(0,0,0,.05)'; for (let i = 0; i < 12; i++) c.fillRect(i * 40, 0, 20, 360); c.strokeStyle = '#fff'; c.lineWidth = 4; c.strokeRect(20, 20, 440, 320); c.beginPath(); c.moveTo(240, 20); c.lineTo(240, 340); c.stroke(); c.beginPath(); c.arc(240, 180, 40, 0, 7); c.stroke(); c.strokeRect(20, 120, 90, 120); c.strokeRect(370, 120, 90, 120); });
-
-KB.GENRES_BD = ['Semua', 'Polos', 'Alam', 'Waktu', 'Luar angkasa', 'Tempat', 'Olahraga'];
-KB.BACKDROPS = B;
-KB.BD_BY_ID = {}; B.forEach(b => { KB.BD_BY_ID[b.id] = b; });
-KB.bdThumbs = {};
-KB.bdThumb = id => {
-  if (!KB.BD_BY_ID[id]) id = 'putih';   /* id tak dikenal (mis. dari proyek impor) tidak boleh membuat crash */
-  if (KB.bdThumbs[id]) return KB.bdThumbs[id];
-  const cv = document.createElement('canvas'); cv.width = 480; cv.height = 360;
-  KB.BD_BY_ID[id].draw(cv.getContext('2d'));
-  const t = document.createElement('canvas'); t.width = 120; t.height = 90; t.getContext('2d').drawImage(cv, 0, 0, 120, 90);
-  return (KB.bdThumbs[id] = t.toDataURL('image/png'));
-};
-
-/* ================= SUARA (sintesis WebAudio) ================= */
-const SN = [];
-const sn = (genre, id, name, o) => SN.push(Object.assign({ id, name, genre }, o));
-sn('Efek', 'pop', 'Pop', { t: [['sine', 700, 180, .12, .4]] });
-sn('Efek', 'ding', 'Ding', { t: [['sine', 1320, 1320, .55, .3], ['sine', 1980, 1980, .4, .12]] });
-sn('Efek', 'sirene', 'Sirene', { t: [['sine', 500, 900, .4, .22], ['sine', 900, 500, .4, .22, .4]] });
-sn('Efek', 'ledakan', 'Ledakan', { noise: .6, gain: .5 });
-sn('Game', 'koin', 'Koin', { t: [['square', 988, 988, .07, .14], ['square', 1319, 1319, .3, .14, .07]] });
-sn('Game', 'laser', 'Laser', { t: [['sawtooth', 1500, 200, .25, .14]] });
-sn('Game', 'naik', 'Naik level', { t: [['square', 392, 392, .1, .12], ['square', 523, 523, .1, .12, .1], ['square', 659, 659, .1, .12, .2], ['square', 784, 784, .3, .12, .3]] });
-sn('Game', 'kalah', 'Game over', { t: [['sawtooth', 440, 110, .7, .16]] });
-sn('Hewan', 'kicau', 'Kicau burung', { t: [['sine', 2200, 3000, .08, .14], ['sine', 3000, 2400, .08, .14, .12], ['sine', 2400, 3200, .1, .14, .26]] });
-sn('Hewan', 'meong', 'Meong', { t: [['triangle', 500, 800, .15, .24], ['triangle', 800, 450, .35, .24, .15]] });
-sn('Hewan', 'kodok', 'Kodok', { t: [['square', 120, 90, .12, .18], ['square', 130, 95, .12, .18, .18]] });
-sn('Musik', 'drum', 'Drum', { t: [['sine', 150, 40, .28, .6]] });
-sn('Musik', 'tepuk', 'Tepuk tangan', { noise: .12, gain: .4 });
-sn('Musik', 'snare', 'Snare', { noise: .18, gain: .35, t: [['triangle', 220, 120, .1, .3]] });
-sn('Musik', 'hihat', 'Hi-hat', { noise: .05, gain: .22 });
-KB.SOUNDS = SN.filter(s => s.id !== 'snare' && s.id !== 'hihat');
-KB.SOUNDS_ALL = SN;
-KB.SND_BY_ID = {}; SN.forEach(s => { KB.SND_BY_ID[s.id] = s; });
-KB.GENRES_SND = ['Semua', 'Efek', 'Game', 'Hewan', 'Musik'];
-KB.audio = null;
-KB.ac = () => {
-  try { KB.audio = KB.audio || new (window.AudioContext || window.webkitAudioContext)(); if (KB.audio.state === 'suspended') KB.audio.resume(); } catch (e) {}
-  return KB.audio;
-};
-KB.tone = (type, f0, f1, dur, gain, delay) => {
-  const ac = KB.ac(); if (!ac) return;
-  const t0 = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.setValueAtTime(Math.max(20, f0), t0); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
-  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(Math.max(.0002, gain), t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-  o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + .02);
-};
-KB.noise = (dur, gain) => {
-  const ac = KB.ac(); if (!ac) return;
-  const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-  const s = ac.createBufferSource(), g = ac.createGain(); g.gain.value = gain; s.buffer = buf; s.connect(g); g.connect(ac.destination); s.start();
-};
-KB.playSound = (id, vol) => {
-  const s = KB.SND_BY_ID[id]; if (!s) return 0;
-  const v = Math.max(0, Math.min(1, (vol == null ? 100 : vol) / 100));
-  let dur = 0;
-  (s.t || []).forEach(x => { KB.tone(x[0], x[1], x[2], x[3], x[4] * v, x[5] || 0); dur = Math.max(dur, (x[5] || 0) + x[3]); });
-  if (s.noise) { KB.noise(s.noise, (s.gain || .4) * v); dur = Math.max(dur, s.noise); }
-  return dur * 1000;
-};
-})(KB);
+  return e.img;
+}

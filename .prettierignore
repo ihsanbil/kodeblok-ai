@@ -1,7 +1,6 @@
 dist
 node_modules
 public/blockly-media
-src/app
 index.html
 *.md
 package-lock.json

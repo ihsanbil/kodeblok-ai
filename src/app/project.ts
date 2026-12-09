@@ -1,0 +1,237 @@
+/* Proyek yang terbuka: muat, simpan otomatis, pilih target, tambah sprite. */
+import { custom, isSprite, setCustom, spriteName, spriteUri } from '../assets/sprites';
+import { bdName, bdThumb, isBackdrop } from '../assets/backdrops';
+import { isSound, SND_BY_ID } from '../assets/sounds';
+import { dynamicOptions, EXTS } from '../blocks/catalog';
+import { readProject, toV2 } from '../project/format';
+import type { ProjectDef } from '../project/validate';
+import { blocklyCodec } from '../project/blockly-codec';
+import { storage } from '../storage/local';
+import { MAX_SPRITES, mkSprite, mkStage, resetIds, resetLive, targets, type Target } from '../runtime/model';
+import { resetRuntime, resetStats, stopAll } from '../runtime/engine';
+import { clearPen, dirty, invalidateBackdrop } from '../runtime/stage';
+import { rt } from '../runtime/state';
+import { isEmpty, loadFrom, resize, saveTo, setToolbox } from '../editor/workspace';
+import { $, $in, toast } from '../ui/dom';
+import { app, cur, project } from './state';
+import { renderSprites, renderStagePane, syncProps } from '../ui/panels';
+import { renderCostView, renderSoundView, setTab } from '../ui/tabs';
+import { renderExts } from '../ui/extensions';
+import { resetMissionHint } from '../ui/missions';
+import { EXAMPLES } from '../content/examples';
+
+export const KEY_STORE = 'kb3-project',
+  KEY_BACKUP_V1 = 'kb3-project-v1-backup',
+  KEY_UNREADABLE = 'kb3-project-unreadable';
+export const CATALOG = {
+  isSprite: (id: string) => isSprite(id),
+  isBackdrop,
+  isSound,
+  extensions: EXTS.map((x) => x.id)
+};
+
+/* opsi dropdown blok mengikuti isi proyek */
+dynamicOptions.costumes = () => {
+  const seen = new Set<string>(),
+    l: [string, string][] = [];
+  for (const s of project().sprites)
+    for (const c of s.costumes)
+      if (!seen.has(c)) {
+        seen.add(c);
+        l.push([spriteName(c), c]);
+      }
+  return l;
+};
+dynamicOptions.backdrops = () => project().stage.bds.map((b): [string, string] => [bdName(b), b]);
+dynamicOptions.sounds = () => {
+  const seen = new Set<string>(),
+    l: [string, string][] = [];
+  for (const s of targets(project()))
+    for (const c of s.sounds) {
+      const snd = SND_BY_ID[c];
+      if (snd && !seen.has(c)) {
+        seen.add(c);
+        l.push([snd.name, c]);
+      }
+    }
+  return l;
+};
+dynamicOptions.sprites = () => project().sprites.map((s): [string, string] => [s.name, s.name]);
+
+export const saveCur = (): void => {
+  if (rt.selected) saveTo(rt.selected);
+};
+
+/** proyek di memori -> bentuk data (kode blok XML) */
+export function currentDef(): ProjectDef {
+  saveCur();
+  const p = project();
+  return {
+    name: $in('pname').value,
+    backdrop: p.bdHome,
+    ext: [...p.ext],
+    custom: { ...custom },
+    pristine: p.pristine,
+    stage: { xml: p.stage.xml, bds: [...p.stage.bds], sounds: [...p.stage.sounds] },
+    sprites: p.sprites.map((s) => ({
+      name: s.name,
+      xml: s.xml,
+      home: { ...s.home },
+      costumes: [...s.costumes],
+      sounds: [...s.sounds]
+    })),
+    cur: rt.selected?.isStage ? -1 : p.sprites.indexOf(cur())
+  };
+}
+/** format v2; hanya gambar unggahan yang dipakai yang ikut disimpan, supaya kuota localStorage tidak habis */
+export const serialize = (): string => JSON.stringify(toV2(currentDef(), blocklyCodec));
+
+let saveT: ReturnType<typeof setTimeout> | undefined,
+  saveWarned = false;
+export function scheduleSave(): void {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => {
+    if (storage.set(KEY_STORE, serialize())) {
+      saveWarned = false;
+      return;
+    }
+    if (!saveWarned) {
+      saveWarned = true;
+      toast(
+        'Proyek TIDAK tersimpan: penyimpanan browser penuh atau diblokir. Pakai Berkas → Simpan ke berkas, atau hapus kostum unggahan yang besar.'
+      );
+    }
+  }, 700);
+}
+
+export const checkEmpty = (): void => {
+  $('emptyHint').classList.toggle('on', isEmpty());
+};
+export const refreshToolbox = (): void => setToolbox(!!rt.selected?.isStage, new Set(project().ext));
+
+let toolboxForStage: boolean | null = null;
+export function selectTarget(t: Target): void {
+  saveCur();
+  rt.selected = t;
+  loadFrom(t, targets(project()));
+  checkEmpty();
+  if (toolboxForStage !== t.isStage) {
+    refreshToolbox();
+    toolboxForStage = t.isStage;
+  }
+  renderSprites();
+  renderStagePane();
+  syncProps();
+  $('cName').textContent = t.name;
+  $<HTMLImageElement>('cImg').src = t.isStage ? bdThumb(project().backdrop) : thumbOf(t);
+  $('costTabName').textContent = t.isStage ? 'Latar' : 'Kostum';
+  if (app.tab === 'cost') renderCostView();
+  if (app.tab === 'sound') renderSoundView();
+  setTimeout(resize, 0);
+  dirty();
+  scheduleSave();
+}
+export const thumbOf = (t: Target): string => spriteUri(t.live.costume);
+
+/** raw: objek proyek v1/v2 yang belum divalidasi. Melempar ProjectError bila tidak valid. */
+export function loadDef(raw: unknown): void {
+  const res = readProject(raw, blocklyCodec, CATALOG),
+    def = res.def;
+  if (res.problems.length) setTimeout(() => toast('Sebagian kode tidak bisa dibaca dan dilewati.'), 50);
+  stopAll();
+  resetIds();
+  setCustom(def.custom);
+  const sprites = def.sprites.map((d) => {
+    const sp = mkSprite(d.name, d.home.costume, d.home.x, d.home.y, {
+      xml: d.xml,
+      costumes: d.costumes,
+      sounds: d.sounds
+    });
+    Object.assign(sp.home, d.home);
+    resetLive(sp);
+    return sp;
+  });
+  rt.proj = {
+    backdrop: def.backdrop,
+    bdHome: def.backdrop,
+    ext: def.ext,
+    pristine: def.pristine,
+    stage: mkStage(def.stage.bds, def.stage.xml, def.stage.sounds),
+    sprites
+  };
+  $in('pname').value = def.name;
+  rt.selected = null;
+  clearPen();
+  invalidateBackdrop();
+  resetRuntime();
+  resetStats();
+  resetMissionHint();
+  const p = rt.proj;
+  selectTarget(def.cur === -1 ? p.stage : (p.sprites[Math.min(Math.max(def.cur, 0), p.sprites.length - 1)] as Target));
+  renderStagePane();
+  renderExts();
+  dirty();
+  scheduleSave();
+}
+
+/** ganti proyek yang sedang dibuka; proyek lama bisa dikembalikan lewat tombol Urungkan */
+export function replaceProject(raw: unknown, msg: string): void {
+  const prev = serialize();
+  loadDef(raw);
+  setTab('code');
+  toast(msg, () => {
+    loadDef(JSON.parse(prev));
+    toast('Proyek sebelumnya dikembalikan.');
+  });
+}
+
+export function loadExample(k: string): void {
+  const ex = EXAMPLES[k];
+  if (!ex) return;
+  replaceProject({ ...ex(), pristine: true }, 'Proyek dimuat. Tekan Jalankan!');
+}
+
+const uniqName = (base: string): string => {
+  let n = base,
+    i = 1;
+  while (project().sprites.some((s) => s.name === n)) n = base + ++i;
+  return n;
+};
+export function addSprite(costume: string, name?: string): void {
+  const p = project();
+  if (p.sprites.length >= MAX_SPRITES) {
+    toast('Maksimal 12 sprite per proyek.');
+    return;
+  }
+  const sp = mkSprite(
+    uniqName(name || spriteName(costume)),
+    costume,
+    Math.round((Math.random() - 0.5) * 280),
+    Math.round((Math.random() - 0.5) * 180)
+  );
+  p.sprites.push(sp);
+  selectTarget(sp);
+  toast(sp.name + ' ditambahkan. Beri dia kode sendiri!');
+}
+
+/** Saat aplikasi dibuka: muat proyek tersimpan (migrasi v1 bila perlu) atau contoh awal. Kembalikan true bila proyek tersimpan dimuat. */
+export function loadSaved(): boolean {
+  const s = storage.get(KEY_STORE);
+  if (s) {
+    try {
+      const raw: unknown = JSON.parse(s);
+      /* proyek format lama: simpan salinan aslinya sebelum ditimpa format v2, supaya tidak ada yang hilang */
+      if (raw && typeof raw === 'object' && !('schemaVersion' in raw) && !storage.get(KEY_BACKUP_V1))
+        storage.set(KEY_BACKUP_V1, s);
+      loadDef(raw);
+      return true;
+    } catch (e) {
+      /* jangan timpa proyek yang tidak terbaca (mis. dari versi lebih baru): simpan salinannya dulu */
+      storage.set(KEY_UNREADABLE, s);
+      console.warn('Proyek tersimpan tidak bisa dibuka, memuat contoh.', e);
+    }
+  }
+  const ex = EXAMPLES.square;
+  if (ex) loadDef({ ...ex(), pristine: true });
+  return false;
+}

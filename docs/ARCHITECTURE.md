@@ -7,11 +7,9 @@
 
 Setelah Fase 0:
 - Vite + TypeScript (`strict`), titik masuk `src/main.ts`. Blockly 13.5.1 + `@blockly/field-colour` dari npm. Aset di-host sendiri; PWA (vite-plugin-pwa/Workbox).
-- Modul TypeScript: `src/project/` (validasi `cleanDef`, format v2 + migrasi v1, `.kbk`, codec XML↔JSON Blockly),
-  `src/content/missions.ts` (+ `content/missions/*.json`), `src/ai/text.ts`, `src/storage/local.ts`.
-- **Belum dipecah:** runtime, panggung, dan UI masih di `src/app/legacy.js` (JS, ±870 baris, pindahan `js/app.js`),
-  `src/app/blocks.js`, `src/app/lib.js`, berbagi objek `KB` (`src/app/kb.js`). Pemecahan ke `editor/`, `runtime/`,
-  `codegen/`, `blocks/` sesuai §3 dilanjutkan bertahap (ROADMAP 0.3).
+- Semua kode di TypeScript `strict`, dipecah sesuai §3: `assets`, `blocks`, `codegen`, `runtime`, `editor`, `project`,
+  `content`, `ai`, `storage`, `app`, `ui`. Batas modul diperiksa ESLint. Runtime tidak mengenal UI: efek ke luar panggung
+  (sorot blok, kolom jawaban, LED, status) lewat antarmuka `RuntimeHost`.
 - Di memori, kode blok tiap target masih berupa XML; di penyimpanan/berkas memakai JSON Blockly (format v2, §5).
   Konversi dilakukan oleh `src/project/blockly-codec.ts`.
 - Kode blok dikompilasi menjadi `AsyncFunction` yang memanggil objek `api` per sprite (lihat `makeApi`).
@@ -49,7 +47,8 @@ Prinsip:
 
 ```
 src/
-  app/            # shell aplikasi, routing sederhana, layout, tema
+  app/            # proyek yang terbuka: muat, simpan otomatis, pilih target
+  ui/             # panel, pustaka, tab, menu, tur, kontrol Jalankan/Berhenti, tema
   editor/         # injeksi Blockly, tema, palet dinamis, pengaturan workspace
   blocks/         # definisi blok per kategori: definisi + generator + metadata mode
     core/         # gerak, tampilan, suara, kontrol, sensor, operator, variabel

@@ -21,19 +21,25 @@ Baca sebelum mengerjakan fitur:
 
 Vite + TypeScript `strict` (Fase 0, ADR-0004). Blockly 13.5.1 & `@blockly/field-colour` dari npm — jangan disalin ke repo.
 
-| Berkas/folder | Isi |
+| Folder | Isi |
 | --- | --- |
-| `index.html` | Kerangka halaman, ikon SVG; memuat `src/main.ts` |
-| `src/app/` | Kode lama (JS) yang belum dipecah: `lib.js` (aset), `blocks.js` (blok, generator, palet `CATS`, ekstensi), `legacy.js` (runtime, panggung, UI) — berbagi objek `KB` dari `kb.js` |
-| `src/project/` | `validate.ts` (`cleanDef`), `format.ts` (v2 + migrasi v1), `kbk.ts` (berkas ZIP), `blockly-codec.ts` (XML↔JSON) |
-| `src/content/missions.ts` + `content/missions/*.json` | Misi sebagai data (syarat deklaratif, tanpa kode) |
+| `index.html` | Kerangka halaman, ikon SVG; memuat `src/main.ts` (merangkai semua modul) |
+| `src/assets/` | Sprite SVG, latar (canvas), suara sintetis, font (OFL), polyfill |
+| `src/blocks/` | `catalog.ts` (tabel blok `ROWS`, kategori `CATS`, ekstensi `EXTS`), `register.ts` (daftar ke Blockly) |
+| `src/codegen/js-runtime.ts` | Generator blok → JavaScript yang memanggil `api` |
+| `src/runtime/` | `engine.ts` (compile, penjadwal, `makeApi`), `stage.ts` (gambar panggung), `model.ts`, `state.ts` |
+| `src/editor/` | Area kerja Blockly, tema, palet (`toolbox.ts`), simpan/muat kode per target |
+| `src/project/` | Validasi `cleanDef`, format v2 + migrasi v1, berkas `.kbk`, codec XML↔JSON |
+| `src/content/` + `content/missions/` | Misi (data JSON) dan contoh proyek |
 | `src/ai/`, `src/storage/` | AI teks offline; `localStorage` yang aman dari error |
-| `src/styles/`, `src/assets/fonts/`, `public/` | Gaya, font (OFL), ikon PWA |
-| `tests/unit/` | Vitest (jsdom) |
+| `src/app/` | Proyek yang terbuka: muat, simpan otomatis, pilih target (`project.ts`, `state.ts`) |
+| `src/ui/` | Panel, pustaka, tab, ekstensi, misi, menu Berkas, tur, kontrol Jalankan/Berhenti |
+| `tests/unit/` | Vitest (jsdom, canvas tiruan di `setup.ts`) |
 | `tests/e2e/` | @playwright/test terhadap `vite preview`; `*.spec.*` = desktop, `*.m.ts` = ponsel (iPhone 13) |
 
-Kode **baru** ditulis di TypeScript di luar `src/app/`. Saat menyentuh `src/app/legacy.js`, utamakan memindahkan
-bagian itu ke modul TS (ROADMAP 0.3) daripada menambah kode di sana.
+Batas modul (ARCHITECTURE §3) diperiksa ESLint (`no-restricted-imports`): `runtime`/`codegen`/`blocks` tidak boleh
+mengimpor `editor`/`ui`/`app`; modul data (`project`, `content`, `ai`, `storage`, `assets`) juga tidak boleh mengimpor `runtime`.
+Runtime berbicara ke UI hanya lewat antarmuka `RuntimeHost` (`src/runtime/engine.ts`).
 
 Perintah:
 ```bash

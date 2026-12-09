@@ -55,16 +55,17 @@ setelah selesai agar proyek tidak terlihat pengguna berikutnya.
 
 ## Struktur
 
-| Berkas/folder | Isi |
+| Folder | Isi |
 | --- | --- |
-| `index.html` | Kerangka halaman dan ikon |
-| `src/main.ts` | Titik masuk |
-| `src/app/` | Kode lama yang dipindah apa adanya: `lib.js` (aset), `blocks.js` (blok & palet), `legacy.js` (runtime & UI) — dipecah bertahap |
-| `src/project/` | Validasi, format v2 + migrasi v1, berkas `.kbk` (TypeScript strict) |
-| `src/content/`, `content/missions/` | Misi sebagai data |
-| `src/ai/`, `src/storage/` | AI teks offline, penyimpanan lokal |
-| `tests/unit/` | Tes unit (Vitest) |
-| `tests/e2e/` | Tes end-to-end (@playwright/test) terhadap hasil build, desktop & ponsel |
+| `src/main.ts` | Titik masuk: merangkai semua modul |
+| `src/assets/` | Sprite, latar, suara, font |
+| `src/blocks/`, `src/codegen/` | Katalog blok, pendaftaran ke Blockly, generator JavaScript |
+| `src/runtime/` | Mesin eksekusi dan gambar panggung |
+| `src/editor/` | Area kerja Blockly, tema, palet |
+| `src/project/` | Validasi, format v2 + migrasi v1, berkas `.kbk` |
+| `src/content/`, `content/missions/` | Misi dan contoh proyek |
+| `src/app/`, `src/ui/` | Proyek yang terbuka dan antarmuka (panel, pustaka, menu, tur) |
+| `tests/unit/`, `tests/e2e/` | Vitest; @playwright/test (desktop & ponsel) |
 | `.github/workflows/` | `test.yml` (CI), `deploy.yml` (GitHub Pages: produksi + staging per branch) |
 
 Blockly, plugin, dan pesan bahasa Indonesia diimpor dari npm (versi terkunci di `package-lock.json`).

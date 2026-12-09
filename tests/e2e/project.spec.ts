@@ -141,3 +141,13 @@ test('PWA: setelah kunjungan pertama, aplikasi terbuka tanpa internet', async ({
   await expect(page.locator('#blocklyDiv .blocklyToolbox')).toBeVisible();
   await context.setOffline(false);
 });
+
+test('memuat contoh dari menu bisa diurungkan (pekerjaan siswa tidak hilang)', async ({ page }) => {
+  await boot(page);
+  await page.fill('#pname', 'Karyaku');
+  await page.click('#fileBtn');
+  await page.click('[data-ex=robot]');
+  await expect(page.locator('#pname')).toHaveValue('Robot menyapa');
+  await page.click('#toast button');
+  await expect(page.locator('#pname')).toHaveValue('Karyaku');
+});
