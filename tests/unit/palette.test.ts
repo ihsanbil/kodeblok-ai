@@ -12,6 +12,24 @@ const contrast = (a: string, b: string) => {
   return (x + 0.05) / (y + 0.05);
 };
 
+describe('palette order', () => {
+  it('core categories come in the order students know; Pen is an extension', () => {
+    expect(CATS.filter((c) => c.core).map((c) => c.name)).toEqual([
+      'Motion',
+      'Looks',
+      'Sound',
+      'Events',
+      'Control',
+      'Sensing',
+      'Operators',
+      'Variables',
+      'Lists',
+      'My Blocks'
+    ]);
+    expect(CATS.find((c) => c.id === 'pn')?.ext).toBe(1);
+  });
+});
+
 describe('block colours', () => {
   it('every category colour has readable block text (WCAG AA, 4.5:1)', () => {
     for (const [id, c] of Object.entries(COLORS)) {

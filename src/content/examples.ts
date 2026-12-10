@@ -30,7 +30,7 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
   blank: () => ({
     name: t('New project'),
     backdrop: 'putih',
-    ext: ['pn'],
+    ext: [],
     sprites: [{ name: 'Blip', c: 'blip', x: 0, y: 0 }]
   }),
   square: () => ({
@@ -112,7 +112,7 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
   duet: () => ({
     name: t('Two sprites chatting'),
     backdrop: 'langit',
-    ext: ['pn'],
+    ext: [],
     sprites: [
       {
         name: 'Blip',

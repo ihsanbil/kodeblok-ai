@@ -188,6 +188,8 @@ export function loadDef(raw: unknown): void {
   };
   $in('pname').value = def.name;
   rt.selected = null;
+  /* the new project may have other extensions: rebuild the palette when its first target opens */
+  toolboxForStage = null;
   clearPen();
   invalidateBackdrop();
   resetRuntime();

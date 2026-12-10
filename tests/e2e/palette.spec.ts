@@ -35,3 +35,18 @@ test('broadcast and "when I receive" offer the project\'s messages and "New mess
   await page.keyboard.press('Escape');
   expect(errors).toEqual([]);
 });
+
+test('Pen is an extension: a new project has no Pen until it is added', async ({ page }) => {
+  const errors = await boot(page);
+  const penCat = page.locator('#blocklyDiv .blocklyToolboxCategory', { hasText: /^\s*Pen\s*$/ });
+  /* the first example draws a square, so it has Pen */
+  await expect(penCat).toBeVisible();
+  await page.click('#fileBtn');
+  await page.click('[data-ex=blank]');
+  await expect(penCat).toHaveCount(0);
+  await page.click('#extBtn');
+  await page.locator('#extGrid .ext', { hasText: 'Pen' }).click();
+  await page.click('#extClose');
+  await expect(penCat).toBeVisible();
+  expect(errors).toEqual([]);
+});

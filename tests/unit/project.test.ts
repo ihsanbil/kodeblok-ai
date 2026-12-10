@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as Id from 'blockly/msg/id';
-import { cleanDef, type Catalog } from '../../src/project/validate';
+import { cleanDef, usedExtensions, type Catalog } from '../../src/project/validate';
 import { parseProjectText, readProject, toV2, ProjectError, type BlockCodec } from '../../src/project/format';
 import { blocklyCodec } from '../../src/project/blockly-codec';
 import { kbkFileName, packKbk, unpackKbk } from '../../src/project/kbk';
@@ -53,6 +53,17 @@ describe('project validation', () => {
     expect(d.sprites[0]?.home.size).toBe(500);
     expect(d.sprites[1]?.name).not.toBe(d.sprites[0]?.name);
     expect(d.backdrop).toBe('putih');
+  });
+  it('extensions: none by default; a project that uses extension blocks gets them back', () => {
+    const pen = '<xml><block type="ev_start"><next><block type="pn_down"></block></next></block></xml>';
+    expect(cleanDef({ sprites: [{ name: 'A' }] }, cat).ext).toEqual([]);
+    expect(cleanDef({ ext: [], sprites: [{ name: 'A', xml: pen }] }, cat).ext).toEqual(['pn']);
+    expect(
+      cleanDef({ sprites: [{ name: 'A' }], stage: { xml: '<xml><block type="sc_x"></block></xml>' } }, cat).ext
+    ).toEqual(['sc']);
+    expect(
+      usedExtensions(['<block type="ai_mood">', '<shadow type="pn_x">', '<block type="xx_y">'], ['pn', 'ai'])
+    ).toEqual(['pn', 'ai']);
   });
   it('refuses a project without sprites', () => {
     expect(() => cleanDef({ sprites: [] }, cat)).toThrow();

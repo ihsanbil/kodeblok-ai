@@ -56,6 +56,16 @@ const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(
 const uniq = <T>(a: T[]): T[] => Array.from(new Set(a));
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
+/** Extensions whose blocks a project uses (extension block types start with the extension id and "_"),
+ *  so their blocks stay in the palette even when the project's list of extensions is missing or old. */
+export function usedExtensions(xmls: readonly string[], extensions: readonly string[]): string[] {
+  const used = new Set<string>();
+  for (const x of xmls)
+    for (const m of x.matchAll(/<(?:block|shadow) type="([a-z]+)_/g))
+      if (m[1] && extensions.includes(m[1])) used.add(m[1]);
+  return extensions.filter((e) => used.has(e));
+}
+
 export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
   if (!isObj(d) || !Array.isArray(d.sprites) || !d.sprites.length) throw new Error(t('The project is not valid'));
   const custom: Record<string, CustomImage> = {};
@@ -96,6 +106,7 @@ export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
     };
   });
   const st = isObj(d.stage) ? d.stage : {};
+  const stageXml = str(st.xml, MAX_CODE, '');
   const bds = strings(st.bds).filter(okBd);
   const bd0 = okBd(d.backdrop) ? d.backdrop : (bds[0] ?? 'putih');
   if (!bds.includes(bd0)) bds.unshift(bd0);
@@ -104,9 +115,12 @@ export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
     backdrop: bd0,
     custom,
     pristine: d.pristine === true,
-    ext: Array.isArray(d.ext) ? uniq(strings(d.ext).filter((e) => cat.extensions.includes(e))) : ['pn'],
+    ext: uniq([
+      ...(Array.isArray(d.ext) ? strings(d.ext).filter((e) => cat.extensions.includes(e)) : []),
+      ...usedExtensions([stageXml, ...sprites.map((s) => s.xml)], cat.extensions)
+    ]),
     stage: {
-      xml: str(st.xml, MAX_CODE, ''),
+      xml: stageXml,
       bds: uniq(bds),
       sounds: uniq(strings(st.sounds).filter((x) => cat.isSound(x)))
     },

@@ -521,14 +521,8 @@ export interface Category {
   /** a block type, or full block XML when it starts with '<' */
   items: string[];
 }
+/** core categories in the order students know from other block tools; extensions come after them */
 export const CATS: Category[] = [
-  {
-    id: 'ev',
-    name: 'Events',
-    c: col('ev'),
-    core: 1,
-    items: ['ev_start', 'ev_key', 'ev_click', 'ev_stage', 'ev_recv', 'ev_bdswitch', 'ct_send', 'ct_sendwait']
-  },
   {
     id: 'mo',
     name: 'Motion',
@@ -588,6 +582,13 @@ export const CATS: Category[] = [
     ]
   },
   { id: 'sd', name: 'Sound', c: col('sd'), core: 1, items: ['sd_play', 'sd_start', 'sd_stopall', 'sd_vol', 'sd_volr'] },
+  {
+    id: 'ev',
+    name: 'Events',
+    c: col('ev'),
+    core: 1,
+    items: ['ev_start', 'ev_key', 'ev_click', 'ev_stage', 'ev_recv', 'ev_bdswitch', 'ct_send', 'ct_sendwait']
+  },
   {
     id: 'ct',
     name: 'Control',

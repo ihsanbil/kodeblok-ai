@@ -28,7 +28,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
     /* media is self-hosted; Blockly's click sounds are loaded with fetch, which doesn't work on file:// */
     media: 'blockly-media/',
     sounds: location.protocol !== 'file:',
-    toolbox: buildToolbox(false, new Set(['pn']), false),
+    toolbox: buildToolbox(false, new Set(), false),
     renderer: 'zelos',
     theme: dark ? themeDark : themeLight,
     grid: { spacing: 26, length: 2, colour: dark ? '#323C63' : '#F0E3CE', snap: true },
@@ -46,7 +46,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
   });
   unreadable = ev.unreadable;
   registerDataCategories(ws);
-  ws.updateToolbox(buildToolbox(false, new Set(['pn'])));
+  ws.updateToolbox(buildToolbox(false, new Set()));
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(el);
   addEventListener('resize', () => resize());
 }
