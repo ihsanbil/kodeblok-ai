@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""kb-serve — server lokal untuk repo KodeBlok AI dengan auto-refresh.
+
+File project tidak diubah: script reload disuntikkan hanya saat HTML disajikan.
+"""
+import os
+import queue
+import socket
+import threading
+import time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PORT = 8080
+EXT = (".html", ".css", ".js")
+EVENT = b"event: reload\ndata: 1\n\n"
+
+subscribers = set()
+lock = threading.Lock()
+
+INJECT = b"""<script>
+(function(){
+  var es = new EventSource('/__reload');
+  es.addEventListener('reload', function(){ location.reload(); });
+})();
+</script>"""
+
+
+def snapshot():
+    out = {}
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d != ".git"]
+        for name in files:
+            if name.endswith(EXT):
+                path = os.path.join(base, name)
+                try:
+                    out[path] = os.stat(path).st_mtime_ns
+                except OSError:
+                    pass
+    return out
+
+
+def watch():
+    last = snapshot()
+    while True:
+        time.sleep(0.4)
+        now = snapshot()
+        if now != last:
+            last = now
+            with lock:
+                for q in list(subscribers):
+                    try:
+                        q.put_nowait(EVENT)
+                    except queue.Full:
+                        pass
+
+
+class Handler(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=ROOT, **kwargs)
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        self.send_header("Pragma", "no-cache")
+        super().end_headers()
+
+    def do_GET(self):
+        path = self.path.split("?", 1)[0]
+
+        if path == "/__reload":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "keep-alive")
+            self.end_headers()
+            q = queue.Queue(maxsize=4)
+            with lock:
+                subscribers.add(q)
+            try:
+                self.wfile.write(b": connected\n\n")
+                self.wfile.flush()
+                while True:
+                    try:
+                        msg = q.get(timeout=15)
+                    except queue.Empty:
+                        msg = b": ping\n\n"
+                    self.wfile.write(msg)
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError, OSError):
+                pass
+            finally:
+                with lock:
+                    subscribers.discard(q)
+            return
+
+        if path == "/" or path.endswith(".html"):
+            fp = self.translate_path(path)
+            if os.path.isdir(fp):
+                fp = os.path.join(fp, "index.html")
+            try:
+                with open(fp, "rb") as f:
+                    data = f.read()
+            except OSError:
+                self.send_error(404)
+                return
+            data = data.replace(b"</body>", INJECT + b"</body>")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
+        super().do_GET()
+
+    def log_message(self, fmt, *args):
+        if len(args) > 1 and str(args[1]).startswith(("4", "5")):
+            super().log_message(fmt, *args)
+
+
+def lan_ip():
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.connect(("8.8.8.8", 80))
+        return s.getsockname()[0]
+    except Exception:
+        return "IP-LAN"
+
+
+def main():
+    if not os.path.isdir(ROOT):
+        raise SystemExit("Folder tidak ada: " + ROOT)
+    threading.Thread(target=watch, daemon=True).start()
+    srv = ThreadingHTTPServer(("0.0.0.0", PORT), Handler)
+    print("Serving:", ROOT)
+    print("Lokal : http://127.0.0.1:%d" % PORT)
+    print("LAN   : http://%s:%d" % (lan_ip(), PORT))
+    print("Auto-refresh aktif. Ctrl+C untuk berhenti.")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\nBerhenti.")
+    finally:
+        srv.server_close()
+
+
+if __name__ == "__main__":
+    main()

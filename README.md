@@ -8,11 +8,12 @@ Editor coding blok ala Scratch dan Pictoblox untuk siswa dan umum.
 
 ## Menjalankan di Termux / lokal
 
-Perintah `kb-serve` (dibuat di luar repo ini) menyajikan folder ini di
-`http://127.0.0.1:8080` dan **auto-refresh** browser saat file berubah:
+Script `tools/kb-serve` (atau alias `kb-serve` / `serve` / `kb` di Termux)
+menyajikan folder ini di `http://127.0.0.1:8080` dan **auto-refresh** browser
+saat file berubah:
 
 ```bash
-kb-serve
+./tools/kb-serve          # atau: kb-serve
 termux-open-url http://127.0.0.1:8080
 ```
 
@@ -31,6 +32,7 @@ python3 -m http.server 8080 --bind 0.0.0.0
 | `js/lib.js` | pustaka sprite (SVG), latar (canvas), suara (WebAudio) |
 | `js/blocks.js` | definisi blok, generator JS, toolbox, ekstensi |
 | `js/app.js` | runtime, panggung, sprite, misi, contoh, impor/ekspor |
+| `tools/kb-serve` | server lokal + auto-reload (tidak mengubah file project) |
 
 Proyek disimpan otomatis di `localStorage`. Untuk cadangan: **Berkas → Salin proyek**,
 lalu simpan teksnya; pulihkan lewat **Berkas → Impor proyek**.
