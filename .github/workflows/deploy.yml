@@ -1,0 +1,60 @@
+# Deploy to GitHub Pages through the gh-pages branch (no third-party services):
+#   main            -> https://<owner>.github.io/<repo>/                   (production)
+#   other branches  -> https://<owner>.github.io/<repo>/preview/<branch>/  (staging)
+# Once: Settings -> Pages -> Source: "Deploy from a branch", branch gh-pages, folder / (root).
+name: deploy
+on:
+  push:
+  delete:
+permissions:
+  contents: write
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Publish to gh-pages
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          slug=$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git fetch origin gh-pages; then git worktree add site FETCH_HEAD; else git worktree add --orphan -b gh-pages site; fi
+          if [ "$BRANCH" = "main" ]; then
+            find site -mindepth 1 -maxdepth 1 ! -name .git ! -name preview -exec rm -rf {} +
+            cp -r dist/. site/
+          else
+            rm -rf "site/preview/$slug" && mkdir -p "site/preview/$slug" && cp -r dist/. "site/preview/$slug/"
+          fi
+          touch site/.nojekyll
+          cd site && git add -A
+          git diff --cached --quiet || git commit -qm "deploy $BRANCH @ ${GITHUB_SHA::7}"
+          git push origin HEAD:gh-pages
+  hapus-preview:
+    if: github.event_name == 'delete' && github.event.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - env:
+          BRANCH: ${{ github.event.ref }}
+        run: |
+          slug=$(printf '%s' "$BRANCH" | tr -c 'A-Za-z0-9._-' '-')
+          [ -d "preview/$slug" ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -rq "preview/$slug" && git commit -qm "hapus preview $BRANCH" && git push

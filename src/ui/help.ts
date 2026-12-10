@@ -1,0 +1,66 @@
+/* Help menu: keyboard shortcuts and "About EduBlock" (version and the open-source parts it is built with). */
+import { version } from '../../package.json';
+import { t } from '../i18n';
+import { $, bindModal } from './dom';
+
+/** [keys, what they do]; key names are not translated */
+export const SHORTCUTS: readonly (readonly [string, string])[] = [
+  ['Ctrl+Z', 'Undo'],
+  ['Ctrl+Y / Ctrl+Shift+Z', 'Redo'],
+  ['Ctrl+C', 'Copy the chosen block'],
+  ['Ctrl+X', 'Cut the chosen block'],
+  ['Ctrl+V', 'Paste the block'],
+  ['Delete', 'Delete the chosen block'],
+  ['Ctrl + mouse wheel', 'Make blocks bigger or smaller'],
+  ['Esc', 'Leave full screen, close a menu or window']
+];
+/** the open-source parts inside EduBlock, with their licenses */
+export const CREDITS: readonly (readonly [string, string])[] = [
+  ['Blockly', 'Apache-2.0'],
+  ['@blockly/field-colour, @blockly/continuous-toolbox', 'Apache-2.0'],
+  ['fflate', 'MIT'],
+  ['Bricolage Grotesque, DM Sans, JetBrains Mono', 'SIL OFL 1.1'],
+  ['Kenney (kenney.nl): animals, characters, fish, space, backdrops', 'CC0']
+];
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function table(rows: readonly (readonly [string, string])[], keyCls: string, translate: boolean): HTMLElement {
+  const tb = el('table', '', 'infotab');
+  for (const [k, v] of rows) {
+    const tr = el('tr');
+    tr.append(el('td', k, keyCls), el('td', translate ? t(v) : v));
+    tb.append(tr);
+  }
+  return tb;
+}
+function show(title: string, ...body: HTMLElement[]) {
+  $('infoTitle').textContent = title;
+  $('infoBody').replaceChildren(...body);
+  $('infoModal').classList.add('on');
+}
+
+export function helpAction(what: string | undefined): void {
+  if (what === 'keys') show(t('Keyboard shortcuts'), table(SHORTCUTS, 'kb', true));
+  else if (what === 'about')
+    show(
+      t('About EduBlock'),
+      el('p', t('Version {v}', { v: version }), 'ver'),
+      el(
+        'p',
+        t(
+          'A block coding studio for coding classes. It works without the internet and keeps your work on this computer.'
+        )
+      ),
+      el('h3', t('Made with these free parts')),
+      table(CREDITS, '', false)
+    );
+}
+
+export function initHelp(): void {
+  bindModal('infoModal', 'infoClose');
+}

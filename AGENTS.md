@@ -1,0 +1,147 @@
+# AGENTS.md — Guide for AI agents & developers
+
+Coding agents read this file automatically (Claude Code through `CLAUDE.md`, Codex, Cursor, etc.).
+It holds the working rules for this repo. If it conflicts with a direct request from the repo owner, follow the owner
+and propose an update to this file.
+
+## 1. The product in 30 seconds
+
+EduBlock is a block coding studio for kids' and teens' coding classes: stage + sprites (Scratch-style), extensions,
+missions, and — per the roadmap — micro:bit/ESP32/Arduino/robot kits, teacher & student accounts, classes and
+assignments. Main users: **children aged 8–17** and **teachers**. The app is in **English** by default with
+**Bahasa Indonesia** as a built-in second language.
+
+Read before working on a feature:
+- [`docs/PRD.md`](docs/PRD.md) — what & why (requirement IDs such as `B3`, `D4`)
+- [`docs/ROADMAP.md`](docs/ROADMAP.md) — the active phase & order of work
+- [`docs/COMPETITIVE.md`](docs/COMPETITIVE.md) — what Scratch & PictoBlox offer and where EduBlock goes further
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — structure, interfaces, data model
+- [`docs/HARDWARE.md`](docs/HARDWARE.md) — boards, protocols, test checklist
+- [`docs/adr/`](docs/adr/) — decisions already taken
+
+## 2. Current state of the code
+
+Vite + TypeScript `strict` (Phase 0, ADR-0004). Blockly 13.5.1 & `@blockly/field-colour` from npm — do not copy them
+into the repo.
+
+| Folder | Contents |
+| --- | --- |
+| `index.html` | Page skeleton (English text), SVG icons; loads `src/main.ts` (wires all modules) |
+| `src/i18n/` | `t()` (English source text → current language) and `id.ts`, the Indonesian dictionary |
+| `src/assets/` | Sprite SVGs, backdrops (canvas), synthesized sounds, fonts (OFL), polyfill; `library.ts` lists the Kenney pictures |
+| `public/library/` | Sprite & backdrop PNGs from Kenney's CC0 packs (+ license), made by `tools/import-kenney.py` |
+| `src/blocks/` | `catalog.ts` (block table `ROWS`, categories `CATS`, extensions `EXTS`), `register.ts` (registers with Blockly), `myblocks.ts` (My Blocks made with "Make a Block") |
+| `src/codegen/js-runtime.ts` | Block → JavaScript generator that calls `api` |
+| `src/runtime/` | `engine.ts` (compile, scheduler, `makeApi`), `stage.ts` (stage drawing), `model.ts`, `state.ts` |
+| `src/editor/` | Blockly workspace, theme, palette contents (`toolbox.ts`) and always-open palette (`palette.ts`), save/load code per target |
+| `src/project/` | `cleanDef` validation, format v2 + v1 migration, `.kbk` files, XML↔JSON codec, message names |
+| `src/content/` + `content/missions/` | Missions (JSON data), example projects, tour steps |
+| `src/ai/`, `src/storage/` | Offline text AI; `localStorage` that never throws |
+| `src/app/` | The open project: load, autosave, select target (`project.ts`, `state.ts`) |
+| `src/ui/` | Menu bar (Settings, File, Edit), panels, library, tabs, extensions, missions, tour, language switch, Run/Stop controls |
+| `tests/unit/` | Vitest (jsdom, canvas mock in `setup.ts`) |
+| `tests/e2e/` | @playwright/test against `vite preview`; `*.spec.*` = desktop, `*.m.ts` = phone (iPhone 13) |
+
+Module boundaries (ARCHITECTURE §3) are enforced by ESLint (`no-restricted-imports`): `runtime`/`codegen`/`blocks`
+must not import `editor`/`ui`/`app`; data modules (`project`, `content`, `ai`, `storage`, `assets`, `i18n`) must not
+import `runtime` either. The runtime talks to the UI only through the `RuntimeHost` interface
+(`src/runtime/engine.ts`).
+
+Commands:
+```bash
+npm ci                             # once (Node 22)
+npx playwright install chromium    # once
+npm run dev                        # http://localhost:5173
+npm test                           # typecheck + lint/format + unit + build + e2e — MUST pass before committing
+npm run format                     # format the code (Prettier)
+```
+
+## 3. Mandatory rules
+
+### Security & privacy (the users are children)
+- All project data (import, file, localStorage, cloud) is **untrusted input**: validate it first through
+  `readProject()` in `src/project/format.ts` (one entry point for v1 & v2).
+- Never put user data into `innerHTML` without `esc()`. Prefer `textContent`.
+- Code that runs comes only from the **block generator**, never from text inside a project.
+- No secrets (service-role keys, tokens) in client code or in the repo. Use environment variables / secrets.
+- No analytics, ads, trackers or third-party CDNs. Every asset is self-hosted.
+- Minimal student data: never ask for a student's email, address, school or photo.
+- Every Supabase table needs RLS + RLS tests. Schema changes only through `supabase/migrations/`.
+
+### Quality
+- Every bug fix includes a test that fails before the fix and passes after it.
+- Every new feature includes tests (unit or e2e). Never skip, disable or weaken tests to make them pass.
+- `npm test` must be green. Don't say "done" without running it; report the results as they are.
+- No new `console.error`/warnings in the console when running the example projects (tested automatically).
+- UI changes: check desktop (1400×900) **and** phone (iPhone 13 in Playwright), light & dark, **English and
+  Indonesian**.
+
+### Language
+- Code, comments, test names, docs and commit messages are in **English**.
+- User-facing text is written in English inside `t('…')` (from `src/i18n`). Every such text needs an Indonesian
+  translation in `src/i18n/id.ts`; `tests/unit/i18n.test.ts` fails when one is missing. Use `{name}` placeholders,
+  never string concatenation, so the translation can reorder words.
+- Never translate stored values (dropdown values, IDs, message names): only the labels the user sees.
+- Don't translate the user's own data (sprite names, uploaded image names, project names).
+
+### Hardware
+- Never write code that can make a board unusable (e.g. overwriting the bootloader/DAPLink).
+- Every driver is tested with `MockTransport`; driver/firmware changes include the HARDWARE.md §6 checklist results in
+  the PR, or are clearly labeled "not yet tested on a real board".
+- Firmware has a version number that is checked during the handshake; bump it whenever the protocol changes.
+- Connection errors must tell the **next step** in child-friendly words (e.g. "Try another cable — this one may only
+  charge.").
+
+### UX for children
+- Simple UI text in short sentences, without technical terms on student screens (in both languages).
+- Touch targets ≥ 40 px, WCAG AA contrast, support `prefers-reduced-motion`.
+- Never delete a student's work without confirmation + a way to undo it.
+
+### Law & trademarks
+- Don't copy code, assets or the distinctive look of Scratch/PictoBlox/MakeCode (Scratch is AGPL-3.0 — ADR-0001).
+- Third-party names (micro:bit, Arduino, robot kit names) only to state compatibility, never as feature names.
+- New dependencies: check the license (allowed: MIT, Apache-2.0, BSD, ISC, OFL for fonts, CC0 for pictures and
+  sounds — approved by the owner 2026-12-10). GPL/AGPL needs the
+  owner's approval. Include the license file when vendoring.
+
+### Dependencies & architecture
+- New technology (framework, service, database, protocol) needs an approved **ADR** before it is used.
+- Follow the module boundaries in ARCHITECTURE §3 (e.g. board drivers don't import editor/UI code).
+- New blocks: definition, a generator for every supported target, mode metadata (`live`/`upload`), palette entry and
+  Indonesian translation are written together.
+
+## 4. Workflow
+
+1. Find the item in the active ROADMAP phase (or the PRD ID requested). If the request isn't in the PRD, ask whether
+   it should be added.
+2. One item = one branch & one small PR. Split work longer than ±3 days.
+3. **Spike** items are time-boxed experiments; their result is a note in HARDWARE.md §7 / an ADR, not production code.
+4. Update the affected docs in the same PR: ROADMAP status, PRD (if behavior changes), ARCHITECTURE (if the structure
+   changes), section 2 of this file (if commands change).
+5. Commit messages in English: a short first line (≤ 72 characters), the body explains *why*.
+6. Don't push to `main` directly; don't force-push other people's branches; don't open a PR unless the repo owner
+   asks.
+
+## 5. Definition of Done
+
+- [ ] Meets the acceptance criteria in the PRD/ROADMAP for the item
+- [ ] `npm test` passes; new tests cover the new behavior/fixed bug
+- [ ] No new console errors/warnings; checked on desktop & phone, in English & Indonesian
+- [ ] User data validated & escaped; no secrets in the client
+- [ ] New UI text has an Indonesian translation
+- [ ] Related docs updated (ROADMAP status, PRD, ARCHITECTURE, AGENTS.md)
+- [ ] For hardware: the HARDWARE.md §6 checklist or the label "not yet tested on a real board"
+
+## 6. Common mistakes (lessons from the December 2026 audit)
+
+- Blockly generators need **helper functions** (`gen.definitions_`, e.g. `mathRandomInt`) — include them when
+  compiling.
+- Blockly only saves variables used by blocks; `saveCur()` deliberately saves all variables (with their type, so
+  lists stay lists).
+- Loading a workspace must disable events (`Blockly.Events.disable()`) so it doesn't enter undo or mark the project as
+  changed.
+- Blockly toolbox CSS class names change between major versions; check the palette after an upgrade.
+- Header dropdowns need a `z-index` above the workspace (it was once hidden behind the editor).
+- `localStorage` can be full/blocked: always handle a failed save and tell the user.
+- Reporter blocks in `catalog.ts` without an output type still need an output connection (`output: null`).
+- Blockly's language is fixed when blocks are registered: switching language reloads the page.
