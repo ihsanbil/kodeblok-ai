@@ -1,6 +1,6 @@
 /* Light & dark Blockly themes */
 import * as Blockly from 'blockly/core';
-import { BLOCK_INK, COLORS, DARK_TEXT } from '../blocks/catalog';
+import { BLOCK_INK, COLORS } from '../blocks/catalog';
 
 type Style = Partial<Blockly.Theme.BlockStyle>;
 /* Blockly's built-in blocks (if, repeat, numbers, text, variables, My Blocks) use the same category colours */
@@ -18,12 +18,10 @@ bs.ev_blocks = { ...bs.ev_blocks, hat: 'cap' };
 /* "define" of My Blocks: a hat in the My Blocks colour */
 bs.myhat_blocks = { ...bs.my_blocks, hat: 'cap' };
 
-/* Blockly draws block text white; bright categories get dark text. Only the block's own labels and dropdowns are
-   changed (direct children), never the blocks nested inside it. */
-const css = [...DARK_TEXT]
-  .map((k) => `.${k}_blocks>.blocklyLabelField>.blocklyText,.${k}_blocks>.blocklyDropdownField>.blocklyText`)
-  .join(',');
-Blockly.Css.register(`${css}{fill:${BLOCK_INK}!important}`);
+/* Blockly draws block text white; our colours are bright, so every block's labels and dropdown words are dark */
+Blockly.Css.register(
+  `.blocklyBlock>.blocklyLabelField>.blocklyText,.blocklyBlock>.blocklyDropdownField>.blocklyText{fill:${BLOCK_INK}!important}`
+);
 const fontStyle = { family: 'DM Sans, system-ui, sans-serif', weight: '700', size: 13 };
 const blockStyles = bs as Record<string, Blockly.Theme.BlockStyle>;
 

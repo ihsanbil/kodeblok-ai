@@ -60,6 +60,8 @@ const fixElse = (b: Blockly.Block) => {
 const ifInit = Blockly.Blocks['controls_if'].init as (this: IfBlock) => void;
 Blockly.Blocks['controls_if'].init = function (this: IfBlock) {
   ifInit.call(this);
+  /* Blockly gives "if" the logic (Operators) colour; it lives in Control, so it takes the Control colour */
+  this.setStyle('ct_blocks');
   if (this instanceof Blockly.BlockSvg) this.setMutator(null);
   const update = this.updateShape_;
   if (update)

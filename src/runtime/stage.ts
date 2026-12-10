@@ -209,11 +209,11 @@ function drawMonitors(c: CanvasRenderingContext2D) {
       c.stroke();
       c.fillStyle = '#1B2540';
       c.fillText(label, 15, y + 12);
-      c.fillStyle = '#D92B1F'; /* Variables colour (COLORS.vr) */
+      c.fillStyle = '#FF8C1A'; /* Variables colour (COLORS.vr), with dark text like the blocks */
       c.beginPath();
       c.roundRect(15 + lw + 6, y + 3, vw, 18, 9);
       c.fill();
-      c.fillStyle = '#fff';
+      c.fillStyle = '#1B2540';
       c.textAlign = 'center';
       c.fillText(v, 15 + lw + 6 + vw / 2, y + 12.5);
       c.textAlign = 'left';

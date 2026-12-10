@@ -67,8 +67,9 @@ Notes on 0B.1: new **Lists** and **My Blocks** categories; variables use their o
 limited to 300 per project and disappear on Stop. The "Make a Variable/List" buttons are still small — they get bigger
 in 0B.2/0B.3.
 
-Notes on 0B.2 (done; ADR-0005 still waits for the owner's approval): always-open palette (ADR-0005; opens on tap on phones), KodeBlok's own
-category colours with readable block text (WCAG AA), message dropdowns for broadcast / when I receive with "New
+Notes on 0B.2 (done; ADR-0005 still waits for the owner's approval): always-open palette (ADR-0005; opens on tap on phones),
+category colours in the colour families students know from Scratch (owner's request), each block exactly its category's
+colour (lists = Variables, all extensions one teal), dark block text for WCAG AA, message dropdowns for broadcast / when I receive with "New
 message…", sprite info in two rows, a menu bar with words (Settings: language & colours; File; Edit: undo, redo,
 tidy up; project name box; "Saved" note; Missions; Tutorial) that works with the keyboard, round zoom buttons
 (bigger, smaller, normal size) in the corner of the code area on every screen, bigger block text (13 px at 100%), slim blocks (KodeBlok's own renderer `src/editor/renderer.ts`: 40 px blocks with only words, tighter input

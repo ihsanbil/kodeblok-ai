@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BLOCK_INK, CATS, COLORS, DARK_TEXT } from '../../src/blocks/catalog';
+import * as Blockly from 'blockly/core';
+import { BLOCK_INK, CATS, COLORS, ROWS } from '../../src/blocks/catalog';
+import '../../src/blocks/register';
+import { themeLight } from '../../src/editor/theme';
 
 /* WCAG 2 contrast ratio between two #RRGGBB colours */
 const lum = (hex: string) => {
@@ -30,14 +33,37 @@ describe('palette order', () => {
 });
 
 describe('block colours', () => {
-  it('every category colour has readable block text (WCAG AA, 4.5:1)', () => {
-    for (const [id, c] of Object.entries(COLORS)) {
-      const ink = DARK_TEXT.has(id) ? BLOCK_INK : '#FFFFFF';
-      expect(contrast(c, ink), `${id} ${c}`).toBeGreaterThanOrEqual(4.5);
-    }
+  it('every category colour has readable dark block text (WCAG AA, 4.5:1)', () => {
+    for (const [id, c] of Object.entries(COLORS))
+      expect(contrast(c, BLOCK_INK), `${id} ${c}`).toBeGreaterThanOrEqual(4.5);
   });
-  it('every palette category has its own colour', () => {
-    const cols = CATS.map((c) => c.c);
-    expect(new Set(cols).size).toBe(cols.length);
+  it('every core category has its own colour; all extensions share one colour', () => {
+    const core = CATS.filter((c) => c.core).map((c) => c.c);
+    expect(new Set(core).size).toBe(core.length);
+    const ext = new Set(CATS.filter((c) => c.ext).map((c) => c.c));
+    expect(ext.size).toBe(1);
+    expect(core).not.toContain([...ext][0]);
+  });
+  it('every block has exactly the colour of its category ball (no mixed colours)', () => {
+    const ws = new Blockly.Workspace(new Blockly.Options({ theme: themeLight }));
+    try {
+      const typeOf = (item: string) => /type="([^"]+)"/.exec(item)?.[1] ?? item;
+      const items: Record<string, string[]> = {
+        var: ['variables_get', 'variables_set', ...ROWS.filter((r) => r[3] === 'vr' || r[3] === 'ls').map((r) => r[0])],
+        my: ['my_define', 'my_call']
+      };
+      const wrong: string[] = [];
+      for (const cat of CATS) {
+        for (const type of [...cat.items.map(typeOf), ...(items[cat.id] ?? [])]) {
+          const b = ws.newBlock(type);
+          /* a headless workspace doesn't paint blocks: look the colour up through the block's style in our theme */
+          const c = String(themeLight.blockStyles[b.getStyleName()]?.colourPrimary ?? b.getColour());
+          if (c.toLowerCase() !== cat.c.toLowerCase()) wrong.push(`${cat.name}: ${type} ${c}`);
+        }
+      }
+      expect(wrong).toEqual([]);
+    } finally {
+      ws.dispose();
+    }
   });
 });

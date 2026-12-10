@@ -477,31 +477,32 @@ export const HAT_KINDS: Readonly<Record<string, HatKind>> = {
   ev_clone: 'clone'
 };
 
-/** KodeBlok's own category colours. Hues follow what block coders already know (motion blue, looks purple…), and
- *  every block's text passes WCAG AA (≥ 4.5:1, checked in tests/unit/palette.test.ts): white text on these colours,
- *  except the categories in DARK_TEXT, which keep a bright colour with dark text. */
+/** Category colours in the colour families students already know from Scratch, so a block's colour tells them where
+ *  to find it (motion blue, looks purple, events yellow, control orange…). Every block of a category has exactly its
+ *  category colour (tests/unit/palette.test.ts), lists share the Variables colour and all extensions share one teal.
+ *  These colours are bright, so block text is dark (BLOCK_INK, WCAG AA ≥ 4.5:1; Looks is a touch lighter for that). */
+const EXT = '#0FBD8C';
 export const COLORS: Readonly<Record<string, string>> = {
-  ev: '#FFC21A',
-  mo: '#2563EB',
-  lk: '#7C3AED',
-  sd: '#A21CAF',
-  ct: '#C2410C',
-  sn: '#0E7490',
-  op: '#15803D',
-  vr: '#D92B1F',
-  ls: '#A3123D',
-  my: '#BE185D',
-  pn: '#047857',
-  mu: '#0369A1',
-  sp: '#4D7C0F',
-  ai: '#4F46E5',
-  rb: '#0F766E',
-  sh: '#7C2D12',
-  sc: '#374151',
-  gm: '#1E40AF'
+  mo: '#4C97FF',
+  lk: '#A374FF',
+  sd: '#CF63CF',
+  ev: '#FFBF00',
+  ct: '#FFAB19',
+  sn: '#5CB1D6',
+  op: '#59C059',
+  vr: '#FF8C1A',
+  ls: '#FF8C1A',
+  my: '#FF6680',
+  pn: EXT,
+  mu: EXT,
+  sp: EXT,
+  ai: EXT,
+  rb: EXT,
+  sh: EXT,
+  sc: EXT,
+  gm: EXT
 };
-/** categories whose blocks use dark text (BLOCK_INK) instead of white */
-export const DARK_TEXT: ReadonlySet<string> = new Set(['ev']);
+/** dark text on every block */
 export const BLOCK_INK = '#1B2540';
 const col = (k: string): string => COLORS[k] ?? '#888888';
 
@@ -658,7 +659,7 @@ export const CATS: Category[] = [
   {
     id: 'op',
     name: 'Operators',
-    c: '#59C059',
+    c: col('op'),
     core: 1,
     items: [
       `<block type="math_arithmetic"><value name="A">${nb(1)}</value><value name="B">${nb(1)}</value></block>`,
