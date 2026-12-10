@@ -67,7 +67,7 @@ test('the "code area is empty" hint is not hidden behind the open palette', asyn
   expect(errors).toEqual([]);
 });
 
-test("blocks are slim: stack blocks, C blocks and reporters are lower than Blockly's default shapes", async ({
+test('blocks have the sizes students know from Scratch: 48-unit blocks, 32-unit inputs, zoom 0.675', async ({
   page
 }) => {
   const errors = await boot(page);
@@ -75,14 +75,22 @@ test("blocks are slim: stack blocks, C blocks and reporters are lower than Block
   await page.waitForTimeout(600);
   const box = async (sel: string) =>
     (await page.locator(`.blocklyFlyout ${sel} > path.blocklyPath`).first().boundingBox()) ?? { height: NaN };
-  /* Blockly's zelos shapes at 100%: wait 60 px, its number bubble 34 px, empty repeat 116 px, forever 100 px */
-  expect((await box('g.ct_wait')).height).toBeLessThanOrEqual(48);
-  expect((await box('g.ct_wait g.math_number')).height).toBeLessThanOrEqual(30);
-  expect((await box('g.controls_repeat_ext')).height).toBeLessThanOrEqual(92);
-  const forever = (await box('g.ct_forever')).height;
-  expect(forever).toBeLessThanOrEqual(86);
-  /* forever: word on top, mouth on its own row (not beside the word) */
-  expect(forever).toBeGreaterThan((await box('g.ct_wait')).height * 1.5);
+  /* on a desktop screen the normal zoom is Scratch's 0.675: a stack block is 48 units + an 8-unit notch below */
+  const S = 0.675;
+  const wait = (await box('g.ct_wait')).height;
+  expect(wait).toBeGreaterThan((48 + 8) * S - 2);
+  expect(wait).toBeLessThan((48 + 8) * S + 4);
+  const input = (await box('g.ct_wait g.math_number')).height;
+  expect(input).toBeGreaterThan(32 * S - 2);
+  expect(input).toBeLessThan(32 * S + 3);
+  /* block text is 12 pt (16 px) at that zoom, like Scratch: about 11 px on screen */
+  const text = await page.locator('.blocklyFlyout g.ct_wait > g.blocklyLabelField text').first().boundingBox();
+  expect(text?.height ?? NaN).toBeLessThan(16);
+  /* forever: word on top, mouth on its own row (not beside the word); "if" has no gear */
+  expect((await box('g.ct_forever')).height).toBeGreaterThan(wait * 1.5);
   await expect(page.locator('.blocklyFlyout g.controls_if .blocklyIconGroup')).toHaveCount(0);
+  /* category balls: flat 20 px circles */
+  const ball = await page.locator('#blocklyDiv .kbCatIcon').first().boundingBox();
+  expect(Math.round(ball?.width ?? 0)).toBe(20);
   expect(errors).toEqual([]);
 });

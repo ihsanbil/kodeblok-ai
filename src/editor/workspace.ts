@@ -1,9 +1,8 @@
 /* Blockly workspace: injection, theme, palette, save/load code per target, shared variables, block highlight. */
 import * as Blockly from 'blockly/core';
 import type { Target } from '../runtime/model';
-import { closePalette, fitPalette, PALETTE_PLUGINS, registerPalette } from './palette';
+import { closePalette, fitPalette, NARROW_EDITOR, PALETTE_PLUGINS, registerPalette } from './palette';
 import { themeDark, themeLight } from './theme';
-import { registerRenderer, RENDERER } from './renderer';
 import { blockXml, buildToolbox } from './toolbox';
 import { t } from '../i18n';
 import '../codegen/js-runtime';
@@ -19,16 +18,19 @@ export interface EditorEvents {
   unreadable(): void;
 }
 
-/** blocks start a little bigger than Blockly's default, so they are easy to read and to tap */
-export const START_SCALE = 1;
+/** normal block size: the same zoom as Scratch (0.675), so blocks look as big as students know them. On a narrow
+ *  phone screen blocks stay a bit bigger, so they are still ≥ 40 px to tap. */
+export const START_SCALE = 0.675;
+export const PHONE_SCALE = 0.85;
+const normalScale = (el: Element | null | undefined): number =>
+  (el?.clientWidth ?? innerWidth) < NARROW_EDITOR ? PHONE_SCALE : START_SCALE;
 
 export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): void {
   /* an always-open palette: clicking a category scrolls to its blocks (familiar to Scratch students) */
   registerPalette();
-  registerRenderer();
-  /* "Make a Variable" / "Make a List" buttons big enough to tap (≥ 40 px high) */
-  Blockly.FlyoutButton.TEXT_MARGIN_X = 16;
-  Blockly.FlyoutButton.TEXT_MARGIN_Y = 13;
+  /* "Make a Variable" / "Make a List" buttons big enough to tap (≥ 40 px high at the normal zoom of 0.675) */
+  Blockly.FlyoutButton.TEXT_MARGIN_X = 22;
+  Blockly.FlyoutButton.TEXT_MARGIN_Y = 20;
   Blockly.FlyoutButton.BORDER_RADIUS = 12;
   ws = Blockly.inject(el, {
     plugins: PALETTE_PLUGINS,
@@ -36,10 +38,11 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
     media: 'blockly-media/',
     sounds: location.protocol !== 'file:',
     toolbox: buildToolbox(false, new Set(), false),
-    renderer: RENDERER,
+    /* zelos: block sizes and shapes in the proportions students know from Scratch (48 px blocks, 32 px inputs) */
+    renderer: 'zelos',
     theme: dark ? themeDark : themeLight,
     grid: { spacing: 26, length: 2, colour: dark ? '#323C63' : '#F0E3CE', snap: true },
-    zoom: { controls: false, wheel: true, pinch: true, startScale: START_SCALE, minScale: 0.4, maxScale: 2 },
+    zoom: { controls: false, wheel: true, pinch: true, startScale: normalScale(el), minScale: 0.3, maxScale: 2 },
     trashcan: false,
     move: { scrollbars: true, drag: true, wheel: true }
   });
@@ -95,7 +98,7 @@ export function editAction(a: string | undefined): void {
 export const zoom = (dir: 1 | -1): void => ws.zoomCenter(dir);
 /** back to the normal size, with the start of the code in view */
 export function zoomReset(): void {
-  ws.setScale(START_SCALE);
+  ws.setScale(normalScale(ws.getInjectionDiv()));
   showStart();
 }
 

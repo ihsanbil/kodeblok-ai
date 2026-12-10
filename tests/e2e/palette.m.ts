@@ -66,3 +66,12 @@ test('phone: the first tap on a lower category scrolls the palette to it (regres
   await expect(page.locator('.blocklyFlyout:visible').getByText('Make a Block')).toBeInViewport();
   expect(errors).toEqual([]);
 });
+
+test('phone: blocks stay big enough to tap (≥ 40 px), a little bigger than on a desktop', async ({ page }) => {
+  const errors = await boot(page);
+  await tapCategory(page, 'Motion');
+  await page.waitForTimeout(600);
+  const move = await page.locator('.blocklyFlyout g.mo_move > path.blocklyPath').first().boundingBox();
+  expect(move?.height ?? 0).toBeGreaterThanOrEqual(40);
+  expect(errors).toEqual([]);
+});

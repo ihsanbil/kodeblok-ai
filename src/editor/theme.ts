@@ -22,7 +22,8 @@ bs.myhat_blocks = { ...bs.my_blocks, hat: 'cap' };
 Blockly.Css.register(
   `.blocklyBlock>.blocklyLabelField>.blocklyText,.blocklyBlock>.blocklyDropdownField>.blocklyText{fill:${BLOCK_INK}!important}`
 );
-const fontStyle = { family: 'DM Sans, system-ui, sans-serif', weight: '700', size: 13 };
+/* the same text size as Scratch's blocks (12 pt), medium weight */
+const fontStyle = { family: 'DM Sans, system-ui, sans-serif', weight: '500', size: 12 };
 const blockStyles = bs as Record<string, Blockly.Theme.BlockStyle>;
 
 export const themeLight = Blockly.Theme.defineTheme('kb-light', {

@@ -72,7 +72,7 @@ test('zoom buttons in the code area make blocks bigger, smaller and back to norm
   const errors = await boot(page);
   const scale = () => page.evaluate(() => (KB.Blockly.getMainWorkspace() as unknown as { scale: number }).scale);
   const start = await scale();
-  expect(start).toBe(1);
+  expect(start).toBe(0.675); /* the same normal zoom as Scratch */
   await page.click('#zIn');
   await expect.poll(scale).toBeGreaterThan(start);
   await page.click('#zReset');

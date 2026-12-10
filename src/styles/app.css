@@ -98,17 +98,17 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .empty svg{animation:floaty 4s ease-in-out infinite}
 
 /* palette: round category buttons (src/editor/palette.ts); the list scrolls above the Extensions button */
-.blocklyToolbox{min-width:74px!important;padding:6px 0 96px!important;border-right:0!important;overflow-y:auto!important}
+.blocklyToolbox{min-width:64px!important;padding:4px 0 96px!important;border-right:0!important;overflow-y:auto!important}
 .blocklyToolboxCategoryContainer{margin:0!important;outline:none}
-.blocklyToolboxCategory{height:auto!important;display:flex!important;justify-content:center;padding:4px 2px!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;cursor:pointer}
-.blocklyTreeRowContentContainer{display:flex!important;flex-direction:column;align-items:center;gap:3px}
-.kbCatIcon{width:28px;height:28px;border-radius:50%;background:var(--cat,#6E675A);border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .25s var(--spring)}
-[data-theme=dark] .kbCatIcon{border-color:#3A4570}
-.blocklyToolboxCategoryLabel{font-size:11px!important;font-weight:700;color:var(--ink)!important;line-height:1.1;text-align:center;margin:0!important;padding:0!important}
-.blocklyToolboxCategory:hover .kbCatIcon{transform:scale(1.12)}
-.kbCatSelected .kbCatIcon{transform:scale(1.15);box-shadow:0 0 0 3px var(--cat)}
-.kbCatSelected .blocklyToolboxCategoryLabel{font-weight:800}
-.blocklyFlyoutLabelText{font-family:var(--fd)!important;font-weight:700!important;font-size:15px!important;fill:var(--ink)!important}
+.blocklyToolboxCategory{height:auto!important;display:flex!important;justify-content:center;padding:7px 2px 6px!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important;cursor:pointer}
+.blocklyTreeRowContentContainer{display:flex!important;flex-direction:column;align-items:center;gap:4px}
+/* flat round category colours, about as big as in Scratch */
+.kbCatIcon{width:20px;height:20px;border-radius:50%;background:var(--cat,#6E675A);border:1px solid color-mix(in srgb,var(--cat,#6E675A) 75%,#000)}
+.blocklyToolboxCategoryLabel{font-size:11px!important;font-weight:500;color:var(--ink)!important;line-height:1.15;text-align:center;margin:0!important;padding:0!important}
+.blocklyToolboxCategory:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)!important}
+.kbCatSelected{background:color-mix(in srgb,var(--cat,#6E675A) 18%,transparent)!important}
+.kbCatSelected .blocklyToolboxCategoryLabel{font-weight:700}
+.blocklyFlyoutLabelText{font-family:var(--fd)!important;font-weight:700!important;font-size:19px!important;fill:var(--ink)!important}
 
 /* costume & sound tabs */
 .libview{position:absolute;inset:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
@@ -287,7 +287,7 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
 /* palette buttons ("Make a Variable", "Make a List") */
 .blocklyFlyoutButton .blocklyFlyoutButtonBackground{fill:var(--panel);stroke:color-mix(in srgb,var(--ink) 40%,transparent);stroke-width:2px}
 .blocklyFlyoutButton .blocklyFlyoutButtonShadow{fill:var(--ink);opacity:.2;transform:translateY(2px)}
-.blocklyFlyoutButton .blocklyText{fill:var(--ink)!important;font-weight:700;cursor:pointer}
+.blocklyFlyoutButton .blocklyText{fill:var(--ink)!important;font-size:17px;font-weight:600;cursor:pointer}
 .blocklyFlyoutButton{cursor:pointer}
 .blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground{fill:color-mix(in srgb,var(--ink) 6%,var(--panel))}
 

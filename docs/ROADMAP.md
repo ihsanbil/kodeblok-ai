@@ -72,8 +72,9 @@ category colours in the colour families students know from Scratch (owner's requ
 colour (lists = Variables, all extensions one teal), dark block text for WCAG AA, message dropdowns for broadcast / when I receive with "New
 message…", sprite info in two rows, a menu bar with words (Settings: language & colours; File; Edit: undo, redo,
 tidy up; project name box; "Saved" note; Missions; Tutorial) that works with the keyboard, round zoom buttons
-(bigger, smaller, normal size) in the corner of the code area on every screen, bigger block text (13 px at 100%), slim blocks (KodeBlok's own renderer `src/editor/renderer.ts`: 40 px blocks with only words, tighter input
-bubbles and notch — a block with an input is 46 px instead of 60 — and C blocks with a thinner bottom arm, no "do"/"then" words beside the mouth, else on its own row, no gear on if),
+(bigger, smaller, normal size) in the corner of the code area on every screen, block sizes like Scratch (owner's request: Blockly's zelos shapes — 48-unit blocks, 32-unit inputs — 12 pt text, normal
+zoom 0.675; on phones 0.85 so blocks stay ≥ 40 px to tap; flat 20 px category balls), C blocks without "do"/"then"
+words beside the mouth, else on its own row, no gear on if,
 and labels on every editor tab. Categories come in the order students know (Motion, Looks, Sound, Events,
 Control, Sensing, Operators, Variables, My Blocks); lists are inside Variables, under the variable blocks. Pen is now a normal extension: new projects start without
 it, and a project that uses Pen (or any extension's) blocks gets that extension back when it opens. Sprite
