@@ -84,8 +84,8 @@ export function renderStagePane(): void {
   if (app.tab === 'cost' && onStage) renderCostView();
 }
 
-/** the "add a sprite" menu opens as one panel above the + button, always whole on the screen
- *  (it used to grow out of the short sprite pane and was cut off by the stage) */
+/** the "add a sprite" choices open as round buttons stacked above the + button, always whole on the screen
+ *  (they used to grow out of the short sprite pane and were cut off by the stage) */
 function setFabMenu(open: boolean): void {
   const fab = $('spriteFab'),
     menu = $('fabMenu'),
@@ -96,7 +96,7 @@ function setFabMenu(open: boolean): void {
   const r = btn.getBoundingClientRect(),
     m = menu.getBoundingClientRect(),
     gap = 8;
-  const left = Math.max(gap, Math.min(r.right - m.width, innerWidth - m.width - gap));
+  const left = Math.max(gap, Math.min(r.left + (r.width - m.width) / 2, innerWidth - m.width - gap));
   /* above the button if it fits, else below it, else as high as the screen allows */
   let top = r.top - m.height - gap;
   if (top < gap) top = r.bottom + gap + m.height <= innerHeight - gap ? r.bottom + gap : gap;

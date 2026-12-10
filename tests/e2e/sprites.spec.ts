@@ -50,18 +50,24 @@ const fabItemsClear = (page: import('@playwright/test').Page) =>
     [...document.querySelectorAll<HTMLElement>('#fabMenu button')].map((b) => {
       const r = b.getBoundingClientRect();
       const inside = r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
-      const corners = [
-        [r.left + 4, r.top + 4],
-        [r.right - 4, r.top + 4],
-        [r.left + 4, r.bottom - 4],
-        [r.right - 4, r.bottom - 4]
+      const cx = r.left + r.width / 2,
+        cy = r.top + r.height / 2;
+      const points = [
+        [cx, cy],
+        [cx - 14, cy],
+        [cx + 14, cy],
+        [cx, cy - 14],
+        [cx, cy + 14]
       ];
-      const clear = corners.every(([x, y]) => b.contains(document.elementFromPoint(x ?? 0, y ?? 0)));
-      return { item: b.dataset.f, inside, clear };
+      const clear = points.every(([x, y]) => b.contains(document.elementFromPoint(x ?? 0, y ?? 0)));
+      const round = getComputedStyle(b).borderRadius === '50%' && r.width >= 44 && r.height >= 44;
+      return { item: b.dataset.f, inside, clear, round };
     })
   );
 
-test('the "add a sprite" menu opens whole and uncovered on a laptop and a tablet (regression)', async ({ page }) => {
+test('the "add a sprite" choices are round buttons, whole and uncovered on a laptop and a tablet (regression)', async ({
+  page
+}) => {
   for (const size of [
     { width: 1400, height: 900 },
     { width: 1200, height: 750 },
@@ -71,8 +77,12 @@ test('the "add a sprite" menu opens whole and uncovered on a laptop and a tablet
     const errors = await boot(page);
     await page.click('#fabMain');
     await expect(page.locator('#fabMenu')).toBeVisible();
+    /* no card around the choices, like the + button itself */
+    expect(await page.locator('#fabMenu').evaluate((m) => getComputedStyle(m).backgroundColor)).toBe(
+      'rgba(0, 0, 0, 0)'
+    );
     for (const it of await fabItemsClear(page))
-      expect(it, `${size.width}: ${it.item}`).toMatchObject({ inside: true, clear: true });
+      expect(it, `${size.width}: ${it.item}`).toMatchObject({ inside: true, clear: true, round: true });
     /* Escape closes it; a choice still works */
     await page.keyboard.press('Escape');
     await expect(page.locator('#fabMenu')).toBeHidden();
