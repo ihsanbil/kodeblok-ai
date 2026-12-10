@@ -14,6 +14,7 @@ assignments. Main users: **children aged 8–17** and **teachers**. The app is i
 Read before working on a feature:
 - [`docs/PRD.md`](docs/PRD.md) — what & why (requirement IDs such as `B3`, `D4`)
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — the active phase & order of work
+- [`docs/COMPETITIVE.md`](docs/COMPETITIVE.md) — what Scratch & PictoBlox offer and where KodeBlok goes further
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — structure, interfaces, data model
 - [`docs/HARDWARE.md`](docs/HARDWARE.md) — boards, protocols, test checklist
 - [`docs/adr/`](docs/adr/) — decisions already taken

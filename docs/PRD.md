@@ -1,9 +1,9 @@
 # PRD — KodeBlok
 
 > Product Requirements Document. A living document: update it whenever a product decision is made.
-> Status: **Draft v0.2** · Product owner: Scratch & PictoBlox teacher (repo owner) · Last changed: 2026-12-09
+> Status: **Draft v0.3** · Product owner: Scratch & PictoBlox teacher (repo owner) · Last changed: 2026-12-10
 
-Related documents: [ROADMAP](ROADMAP.md) · [ARCHITECTURE](ARCHITECTURE.md) · [HARDWARE](HARDWARE.md) · [ADR](adr/) · [AGENTS.md](../AGENTS.md)
+Related documents: [ROADMAP](ROADMAP.md) · [COMPETITIVE](COMPETITIVE.md) · [ARCHITECTURE](ARCHITECTURE.md) · [HARDWARE](HARDWARE.md) · [ADR](adr/) · [AGENTS.md](../AGENTS.md)
 
 ---
 
@@ -45,10 +45,12 @@ Main problems to solve:
 - G3. Teachers can create classes, hand out assignments, see student projects and give grades/feedback.
 - G4. The hardware architecture is ready for new boards and robot kits without rebuilding the editor.
 - G5. Still usable when the classroom internet is slow or down (offline editor, sync when online).
+- G6. **More complete than Scratch and PictoBlox** (owner goal, 2026-12-10): everything students use daily in those
+  tools, plus classroom management, on-device AI, a debugger and a path to text code. See [COMPETITIVE](COMPETITIVE.md).
 
 **Non-goals (for now)**
 - N1. Becoming a public community like scratch.mit.edu (open sharing to the internet, public comments).
-- N2. Full compatibility with Scratch `.sb3` files (partial import may be considered in P2).
+- N2. Full compatibility with Scratch `.sb3` files (partial import is A7).
 - N3. iPad/iPhone support for hardware connections (Safari doesn't support WebUSB/Web Bluetooth/Web Serial).
 - N4. Multi-school with billing (a public platform). The data model is prepared; the feature is not built.
 - N5. Copying the look, names or assets of Scratch/PictoBlox. The product must have its own identity.
@@ -86,8 +88,8 @@ The Phase column refers to the [ROADMAP](ROADMAP.md).
 | A3 | Versioned project format v2 + automatic migration from the old format | P0 | ✅ 0 |
 | A4 | PWA: the editor opens offline after the first visit | P1 | ✅ 0 |
 | A5 | "My Blocks" (custom blocks/procedures) and sprite clones | P1 | ✅ 0B |
-| A6 | Simple costume paint editor | P2 | 6 |
-| A7 | Partial import of Scratch `.sb3` projects (sprites, costumes, sounds; supported blocks only) | P2 | 6 |
+| A6 | Costume paint editor — replaced by G1 | – | – |
+| A7 | Partial import of Scratch `.sb3` projects (sprites, costumes, sounds; supported blocks only) | P1 | 0C |
 | A8 | Two UI languages: English (default) and Bahasa Indonesia, switchable in the app | P0 | ✅ 0B |
 
 ### B. Hardware — general
@@ -127,6 +129,7 @@ The Phase column refers to the [ROADMAP](ROADMAP.md).
 | D9 | Class gallery (only class members can see it) | P1 | 6 |
 | D10 | View-only link for parents | P2 | 6 |
 | D11 | Export grades to CSV/Excel | P1 | 3 |
+| D12 | Auto-checked assignments: the teacher adds checks (like missions) and students see which pass before handing in | P1 | 3 |
 
 ### E. Curriculum & missions
 | ID | Requirement | Prio | Phase |
@@ -143,6 +146,42 @@ The Phase column refers to the [ROADMAP](ROADMAP.md).
 | F2 | **Image/sound model trainer** in the browser (camera/microphone, data never leaves the device) | P1 | 5 |
 | F3 | Pose/face recognition blocks in the browser | P2 | 5 |
 | F4 | LLM-based AI assistant for students, through a server with safety filters & quotas; teachers can turn it off | P2 | 6 |
+| F5 | Train **text and number** models in the browser (e.g. sort sentences, predict from numbers) | P1 | 5 |
+| F6 | Object detection and text recognition (OCR) from the camera, on the device | P2 | 5 |
+| F7 | Speech recognition blocks (on the device where the browser allows; clear message when it doesn't) | P1 | 5 |
+
+All AI/ML runs on the device: camera, microphone and training data never leave the computer (needs an ADR for the model
+library and model hosting before F2–F7 start).
+
+### G. Creative tools
+| ID | Requirement | Prio | Phase |
+| --- | --- | --- | --- |
+| G1 | Costume & backdrop **paint editor** (vector shapes + bitmap brush, fill, text, eraser, undo) | P0 | 0C |
+| G2 | **Sound recorder & editor**: record from the microphone, trim, fade, louder/softer, faster/slower | P1 | 0C |
+| G3 | Camera on the stage + video motion sensing blocks | P1 | 0C |
+| G4 | **Backpack**: keep scripts, sprites and costumes to reuse in other projects (local first, cloud in Phase 3) | P1 | 0C |
+| G5 | **Share my game**: export a project as one standalone, offline web page (no editor, no data collection) | P1 | 0C |
+| G6 | Monitors like a dashboard: normal, large and slider modes; list monitors with scrolling | P1 | 0C |
+| G7 | Bigger asset library (our own art): 100+ sprites, 30+ backdrops, 50+ sounds, sorted by theme | P1 | 0C |
+
+### H. Growing into text code
+| ID | Requirement | Prio | Phase |
+| --- | --- | --- | --- |
+| H1 | Code view next to the blocks: the same program in JavaScript (stage) or Python (boards), highlighted as it runs | P1 | 0D |
+| H2 | **Python mode**: write Python text that drives the same stage & boards (sandboxed in the browser) | P2 | 6 |
+| H3 | **Debugger**: pause, step one block at a time, breakpoints, slow motion, watch variables | P1 | 0D |
+
+### I. IoT
+| ID | Requirement | Prio | Phase |
+| --- | --- | --- | --- |
+| I1 | Wi-Fi boards (ESP32, Pico W) send sensor data to a class dashboard and receive commands — through our own backend, no third-party IoT services | P2 | 4 |
+
+### J. Collaboration
+| ID | Requirement | Prio | Phase |
+| --- | --- | --- | --- |
+| J1 | Pair programming: two students in the same class edit one project at the same time | P2 | 6 |
+| J2 | Teacher live view: see each student's progress (missions/checks passed, last activity) during a lesson | P1 | 3 |
+| J3 | Class cloud variables: a variable shared live by everyone in the same class (e.g. a class high score) | P2 | 6 |
 
 ## 8. Main user stories & acceptance criteria
 
@@ -203,7 +242,7 @@ messages) switches between English and Bahasa Indonesia without losing my projec
 
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
-| "Many boards + robot kits" scope is too big | Nothing gets finished | Strict phases: micro:bit until mature first; new boards only after the phase's exit criteria are met |
+| "More than Scratch and PictoBlox" + many boards: scope is too big | Nothing gets finished | Strict phases: micro:bit until mature first; new boards only after the phase's exit criteria are met |
 | JS libraries for Arduino are unmaintained (last update 2022) | Arduino upload fails/is fragile | Technical spike before Phase 4; fallback: compile server + file download |
 | USB driver differences on old Windows | Board not detected | Driver guide, testing on real school laptops |
 | Android tablets don't support USB well | Tablet students can't use hardware | Prioritize Bluetooth for micro:bit (C2) |

@@ -14,6 +14,8 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done · ⛔ blocked
 | --- | --- | --- | --- |
 | 0 | Foundation | Modular TypeScript code, project format v2, PWA, CI, staging | 2–4 weeks |
 | 0B | Complete blocks & look | Scratch-level core blocks, English + Indonesian, editor redesign, tablets, game blocks | 3–6 weeks |
+| 0C | Creative tools | Paint editor, sound recorder, camera, backpack, share-my-game export, `.sb3` import | 4–6 weeks |
+| 0D | Debugger & code view | Step/pause/breakpoints, variable watch, live JavaScript view next to the blocks | 2–3 weeks |
 | 1 | micro:bit Live (USB) | Plug in a micro:bit → hardware blocks → interact with sprites | 3–5 weeks |
 | 2 | micro:bit Upload + Bluetooth | Programs flashed to the micro:bit, Python panel, simulator, Bluetooth | 3–5 weeks |
 | 3 | Accounts & classes | Teachers, students (no email), classes, cloud save, assignments, grading | 5–8 weeks |
@@ -57,9 +59,9 @@ tablets, in English or Indonesian. Work from the top down.
 | 0B.2 | Editor redesign: a familiar layout (palette left, stage top right, sprite list bottom right), bigger and easier-to-read blocks, consistent category colors, our own icons & illustrations (no copying Scratch's assets or distinctive look — ADR-0001) | ⬜ |
 | 0B.3 | Tablet/touch Chromebook layout: touch targets ≥ 44 px, comfortable block dragging, full-screen stage | ⬜ |
 | 0B.4 | Game block pack: collisions, scrolling backgrounds, automatic costume animation, game timer, levels | ⬜ |
-| 0B.5 | PictoBlox-style extensions (camera/face detection, speech recognition, simple ML) — needs an ADR first (children's privacy, local models) | ⬜ |
+| 0B.5 | ~~PictoBlox-style AI extensions~~ — moved to Phase 0C (camera) and Phase 5 (ML, after its ADR) | – |
 
-micro:bit blocks are built in Phase 1 (below) after 0B.1–0B.3.
+micro:bit blocks are built in Phase 1 (below) after 0B.1–0B.3, 0C and 0D.
 
 Notes on 0B.1: new **Lists** and **My Blocks** categories; variables use their own category (`KB_VARS`). Clones are
 limited to 300 per project and disappear on Stop. The "Make a Variable/List" buttons are still small — they get bigger
@@ -72,6 +74,34 @@ replies) follow the app language, so a project comparing against "positif" needs
 **Exit criteria:** 10 class projects usually made in Scratch (catch game, maze, quiz, story animation, piano, etc.) can
 be rebuilt without missing blocks; layout tested on a 1366×768 laptop, a Chromebook and a 10" Android tablet, in both
 languages.
+
+## Phase 0C — Creative tools (owner goal "more complete than Scratch and PictoBlox", 2026-12-10)
+
+Goal: everything a Scratch student expects on day one, so nobody has to switch tools. See [COMPETITIVE](COMPETITIVE.md).
+
+| # | Work | Status |
+| --- | --- | --- |
+| 0C.1 | Paint editor for costumes & backdrops: vector shapes, bitmap brush, fill, text, eraser, undo (PRD G1) | ⬜ |
+| 0C.2 | Sound recorder & editor: record, trim, fade, volume, speed (PRD G2) | ⬜ |
+| 0C.3 | Camera on the stage + video motion sensing (PRD G3) | ⬜ |
+| 0C.4 | Backpack: keep scripts/sprites/costumes for other projects, stored locally (PRD G4) | ⬜ |
+| 0C.5 | Monitor modes: large, slider, scrolling list (PRD G6) | ⬜ |
+| 0C.6 | Bigger asset library of our own art (PRD G7) | ⬜ |
+| 0C.7 | Share my game: export one standalone offline web page (PRD G5) | ⬜ |
+| 0C.8 | Partial `.sb3` import: sprites, costumes, sounds, supported blocks; a report of what was skipped (PRD A7) | ⬜ |
+
+**Exit criteria:** a student can draw a sprite, record a sound and share a finished game without any other tool; 5 real
+Scratch class projects import with a clear report of anything skipped.
+
+## Phase 0D — Debugger & code view
+
+| # | Work | Status |
+| --- | --- | --- |
+| 0D.1 | Pause / step one block / continue; slow-motion speed; breakpoints on blocks (PRD H3) | ⬜ |
+| 0D.2 | Watch panel: variables and lists of the selected sprite, updating live (PRD H3) | ⬜ |
+| 0D.3 | Code view next to the blocks: readable JavaScript, the running line highlighted (PRD H1) | ⬜ |
+
+**Exit criteria:** a student can find the bug in 3 prepared "broken" projects using only the debugger.
 
 ## Phase 1 — micro:bit Live mode (USB)
 
@@ -119,6 +149,8 @@ check) and the manual test on a board.
 | 3.7 | Version history & restore | ⬜ |
 | 3.8 | Assignments: create from a template, due date, hand-in status, open student projects read-only, grade + comment | ⬜ |
 | 3.9 | Teacher dashboard per class; CSV grade export | ⬜ |
+| 3.9a | Auto-checked assignments (PRD D12) and teacher live view of class progress (PRD J2) | ⬜ |
+| 3.9b | Backpack and version history synced to the cloud (PRD G4, D8) | ⬜ |
 | 3.10 | Privacy policy, parental consent form, account & data deletion | ⬜ |
 | 3.11 | Security audit (use the `security-audit` skill) before students use it | ⬜ |
 
@@ -137,6 +169,7 @@ check) and the manual test on a board.
 | 4.6 | Arduino Upload: compile on the server → flash from the browser; `.hex` download fallback | ⬜ |
 | 4.7 | (Optional) Raspberry Pi Pico/Pico W — reusing the MicroPython driver | ⬜ |
 | 4.8 | Common sensor/module blocks: ultrasonic, servo, RGB LED (NeoPixel), DHT, I2C LCD, buzzer | ⬜ |
+| 4.9 | (P2) IoT: Wi-Fi boards send data to a class dashboard through our own backend (PRD I1) — needs an ADR | ⬜ |
 
 **Exit criteria:** every board passes the HARDWARE.md §6 test checklist; boards that haven't passed are hidden from
 students (feature flag).
@@ -149,12 +182,17 @@ students (feature flag).
 | 5.2 | Kit extensions as a layer on top of the board drivers (motors, line sensor, ultrasonic, kit LEDs) | ⬜ |
 | 5.3 | Image & sound model trainer in the browser (TensorFlow.js); the model is saved in the project | ⬜ |
 | 5.4 | ML blocks: "camera label", "confidence", combinable with boards (e.g. a robot following gestures) | ⬜ |
-| 5.5 | (P2) Pose/face in the browser | ⬜ |
+| 5.0 | ADR: on-device ML library & model hosting (self-hosted models, no cloud inference) | ⬜ |
+| 5.5 | Face, hand and body pose detection blocks (PRD F3) | ⬜ |
+| 5.6 | Text & number model trainer (PRD F5) | ⬜ |
+| 5.7 | Speech recognition blocks (PRD F7) | ⬜ |
+| 5.8 | (P2) Object detection & text recognition (PRD F6) | ⬜ |
 
 ## Phase 6 — Content & class community
 
 Teacher-made lesson modules, interactive tutorials, a lesson pack (10 stage + 10 micro:bit), class gallery, parent
-links, costume paint editor, partial `.sb3` import, more UI languages, AI assistant (optional, PRD Q7).
+links, Python text mode (PRD H2), pair programming (PRD J1), class cloud variables (PRD J3), more UI languages, AI
+assistant (optional, PRD Q7).
 
 ---
 

@@ -10,6 +10,7 @@ button in the top bar.
 | --- | --- |
 | [docs/PRD.md](docs/PRD.md) | Product requirements: users, features & priorities, non-functional needs, risks, open decisions |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Work phases 0–6 with exit criteria and status |
+| [docs/COMPETITIVE.md](docs/COMPETITIVE.md) | Feature comparison with Scratch & PictoBlox and where KodeBlok goes further |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Target architecture, hardware layer, data model, security, testing |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | Boards & robot kits, browser support, hardware test checklist |
 | [docs/adr/](docs/adr/) | Architecture decision records |
