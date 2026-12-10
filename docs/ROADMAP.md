@@ -74,7 +74,7 @@ message…", sprite info in two rows, a menu bar with words (Settings: language 
 tidy up; project name box; "Saved" note; Missions; Tutorial) that works with the keyboard, round zoom buttons
 (bigger, smaller, normal size) in the corner of the code area on every screen, block sizes like Scratch (owner's request: Blockly's zelos shapes — 48-unit blocks, 32-unit inputs — 12 pt text, normal
 zoom 0.675; on phones 0.85 so blocks stay ≥ 40 px to tap; flat 20 px category balls), C blocks without "do"/"then"
-words beside the mouth, else on its own row, no gear on if,
+words beside the mouth, else on its own row, no gear on if, one joined flat screen (no floating rounded cards; panels meet at thin lines, owner's request) with the Extensions button as a bar under the category column that covers no category,
 and labels on every editor tab. Categories come in the order students know (Motion, Looks, Sound, Events,
 Control, Sensing, Operators, Variables, My Blocks); lists are inside Variables, under the variable blocks. Pen is now a normal extension: new projects start without
 it, and a project that uses Pen (or any extension's) blocks gets that extension back when it opens. Sprite

@@ -94,3 +94,55 @@ test('blocks have the sizes students know from Scratch: 48-unit blocks, 32-unit 
   expect(Math.round(ball?.width ?? 0)).toBe(20);
   expect(errors).toEqual([]);
 });
+
+/** One joined layout (no floating rounded cards) where the Extensions button never covers a category. */
+async function layoutFacts(page: import('@playwright/test').Page) {
+  return page.evaluate(() => {
+    const box = (sel: string) => {
+      const el = document.querySelector(sel);
+      if (!el) throw new Error('missing ' + sel);
+      return el.getBoundingClientRect();
+    };
+    const ext = box('#extBtn');
+    const tb = document.querySelector<HTMLElement>('.blocklyToolbox');
+    if (!tb) throw new Error('missing toolbox');
+    tb.scrollTop = tb.scrollHeight;
+    const rows = [...tb.querySelectorAll('.blocklyToolboxCategory')].map((r) => r.getBoundingClientRect());
+    const last = rows[rows.length - 1];
+    const tbBox = tb.getBoundingClientRect();
+    const covered = rows.filter((r) => r.bottom > ext.top + 1 && r.top < ext.bottom && r.top < tbBox.bottom).length;
+    const panels = ['#editPane', '#rightPane', '#stageWrap', '#spritePane', '#stagePane'].map((s) => {
+      const el = document.querySelector(s);
+      if (!el) throw new Error('missing ' + s);
+      const cs = getComputedStyle(el);
+      return { s, radius: parseFloat(cs.borderTopLeftRadius), shadow: cs.boxShadow };
+    });
+    const work = getComputedStyle(document.querySelector('.work') ?? document.body);
+    return {
+      covered,
+      lastVisible: last.bottom <= ext.top + 1,
+      extInside: ext.left >= tbBox.left - 1 && ext.right <= tbBox.right + 1,
+      panels,
+      gap: work.columnGap,
+      edgeGap: Math.round(box('#rightPane').left - box('#editPane').right)
+    };
+  });
+}
+
+test('the layout is one joined screen and the Extensions button covers no category (regression)', async ({ page }) => {
+  for (const size of [
+    { width: 1400, height: 900 },
+    { width: 1200, height: 750 }
+  ]) {
+    await page.setViewportSize(size);
+    const errors = await boot(page);
+    const f = await layoutFacts(page);
+    expect(f.covered).toBe(0);
+    expect(f.lastVisible).toBe(true);
+    expect(f.extInside).toBe(true);
+    for (const p of f.panels) expect(p, p.s).toMatchObject({ radius: 0, shadow: 'none' });
+    expect(f.gap).toBe('0px');
+    expect(Math.abs(f.edgeGap)).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  }
+});
