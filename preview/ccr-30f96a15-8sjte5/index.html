@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FF6B3D">
 <title>KodeBlok AI – Block Coding Studio</title>
-  <script type="module" crossorigin src="./assets/index-BrqCLanB.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-B9Es3rMZ.css">
+  <script type="module" crossorigin src="./assets/index-DVKF2cjM.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-imzFvSOa.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <div class="deco" aria-hidden="true">
@@ -26,6 +26,9 @@
  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1-1.5 2M12 17v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 2.5l1.6 2.3 2.8-.6.6 2.8 2.3 1.6-1.2 2.4 1.2 2.4-2.3 1.6-.6 2.8-2.8-.6L12 21.5l-1.6-2.3-2.8.6-.6-2.8-2.3-1.6 1.2-2.4-1.2-2.4L7 6.9l.6-2.8 2.8.6zM15.2 12a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0z" fill="currentColor" fill-rule="evenodd"/></symbol>
+ <symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21M7.5 10.5h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-zreset" viewBox="0 0 24 24"><path d="M7 9h10M7 15h10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -107,11 +110,15 @@
    <button role="tab" data-tab="cost" aria-selected="false"><svg><use href="#i-brush"/></svg><span id="costTabName" class="tl">Costumes</span></button>
    <button role="tab" data-tab="sound" aria-selected="false"><svg><use href="#i-note"/></svg><span class="tl">Sounds</span></button>
    <span class="who"><img id="cImg" alt=""><span id="cName">Blip</span></span>
-   <span class="zb"><button id="zOut" aria-label="Zoom out">−</button><button id="zIn" aria-label="Zoom in">+</button></span>
   </div>
   <div class="ebody">
    <div class="view on" id="codeView">
     <div id="blocklyDiv"></div>
+    <div class="zoombar" role="group" aria-label="Zoom">
+     <button id="zIn" aria-label="Zoom in" title="Zoom in"><svg><use href="#i-zin"/></svg></button>
+     <button id="zOut" aria-label="Zoom out" title="Zoom out"><svg><use href="#i-zout"/></svg></button>
+     <button id="zReset" aria-label="Normal size" title="Normal size"><svg><use href="#i-zreset"/></svg></button>
+    </div>
     <button class="extbtn" id="extBtn" aria-label="Add extension"><svg><use href="#i-puzzle"/></svg><span>Extensions</span></button>
     <div class="empty" id="emptyHint"><div><svg width="70" height="70" viewBox="0 0 100 100"><g stroke="#1B2540" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="22"/><circle cx="50" cy="8" r="6" fill="#FFC857"/><rect x="12" y="22" width="76" height="64" rx="24" fill="#FF6B3D"/><rect x="24" y="38" width="52" height="28" rx="13" fill="#1B2540"/><circle cx="40" cy="52" r="5.5" fill="#5BE3FF" stroke="none"/><circle cx="60" cy="52" r="5.5" fill="#5BE3FF" stroke="none"/><path d="M42 74q8 5 16 0" fill="none"/></g></svg><b>Your code area is empty</b><span data-t-html>Open the <b class="hl">Events</b> category, grab a yellow block, then stack other blocks under it.</span></div></div>
    </div>
