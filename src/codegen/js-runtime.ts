@@ -4,7 +4,7 @@ import type * as Blockly from 'blockly/core';
 import { javascriptGenerator as gen, Order } from 'blockly/javascript';
 import { ROWS } from '../blocks/catalog';
 import '../blocks/register';
-import { argsOf, partsOf, proccodeOf } from '../blocks/myblocks';
+import { argsOf, isWarp, partsOf, proccodeOf } from '../blocks/myblocks';
 
 type Gen = typeof gen;
 type B = Blockly.Block;
@@ -88,8 +88,10 @@ const myName = (b: B) => 'm' + procName(proccodeOf(partsOf(b)));
 gen.forBlock['my_define'] = (b: B, g: Gen) => {
   const next = b.getNextBlock();
   const body = next ? String(g.blockToCode(next)) : '';
+  /* "Run without screen refresh": the body doesn't wait for the next frame in loops (the engine caps it) */
+  const code = isWarp(b) ? `api.warpIn();\ntry{\n${body}}finally{api.warpOut();}\n` : body;
   (g as unknown as { definitions_: Record<string, string> }).definitions_['%' + myName(b)] =
-    `async function ${myName(b)}(__p){\n${body}}`;
+    `async function ${myName(b)}(__p){\n${code}}`;
   return null;
 };
 gen.forBlock['my_call'] = (b: B, g: Gen) => {

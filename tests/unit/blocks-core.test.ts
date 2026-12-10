@@ -144,6 +144,30 @@ describe('core blocks (0B.1)', () => {
     expect(host.error).not.toHaveBeenCalled();
   });
 
+  it('Make a Block: "Run without screen refresh" is saved and never freezes the app', async () => {
+    const m = (warp: string) => `<mutation proccode="spin" argids="[]" argnames="[]"${warp}></mutation>`;
+    /* a block that never ends, run without screen refresh: the engine still lets other scripts run */
+    const def = `<block type="my_define" x="300" y="0">${m(' warp="true"')}<next>${blk('ct_forever')}</next></block>`;
+    const p = project(
+      xml(hat('ev_start', `<block type="my_call">${m('')}</block>`), hat('ev_start', say(txt('still running'))), def)
+    );
+    await runAll(p, 900);
+    expect(js()).toContain('api.warpIn()');
+    expect(said(p)).toBe('still running');
+    stopAll();
+    /* saved in the project (XML and JSON) */
+    const ws = new Blockly.Workspace();
+    try {
+      Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml(def)), ws);
+      const d = ws.getBlocksByType('my_define', false)[0];
+      if (!d) throw new Error('no define block');
+      expect(Blockly.Xml.domToText(Blockly.Xml.blockToDom(d))).toContain('warp="true"');
+      expect(Blockly.serialization.blocks.save(d)?.extraState).toMatchObject({ warp: true });
+    } finally {
+      ws.dispose();
+    }
+  });
+
   it('Make a Block: a block whose define was deleted does nothing (no error)', async () => {
     const call = `<block type="my_call"><mutation proccode="gone %s" argids='["a1"]' argnames='["x"]'></mutation></block>`;
     const p = project(`<xml>${hat('ev_start', chain(call, say(txt('after'))))}</xml>`);

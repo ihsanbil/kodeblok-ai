@@ -279,6 +279,10 @@ export const ID: Readonly<Record<string, string>> = {
   "Let's chat! Type something:": 'Ngobrol yuk! Tulis sesuatu:',
   'letter %1 of %2': 'huruf ke %1 dari %2',
   'join %1 %2': 'gabung %1 %2',
+  'Run without screen refresh': 'Jalankan tanpa menyegarkan layar',
+  'Faster: the stage shows the result when the block is done.':
+    'Lebih cepat: panggung menampilkan hasilnya saat blok selesai.',
+  text: 'teks',
   '%1 + %2': '%1 + %2',
   '%1 - %2': '%1 - %2',
   '%1 * %2': '%1 * %2',

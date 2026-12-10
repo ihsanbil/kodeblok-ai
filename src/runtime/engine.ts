@@ -38,6 +38,8 @@ interface Ctx {
   done: boolean;
   /** the last time we yielded to the browser */
   ly: number;
+  /** > 0 inside a My Block set to "Run without screen refresh" */
+  warp?: number;
 }
 export interface Script {
   sp: Target;
@@ -64,6 +66,7 @@ const compare = (a: unknown, b: unknown): number => {
 };
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 export const MAX_CLONES = 300;
+export const WARP_MAX_MS = 500;
 const MAX_LIST = 200000;
 let cloneSeq = 0;
 const spriteNamed = (name: unknown): Target | undefined => project().sprites.find((s) => s.name === name);
@@ -424,8 +427,16 @@ function makeApi(sp: Target, ctx: Ctx) {
     listLength: (n: unknown) => list(n).length,
     listContains: (n: unknown, item: unknown) =>
       list(n).some((x) => String(x).toLowerCase() === String(item).toLowerCase()),
+    warpIn() {
+      ctx.warp = (ctx.warp ?? 0) + 1;
+    },
+    warpOut() {
+      ctx.warp = Math.max(0, (ctx.warp ?? 0) - 1);
+    },
     async tick() {
       chk();
+      /* "Run without screen refresh" skips frames, but never longer than WARP_MAX_MS, so the app can't freeze */
+      if (ctx.warp && performance.now() - ctx.ly < WARP_MAX_MS) return;
       if (yieldReq || performance.now() - ctx.ly > 12) {
         await slp(16);
         ctx.ly = performance.now();

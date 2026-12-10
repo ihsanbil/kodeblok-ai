@@ -60,6 +60,8 @@ interface State {
   proccode?: unknown;
   argids?: unknown;
   argnames?: unknown;
+  /** "Run without screen refresh" (define blocks only) */
+  warp?: unknown;
 }
 export function partsFromState(s: State): Part[] {
   const ids = Array.isArray(s.argids) ? s.argids : [],
@@ -92,10 +94,12 @@ function partsFromDom(m: Element): Part[] {
   return partsFromState({ proccode: m.getAttribute('proccode'), argids: json('argids'), argnames: json('argnames') });
 }
 
-type MyBlock = Blockly.Block & { parts_: Part[]; updateShape_(): void };
+type MyBlock = Blockly.Block & { parts_: Part[]; warp_?: boolean; updateShape_(): void };
 const isMy = (b: Blockly.Block | null | undefined): b is MyBlock => !!b && Array.isArray((b as MyBlock).parts_);
 /** the parts of a my_define / my_call block (empty for any other block) */
 export const partsOf = (b: Blockly.Block | null | undefined): Part[] => (isMy(b) ? b.parts_ : []);
+/** a define block set to "Run without screen refresh" */
+export const isWarp = (b: Blockly.Block | null | undefined): boolean => isMy(b) && b.warp_ === true;
 
 /* ---------- opening the "Make a Block" dialog (set by the app UI; the blocks don't know the UI) ---------- */
 export type MyBlockEditor = (ws: Blockly.WorkspaceSvg, define: Blockly.BlockSvg | null) => void;
@@ -113,17 +117,20 @@ const mutation = {
     m.setAttribute('proccode', s.proccode);
     m.setAttribute('argids', JSON.stringify(s.argids));
     m.setAttribute('argnames', JSON.stringify(s.argnames));
+    if (this.warp_) m.setAttribute('warp', 'true');
     return m;
   },
   domToMutation(this: MyBlock, m: Element): void {
     this.parts_ = partsFromDom(m);
+    this.warp_ = this.type === 'my_define' && m.getAttribute('warp') === 'true';
     this.updateShape_();
   },
   saveExtraState(this: MyBlock) {
-    return stateOf(this.parts_);
+    return this.warp_ ? { ...stateOf(this.parts_), warp: true } : stateOf(this.parts_);
   },
   loadExtraState(this: MyBlock, s: State): void {
     this.parts_ = partsFromState(s);
+    this.warp_ = this.type === 'my_define' && s.warp === true;
     this.updateShape_();
   }
 };
@@ -301,9 +308,10 @@ export function repairDefine(d: Blockly.Block): void {
 }
 
 /** A block shape changed: record it as one undoable change. */
-function setParts(b: MyBlock, parts: Part[]) {
+function setParts(b: MyBlock, parts: Part[], warp?: boolean) {
   const before = Blockly.Xml.domToText(mutation.mutationToDom.call(b));
   b.parts_ = parts.map((p) => ({ ...p }));
+  if (warp !== undefined) b.warp_ = warp;
   b.updateShape_();
   const after = Blockly.Xml.domToText(mutation.mutationToDom.call(b));
   if (before !== after)
@@ -311,12 +319,13 @@ function setParts(b: MyBlock, parts: Part[]) {
 }
 
 /** "Make a Block" → OK: a new define block in view of the student. */
-export function createDefine(ws: Blockly.WorkspaceSvg, raw: readonly Part[]): Blockly.BlockSvg {
+export function createDefine(ws: Blockly.WorkspaceSvg, raw: readonly Part[], warp = false): Blockly.BlockSvg {
   const parts = cleanParts(raw);
   Blockly.Events.setGroup(true);
   try {
     const d = ws.newBlock('my_define') as Blockly.BlockSvg & MyBlock;
     d.parts_ = parts;
+    d.warp_ = warp;
     d.updateShape_();
     d.initSvg();
     d.render();
@@ -339,14 +348,14 @@ export function createDefine(ws: Blockly.WorkspaceSvg, raw: readonly Part[]): Bl
 }
 
 /** Edit → OK: change the define block, every block that uses it, and the renamed inputs in its code. */
-export function applyEdit(d: Blockly.Block, raw: readonly Part[]): void {
+export function applyEdit(d: Blockly.Block, raw: readonly Part[], warp = isWarp(d)): void {
   if (!isMy(d)) return;
   const parts = cleanParts(raw);
   const old = proccodeOf(d.parts_);
   const oldNames = new Map(argsOf(d.parts_).map((a) => [a.name, a]));
   Blockly.Events.setGroup(true);
   try {
-    setParts(d, parts);
+    setParts(d, parts, warp);
     repairDefine(d);
     for (const c of d.workspace.getBlocksByType('my_call', false))
       if (isMy(c) && proccodeOf(c.parts_) === old) setParts(c, parts);

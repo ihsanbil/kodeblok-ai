@@ -87,7 +87,7 @@ The Phase column refers to the [ROADMAP](ROADMAP.md).
 | A2 | Code split into TypeScript modules + Vite build, without changing behavior | P0 | ✅ 0 |
 | A3 | Versioned project format v2 + automatic migration from the old format | P0 | ✅ 0 |
 | A4 | PWA: the editor opens offline after the first visit | P1 | ✅ 0 |
-| A5 | "My Blocks" (custom blocks made with "Make a Block": name, number/text and yes/no inputs, labels; edit later) and sprite clones | P1 | ✅ 0B |
+| A5 | "My Blocks" (custom blocks made with "Make a Block": name, number/text and yes/no inputs, labels, "Run without screen refresh"; edit later) and sprite clones | P1 | ✅ 0B |
 | A6 | Costume paint editor — replaced by G1 | – | – |
 | A7 | Partial import of Scratch `.sb3` projects (sprites, costumes, sounds; supported blocks only) | P1 | 0C |
 | A8 | Two UI languages: English (default) and Bahasa Indonesia, switchable in the app | P0 | ✅ 0B |

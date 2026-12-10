@@ -194,3 +194,39 @@ test('the same name twice is refused; an empty name is refused', async ({ page }
   expect(await count(page, 'my_define')).toBe(1);
   expect(errors).toEqual([]);
 });
+
+test('Make a Block dialog: the trash removes the part being edited; "Run without screen refresh" is kept', async ({
+  page
+}) => {
+  const errors = await boot(page);
+  await page.click('#fileBtn');
+  await page.click('[data-ex=blank]');
+  await tapCategory(page, 'My Blocks');
+  await flyout(page).getByText('Make a Block').click();
+  await page.locator('#mbPrev input').first().fill('spin');
+  /* only one part: nothing to remove */
+  await expect(page.locator('#mbDel')).toBeHidden();
+  await page.click('.mbadd [data-add=s]');
+  await page.click('.mbadd [data-add=b]');
+  await expect(page.locator('#mbPrev .mbpart')).toHaveCount(3);
+  /* the trash sits above the part being edited and removes it */
+  await page.locator('#mbPrev .mbs input').focus();
+  const del = (await page.locator('#mbDel').boundingBox()) ?? { x: NaN, y: NaN, width: 0, height: 0 };
+  const part = (await page.locator('#mbPrev .mbs').boundingBox()) ?? { x: NaN, y: NaN, width: 0 };
+  expect(Math.abs(del.x + del.width / 2 - (part.x + part.width / 2))).toBeLessThan(2);
+  expect(del.y + del.height).toBeLessThanOrEqual(part.y);
+  await page.click('#mbDel');
+  await expect(page.locator('#mbPrev .mbpart')).toHaveCount(2);
+  await expect(page.locator('#mbPrev .mbs')).toHaveCount(0);
+  await page.check('#mbWarp');
+  await page.click('#mbOk');
+  await expect(page.locator('#mbModal')).toBeHidden();
+  expect(await page.evaluate(() => KB.__test.serialize())).toContain('warp');
+  /* Edit shows the choice again */
+  await page.locator('.blocklyMainBackground').waitFor();
+  const d = page.locator('g.my_define .blocklyText', { hasText: 'define' }).first();
+  await d.click({ button: 'right' });
+  await page.locator('.blocklyContextMenu').getByText('Edit').click();
+  await expect(page.locator('#mbWarp')).toBeChecked();
+  expect(errors).toEqual([]);
+});

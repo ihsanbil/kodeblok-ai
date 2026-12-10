@@ -81,6 +81,9 @@ pane: tiles with the name under the picture and a delete button on the selected 
 "Make a Variable" / "Make a List" buttons; the empty-code hint is no longer hidden behind the palette. My Blocks
 work like other block tools: "Make a Block" opens a dialog (name, number/text and yes/no inputs, labels); the
 define block's inputs are dragged out as copies; right-click → Edit renames the block, its uses and its inputs.
+The dialog shows the block as a real block (a trash button above the part being edited) and has "Run without
+screen refresh" (loops skip frames, capped at 0.5 s so the app never freezes). Operators has one block per
+operation (+ - * /, > < =, and, or, not) with white slots; text slots have no quote marks.
 Old projects with Blockly's "to do something" blocks still load and run.
 
 Notes on 0B.1a: the language choice (now in Settings) saves the project and reloads the page. Stored values (dropdown values, IDs, message

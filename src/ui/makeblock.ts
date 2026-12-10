@@ -6,6 +6,7 @@ import {
   cleanParts,
   createDefine,
   defaultArgName,
+  isWarp,
   MAX_PART,
   nameTaken,
   newArgId,
@@ -13,15 +14,31 @@ import {
   setMyBlockEditor,
   type Part
 } from '../blocks/myblocks';
-import { $, bindModal, icon, toast } from './dom';
+import { $, bindModal, toast } from './dom';
 import { t } from '../i18n';
 
 let parts: Part[] = [];
 let target: { ws: Blockly.WorkspaceSvg; define: Blockly.BlockSvg | null } | null = null;
 
+/** the part being edited: the trash button above the block removes it */
+let sel = 0;
+
+/** put the trash button above the block, in line with the part being edited */
+function placeTrash() {
+  const del = $('mbDel'),
+    box = $('mbPrev');
+  const part = box.querySelectorAll<HTMLElement>('.mbpart')[sel];
+  box.querySelectorAll('.mbpart').forEach((el, k) => el.classList.toggle('sel', k === sel));
+  del.hidden = !part || parts.length < 2;
+  if (!part || del.hidden) return;
+  del.style.left = box.offsetLeft + part.offsetLeft + part.offsetWidth / 2 + 'px';
+  del.style.top = box.offsetTop - 48 + 'px';
+}
+
 function draw(focus?: number) {
   const box = $('mbPrev');
   box.replaceChildren();
+  if (focus !== undefined) sel = focus;
   parts.forEach((p, i) => {
     const w = document.createElement('span');
     w.className = 'mbpart ' + (p.kind === 'l' ? 'mbl' : p.kind === 's' ? 'mbs' : 'mbb');
@@ -30,28 +47,22 @@ function draw(focus?: number) {
     inp.value = p.kind === 'l' ? p.text : p.name;
     inp.setAttribute('aria-label', p.kind === 'l' ? t('Words on the block') : t('Input name'));
     if (p.kind === 'l' && i === 0) inp.placeholder = t('block name');
-    const fit = () => (inp.style.width = Math.max(inp.placeholder.length, inp.value.length, 3) + 2 + 'ch');
+    const fit = () => (inp.style.width = Math.max(inp.placeholder.length, inp.value.length, 3) + 1 + 'ch');
     fit();
     inp.oninput = () => {
       if (p.kind === 'l') p.text = inp.value;
       else p.name = inp.value;
       fit();
+      placeTrash();
+    };
+    inp.onfocus = () => {
+      sel = i;
+      placeTrash();
     };
     w.appendChild(inp);
-    if (parts.length > 1) {
-      const d = document.createElement('button');
-      d.type = 'button';
-      d.className = 'mbdel';
-      d.setAttribute('aria-label', t('Remove'));
-      d.innerHTML = icon('x');
-      d.onclick = () => {
-        parts.splice(i, 1);
-        draw();
-      };
-      w.appendChild(d);
-    }
     box.appendChild(w);
   });
+  placeTrash();
   if (focus !== undefined) {
     const el = box.querySelectorAll('input')[focus];
     el?.focus();
@@ -62,6 +73,7 @@ function draw(focus?: number) {
 function open(ws: Blockly.WorkspaceSvg, define: Blockly.BlockSvg | null) {
   target = { ws, define };
   parts = define ? partsOf(define).map((p) => ({ ...p })) : [{ kind: 'l', text: '' }];
+  ($('mbWarp') as HTMLInputElement).checked = isWarp(define);
   $('mbTitle').textContent = define ? t('Edit Block') : t('Make a Block');
   $('mbModal').classList.add('on');
   draw(0);
@@ -78,8 +90,9 @@ function ok(close: () => void) {
     toast(t('You already have a block with this name. Choose another name.'));
     return;
   }
-  if (target.define) applyEdit(target.define, clean);
-  else createDefine(target.ws, clean);
+  const warp = ($('mbWarp') as HTMLInputElement).checked;
+  if (target.define) applyEdit(target.define, clean, warp);
+  else createDefine(target.ws, clean, warp);
   close();
 }
 
@@ -87,6 +100,15 @@ export function initMakeBlock(): void {
   const close = bindModal('mbModal', 'mbClose', () => (target = null));
   setMyBlockEditor(open);
   $('mbCancel').onclick = close;
+  const del = $('mbDel');
+  /* keep the focus in the block while the trash button is pressed */
+  del.onpointerdown = (e) => e.preventDefault();
+  del.onclick = () => {
+    if (parts.length < 2) return;
+    parts.splice(sel, 1);
+    draw(Math.min(sel, parts.length - 1));
+  };
+  window.addEventListener('resize', () => $('mbModal').classList.contains('on') && placeTrash());
   $('mbOk').onclick = () => ok(close);
   $('mbModal').addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close();

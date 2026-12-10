@@ -292,24 +292,35 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
 .blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground{fill:color-mix(in srgb,var(--ink) 6%,var(--panel))}
 
 /* ===== Make a Block ===== */
-.mbprev{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:64px;padding:12px 14px;margin:4px 0 16px;border-radius:14px;background:#FF6680;box-shadow:0 4px 0 #D9475F}
+/* the block being made, drawn like a real stack block (notch on top, tab below) on a light stage */
+.mbstage{position:relative;display:grid;place-items:center;min-height:150px;margin:4px 0 16px;padding:52px 14px 22px;border-radius:18px;background:var(--panel2);overflow-x:auto}
+.mbprev{--n:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;min-height:56px;padding:calc(var(--n) + 8px) 14px 8px;margin-bottom:var(--n);position:relative;background:#FF6680;border-radius:6px 6px 6px 6px;filter:drop-shadow(0 2px 0 #D9475F)}
+.mbprev::before{content:"";position:absolute;left:16px;top:0;width:36px;height:var(--n);background:var(--panel2);clip-path:polygon(0 0,100% 0,78% 100%,22% 100%)}
+.mbprev::after{content:"";position:absolute;left:16px;bottom:calc(-1 * var(--n));width:36px;height:var(--n);background:#FF6680;clip-path:polygon(0 0,100% 0,78% 100%,22% 100%)}
 .mbpart{position:relative;display:inline-flex}
-.mbprev input{font:inherit;font-weight:700;border:0;min-width:3ch;max-width:100%;padding:8px 10px;min-height:40px}
-.mbprev .mbl input{background:transparent;color:#1B2540;border-bottom:2px dashed rgba(27,37,64,.55);border-radius:0;padding:8px 4px}
-.mbprev .mbl input::placeholder{color:rgba(27,37,64,.8)}
-.mbprev .mbs input{background:#fff;color:#1B2540;border-radius:99px;padding:8px 14px}
-.mbprev .mbb input{background:#fff;color:#1B2540;padding:8px 18px;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
-.mbprev input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.mbprev input{font:inherit;font-weight:700;border:0;min-width:3ch;max-width:100%;padding:8px 10px;min-height:40px;background:#fff;color:#1B2540}
+.mbprev .mbl input{border-radius:6px}
+.mbprev .mbl input::placeholder{color:#6E675A}
+.mbprev .mbs input{border-radius:99px;padding:8px 14px}
+.mbprev .mbb input{padding:8px 20px;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%)}
+.mbprev input:focus{outline:3px solid #1B2540;outline-offset:2px}
 .mbprev .mbb input:focus{outline:0;background:#FFF2C4}
-.mbdel{position:absolute;top:-12px;right:-12px;width:40px;height:40px;border:0;background:transparent;padding:0;display:grid;place-items:center}
-.mbdel svg{width:22px;height:22px;padding:5px;border-radius:50%;background:#1B2540;color:#fff}
+.mbdel{position:absolute;transform:translateX(-50%);display:grid;width:40px;height:40px;border:0;border-radius:50%;background:transparent;padding:0;place-items:center;color:var(--coral2)}
+.mbdel[hidden]{display:none}
+.mbdel svg{width:26px;height:26px}
+.mbdel:hover{background:color-mix(in srgb,var(--coral) 14%,transparent)}
 .mbadd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.mbadd button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:96px;border:2px solid var(--line);border-radius:18px;background:var(--panel2);padding:12px 8px;font-weight:700}
+.mbadd button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:112px;border:2px solid var(--line);border-radius:18px;background:var(--panel);padding:12px 8px;font-weight:700;color:var(--ink)}
 .mbadd button:hover{border-color:#FF6680}
 .mbadd small{color:var(--mut);font-weight:600;font-size:12px}
-.shp{display:block;width:54px;height:26px;background:#FF6680}
+.mbico{display:grid;place-items:center;width:64px;height:48px;margin-bottom:4px;border-radius:10px;background:#FF6680;box-shadow:0 2px 0 #D9475F}
+.shp{display:block;width:40px;height:26px;background:#fff}
 .shp.rnd{border-radius:99px}
-.shp.hex{clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
-.shp.lbl{background:transparent;color:var(--ink);font-weight:800;line-height:26px;text-align:center}
+.shp.hex{clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+.shp.lbl{width:auto;padding:0 6px;border-radius:4px;color:#1B2540;font-weight:800;font-size:13px;line-height:26px;text-align:center}
+.mbwarp{display:flex;align-items:flex-start;gap:10px;margin-top:14px;min-height:40px;cursor:pointer}
+.mbwarp input{width:22px;height:22px;margin:2px 0 0;accent-color:#1B2540;flex:none}
+.mbwarp span{display:flex;flex-direction:column}
+.mbwarp small{color:var(--mut);font-weight:600}
 .mbfoot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 @media (max-width:520px){.mbadd{grid-template-columns:1fr}.mbadd button{min-height:56px;flex-direction:row;justify-content:flex-start;gap:10px}}
