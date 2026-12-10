@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FF6B3D">
 <title>EduBlock AI – Block Coding Studio</title>
-  <script type="module" crossorigin src="./assets/index-Dh6_Hb5D.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DNFa_aqr.css">
+  <script type="module" crossorigin src="./assets/index-28Uziwfl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-nn2gl1Dw.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -37,6 +37,16 @@
  <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M10 6a9 9 0 0112 6s-1 2-3 4M6 8C3.5 10 2 12 2 12s4 7 10 7a9 9 0 004-1" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5l5 5M4 20h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="16" cy="16" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+ <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M15 4l5 5-9 9H6l-3-3z M10 9l5 5 M11 20h9" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="i-fill" viewBox="0 0 24 24"><path d="M10 3l8 8-7 7-8-8z M4 10h13" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/><path d="M20 15c1.2 1.7 1.8 2.8 1.8 3.6a1.8 1.8 0 01-3.6 0c0-.8.6-1.9 1.8-3.6z" fill="currentColor"/></symbol>
+ <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19L19 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="2.2" fill="none"/></symbol>
+ <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5" stroke="currentColor" stroke-width="2.2" fill="none"/></symbol>
+ <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h10a6 6 0 010 12" transform="translate(0 -3)" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H10a6 6 0 000 12" transform="translate(0 -3)" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-fliph" viewBox="0 0 24 24"><path d="M12 3v18" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2.5"/><path d="M9 7L3 17h6z" fill="currentColor"/><path d="M15 7l6 10h-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-flipv" viewBox="0 0 24 24"><g transform="rotate(90 12 12)"><path d="M12 3v18" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2.5"/><path d="M9 7L3 17h6z" fill="currentColor"/><path d="M15 7l6 10h-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/></g></symbol>
 </svg>
 
 <header class="top">
@@ -132,7 +142,63 @@
     <button class="extbtn" id="extBtn" aria-label="Add extension"><svg><use href="#i-puzzle"/></svg><span>Extensions</span></button>
     <div class="empty" id="emptyHint"><div><svg width="70" height="70" viewBox="0 0 100 100"><g stroke="#1B2540" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="22"/><circle cx="50" cy="8" r="6" fill="#FFC857"/><rect x="12" y="22" width="76" height="64" rx="24" fill="#FF6B3D"/><rect x="24" y="38" width="52" height="28" rx="13" fill="#1B2540"/><circle cx="40" cy="52" r="5.5" fill="#5BE3FF" stroke="none"/><circle cx="60" cy="52" r="5.5" fill="#5BE3FF" stroke="none"/><path d="M42 74q8 5 16 0" fill="none"/></g></svg><b>Your code area is empty</b><span data-t-html>Open the <b class="hl">Events</b> category, grab a yellow block, then stack other blocks under it.</span></div></div>
    </div>
-   <div class="view" id="costView"></div>
+   <div class="view" id="costView">
+    <div class="costed">
+     <aside class="clist">
+      <div class="ctiles" id="cTiles" role="list"></div>
+      <div class="fab cfab" id="costFab">
+       <button class="fabmain" id="costAdd" aria-label="Add a costume" aria-expanded="false"><svg><use href="#i-plus"/></svg></button>
+       <div class="fabmenu" id="costMenu"></div>
+      </div>
+     </aside>
+     <section class="paint" id="paint">
+      <div class="prow">
+       <label class="pcname"><span>Costume</span><input id="costName" maxlength="14" autocomplete="off" aria-label="Costume"></label>
+       <div class="pgroup">
+        <button class="pbtn" id="pUndo" aria-label="Undo" title="Undo"><svg><use href="#i-undo"/></svg></button>
+        <button class="pbtn" id="pRedo" aria-label="Redo" title="Redo"><svg><use href="#i-redo"/></svg></button>
+       </div>
+       <div class="pgroup">
+        <button class="pbtn lab" id="pFlipH" aria-label="Flip sideways"><svg><use href="#i-fliph"/></svg><span>Flip sideways</span></button>
+        <button class="pbtn lab" id="pFlipV" aria-label="Flip upside down"><svg><use href="#i-flipv"/></svg><span>Flip upside down</span></button>
+        <button class="pbtn lab" id="pClear" aria-label="Clear"><svg><use href="#i-trash"/></svg><span>Clear</span></button>
+       </div>
+      </div>
+      <div class="prow">
+       <label class="pcol"><span>Fill</span><input type="color" id="pFill" value="#4C97FF" aria-label="Fill"></label>
+       <label class="pcol"><span>Outline</span><input type="color" id="pLine" value="#1B2540" aria-label="Outline"></label>
+       <label class="psize"><span>Thickness</span><input type="number" id="pThick" min="1" max="40" value="6" inputmode="numeric" aria-label="Thickness"></label>
+      </div>
+      <div class="pbody">
+       <div class="ptools" role="toolbar" aria-label="Paint tools">
+        <button data-tool="brush" aria-label="Brush" title="Brush"><svg><use href="#i-brush"/></svg></button>
+        <button data-tool="eraser" aria-label="Eraser" title="Eraser"><svg><use href="#i-eraser"/></svg></button>
+        <button data-tool="fill" aria-label="Fill" title="Fill"><svg><use href="#i-fill"/></svg></button>
+        <button data-tool="text" aria-label="Text" title="Text"><svg><use href="#i-text"/></svg></button>
+        <button data-tool="line" aria-label="Line" title="Line"><svg><use href="#i-line"/></svg></button>
+        <button data-tool="circle" aria-label="Circle" title="Circle"><svg><use href="#i-circle"/></svg></button>
+        <button data-tool="rect" aria-label="Rectangle" title="Rectangle"><svg><use href="#i-rect"/></svg></button>
+       </div>
+       <div class="pwrap" id="pWrap">
+        <div class="pboard" id="pBoard">
+         <canvas id="pCan" width="320" height="320" aria-label="Drawing area"></canvas>
+         <canvas id="pOver" width="320" height="320" aria-hidden="true"></canvas>
+         <input class="ptext" id="pText" hidden aria-label="Text to add" maxlength="40">
+        </div>
+       </div>
+      </div>
+      <div class="pzoom">
+       <button class="pbtn" id="pZout" aria-label="Smaller"><svg><use href="#i-zout"/></svg></button>
+       <button class="pbtn" id="pZreset" aria-label="Normal size"><svg><use href="#i-zreset"/></svg></button>
+       <button class="pbtn" id="pZin" aria-label="Bigger"><svg><use href="#i-zin"/></svg></button>
+      </div>
+     </section>
+     <section class="bdshow" id="bdShow" hidden>
+      <img id="bdBig" alt="">
+      <b id="bdBigName"></b>
+     </section>
+    </div>
+   </div>
    <div class="view" id="soundView"></div>
   </div>
  </section>
@@ -180,7 +246,13 @@
     <div class="sphead">Stage</div>
     <button class="bdthumb" id="stageSel" aria-label="Choose the stage"><img id="bdImg" alt=""></button>
     <div class="bdcount">Backdrops <b id="bdCount">1</b></div>
-    <button class="fabmain sm" id="addBd" aria-label="Choose a backdrop"><svg><use href="#i-plus"/></svg></button>
+    <div class="fab bdfab" id="bdFab">
+     <button class="fabmain sm" id="addBd" aria-label="Add a backdrop" aria-expanded="false"><svg><use href="#i-plus"/></svg></button>
+     <div class="fabmenu" id="bdMenu">
+      <button data-f="pick" aria-label="Choose a backdrop"><svg><use href="#i-puzzle"/></svg><span>Choose a backdrop</span></button>
+      <button data-f="surprise" aria-label="Surprise"><svg><use href="#i-dice"/></svg><span>Surprise</span></button>
+     </div>
+    </div>
    </section>
   </div>
  </aside>
