@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FF6B3D">
 <title>KodeBlok AI – Block Coding Studio</title>
-  <script type="module" crossorigin src="./assets/index-BKICAFaz.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-92I6o-vg.css">
+  <script type="module" crossorigin src="./assets/index-Czby5Om9.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DmIncQJQ.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <div class="deco" aria-hidden="true">
@@ -208,12 +208,13 @@
   <button class="ibtn x" id="mbClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
   <h2 id="mbTitle">Make a Block</h2>
   <p class="sub">Type your block's name. Add inputs to give it values when you use it.</p>
-  <div class="mbprev" id="mbPrev"></div>
+  <div class="mbstage" id="mbStage"><button type="button" class="mbdel" id="mbDel" aria-label="Remove"><svg><use href="#i-trash"/></svg></button><div class="mbprev" id="mbPrev"></div></div>
   <div class="mbadd">
-   <button data-add="s"><span class="shp rnd"></span><b>Add an input</b><small>number or text</small></button>
-   <button data-add="b"><span class="shp hex"></span><b>Add an input</b><small>yes or no</small></button>
-   <button data-add="l"><span class="shp lbl">abc</span><b>Add a label</b><small>words between inputs</small></button>
+   <button data-add="s"><span class="mbico"><span class="shp rnd"></span></span><b>Add an input</b><small>number or text</small></button>
+   <button data-add="b"><span class="mbico"><span class="shp hex"></span></span><b>Add an input</b><small>yes or no</small></button>
+   <button data-add="l"><span class="mbico"><span class="shp lbl">text</span></span><b>Add a label</b><small>words between inputs</small></button>
   </div>
+  <label class="mbwarp"><input type="checkbox" id="mbWarp"><span><b>Run without screen refresh</b><small>Faster: the stage shows the result when the block is done.</small></span></label>
   <div class="mbfoot"><button class="tbtn" id="mbCancel">Cancel</button><button class="tbtn run" id="mbOk">OK</button></div>
  </div>
 </div>
