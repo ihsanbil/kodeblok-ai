@@ -114,9 +114,12 @@ KB.SPRITE_BY_ID = {};
 S.forEach(s => { KB.SPRITE_BY_ID[s.id] = s; });
 KB.custom = {};                       // gambar unggahan pengguna: id -> {name, uri}
 KB.spriteName = id => (KB.SPRITE_BY_ID[id] && KB.SPRITE_BY_ID[id].name) || (KB.custom[id] && KB.custom[id].name) || id;
+/* Hanya izinkan data URL gambar. Dipakai untuk menolak URI berbahaya dari proyek hasil impor. */
+const SAFE_URI = /^data:image\/(png|jpe?g|gif|webp|svg\+xml);/i;
+KB.safeUri = u => (typeof u === 'string' && SAFE_URI.test(u)) ? u : '';
 KB.spriteUri = id => KB.SPRITE_BY_ID[id]
   ? 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + KB.SPRITE_BY_ID[id].svg + '</svg>')
-  : (KB.custom[id] ? KB.custom[id].uri : '');
+  : KB.safeUri(KB.custom[id] && KB.custom[id].uri);
 KB.IMG = {};
 KB.img = id => {
   if (!KB.IMG[id] || KB.IMG[id].__src !== KB.spriteUri(id)) {
