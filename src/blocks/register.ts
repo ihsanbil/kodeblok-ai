@@ -4,7 +4,16 @@ import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
 import * as Id from 'blockly/msg/id';
 import { registerFieldColour } from '@blockly/field-colour';
-import { dynamicOptions, KEYS, ROWS, type Arg, type DropdownOptions } from './catalog';
+import {
+  dynamicOptions,
+  KEYS,
+  messageOpts,
+  NEW_MSG,
+  newMessages,
+  ROWS,
+  type Arg,
+  type DropdownOptions
+} from './catalog';
 import { lang, t } from '../i18n';
 
 Blockly.setLocale((lang === 'id' ? Id : En) as unknown as Record<string, string>);
@@ -29,10 +38,41 @@ if (lang === 'id') {
 /* Since Blockly 11 the colour field lives in the @blockly/field-colour plugin */
 registerFieldColour();
 
+/** Message dropdown: accepts any message name (a project may use names the list doesn't know yet, and changing them
+ *  silently would break the student's program) and always lists its own value. */
+class FieldMessage extends Blockly.FieldDropdown {
+  protected override doClassValidation_(value?: string): string | null {
+    return typeof value === 'string' && value !== '' ? value : null;
+  }
+  override getOptions(useCache?: boolean): Blockly.MenuOption[] {
+    const opts = super.getOptions(useCache);
+    const cur = this.getValue();
+    return cur && cur !== NEW_MSG && !opts.some((o) => o[1] === cur) ? [[cur, cur], ...opts] : opts;
+  }
+}
+Blockly.fieldRegistry.register('field_message', FieldMessage);
+
+/* Choosing "New message…" asks for a name and selects it; the dropdown itself never stores NEW_MSG. */
+Blockly.Extensions.register('kb_message_field', function (this: Blockly.Block) {
+  const field = this.getField('M') as FieldMessage | null;
+  field?.setValidator((value: string) => {
+    if (value !== NEW_MSG) return value;
+    Blockly.dialog.prompt(t('New message name:'), '', (name) => {
+      const n = name?.trim().slice(0, 40);
+      if (!n) return;
+      newMessages.add(n);
+      field.setValue(n);
+    });
+    return null;
+  });
+});
+
 /** translate dropdown labels; the stored values stay the same in every language */
 const trOpts = (o: DropdownOptions): DropdownOptions => o.map(([label, value]) => [t(label), value]);
 function trArg(a: Arg): Record<string, unknown> {
-  const out: Record<string, unknown> = Object.fromEntries(Object.entries(a).filter(([k]) => k !== 'd'));
+  const out: Record<string, unknown> = Object.fromEntries(
+    Object.entries(a).filter(([k]) => k !== 'd' && k !== 'shadow')
+  );
   const o = a.options;
   /* dynamic lists (functions) translate their own fixed choices in catalog.ts */
   if (o && typeof o !== 'function') out.options = trOpts(o);
@@ -70,9 +110,19 @@ blocks.push(
   {
     type: 'ev_recv',
     message0: t('when I receive %1'),
-    args0: [{ type: 'field_input', name: 'M', text: t('hello') }],
+    args0: [{ type: 'field_message', name: 'M', options: messageOpts }],
     nextStatement: null,
-    style: 'ev_blocks'
+    style: 'ev_blocks',
+    extensions: ['kb_message_field']
+  },
+  /* the message menu inside "broadcast": a shadow block, so a reporter (e.g. join) can still be dropped in */
+  {
+    type: 'ev_msgmenu',
+    message0: '%1',
+    args0: [{ type: 'field_message', name: 'M', options: messageOpts }],
+    output: 'String',
+    style: 'ev_blocks',
+    extensions: ['kb_message_field']
   },
   {
     type: 'ct_forever',

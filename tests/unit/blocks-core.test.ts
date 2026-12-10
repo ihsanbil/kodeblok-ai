@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { compile, run, setHost, start, stopAll, type RuntimeHost } from '../../src/runtime/engine';
 import { mkSprite, mkStage, type Project } from '../../src/runtime/model';
 import { rt } from '../../src/runtime/state';
-import { dynamicOptions, ROWS } from '../../src/blocks/catalog';
+import { dynamicOptions, messageOpts, NEW_MSG, newMessages, ROWS } from '../../src/blocks/catalog';
+import { blockXml } from '../../src/editor/toolbox';
 import * as Blockly from 'blockly/core';
 
 /* Core blocks on par with Scratch (ROADMAP 0B.1): run through the real generator + engine. */
@@ -140,6 +141,50 @@ describe('core blocks (0B.1)', () => {
     const p = project(xml(send), xml(recv));
     await runAll(p);
     expect(said(p)).toBe('5');
+  });
+
+  it('messages: broadcast with the message menu reaches "when I receive"', async () => {
+    const menu = (m: string) => `<shadow type="ev_msgmenu"><field name="M">${m}</field></shadow>`;
+    const send = hat('ev_start', blk('ct_send', val('T', menu('jump'))));
+    const recv = hat('ev_recv', say(txt('got it')), fld('M', 'jump'));
+    const p = project(xml(send), xml(recv));
+    await runAll(p);
+    expect(said(p, 1)).toBe('got it');
+  });
+
+  it('messages: the palette broadcast uses the message menu; the list ends with "New message…"', () => {
+    expect(blockXml('ct_send')).toContain('<shadow type="ev_msgmenu">');
+    expect(blockXml('ct_sendwait')).toContain('<shadow type="ev_msgmenu">');
+    dynamicOptions.messages = () => ['zebra', 'apple'];
+    const opts = messageOpts();
+    expect(opts.map((o) => o[1])).toEqual(['apple', 'zebra', NEW_MSG]);
+    dynamicOptions.messages = () => [];
+    expect(messageOpts()[0]?.[1]).toBe('message1');
+  });
+
+  it('messages: a name the list does not know is kept, never swapped for another one (regression)', () => {
+    dynamicOptions.messages = () => [];
+    const ws = new Blockly.Workspace();
+    Blockly.Xml.domToWorkspace(
+      Blockly.utils.xml.textToDom(xml(hat('ev_recv', say(txt('x')), fld('M', 'secret plan')))),
+      ws
+    );
+    const b = ws.getTopBlocks(false)[0];
+    expect(b?.getFieldValue('M')).toBe('secret plan');
+    ws.dispose();
+  });
+
+  it('messages: choosing "New message…" asks for a name and selects it', () => {
+    dynamicOptions.messages = () => ['hello'];
+    const prompt = vi.spyOn(Blockly.dialog, 'prompt').mockImplementation((_m, _d, cb) => cb('  launch  '));
+    const ws = new Blockly.Workspace();
+    const b = ws.newBlock('ev_recv');
+    b.setFieldValue(NEW_MSG, 'M');
+    expect(prompt).toHaveBeenCalled();
+    expect(b.getFieldValue('M')).toBe('launch');
+    expect(newMessages.has('launch')).toBe(true);
+    prompt.mockRestore();
+    ws.dispose();
   });
 
   it('arithmetic accepts numbers as text (e.g. from a variable)', async () => {

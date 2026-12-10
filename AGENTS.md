@@ -32,8 +32,8 @@ into the repo.
 | `src/blocks/` | `catalog.ts` (block table `ROWS`, categories `CATS`, extensions `EXTS`), `register.ts` (registers with Blockly) |
 | `src/codegen/js-runtime.ts` | Block → JavaScript generator that calls `api` |
 | `src/runtime/` | `engine.ts` (compile, scheduler, `makeApi`), `stage.ts` (stage drawing), `model.ts`, `state.ts` |
-| `src/editor/` | Blockly workspace, theme, palette (`toolbox.ts`), save/load code per target |
-| `src/project/` | `cleanDef` validation, format v2 + v1 migration, `.kbk` files, XML↔JSON codec |
+| `src/editor/` | Blockly workspace, theme, palette contents (`toolbox.ts`) and always-open palette (`palette.ts`), save/load code per target |
+| `src/project/` | `cleanDef` validation, format v2 + v1 migration, `.kbk` files, XML↔JSON codec, message names |
 | `src/content/` + `content/missions/` | Missions (JSON data), example projects, tour steps |
 | `src/ai/`, `src/storage/` | Offline text AI; `localStorage` that never throws |
 | `src/app/` | The open project: load, autosave, select target (`project.ts`, `state.ts`) |

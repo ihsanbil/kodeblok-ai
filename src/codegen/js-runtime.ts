@@ -34,6 +34,7 @@ gen.forBlock['math_arithmetic'] = (b: B, g: Gen) => {
   const op = ARITH[String(b.getFieldValue('OP'))] ?? '+';
   return [`(api.n(${v(b, g, 'A', '0')})${op}api.n(${v(b, g, 'B', '0')}))`, Order.ATOMIC];
 };
+gen.forBlock['ev_msgmenu'] = (b: B) => [JSON.stringify(String(b.getFieldValue('M') ?? '')), Order.ATOMIC];
 gen.forBlock['ct_send'] = (b: B, g: Gen) => `await api.send(${v(b, g, 'T', "''")});\n`;
 /* say/think with a duration: the second argument only exists in the "for … seconds" variant */
 const sayLike = (fn: string) => (b: B, g: Gen) =>

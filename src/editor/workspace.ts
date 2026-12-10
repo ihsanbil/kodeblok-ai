@@ -1,6 +1,7 @@
 /* Blockly workspace: injection, theme, palette, save/load code per target, shared variables, block highlight. */
 import * as Blockly from 'blockly/core';
 import type { Target } from '../runtime/model';
+import { closePalette, fitPalette, PALETTE_PLUGINS, registerPalette } from './palette';
 import { themeDark, themeLight } from './theme';
 import { blockXml, buildToolbox } from './toolbox';
 import { t } from '../i18n';
@@ -17,11 +18,14 @@ export interface EditorEvents {
 }
 
 export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): void {
+  /* an always-open palette: clicking a category scrolls to its blocks (familiar to Scratch students) */
+  registerPalette();
   ws = Blockly.inject(el, {
+    plugins: PALETTE_PLUGINS,
     /* media is self-hosted; Blockly's click sounds are loaded with fetch, which doesn't work on file:// */
     media: 'blockly-media/',
     sounds: location.protocol !== 'file:',
-    toolbox: buildToolbox(false, new Set(['pn'])),
+    toolbox: buildToolbox(false, new Set(['pn']), false),
     renderer: 'zelos',
     theme: dark ? themeDark : themeLight,
     grid: { spacing: 26, length: 2, colour: dark ? '#323C63' : '#F0E3CE', snap: true },
@@ -39,45 +43,33 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
   });
   unreadable = ev.unreadable;
   registerDataCategories(ws);
+  ws.updateToolbox(buildToolbox(false, new Set(['pn'])));
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(el);
   addEventListener('resize', () => resize());
 }
 let unreadable: () => void = () => {};
 
-export const resize = (): void => Blockly.svgResize(ws);
+export const resize = (): void => {
+  fitPalette(ws, ws.getParentSvg().parentElement?.clientWidth ?? innerWidth);
+  Blockly.svgResize(ws);
+};
 export const isEmpty = (): boolean => ws.getAllBlocks(false).length === 0;
 export const zoom = (dir: 1 | -1): void => ws.zoomCenter(dir);
 
 /* ---------- theme & palette ---------- */
-let catObs: MutationObserver | null = null;
-/** colour palette categories with their category colour (the CSS uses --cat) */
-function styleCats() {
-  document.querySelectorAll<HTMLElement>('#blocklyDiv .blocklyToolboxCategory').forEach((r) => {
-    const c = r.style.borderLeftColor;
-    if (c && c !== 'currentcolor' && !r.dataset.cd) {
-      r.dataset.cd = '1';
-      r.style.setProperty('--cat', c);
-      (r.parentNode as HTMLElement | null)?.style.setProperty('--cat', c);
-      r.style.borderLeft = '0';
-    }
-  });
-}
+/** after the palette is rebuilt: fit the workspace to its new width */
 export function hookCats(): void {
-  catObs?.disconnect();
-  const tc = document.querySelector('#blocklyDiv .blocklyToolbox');
-  if (tc) {
-    catObs = new MutationObserver(styleCats);
-    catObs.observe(tc, { subtree: true, attributes: true, attributeFilter: ['style'] });
-  }
-  styleCats();
   resize();
 }
 export function setTheme(dark: boolean): void {
   ws.setTheme(dark ? themeDark : themeLight);
-  setTimeout(styleCats, 30);
 }
+/** rebuild the palette's blocks: their dropdowns (messages, costumes, sprites…) follow the project */
+export const refreshPalette = (): void => ws.getToolbox()?.refreshSelection();
 export function setToolbox(isStage: boolean, exts: ReadonlySet<string>): void {
   ws.updateToolbox(buildToolbox(isStage, exts));
+  refreshPalette();
+  closePalette(ws);
   setTimeout(hookCats, 40);
 }
 

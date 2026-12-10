@@ -209,7 +209,7 @@ function drawMonitors(c: CanvasRenderingContext2D) {
       c.stroke();
       c.fillStyle = '#1B2540';
       c.fillText(label, 15, y + 12);
-      c.fillStyle = '#FF8C1A';
+      c.fillStyle = '#D92B1F'; /* Variables colour (COLORS.vr) */
       c.beginPath();
       c.roundRect(15 + lw + 6, y + 3, vw, 18, 9);
       c.fill();

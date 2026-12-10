@@ -14,6 +14,8 @@ export interface Arg {
   check?: string;
   /** default value for the shadow block in the palette */
   d?: string | number;
+  /** palette shadow block type for this input (instead of a number/text shadow) */
+  shadow?: string;
   colour?: string;
   options?: DropdownOptions | (() => DropdownOptions);
 }
@@ -40,8 +42,23 @@ export const dynamicOptions = {
   costumes: (): DropdownOptions => [],
   backdrops: (): DropdownOptions => [],
   sounds: (): DropdownOptions => [],
-  sprites: (): DropdownOptions => []
+  sprites: (): DropdownOptions => [],
+  /** message names used in the project (broadcast / when I receive) */
+  messages: (): string[] => []
 };
+
+/* ---------- messages (broadcast / when I receive) ---------- */
+/** dropdown value that asks for a new message name instead of choosing one */
+export const NEW_MSG = '__new__';
+/** messages made in this session that no block uses yet (so the dropdown can show them) */
+export const newMessages = new Set<string>();
+/** the message dropdown: every message in the project, then "New message…" */
+export const messageOpts = (): DropdownOptions => {
+  const names = [...new Set([...dynamicOptions.messages(), ...newMessages])].sort((a, b) => a.localeCompare(b));
+  if (!names.length) names.push(t('message1'));
+  return [...names.map((n): [string, string] => [n, n]), [t('New message…'), NEW_MSG]];
+};
+const MSG = (name: string): Arg => ({ type: 'input_value', name, shadow: 'ev_msgmenu' });
 const opt = (fn: () => DropdownOptions) => (): DropdownOptions => {
   const l = fn();
   return l.length ? l : [[t('(empty)'), '']];
@@ -76,7 +93,7 @@ const FX: DropdownOptions = [
 
 export const ROWS: Row[] = [
   /* Events */
-  ['ct_send', 'broadcast %1', [T('T', 'hello')], 'ev', 'send', 's'],
+  ['ct_send', 'broadcast %1', [MSG('T')], 'ev', 'send', 's'],
   /* Motion */
   ['mo_move', 'move %1 steps', [N('N', 50)], 'mo', 'move', 's'],
   ['mo_turn_r', 'turn ↻ %1 degrees', [N('N', 15)], 'mo', 'turnR', 's'],
@@ -176,7 +193,7 @@ export const ROWS: Row[] = [
   ['sd_stopall', 'stop all sounds', [], 'sd', 'stopSounds', 's'],
   /* Control */
   ['ct_wait', 'wait %1 seconds', [N('S', 1)], 'ct', 'wait', 's'],
-  ['ct_sendwait', 'broadcast %1 and wait', [T('T', 'hello')], 'ev', 'sendWait', 's'],
+  ['ct_sendwait', 'broadcast %1 and wait', [MSG('T')], 'ev', 'sendWait', 's'],
   ['ct_stopother', 'stop other scripts in sprite', [], 'ct', 'stopOthers', 's'],
   ['ct_clone', 'create clone of %1', [DD('T', cloneOpts)], 'ct', 'clone', 's'],
   /* Sensing */
@@ -459,26 +476,32 @@ export const HAT_KINDS: Readonly<Record<string, HatKind>> = {
   ev_clone: 'clone'
 };
 
+/** KodeBlok's own category colours. Hues follow what block coders already know (motion blue, looks purple…), and
+ *  every block's text passes WCAG AA (≥ 4.5:1, checked in tests/unit/palette.test.ts): white text on these colours,
+ *  except the categories in DARK_TEXT, which keep a bright colour with dark text. */
 export const COLORS: Readonly<Record<string, string>> = {
-  ev: '#FFBF00',
-  op: '#59C059',
-  vr: '#FF8C1A',
-  ls: '#FF661A',
-  my: '#FF6680',
-  mo: '#4C97FF',
-  lk: '#9966FF',
-  sd: '#CF63CF',
-  ct: '#FFAB19',
-  sn: '#5CB1D6',
-  pn: '#0FBD8C',
-  mu: '#E056A0',
-  sp: '#F2994A',
-  ai: '#E64980',
-  rb: '#12B5CB',
-  sh: '#3E8E7E',
-  sc: '#F2B01E',
-  gm: '#6C63FF'
+  ev: '#FFC21A',
+  mo: '#2563EB',
+  lk: '#7C3AED',
+  sd: '#A21CAF',
+  ct: '#C2410C',
+  sn: '#0E7490',
+  op: '#15803D',
+  vr: '#D92B1F',
+  ls: '#A3123D',
+  my: '#BE185D',
+  pn: '#047857',
+  mu: '#0369A1',
+  sp: '#4D7C0F',
+  ai: '#4F46E5',
+  rb: '#0F766E',
+  sh: '#7C2D12',
+  sc: '#374151',
+  gm: '#1E40AF'
 };
+/** categories whose blocks use dark text (BLOCK_INK) instead of white */
+export const DARK_TEXT: ReadonlySet<string> = new Set(['ev']);
+export const BLOCK_INK = '#1B2540';
 const col = (k: string): string => COLORS[k] ?? '#888888';
 
 /* ---------- palette categories ---------- */

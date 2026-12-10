@@ -14,6 +14,7 @@ Write a new ADR when a change is hard to reverse or affects many modules
 | [0002](0002-supabase-backend.md) | Supabase for accounts, database and storage | Accepted |
 | [0003](0003-hardware-architecture.md) | Board drivers + transports + protocol; MicroPython first | Accepted |
 | [0004](0004-vite-typescript.md) | Vite + TypeScript, gradual migration from static scripts | Accepted |
+| [0005](0005-continuous-palette.md) | Always-open block palette with `@blockly/continuous-toolbox` | Proposed |
 
 Template:
 

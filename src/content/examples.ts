@@ -9,6 +9,8 @@ const txt = (v: string) => `<block type="text"><field name="TEXT">${v}</field></
 const blk = (t: string, inner?: string) => `<block type="${t}">${inner || ''}</block>`;
 const val = (n: string, b: string) => `<value name="${n}">${b}</value>`;
 const fld = (n: string, v: string) => `<field name="${n}">${v}</field>`;
+/** the message menu inside a broadcast block (message name in the app language) */
+const msg = (v: string) => `<shadow type="ev_msgmenu"><field name="M">${t(v)}</field></shadow>`;
 const chain = (...a: string[]) => {
   let r = '';
   for (let i = a.length - 1; i >= 0; i--)
@@ -122,7 +124,7 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
           '',
           chain(
             blk('lk_sayfor', val('T', tb('Hi Mimi!')) + val('S', nb(2))),
-            blk('ct_send', val('T', tb('hello'))),
+            blk('ct_send', val('T', msg('hello'))),
             blk('mo_move', val('N', nb(60)))
           )
         ])

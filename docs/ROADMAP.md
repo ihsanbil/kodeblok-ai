@@ -56,7 +56,7 @@ tablets, in English or Indonesian. Work from the top down.
 | --- | --- | --- |
 | 0B.1 | Core blocks on par with Scratch: clones, lists, My Blocks (procedures), variable/list monitors on the stage, effects & layers, rotation style, point towards/go to a sprite or the mouse, distance to, date/time, text & math operators, broadcast and wait, when backdrop switches, stop with options, stop all sounds | ✅ |
 | 0B.1a | English as the default language, Indonesian as a switchable second language (`src/i18n`); code, docs and commits in English | ✅ |
-| 0B.2 | Editor redesign: a familiar layout (palette left, stage top right, sprite list bottom right), bigger and easier-to-read blocks, consistent category colors, our own icons & illustrations (no copying Scratch's assets or distinctive look — ADR-0001) | ⬜ |
+| 0B.2 | Editor redesign: a familiar layout (palette left, stage top right, sprite list bottom right), bigger and easier-to-read blocks, consistent category colors, our own icons & illustrations (no copying Scratch's assets or distinctive look — ADR-0001) | 🟨 |
 | 0B.3 | Tablet/touch Chromebook layout: touch targets ≥ 44 px, comfortable block dragging, full-screen stage | ⬜ |
 | 0B.4 | Game block pack: collisions, scrolling backgrounds, automatic costume animation, game timer, levels | ⬜ |
 | 0B.5 | ~~PictoBlox-style AI extensions~~ — moved to Phase 0C (camera) and Phase 5 (ML, after its ADR) | – |
@@ -66,6 +66,10 @@ micro:bit blocks are built in Phase 1 (below) after 0B.1–0B.3, 0C and 0D.
 Notes on 0B.1: new **Lists** and **My Blocks** categories; variables use their own category (`KB_VARS`). Clones are
 limited to 300 per project and disappear on Stop. The "Make a Variable/List" buttons are still small — they get bigger
 in 0B.2/0B.3.
+
+Notes on 0B.2 (in progress): done so far — always-open palette (ADR-0005; opens on tap on phones), KodeBlok's own
+category colours with readable block text (WCAG AA), message dropdowns for broadcast / when I receive with "New
+message…", sprite info in two rows. Next: a clear menu bar (Settings, File, Edit, project name, Save, Tutorials).
 
 Notes on 0B.1a: the EN/ID button saves the project and reloads the page. Stored values (dropdown values, IDs, message
 names) are the same in both languages. Block outputs that are words (the AI feeling block, word groups, chatbot

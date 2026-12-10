@@ -1,19 +1,28 @@
 /* Light & dark Blockly themes */
 import * as Blockly from 'blockly/core';
-import { COLORS } from '../blocks/catalog';
+import { BLOCK_INK, COLORS, DARK_TEXT } from '../blocks/catalog';
 
 type Style = Partial<Blockly.Theme.BlockStyle>;
+/* Blockly's built-in blocks (if, repeat, numbers, text, variables, My Blocks) use the same category colours */
 const bs: Record<string, Style> = {
-  logic_blocks: { colourPrimary: '#59C059' },
-  loop_blocks: { colourPrimary: '#FFAB19' },
-  math_blocks: { colourPrimary: '#59C059' },
-  text_blocks: { colourPrimary: '#59C059' },
-  variable_blocks: { colourPrimary: '#FF8C1A' },
-  variable_dynamic_blocks: { colourPrimary: '#FF8C1A' }
+  logic_blocks: { colourPrimary: COLORS.op },
+  loop_blocks: { colourPrimary: COLORS.ct },
+  math_blocks: { colourPrimary: COLORS.op },
+  text_blocks: { colourPrimary: COLORS.op },
+  variable_blocks: { colourPrimary: COLORS.vr },
+  variable_dynamic_blocks: { colourPrimary: COLORS.vr },
+  procedure_blocks: { colourPrimary: COLORS.my }
 };
 for (const [k, c] of Object.entries(COLORS)) bs[k + '_blocks'] = { colourPrimary: c };
 bs.ev_blocks = { ...bs.ev_blocks, hat: 'cap' };
-const fontStyle = { family: 'DM Sans, system-ui, sans-serif', weight: '700', size: 11 };
+
+/* Blockly draws block text white; bright categories get dark text. Only the block's own labels and dropdowns are
+   changed (direct children), never the blocks nested inside it. */
+const css = [...DARK_TEXT]
+  .map((k) => `.${k}_blocks>.blocklyLabelField>.blocklyText,.${k}_blocks>.blocklyDropdownField>.blocklyText`)
+  .join(',');
+Blockly.Css.register(`${css}{fill:${BLOCK_INK}!important}`);
+const fontStyle = { family: 'DM Sans, system-ui, sans-serif', weight: '700', size: 12 };
 const blockStyles = bs as Record<string, Blockly.Theme.BlockStyle>;
 
 export const themeLight = Blockly.Theme.defineTheme('kb-light', {

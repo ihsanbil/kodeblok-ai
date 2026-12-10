@@ -4,6 +4,7 @@ import { bdName, bdThumb, isBackdrop } from '../assets/backdrops';
 import { isSound, SND_BY_ID } from '../assets/sounds';
 import { dynamicOptions, EXTS } from '../blocks/catalog';
 import { readProject, toV2 } from '../project/format';
+import { messagesIn } from '../project/messages';
 import type { ProjectDef } from '../project/validate';
 import { blocklyCodec } from '../project/blockly-codec';
 import { storage } from '../storage/local';
@@ -11,7 +12,7 @@ import { MAX_SPRITES, mkSprite, mkStage, resetIds, resetLive, targets, type Targ
 import { resetRuntime, resetStats, stopAll } from '../runtime/engine';
 import { clearPen, dirty, invalidateBackdrop } from '../runtime/stage';
 import { rt } from '../runtime/state';
-import { isEmpty, loadFrom, resize, saveTo, setToolbox } from '../editor/workspace';
+import { isEmpty, loadFrom, refreshPalette, resize, saveTo, setToolbox, ws } from '../editor/workspace';
 import { $, $in, toast } from '../ui/dom';
 import { t as tr } from '../i18n';
 import { app, cur, project } from './state';
@@ -31,11 +32,13 @@ export const CATALOG = {
   extensions: EXTS.map((x) => x.id)
 };
 
-/* block dropdown options follow the project contents */
+/* block dropdown options follow the project contents; the always-open palette builds blocks before a project is
+   loaded, so no project = no options (never throw) */
 dynamicOptions.costumes = () => {
   const seen = new Set<string>(),
     l: [string, string][] = [];
-  for (const s of project().sprites)
+  if (!rt.proj) return l;
+  for (const s of rt.proj.sprites)
     for (const c of s.costumes)
       if (!seen.has(c)) {
         seen.add(c);
@@ -43,11 +46,12 @@ dynamicOptions.costumes = () => {
       }
   return l;
 };
-dynamicOptions.backdrops = () => project().stage.bds.map((b): [string, string] => [bdName(b), b]);
+dynamicOptions.backdrops = () => rt.proj?.stage.bds.map((b): [string, string] => [bdName(b), b]) ?? [];
 dynamicOptions.sounds = () => {
   const seen = new Set<string>(),
     l: [string, string][] = [];
-  for (const s of targets(project()))
+  if (!rt.proj) return l;
+  for (const s of targets(rt.proj))
     for (const c of s.sounds) {
       const snd = SND_BY_ID[c];
       if (snd && !seen.has(c)) {
@@ -57,7 +61,8 @@ dynamicOptions.sounds = () => {
     }
   return l;
 };
-dynamicOptions.sprites = () => project().sprites.map((s): [string, string] => [s.name, s.name]);
+dynamicOptions.messages = () => messagesIn(rt.proj ? targets(rt.proj).map((t) => t.xml) : [], liveMessages());
+dynamicOptions.sprites = () => rt.proj?.sprites.map((s): [string, string] => [s.name, s.name]) ?? [];
 
 export const saveCur = (): void => {
   if (rt.selected) saveTo(rt.selected);
@@ -128,7 +133,7 @@ export function selectTarget(t: Target): void {
   if (toolboxForStage !== t.isStage) {
     refreshToolbox();
     toolboxForStage = t.isStage;
-  }
+  } else refreshPalette();
   renderSprites();
   renderStagePane();
   syncProps();
@@ -244,4 +249,14 @@ export function loadSaved(): boolean {
   const ex = EXAMPLES.square;
   if (ex) loadDef({ ...ex(), pristine: true });
   return false;
+}
+
+/* ---------- messages (broadcast / when I receive) ---------- */
+/** message names on the blocks open in the editor (not saved to the target yet) */
+function liveMessages(): string[] {
+  if (!ws) return [];
+  const l: string[] = [];
+  for (const b of ws.getAllBlocks(false))
+    if (b.type === 'ev_recv' || b.type === 'ev_msgmenu') l.push(String(b.getFieldValue('M') ?? ''));
+  return l;
 }
