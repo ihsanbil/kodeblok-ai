@@ -144,7 +144,10 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .askbar.on{display:flex}
 .askbar input{flex:1;min-width:0;border:2px solid var(--line);border-radius:99px;padding:8px 14px;background:var(--panel)}
 .err{display:none;padding:8px 14px;font-size:13px;color:var(--bad);font-weight:700;background:#FFE9EA}
-.right.small .stagebox{width:62%}
+/* small stage: the whole right column gets narrower and the code area wider (the stage still fills its column) */
+body.stage-small .work{grid-template-columns:minmax(0,1fr) clamp(300px,27vw,380px)}
+body.stage-small .sinfo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body.stage-small .sinfo .f-name,body.stage-small .sinfo .f-show{grid-column:1/-1}
 .lowrow{flex:1;min-height:150px;display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:0}
 .spritepane,.stagepane{position:relative;background:var(--panel);overflow:hidden;display:flex;flex-direction:column;min-height:0}
 .spritepane{border-right:1px solid var(--line)}
@@ -263,7 +266,7 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
  .dd{position:fixed;top:60px;left:8px;right:8px;min-width:0}
  .mobile-run{display:flex}
  .stagehead .flagBtn,.stagehead .stopBtn{display:none}
- .work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .work,body.stage-small .work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
  .bnav{display:flex}
  body[data-view=code] .right{display:none}
  body[data-view=stage] .edit{display:none}

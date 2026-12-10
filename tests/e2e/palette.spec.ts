@@ -146,3 +146,37 @@ test('the layout is one joined screen and the Extensions button covers no catego
     expect(errors).toEqual([]);
   }
 });
+
+test('small stage mode leaves no empty space beside the stage and gives the code area more room (regression)', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  const errors = await boot(page);
+  const measure = () =>
+    page.evaluate(() => {
+      const r = (s: string) => (document.querySelector(s) as HTMLElement).getBoundingClientRect();
+      return { stage: r('#stage'), right: r('#rightPane'), edit: r('#editPane'), flyout: r('.blocklyMainBackground') };
+    });
+  const before = await measure();
+  await page.click('#sizeBtn');
+  await page.waitForTimeout(200);
+  const after = await measure();
+  /* the stage fills its column: no blank strip on its right */
+  expect(Math.abs(after.stage.right - after.right.right)).toBeLessThan(2);
+  expect(Math.abs(after.stage.left - after.right.left)).toBeLessThan(2);
+  expect(after.stage.width).toBeLessThan(before.stage.width);
+  expect(after.edit.width).toBeGreaterThan(before.edit.width + 100);
+  /* the code area really uses the new room */
+  expect(after.flyout.right).toBeGreaterThan(before.flyout.right + 100);
+  /* the sprite's numbers still fit in their boxes */
+  await page.fill('#pX', '-240');
+  await page.fill('#pDir', '-180');
+  for (const id of ['#pX', '#pY', '#pSize', '#pDir'])
+    expect(await page.locator(id).evaluate((e) => (e as HTMLInputElement).scrollWidth <= e.clientWidth)).toBe(true);
+  /* and back again */
+  await page.click('#sizeBtn');
+  await page.waitForTimeout(200);
+  const back = await measure();
+  expect(Math.round(back.stage.width)).toBe(Math.round(before.stage.width));
+  expect(errors).toEqual([]);
+});

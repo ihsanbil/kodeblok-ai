@@ -211,9 +211,10 @@ export function initControls(): void {
     .querySelectorAll<HTMLElement>('.bnav button')
     .forEach((b) => (b.onclick = () => setView(b.dataset.v ?? 'code')));
   $('sizeBtn').onclick = () => {
-    const r = $('rightPane');
-    r.classList.toggle('small');
-    $('sizeBtn').innerHTML = icon(r.classList.contains('small') ? 'normal' : 'small');
+    const small = document.body.classList.toggle('stage-small');
+    $('sizeBtn').innerHTML = icon(small ? 'normal' : 'small');
+    $('sizeBtn').setAttribute('aria-pressed', String(small));
+    setTimeout(resize, 30); /* the code area changed width */
   };
   $('presentBtn').onclick = () => document.body.classList.toggle('present');
   $('pname').oninput = scheduleSave;
