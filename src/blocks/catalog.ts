@@ -246,6 +246,7 @@ export const ROWS: Row[] = [
     'Number'
   ],
   /* Operators */
+  ['op_join', 'join %1 %2', [T('A', 'apple'), T('B', 'banana')], 'op', 'join', 'r', 'String'],
   ['op_letter', 'letter %1 of %2', [N('N', 1), T('T', 'apple')], 'op', 'letter', 'r', 'String'],
   ['op_len', 'length of %1', [T('T', 'apple')], 'op', 'length', 'r', 'Number'],
   ['op_contains', '%1 contains %2 ?', [T('A', 'apple'), T('B', 'a')], 'op', 'contains', 'b', 'Boolean'],
@@ -670,7 +671,7 @@ export const CATS: Category[] = [
       '<block type="logic_boolean"></block>',
       '<block type="math_number"></block>',
       '<block type="text"></block>',
-      '<block type="text_join"></block>',
+      'op_join',
       'op_letter',
       'op_len',
       'op_contains',

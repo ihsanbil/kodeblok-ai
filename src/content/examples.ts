@@ -76,10 +76,8 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
             blk('sn_ask', val('T', tb("What's your name?"))),
             blk(
               'lk_sayfor',
-              val(
-                'T',
-                `<block type="text_join"><mutation items="2"></mutation>${val('ADD0', tb('Hello, '))}${val('ADD1', '<block type="sn_answer"></block>')}</block>`
-              ) + val('S', nb(2))
+              val('T', blk('op_join', val('A', tb('Hello, ')) + val('B', '<block type="sn_answer"></block>'))) +
+                val('S', nb(2))
             ),
             blk('rb_beep', fld('N', '523.25') + val('S', nb(0.3))),
             blk('sp_speak', val('T', tb('Nice to meet you')))

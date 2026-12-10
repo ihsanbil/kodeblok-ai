@@ -338,6 +338,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       return m[String(p)] ?? 0;
     },
     /* operators */
+    join: (a: unknown, b: unknown) => String(a ?? '') + String(b ?? ''),
     letter: (i: unknown, t: unknown) => Array.from(String(t))[Math.floor(num(i)) - 1] ?? '',
     length: (t: unknown) => Array.from(String(t)).length,
     contains: (a: unknown, b: unknown) => String(a).toLowerCase().includes(String(b).toLowerCase()),

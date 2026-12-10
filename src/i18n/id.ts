@@ -39,6 +39,7 @@ export const ID: Readonly<Record<string, string>> = {
   answer: 'jawaban',
   Apple: 'Apel',
   apple: 'apel',
+  banana: 'pisang',
   'apply gravity %1': 'terapkan gravitasi %1',
   'ask %1 and wait': 'tanya %1 dan tunggu',
   "Ask the user's name, then change the robot's face (Robot extension).":
@@ -277,6 +278,7 @@ export const ID: Readonly<Record<string, string>> = {
   'length {n}': 'panjang {n}',
   "Let's chat! Type something:": 'Ngobrol yuk! Tulis sesuatu:',
   'letter %1 of %2': 'huruf ke %1 dari %2',
+  'join %1 %2': 'gabung %1 %2',
   'Letter A': 'Huruf A',
   'Letter B': 'Huruf B',
   'Letter C': 'Huruf C',

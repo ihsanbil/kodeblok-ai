@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { compile, run, setHost, start, stopAll, type RuntimeHost } from '../../src/runtime/engine';
 import { mkSprite, mkStage, type Project } from '../../src/runtime/model';
 import { rt } from '../../src/runtime/state';
-import { dynamicOptions, messageOpts, NEW_MSG, newMessages, ROWS } from '../../src/blocks/catalog';
+import { CATS, dynamicOptions, messageOpts, NEW_MSG, newMessages, ROWS } from '../../src/blocks/catalog';
 import { blockXml } from '../../src/editor/toolbox';
 import * as Blockly from 'blockly/core';
 import { argsOf, cleanParts, partsFromState, proccodeOf } from '../../src/blocks/myblocks';
@@ -206,6 +206,26 @@ describe('core blocks (0B.1)', () => {
     const q = project(xml(hat('ev_start', ifElse(blk('logic_boolean', fld('BOOL', 'FALSE'))))));
     await runAll(q);
     expect(said(q)).toBe('no');
+  });
+
+  it('join: a simple two-slot block (no gear) joins text and numbers', async () => {
+    const p = project(xml(hat('ev_start', say(blk('op_join', val('A', txt('score: ')) + val('B', num(7)))))));
+    await runAll(p);
+    expect(said(p)).toBe('score: 7');
+    const ws = new Blockly.Workspace();
+    try {
+      const b = Blockly.serialization.blocks.append({ type: 'op_join' }, ws);
+      expect(b.inputList.map((i) => i.name)).toEqual(['A', 'B']);
+      expect(b.getInputsInline()).toBe(true);
+    } finally {
+      ws.dispose();
+    }
+  });
+
+  it('the palette offers "join" instead of Blockly\'s "create text with"', () => {
+    const op = CATS.find((c) => c.id === 'op');
+    expect(op?.items).toContain('op_join');
+    expect(op?.items.join(' ')).not.toContain('text_join');
   });
 
   it('broadcast and wait: continues after the receivers finish', async () => {
