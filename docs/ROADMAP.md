@@ -1,153 +1,167 @@
-# Roadmap KodeBlok
+# KodeBlok Roadmap
 
-> Urutan kerja dari kondisi sekarang sampai visi di [PRD](PRD.md). Setiap fase punya **kriteria keluar**:
-> fase berikutnya baru dimulai setelah kriteria fase sebelumnya terpenuhi.
+> The order of work from where we are now to the vision in the [PRD](PRD.md). Every phase has **exit criteria**:
+> the next phase starts only after the previous phase's criteria are met.
 >
-> Perkiraan durasi sangat kasar, dengan asumsi 1 pengembang paruh waktu dibantu agen AI.
-> Perbarui kolom Status setiap selesai satu butir.
+> Duration estimates are very rough, assuming 1 part-time developer helped by AI agents.
+> Update the Status column whenever an item is finished.
 
-Legenda status: ⬜ belum · 🟨 berjalan · ✅ selesai · ⛔ diblokir
+Status legend: ⬜ not started · 🟨 in progress · ✅ done · ⛔ blocked
 
-## Ringkasan
+## Summary
 
-| Fase | Tema | Hasil utama | Perkiraan |
+| Phase | Theme | Main result | Estimate |
 | --- | --- | --- | --- |
-| 0 | Fondasi | Kode modular TypeScript, format proyek v2, PWA, CI, staging | 2–4 minggu |
-| 1 | micro:bit Live (USB) | Colok micro:bit → blok hardware → berinteraksi dengan sprite | 3–5 minggu |
-| 2 | micro:bit Upload + Bluetooth | Program ditanam ke micro:bit, panel Python, simulator, Bluetooth | 3–5 minggu |
-| 3 | Akun & kelas | Guru, siswa (tanpa email), kelas, cloud save, tugas, penilaian | 5–8 minggu |
-| 4 | Board lain | ESP32, Arduino Uno/Nano (Live + Upload), opsional Pico | 6–10 minggu |
-| 5 | Robot kit & ML | 2–3 robot kit milik guru, pelatih model gambar/suara | 4–8 minggu |
-| 6 | Konten & komunitas kelas | Modul pelajaran, tutorial interaktif, galeri kelas, paint, impor .sb3 | berkelanjutan |
+| 0 | Foundation | Modular TypeScript code, project format v2, PWA, CI, staging | 2–4 weeks |
+| 0B | Complete blocks & look | Scratch-level core blocks, English + Indonesian, editor redesign, tablets, game blocks | 3–6 weeks |
+| 1 | micro:bit Live (USB) | Plug in a micro:bit → hardware blocks → interact with sprites | 3–5 weeks |
+| 2 | micro:bit Upload + Bluetooth | Programs flashed to the micro:bit, Python panel, simulator, Bluetooth | 3–5 weeks |
+| 3 | Accounts & classes | Teachers, students (no email), classes, cloud save, assignments, grading | 5–8 weeks |
+| 4 | Other boards | ESP32, Arduino Uno/Nano (Live + Upload), optional Pico | 6–10 weeks |
+| 5 | Robot kits & ML | 2–3 robot kits the teacher owns, image/sound model trainer | 4–8 weeks |
+| 6 | Content & class community | Lesson modules, interactive tutorials, class gallery, paint, .sb3 import | ongoing |
 
-Urutan ini sengaja menaruh micro:bit **sebelum** akun: micro:bit adalah pembeda utama dan tidak butuh backend,
-sehingga bisa langsung dipakai di kelas sambil akun dikembangkan.
+This order deliberately puts micro:bit **before** accounts: micro:bit is the main differentiator and needs no backend,
+so it can be used in class right away while accounts are being built.
 
 ---
 
-## Fase 0 — Fondasi
+## Phase 0 — Foundation
 
-Tujuan: kode siap tumbuh tanpa mengubah perilaku yang dilihat pengguna.
+Goal: code that is ready to grow, without changing what users see.
 
-| # | Pekerjaan | Status |
+| # | Work | Status |
 | --- | --- | --- |
-| 0.1 | Setujui ADR-0001 (mesin sendiri) & ADR-0004 (Vite + TypeScript) | ✅ |
-| 0.2 | Siapkan Vite + TypeScript (`strict`), ESLint, Prettier; Blockly & plugin dari npm (bukan file vendor) | ✅ |
-| 0.3 | Pecah `js/app.js` ke modul `src/` sesuai [ARCHITECTURE](ARCHITECTURE.md) §3, satu modul per PR, tes e2e tetap hijau | ✅ |
-| 0.4 | Format proyek v2 (`schemaVersion`), validasi dengan skema, migrasi dari format v1 (localStorage & file salinan lama) | ✅ |
-| 0.5 | Simpan/buka proyek sebagai file `.kbk` (unduh/unggah), selain salin-tempel teks | ✅ |
-| 0.6 | Unit test (Vitest) untuk runtime, validasi proyek, AI teks; e2e Playwright yang sudah ada dipindah ke `@playwright/test` | ✅ |
-| 0.7 | PWA (service worker) — editor bisa dibuka offline | ✅ |
-| 0.8 | Deploy otomatis: staging per branch + produksi dari `main` (GitHub Pages lewat branch `gh-pages`) | ✅ |
-| 0.9 | Misi bawaan dipindah ke berkas data (`content/missions/*.json`) | ✅ |
+| 0.1 | Approve ADR-0001 (own engine) & ADR-0004 (Vite + TypeScript) | ✅ |
+| 0.2 | Set up Vite + TypeScript (`strict`), ESLint, Prettier; Blockly & plugin from npm (not vendored files) | ✅ |
+| 0.3 | Split `js/app.js` into `src/` modules per [ARCHITECTURE](ARCHITECTURE.md) §3, one module per PR, e2e tests stay green | ✅ |
+| 0.4 | Project format v2 (`schemaVersion`), schema validation, migration from format v1 (localStorage & old copied text) | ✅ |
+| 0.5 | Save/open projects as `.kbk` files (download/upload), besides copy-pasting text | ✅ |
+| 0.6 | Unit tests (Vitest) for the runtime, project validation, text AI; existing Playwright e2e moved to `@playwright/test` | ✅ |
+| 0.7 | PWA (service worker) — the editor opens offline | ✅ |
+| 0.8 | Automatic deploy: staging per branch + production from `main` (GitHub Pages through the `gh-pages` branch) | ✅ |
+| 0.9 | Built-in missions moved to data files (`content/missions/*.json`) | ✅ |
 
-**Kriteria keluar:** semua tes lama lulus di kode baru; ukuran unduhan pertama ≤ 2 MB (gzip); staging bisa diakses guru;
-proyek lama di localStorage terbuka tanpa kehilangan apa pun.
+**Exit criteria:** all old tests pass on the new code; first download ≤ 2 MB (gzip); teachers can reach staging;
+old projects in localStorage open without losing anything.
 
-## Fase 0B — Kelengkapan blok & tampilan (permintaan pemilik, 2026-12-09)
+## Phase 0B — Complete blocks & look (owner request, 2026-12-09)
 
-Tujuan: murid yang terbiasa Scratch/PictoBlox bisa membuat program yang sama di KodeBlok, dengan tampilan yang rapi di laptop dan tablet.
-Urutan dikerjakan dari atas.
+Goal: students used to Scratch/PictoBlox can build the same programs in KodeBlok, with a tidy look on laptops and
+tablets, in English or Indonesian. Work from the top down.
 
-| # | Pekerjaan | Status |
+| # | Work | Status |
 | --- | --- | --- |
-| 0B.1 | Blok inti setara Scratch: kloning, daftar (list), Blok Buatanku (prosedur), tampilan variabel/daftar di panggung, efek & lapisan, gaya putar, hadap/ke sprite atau mouse, jarak ke, tanggal/waktu, operator teks & matematika, kirim pesan dan tunggu, saat latar berganti, berhenti dengan pilihan, hentikan semua suara | ✅ |
-| 0B.2 | Desain ulang editor: tata letak yang familier (palet kiri, panggung kanan atas, daftar sprite kanan bawah), blok lebih besar dan mudah dibaca, warna kategori konsisten, ikon & ilustrasi sendiri (tanpa menyalin aset/tampilan khas Scratch — ADR-0001) | ⬜ |
-| 0B.3 | Tampilan tablet/Chromebook layar sentuh: target sentuh ≥ 44 px, seret blok nyaman, panggung layar penuh | ⬜ |
-| 0B.4 | Paket blok game: tabrakan, latar bergulir, animasi kostum otomatis, timer game, level | ⬜ |
-| 0B.5 | Ekstensi ala PictoBlox (kamera/deteksi wajah, pengenal suara, ML sederhana) — butuh ADR dulu (privasi anak, model lokal) | ⬜ |
+| 0B.1 | Core blocks on par with Scratch: clones, lists, My Blocks (procedures), variable/list monitors on the stage, effects & layers, rotation style, point towards/go to a sprite or the mouse, distance to, date/time, text & math operators, broadcast and wait, when backdrop switches, stop with options, stop all sounds | ✅ |
+| 0B.1a | English as the default language, Indonesian as a switchable second language (`src/i18n`); code, docs and commits in English | ✅ |
+| 0B.2 | Editor redesign: a familiar layout (palette left, stage top right, sprite list bottom right), bigger and easier-to-read blocks, consistent category colors, our own icons & illustrations (no copying Scratch's assets or distinctive look — ADR-0001) | ⬜ |
+| 0B.3 | Tablet/touch Chromebook layout: touch targets ≥ 44 px, comfortable block dragging, full-screen stage | ⬜ |
+| 0B.4 | Game block pack: collisions, scrolling backgrounds, automatic costume animation, game timer, levels | ⬜ |
+| 0B.5 | PictoBlox-style extensions (camera/face detection, speech recognition, simple ML) — needs an ADR first (children's privacy, local models) | ⬜ |
 
-Blok micro:bit dikerjakan di Fase 1 (di bawah) setelah 0B.1–0B.3.
+micro:bit blocks are built in Phase 1 (below) after 0B.1–0B.3.
 
-Catatan 0B.1: kategori baru **Daftar** dan **Blok Buatanku**; variabel memakai kategori sendiri (`KB_VARS`). Kata "peubah" dari Blockly diganti "variabel". Klon dibatasi 300 per proyek dan hilang saat Berhenti. Tombol "Buat variabel/daftar" masih kecil — dibesarkan di 0B.2/0B.3.
+Notes on 0B.1: new **Lists** and **My Blocks** categories; variables use their own category (`KB_VARS`). Clones are
+limited to 300 per project and disappear on Stop. The "Make a Variable/List" buttons are still small — they get bigger
+in 0B.2/0B.3.
 
-**Kriteria keluar:** 10 proyek kelas yang biasa dibuat di Scratch (game tangkap, labirin, kuis, animasi cerita, piano, dll.) bisa dibuat ulang tanpa blok yang kurang; uji tampilan di laptop 1366×768, Chromebook, dan tablet Android 10".
+Notes on 0B.1a: the EN/ID button saves the project and reloads the page. Stored values (dropdown values, IDs, message
+names) are the same in both languages. Block outputs that are words (the AI feeling block, word groups, chatbot
+replies) follow the app language, so a project comparing against "positif" needs "positive" in English.
 
-## Fase 1 — micro:bit mode Live (USB)
+**Exit criteria:** 10 class projects usually made in Scratch (catch game, maze, quiz, story animation, piano, etc.) can
+be rebuilt without missing blocks; layout tested on a 1366×768 laptop, a Chromebook and a 10" Android tablet, in both
+languages.
 
-| # | Pekerjaan | Status |
+## Phase 1 — micro:bit Live mode (USB)
+
+| # | Work | Status |
 | --- | --- | --- |
-| 1.1 | **Spike** (maks. 3 hari): uji `@microbit/microbit-connection` untuk flash + serial di Chrome Windows & ChromeOS; catat hasil di HARDWARE.md | ⬜ |
-| 1.2 | Lapisan `hardware/core`: antarmuka `Transport`, `BoardDriver`, `HardwareExtension`, transport tiruan untuk tes | ⬜ |
-| 1.3 | Firmware Live micro:bit (MicroPython `main.py` yang menjalankan protokol KSP), versi tercantum di firmware | ⬜ |
-| 1.4 | Board Manager UI: pilih board, Hubungkan, status, pasang/perbarui firmware dengan bilah progres | ⬜ |
-| 1.5 | Blok micro:bit Live: tombol A/B/A+B, layar LED (gambar, teks, piksel), akselerometer & gerakan, kompas, suhu, cahaya, pin digital/analog, suara (V2), logo sentuh (V2), mikrofon (V2) | ⬜ |
-| 1.6 | Blok topi berbasis event: "saat tombol A ditekan", "saat micro:bit diguncang" | ⬜ |
-| 1.7 | Penanganan putus/sambung ulang, pesan error berbahasa Indonesia, halaman bantuan koneksi | ⬜ |
-| 1.8 | Contoh proyek: kendali sprite dengan kemiringan, pengukur suhu, game tombol | ⬜ |
-| 1.9 | Uji manual di kelas nyata (checklist di HARDWARE.md §6) | ⬜ |
+| 1.1 | **Spike** (max. 3 days): test `@microbit/microbit-connection` for flashing + serial in Chrome on Windows & ChromeOS; record the results in HARDWARE.md | ⬜ |
+| 1.2 | `hardware/core` layer: `Transport`, `BoardDriver`, `HardwareExtension` interfaces, mock transport for tests | ⬜ |
+| 1.3 | micro:bit Live firmware (MicroPython `main.py` running the KSP protocol), with the version in the firmware | ⬜ |
+| 1.4 | Board Manager UI: choose a board, Connect, status, install/update firmware with a progress bar | ⬜ |
+| 1.5 | micro:bit Live blocks: buttons A/B/A+B, LED display (image, text, pixel), accelerometer & gestures, compass, temperature, light, digital/analog pins, sound (V2), touch logo (V2), microphone (V2) | ⬜ |
+| 1.6 | Event hat blocks: "when button A pressed", "when micro:bit shaken" | ⬜ |
+| 1.7 | Disconnect/reconnect handling, child-friendly error messages in both languages, connection help page | ⬜ |
+| 1.8 | Example projects: steer a sprite by tilting, thermometer, button game | ⬜ |
+| 1.9 | Manual test in a real class (checklist in HARDWARE.md §6) | ⬜ |
 
-**Kriteria keluar:** US-1 di PRD terpenuhi di 3 jenis perangkat kelas; uji di ≥ 5 board micro:bit (V1 & V2) tanpa kegagalan;
-tes otomatis driver dengan transport tiruan.
+**Exit criteria:** PRD US-1 met on 3 kinds of classroom devices; tested on ≥ 5 micro:bit boards (V1 & V2) without
+failures; automated driver tests with the mock transport.
 
-## Fase 2 — micro:bit Upload, simulator, Bluetooth
+## Phase 2 — micro:bit Upload, simulator, Bluetooth
 
-| # | Pekerjaan | Status |
+| # | Work | Status |
 | --- | --- | --- |
-| 2.1 | Generator **MicroPython** dari blok (target upload); blok yang tidak didukung ditandai | ⬜ |
-| 2.2 | Rakit `.hex` (MicroPython + `main.py`) dengan `@microbit/microbit-fs`; flash via WebUSB; cadangan "Unduh .hex" | ⬜ |
-| 2.3 | Panel Kode: tampilkan Python hasil terjemahan (baca saja), bisa disalin | ⬜ |
-| 2.4 | Simulator micro:bit di layar untuk mode Live (tanpa board fisik) | ⬜ |
-| 2.5 | Blok "Fungsi saya" (prosedur) + klon sprite (PRD A5) | ⬜ |
-| 2.6 | **Spike** Bluetooth: firmware Live berbasis MakeCode/CODAL dengan layanan UART BLE untuk tablet Android | ⬜ |
-| 2.7 | Mode Live via Bluetooth (jika spike berhasil) | ⬜ |
-| 2.8 | Fitur radio micro:bit di mode Upload (kirim/terima antar-board) | ⬜ |
+| 2.1 | **MicroPython** generator from blocks (upload target); unsupported blocks are marked | ⬜ |
+| 2.2 | Build the `.hex` (MicroPython + `main.py`) with `@microbit/microbit-fs`; flash over WebUSB; "Download .hex" fallback | ⬜ |
+| 2.3 | Code panel: show the translated Python (read-only), copyable | ⬜ |
+| 2.4 | On-screen micro:bit simulator for Live mode (no physical board) | ⬜ |
+| 2.5 | ~~"My Blocks" (procedures) + sprite clones (PRD A5)~~ — done in 0B.1 | ✅ |
+| 2.6 | **Spike** Bluetooth: MakeCode/CODAL-based Live firmware with the BLE UART service for Android tablets | ⬜ |
+| 2.7 | Live mode over Bluetooth (if the spike succeeds) | ⬜ |
+| 2.8 | micro:bit radio in Upload mode (send/receive between boards) | ⬜ |
 
-**Kriteria keluar:** US-2 terpenuhi; 10 program contoh lulus uji upload otomatis (hex terbentuk & Python lulus pemeriksaan sintaks) dan uji manual di board.
+**Exit criteria:** US-2 met; 10 example programs pass the automated upload test (hex built & Python passes a syntax
+check) and the manual test on a board.
 
-## Fase 3 — Akun, kelas, tugas (Supabase)
+## Phase 3 — Accounts, classes, assignments (Supabase)
 
-| # | Pekerjaan | Status |
+| # | Work | Status |
 | --- | --- | --- |
-| 3.1 | Setujui ADR-0002; buat proyek Supabase dev & prod; migrasi skema dari [ARCHITECTURE](ARCHITECTURE.md) §6 | ⬜ |
-| 3.2 | Kebijakan RLS + tes RLS otomatis (siswa tidak bisa membaca proyek siswa lain, dsb.) | ⬜ |
-| 3.3 | Login guru (email/Google), profil, persetujuan syarat & kebijakan privasi | ⬜ |
-| 3.4 | Kelas + kode kelas; pembuatan akun siswa massal; kartu login (PDF/cetak dengan QR) | ⬜ |
-| 3.5 | Login siswa (kode kelas + username + PIN) lewat Edge Function; reset PIN oleh guru | ⬜ |
-| 3.6 | Penyimpanan cloud + sinkron offline (antrian lokal, versi, tanpa menimpa data diam-diam) | ⬜ |
-| 3.7 | Riwayat versi & pemulihan | ⬜ |
-| 3.8 | Tugas: buat dari template, tenggat, status kumpul, buka proyek siswa baca-saja, nilai + komentar | ⬜ |
-| 3.9 | Dasbor guru per kelas; ekspor nilai CSV | ⬜ |
-| 3.10 | Kebijakan privasi, formulir persetujuan orang tua, hapus akun & data | ⬜ |
-| 3.11 | Audit keamanan (gunakan skill `security-audit`) sebelum dipakai siswa | ⬜ |
+| 3.1 | Approve ADR-0002; create dev & prod Supabase projects; schema migrations from [ARCHITECTURE](ARCHITECTURE.md) §6 | ⬜ |
+| 3.2 | RLS policies + automated RLS tests (students can't read other students' projects, etc.) | ⬜ |
+| 3.3 | Teacher login (email/Google), profile, acceptance of terms & privacy policy | ⬜ |
+| 3.4 | Classes + class code; bulk student account creation; login cards (PDF/print with QR) | ⬜ |
+| 3.5 | Student login (class code + username + PIN) through an Edge Function; PIN reset by the teacher | ⬜ |
+| 3.6 | Cloud storage + offline sync (local queue, versions, never silently overwriting data) | ⬜ |
+| 3.7 | Version history & restore | ⬜ |
+| 3.8 | Assignments: create from a template, due date, hand-in status, open student projects read-only, grade + comment | ⬜ |
+| 3.9 | Teacher dashboard per class; CSV grade export | ⬜ |
+| 3.10 | Privacy policy, parental consent form, account & data deletion | ⬜ |
+| 3.11 | Security audit (use the `security-audit` skill) before students use it | ⬜ |
 
-**Kriteria keluar:** US-3, US-4, US-5 terpenuhi; audit keamanan tanpa temuan kritis/tinggi terbuka; uji coba 1 kelas nyata selama 2 minggu.
+**Exit criteria:** US-3, US-4, US-5 met; security audit with no open critical/high findings; trial with 1 real class for
+2 weeks.
 
-## Fase 4 — Board lain
+## Phase 4 — Other boards
 
-| # | Pekerjaan | Status |
+| # | Work | Status |
 | --- | --- | --- |
-| 4.1 | **Spike ESP32**: `esptool-js` untuk memasang MicroPython; REPL via Web Serial | ⬜ |
-| 4.2 | ESP32 Live (firmware KSP di MicroPython) + Upload (`main.py` via raw REPL) + blok GPIO, PWM/servo, ADC, sentuh, Wi-Fi dasar | ⬜ |
-| 4.3 | **Spike Arduino**: Firmata via Web Serial (Live); upload hex via STK500 dari browser | ⬜ |
+| 4.1 | **ESP32 spike**: `esptool-js` to install MicroPython; REPL over Web Serial | ⬜ |
+| 4.2 | ESP32 Live (KSP firmware in MicroPython) + Upload (`main.py` via raw REPL) + GPIO, PWM/servo, ADC, touch, basic Wi-Fi blocks | ⬜ |
+| 4.3 | **Arduino spike**: Firmata over Web Serial (Live); hex upload via STK500 from the browser | ⬜ |
 | 4.4 | Arduino Uno/Nano Live (StandardFirmata) | ⬜ |
-| 4.5 | Generator C++ Arduino + **server kompilasi** (`arduino-cli` di kontainer, antrian, batas waktu, tanpa akses jaringan) | ⬜ |
-| 4.6 | Arduino Upload: kompilasi di server → flash dari browser; cadangan unduh `.hex` | ⬜ |
-| 4.7 | (Opsional) Raspberry Pi Pico/Pico W — memakai ulang driver MicroPython | ⬜ |
-| 4.8 | Blok sensor/modul umum: ultrasonik, servo, LED RGB (NeoPixel), DHT, LCD I2C, buzzer | ⬜ |
+| 4.5 | Arduino C++ generator + **compile server** (`arduino-cli` in a container, queue, timeouts, no network access) | ⬜ |
+| 4.6 | Arduino Upload: compile on the server → flash from the browser; `.hex` download fallback | ⬜ |
+| 4.7 | (Optional) Raspberry Pi Pico/Pico W — reusing the MicroPython driver | ⬜ |
+| 4.8 | Common sensor/module blocks: ultrasonic, servo, RGB LED (NeoPixel), DHT, I2C LCD, buzzer | ⬜ |
 
-**Kriteria keluar:** setiap board lulus checklist uji HARDWARE.md §6; board yang belum lulus tidak ditampilkan ke siswa (feature flag).
+**Exit criteria:** every board passes the HARDWARE.md §6 test checklist; boards that haven't passed are hidden from
+students (feature flag).
 
-## Fase 5 — Robot kit & ML
+## Phase 5 — Robot kits & ML
 
-| # | Pekerjaan | Status |
+| # | Work | Status |
 | --- | --- | --- |
-| 5.1 | Guru memilih 2–3 kit yang **dimiliki** kelas (PRD Q3); riset pinout & protokolnya | ⬜ |
-| 5.2 | Ekstensi kit sebagai lapisan di atas driver board (motor, sensor garis, ultrasonik, LED kit) | ⬜ |
-| 5.3 | Pelatih model gambar & suara di browser (TensorFlow.js); model disimpan di proyek | ⬜ |
-| 5.4 | Blok ML: "label kamera", "keyakinan", bisa dipadukan dengan board (mis. robot ikuti gestur) | ⬜ |
-| 5.5 | (P2) Pose/wajah di browser | ⬜ |
+| 5.1 | The teacher picks 2–3 kits the class **owns** (PRD Q3); research their pinout & protocol | ⬜ |
+| 5.2 | Kit extensions as a layer on top of the board drivers (motors, line sensor, ultrasonic, kit LEDs) | ⬜ |
+| 5.3 | Image & sound model trainer in the browser (TensorFlow.js); the model is saved in the project | ⬜ |
+| 5.4 | ML blocks: "camera label", "confidence", combinable with boards (e.g. a robot following gestures) | ⬜ |
+| 5.5 | (P2) Pose/face in the browser | ⬜ |
 
-## Fase 6 — Konten & komunitas kelas
+## Phase 6 — Content & class community
 
-Modul pelajaran buatan guru, tutorial interaktif, paket materi (10 panggung + 10 micro:bit), galeri kelas,
-tautan orang tua, editor gambar kostum, impor sebagian `.sb3`, bahasa Inggris, asisten AI (opsional, PRD Q7).
+Teacher-made lesson modules, interactive tutorials, a lesson pack (10 stage + 10 micro:bit), class gallery, parent
+links, costume paint editor, partial `.sb3` import, more UI languages, AI assistant (optional, PRD Q7).
 
 ---
 
-## Cara memakai roadmap ini
+## How to use this roadmap
 
-1. Ambil butir paling atas yang belum selesai di fase aktif. Satu butir = satu branch/PR (pecah jika > 3 hari kerja).
-2. Butir berlabel **Spike** dibatasi waktu; hasilnya catatan + keputusan (ADR bila mengubah arsitektur), bukan fitur jadi.
-3. Ubah status di tabel ini dalam PR yang menyelesaikan butir tersebut.
-4. Butir baru masuk lewat PRD dulu (ID + prioritas), lalu ditempatkan di fase.
+1. Take the top unfinished item in the active phase. One item = one branch/PR (split it if > 3 working days).
+2. **Spike** items are time-boxed; their result is notes + a decision (an ADR if it changes the architecture), not a
+   finished feature.
+3. Change the status in this table in the PR that finishes the item.
+4. New items go into the PRD first (ID + priority), then get a place in a phase.

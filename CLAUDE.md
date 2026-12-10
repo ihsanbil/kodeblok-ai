@@ -1,5 +1,5 @@
 # CLAUDE.md
 
-Semua panduan kerja untuk agen ada di AGENTS.md (satu sumber untuk semua agen):
+All working rules for agents live in AGENTS.md (one source for every agent):
 
 @AGENTS.md

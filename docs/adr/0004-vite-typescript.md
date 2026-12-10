@@ -1,19 +1,20 @@
-# ADR-0004: Vite + TypeScript, migrasi bertahap dari skrip statis
+# ADR-0004: Vite + TypeScript, gradual migration from static scripts
 
-- Status: Diterima (disetujui pemilik produk 2026-12-09)
-- Tanggal: 2026-12-09
+- Status: Accepted (approved by the product owner 2026-12-09)
+- Date: 2026-12-09
 
-## Konteks
-Kode sekarang adalah tiga berkas JavaScript global tanpa build (±1.900 baris), dengan Blockly di `vendor/`.
-Rencana ke depan (Supabase, pustaka hardware dari npm, banyak modul, tim/agen AI) butuh modul, tipe, dan bundling.
+## Context
+The code was three global JavaScript files without a build (±1,900 lines), with Blockly in `vendor/`.
+Future plans (Supabase, hardware libraries from npm, many modules, a team/AI agents) need modules, types and bundling.
 
-## Keputusan
-- **Vite** sebagai build tool, **TypeScript `strict`**, Blockly & pustaka dari npm (hapus `vendor/` Blockly setelah migrasi; font tetap di-host sendiri).
-- UI tetap **tanpa framework** di Fase 0 (DOM + modul TS). Evaluasi framework ringan (Preact/Lit) lewat ADR baru
-  saat membangun dasbor guru di Fase 3, bila kebutuhan UI sudah jelas.
-- Migrasi per modul: setiap langkah menjaga tes e2e tetap hijau; tidak ada "tulis ulang besar".
+## Decision
+- **Vite** as the build tool, **TypeScript `strict`**, Blockly & libraries from npm (remove the vendored Blockly after
+  the migration; fonts stay self-hosted).
+- The UI stays **framework-free** in Phase 0 (DOM + TS modules). Evaluate a light framework (Preact/Lit) in a new ADR
+  when building the teacher dashboard in Phase 3, once the UI needs are clear.
+- Migrate module by module: every step keeps the e2e tests green; no "big rewrite".
 
-## Konsekuensi
-- Perlu langkah build (`npm run build`) dan hosting statis untuk hasil build; tidak lagi cukup membuka `index.html`.
-  Untuk kelas offline, hasil build tetap bisa dibuka lewat PWA atau server lokal.
-- Tipe membantu agen AI dan pengembang menghindari kesalahan antarmodul.
+## Consequences
+- A build step (`npm run build`) and static hosting for the build output are needed; opening `index.html` directly is
+  no longer enough. For offline classes, the build can still be opened through the PWA or a local server.
+- Types help AI agents and developers avoid mistakes between modules.

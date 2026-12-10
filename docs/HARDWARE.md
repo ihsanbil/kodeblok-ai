@@ -1,88 +1,97 @@
-# Hardware di KodeBlok
+# Hardware in KodeBlok
 
-> Rencana dukungan board & robot kit, batasan browser, dan cara menguji.
-> Informasi bertanda **[spike]** belum dibuktikan di proyek ini dan wajib diuji sebelum dibangun.
-> Hasil spike dicatat di §7.
+> Plans for boards & robot kits, browser limits, and how to test.
+> Information marked **[spike]** hasn't been proven in this project yet and must be tested before it is built.
+> Spike results are recorded in §7.
 
-## 1. Dukungan browser (Web API hardware)
+## 1. Browser support (hardware Web APIs)
 
 | API | Chrome/Edge Windows | ChromeOS | Chrome Android | Firefox | Safari (Mac/iPad/iPhone) |
 | --- | --- | --- | --- | --- | --- |
-| WebUSB | ✅ | ✅ | ✅ (kabel OTG) [spike] | ❌ | ❌ |
-| Web Serial | ✅ | ✅ | ⚠️ terbatas [spike] | ❌ | ❌ |
+| WebUSB | ✅ | ✅ | ✅ (OTG cable) [spike] | ❌ | ❌ |
+| Web Serial | ✅ | ✅ | ⚠️ limited [spike] | ❌ | ❌ |
 | Web Bluetooth | ✅ | ✅ | ✅ | ❌ | ❌ |
 
-Konsekuensi:
-- Perangkat kelas (Windows, Chromebook, Android) tercakup selama memakai **Chrome atau Edge**.
-- Tablet Android: andalkan **Bluetooth** untuk micro:bit; USB dianggap bonus sampai terbukti.
-- Browser lain: editor & panggung tetap jalan; tombol Hubungkan menampilkan penjelasan + tombol "Unduh .hex" bila board mendukung.
-- Semua API ini hanya jalan di **HTTPS** atau `localhost`, dan dialog pilih perangkat harus dipicu klik pengguna.
+Consequences:
+- Classroom devices (Windows, Chromebook, Android) are covered as long as they use **Chrome or Edge**.
+- Android tablets: rely on **Bluetooth** for micro:bit; USB is a bonus until proven.
+- Other browsers: the editor & stage still work; the Connect button shows an explanation + a "Download .hex" button
+  when the board supports it.
+- All these APIs only work over **HTTPS** or on `localhost`, and the device picker must be triggered by a user click.
 
-## 2. Matriks board
+## 2. Board matrix
 
-| Board | Fase | Live | Upload | Transport | Firmware Live | Catatan |
+| Board | Phase | Live | Upload | Transport | Live firmware | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| micro:bit V2 | 1–2 | KSP | MicroPython | WebUSB (DAPLink), BLE | MicroPython + `main.py` KSP (USB); CODAL/MakeCode + UART BLE [spike] | Speaker, mikrofon, logo sentuh |
-| micro:bit V1 | 1–2 | KSP | MicroPython | WebUSB | sama, versi hemat memori | RAM 16 KB: firmware harus kecil |
-| ESP32 DevKit | 4 | KSP | MicroPython | Web Serial | MicroPython (dipasang via `esptool-js`) + `main.py` KSP | Windows mungkin butuh driver CP210x/CH340 |
-| Arduino Uno/Nano | 4 | Firmata | C++ (server kompilasi) | Web Serial | StandardFirmata | Klon dengan CH340 butuh driver; bootloader Nano lama beda baud |
-| Raspberry Pi Pico/W | 4 (opsional) | KSP | MicroPython | Web Serial | MicroPython (UF2 dipasang manual sekali) | Pasang UF2 tidak bisa dari browser: unduh + seret |
+| micro:bit V2 | 1–2 | KSP | MicroPython | WebUSB (DAPLink), BLE | MicroPython + KSP `main.py` (USB); CODAL/MakeCode + BLE UART [spike] | Speaker, microphone, touch logo |
+| micro:bit V1 | 1–2 | KSP | MicroPython | WebUSB | same, memory-saving version | 16 KB RAM: firmware must be small |
+| ESP32 DevKit | 4 | KSP | MicroPython | Web Serial | MicroPython (installed via `esptool-js`) + KSP `main.py` | Windows may need CP210x/CH340 drivers |
+| Arduino Uno/Nano | 4 | Firmata | C++ (compile server) | Web Serial | StandardFirmata | CH340 clones need a driver; old Nano bootloader uses a different baud rate |
+| Raspberry Pi Pico/W | 4 (optional) | KSP | MicroPython | Web Serial | MicroPython (UF2 installed manually once) | UF2 can't be installed from the browser: download + drag |
 
-## 3. micro:bit (prioritas pertama)
+## 3. micro:bit (first priority)
 
-**Live via USB (Fase 1)**
-1. Siswa klik Hubungkan → dialog WebUSB → pilih "BBC micro:bit CMSIS-DAP".
-2. Driver membaca versi board (V1/V2) dan mengirim `0 hello 1` lewat serial.
-3. Tidak ada jawaban / versi lama → status `needs-firmware` → tawarkan pemasangan (flash `.hex` MicroPython + `main.py` KSP, ±10–20 dtk).
-4. Setelah `ready`: berlangganan tombol & akselerometer, event diteruskan ke runtime.
+**Live over USB (Phase 1)**
+1. The student clicks Connect → WebUSB dialog → chooses "BBC micro:bit CMSIS-DAP".
+2. The driver reads the board version (V1/V2) and sends `0 hello 1` over serial.
+3. No reply / old version → state `needs-firmware` → offer installation (flash MicroPython `.hex` + KSP `main.py`,
+   ±10–20 s).
+4. Once `ready`: subscribe to buttons & accelerometer, forward events to the runtime.
 
-**Upload (Fase 2):** generator MicroPython → `microbit-fs` merakit hex universal (V1+V2) → flash WebUSB, atau unduh `.hex`
-untuk diseret ke drive `MICROBIT`. Pustaka resmi micro:bit Educational Foundation: `@microbit/microbit-connection`,
-`@microbit/microbit-fs`, `@microbit/microbit-universal-hex` (cek lisensi `microbit-connection` saat spike: metadata npm tidak mencantumkannya).
+**Upload (Phase 2):** MicroPython generator → `microbit-fs` builds a universal hex (V1+V2) → flash over WebUSB, or
+download the `.hex` to drag onto the `MICROBIT` drive. Official Micro:bit Educational Foundation libraries:
+`@microbit/microbit-connection`, `@microbit/microbit-fs`, `@microbit/microbit-universal-hex` (check the license of
+`microbit-connection` during the spike: its npm metadata doesn't list one).
 
-**Bluetooth (Fase 2) [spike]:** MicroPython di micro:bit **tidak** mendukung Bluetooth. Jalur yang perlu diuji: firmware
-berbasis MakeCode/CODAL dengan layanan UART Bluetooth yang memakai protokol KSP yang sama. Pemasangan firmware tetap lewat USB atau seret `.hex`.
+**Bluetooth (Phase 2) [spike]:** MicroPython on the micro:bit does **not** support Bluetooth. The path to test:
+MakeCode/CODAL-based firmware with the Bluetooth UART service speaking the same KSP protocol. Firmware is still
+installed over USB or by dragging the `.hex`.
 
-**Blok micro:bit (Fase 1–2):** tombol A/B/A+B · LED (gambar bawaan, teks berjalan, piksel, kecerahan) · gerakan (guncang, miring, jatuh)
-· akselerometer x/y/z · kompas · suhu · cahaya · pin digital/analog/PWM · sentuh pin · speaker & melodi (V2) · logo sentuh (V2)
-· level suara mikrofon (V2) · radio (Upload).
+**micro:bit blocks (Phase 1–2):** buttons A/B/A+B · LEDs (built-in images, scrolling text, pixels, brightness) ·
+gestures (shake, tilt, fall) · accelerometer x/y/z · compass · temperature · light · digital/analog/PWM pins · pin
+touch · speaker & melodies (V2) · touch logo (V2) · microphone sound level (V2) · radio (Upload).
 
-## 4. Board lain (Fase 4)
+## 4. Other boards (Phase 4)
 
-- **ESP32:** pasang MicroPython sekali lewat `esptool-js` (resmi Espressif, Apache-2.0). Live: `main.py` KSP. Upload: tulis `main.py` via raw REPL. Blok: GPIO, PWM/servo, ADC, sentuh kapasitif, NeoPixel, Wi-Fi dasar (P2).
-- **Arduino Uno/Nano:** Live memakai **Firmata** (protokol standar, sketsa StandardFirmata). Upload butuh kompilasi C++ di **server** (`arduino-cli`), lalu flash STK500 dari browser. Pustaka JS yang ada (`stk500`, `avrgirl-arduino`, `firmata-io`) terakhir diperbarui 2022 dan berorientasi Node.js → **[spike]** wajib; cadangan: unduh `.hex` + petunjuk.
-- **Pico:** memakai ulang driver MicroPython (KSP + raw REPL); pemasangan MicroPython lewat unduh UF2.
+- **ESP32:** install MicroPython once via `esptool-js` (official Espressif, Apache-2.0). Live: KSP `main.py`. Upload:
+  write `main.py` via the raw REPL. Blocks: GPIO, PWM/servo, ADC, capacitive touch, NeoPixel, basic Wi-Fi (P2).
+- **Arduino Uno/Nano:** Live uses **Firmata** (standard protocol, StandardFirmata sketch). Upload needs C++ compilation
+  on a **server** (`arduino-cli`), then STK500 flashing from the browser. The existing JS libraries (`stk500`,
+  `avrgirl-arduino`, `firmata-io`) were last updated in 2022 and target Node.js → a **[spike]** is required; fallback:
+  `.hex` download + instructions.
+- **Pico:** reuses the MicroPython driver (KSP + raw REPL); MicroPython is installed by downloading the UF2.
 
-## 5. Robot kit (Fase 5)
+## 5. Robot kits (Phase 5)
 
-Kit dibangun sebagai **ekstensi blok di atas driver board**, bukan driver baru, kecuali kit memakai firmware tertutup.
-Urutan ditentukan oleh kit yang **dimiliki kelas** (PRD Q3).
+Kits are built as **block extensions on top of board drivers**, not new drivers, unless a kit uses closed firmware.
+The order is decided by the kits the **class owns** (PRD Q3).
 
-| Kandidat | Board dasar | Kelayakan awal | Catatan |
+| Candidate | Base board | Initial feasibility | Notes |
 | --- | --- | --- | --- |
-| Kit mobil berbasis micro:bit (mis. Maqueen, Cutebot) | micro:bit | Tinggi | Motor & sensor lewat pin/I2C; ekstensi MakeCode sumber terbuka bisa jadi rujukan pinout |
-| Kit berbasis ESP32/Arduino generik | ESP32/Arduino | Sedang | Tergantung modul motor driver |
-| Kit dengan firmware/protokol khusus pabrikan | beragam | Rendah–tidak pasti | Perlu dokumentasi protokol resmi; jangan rekayasa balik firmware tertutup |
+| micro:bit-based car kits (e.g. Maqueen, Cutebot) | micro:bit | High | Motors & sensors through pins/I2C; open-source MakeCode extensions can serve as a pinout reference |
+| Generic ESP32/Arduino-based kits | ESP32/Arduino | Medium | Depends on the motor driver module |
+| Kits with vendor-specific firmware/protocols | various | Low–uncertain | Needs official protocol documentation; don't reverse-engineer closed firmware |
 
-Sebut nama kit/merek hanya untuk menyatakan kompatibilitas ("kompatibel dengan …"), jangan dipakai sebagai nama fitur/produk.
-Ikuti pedoman merek micro:bit Educational Foundation saat menyebut "micro:bit".
+Use kit/brand names only to state compatibility ("compatible with …"), never as feature/product names.
+Follow the Micro:bit Educational Foundation brand guidelines when writing "micro:bit".
 
-## 6. Checklist uji hardware manual (wajib sebelum rilis yang menyentuh driver/firmware)
+## 6. Manual hardware test checklist (required before a release that touches drivers/firmware)
 
-Jalankan di: Windows 10/11 + Chrome, Windows + Edge, Chromebook, tablet Android (Bluetooth). Catat hasil di PR.
+Run on: Windows 10/11 + Chrome, Windows + Edge, Chromebook, Android tablet (Bluetooth). Record the results in the PR.
 
-- [ ] Hubungkan board baru (tanpa firmware) → pemasangan firmware berhasil, bilah progres akurat.
-- [ ] Hubungkan board dengan firmware versi lama → ditawari pembaruan.
-- [ ] Semua blok sensor mengembalikan nilai masuk akal; semua blok aktuator bekerja.
-- [ ] Event (tombol, guncang) memicu blok topi ≤ 100 ms terasa instan.
-- [ ] Cabut kabel saat program berjalan → status "Terputus", tidak ada error tak tertangani; colok lagi → sambung ulang.
-- [ ] Dua tab membuka board yang sama → pesan jelas, bukan crash.
-- [ ] Upload program contoh → board jalan setelah dicabut (pakai baterai).
-- [ ] Kabel hanya-daya (bukan kabel data) → pesan bantuan yang benar.
-- [ ] Browser tidak didukung (Firefox) → penjelasan + alternatif.
+- [ ] Connect a new board (no firmware) → firmware installs, the progress bar is accurate.
+- [ ] Connect a board with old firmware → an update is offered.
+- [ ] All sensor blocks return sensible values; all actuator blocks work.
+- [ ] Events (buttons, shake) trigger hat blocks in ≤ 100 ms and feel instant.
+- [ ] Unplug the cable while a program runs → status "Disconnected", no unhandled errors; plug it back in → reconnects.
+- [ ] Two tabs open the same board → a clear message, not a crash.
+- [ ] Upload an example program → the board runs after unplugging (on battery).
+- [ ] Power-only cable (not a data cable) → the right help message.
+- [ ] Unsupported browser (Firefox) → explanation + alternative.
+- [ ] Every message checked in English and Indonesian.
 
-## 7. Catatan hasil spike
+## 7. Spike notes
 
-| Tanggal | Spike | Hasil | Keputusan |
+| Date | Spike | Result | Decision |
 | --- | --- | --- | --- |
 | – | – | – | – |

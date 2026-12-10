@@ -1,7 +1,7 @@
-# Deploy ke GitHub Pages lewat branch gh-pages (tanpa layanan pihak ketiga):
-#   main            -> https://<pemilik>.github.io/<repo>/            (produksi)
-#   branch lain     -> https://<pemilik>.github.io/<repo>/preview/<branch>/  (staging)
-# Sekali saja: Settings -> Pages -> Source: "Deploy from a branch", branch gh-pages, folder / (root).
+# Deploy to GitHub Pages through the gh-pages branch (no third-party services):
+#   main            -> https://<owner>.github.io/<repo>/                   (production)
+#   other branches  -> https://<owner>.github.io/<repo>/preview/<branch>/  (staging)
+# Once: Settings -> Pages -> Source: "Deploy from a branch", branch gh-pages, folder / (root).
 name: deploy
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
-      - name: Terbitkan ke gh-pages
+      - name: Publish to gh-pages
         env:
           BRANCH: ${{ github.ref_name }}
         run: |

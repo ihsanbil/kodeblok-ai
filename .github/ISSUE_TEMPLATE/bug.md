@@ -1,16 +1,16 @@
 ---
-name: Laporan bug
-about: Sesuatu tidak berjalan seperti seharusnya
+name: Bug report
+about: Something doesn't work the way it should
 labels: bug
 ---
 
-**Apa yang terjadi**
+**What happened**
 
-**Yang seharusnya terjadi**
+**What should have happened**
 
-**Langkah mengulang**
+**Steps to reproduce**
 1.
 
-**Perangkat & browser** (mis. Chromebook, Chrome 131) — **board** bila terkait (mis. micro:bit V2)
+**Device & browser** (e.g. Chromebook, Chrome 131) — **board** if relevant (e.g. micro:bit V2) — **app language** (EN/ID)
 
-**Proyek** (lampirkan hasil Berkas → Salin proyek bila bisa; hapus nama siswa)
+**Project** (attach the text from File → Copy project if possible; remove student names)

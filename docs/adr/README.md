@@ -1,28 +1,28 @@
 # Architecture Decision Records (ADR)
 
-Catatan keputusan arsitektur: apa yang diputuskan, kenapa, dan konsekuensinya.
-Buat ADR baru bila sebuah perubahan sulit dibalik atau memengaruhi banyak modul
-(teknologi baru, format data, protokol, layanan pihak ketiga, struktur folder).
+Records of architecture decisions: what was decided, why, and the consequences.
+Write a new ADR when a change is hard to reverse or affects many modules
+(new technology, data formats, protocols, third-party services, folder structure).
 
-- Nama berkas: `NNNN-judul-singkat.md`, nomor berurutan, tidak pernah dipakai ulang.
-- Status: **Diusulkan** → **Diterima** / **Ditolak** → (nanti) **Digantikan oleh ADR-XXXX**.
-- Jangan mengedit isi ADR yang sudah Diterima; buat ADR baru yang menggantikannya.
+- File name: `NNNN-short-title.md`, numbered in order, numbers are never reused.
+- Status: **Proposed** → **Accepted** / **Rejected** → (later) **Superseded by ADR-XXXX**.
+- Don't edit the content of an Accepted ADR; write a new ADR that supersedes it.
 
-| ADR | Judul | Status |
+| ADR | Title | Status |
 | --- | --- | --- |
-| [0001](0001-mesin-editor-sendiri.md) | Mesin editor sendiri di atas Blockly, bukan fork Scratch | Diterima |
-| [0002](0002-backend-supabase.md) | Supabase untuk akun, database, dan penyimpanan | Diterima |
-| [0003](0003-arsitektur-hardware.md) | Driver board + transport + protokol; MicroPython lebih dulu | Diterima |
-| [0004](0004-vite-typescript.md) | Vite + TypeScript, migrasi bertahap dari skrip statis | Diterima |
+| [0001](0001-own-editor-engine.md) | Our own editor engine on top of Blockly, not a Scratch fork | Accepted |
+| [0002](0002-supabase-backend.md) | Supabase for accounts, database and storage | Accepted |
+| [0003](0003-hardware-architecture.md) | Board drivers + transports + protocol; MicroPython first | Accepted |
+| [0004](0004-vite-typescript.md) | Vite + TypeScript, gradual migration from static scripts | Accepted |
 
-Templat:
+Template:
 
 ```markdown
-# ADR-NNNN: Judul
-- Status: Diusulkan
-- Tanggal: YYYY-MM-DD
-## Konteks
-## Pilihan yang dipertimbangkan
-## Keputusan
-## Konsekuensi
+# ADR-NNNN: Title
+- Status: Proposed
+- Date: YYYY-MM-DD
+## Context
+## Options considered
+## Decision
+## Consequences
 ```
