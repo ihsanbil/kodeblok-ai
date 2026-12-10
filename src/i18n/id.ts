@@ -410,8 +410,8 @@ export const ID: Readonly<Record<string, string>> = {
   'Project imported.': 'Proyek diimpor.',
   'Project loaded. Press Run!': 'Proyek dimuat. Tekan Jalankan!',
   'Project name': 'Nama proyek',
-  'Project NOT saved: the browser storage is full or blocked. Use File → Save to file, or delete big uploaded costumes.':
-    'Proyek TIDAK tersimpan: penyimpanan browser penuh atau diblokir. Pakai Berkas → Simpan ke berkas, atau hapus kostum unggahan yang besar.',
+  'Project NOT saved: the browser storage is full or blocked. Use File → Save to your computer, or delete big uploaded costumes.':
+    'Proyek TIDAK tersimpan: penyimpanan browser penuh atau diblokir. Pakai Berkas → Simpan ke komputer, atau hapus kostum unggahan yang besar.',
   'Project opened: {file}': 'Proyek dibuka: {file}',
   'Project saved to file {file}': 'Proyek disimpan ke berkas {file}',
   'random position': 'posisi acak',
@@ -612,5 +612,23 @@ export const ID: Readonly<Record<string, string>> = {
   '{name} extension added to the palette.': 'Ekstensi {name} ditambahkan ke palet.',
   '{name} extension removed.': 'Ekstensi {name} dilepas.',
   '{name} has no sounds yet.': 'Belum ada suara untuk {name}.',
-  '{name} is already there.': '{name} sudah ada.'
+  '{name} is already there.': '{name} sudah ada.',
+  Settings: 'Pengaturan',
+  Colours: 'Warna',
+  Light: 'Terang',
+  Dark: 'Gelap',
+  Edit: 'Sunting',
+  'Open from your computer…': 'Buka dari komputer…',
+  'Save to your computer': 'Simpan ke komputer',
+  More: 'Lainnya',
+  Redo: 'Ulangi',
+  'Tidy up blocks': 'Rapikan blok',
+  'Saving…': 'Menyimpan…',
+  Saved: 'Tersimpan',
+  'Not saved': 'Belum tersimpan',
+  Missions: 'Misi',
+  Tutorial: 'Tutorial',
+  Menu: 'Menu',
+  'Ctrl+Z': 'Ctrl+Z',
+  'Ctrl+Y': 'Ctrl+Y'
 };

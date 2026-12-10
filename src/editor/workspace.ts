@@ -50,10 +50,22 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
 let unreadable: () => void = () => {};
 
 export const resize = (): void => {
-  fitPalette(ws, ws.getParentSvg().parentElement?.clientWidth ?? innerWidth);
+  const changed = fitPalette(ws, ws.getParentSvg().parentElement?.clientWidth ?? innerWidth);
   Blockly.svgResize(ws);
+  if (changed) showStart();
 };
+/** scroll so the top-left of the student's code is visible (not hidden under the palette) */
+export function showStart(): void {
+  const m = ws.getMetrics();
+  if (!ws.getTopBlocks(false).length) return;
+  ws.scroll(-m.contentLeft * ws.scale + 16, -m.contentTop * ws.scale + 16);
+}
 export const isEmpty = (): boolean => ws.getAllBlocks(false).length === 0;
+/** Edit menu actions; each one is a single undo step */
+export function editAction(a: string | undefined): void {
+  if (a === 'undo' || a === 'redo') ws.undo(a === 'redo');
+  else if (a === 'clean') ws.cleanUp();
+}
 export const zoom = (dir: 1 | -1): void => ws.zoomCenter(dir);
 
 /* ---------- theme & palette ---------- */
@@ -198,6 +210,7 @@ export function loadFrom(t: Target, all: Target[]): void {
     Blockly.Events.enable();
   }
   ws.clearUndo();
+  showStart();
 }
 
 /** A variable was deleted in one target: remove it from the other targets' variable lists too (blocks still using it will recreate it). */

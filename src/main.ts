@@ -11,18 +11,20 @@ import { rt } from './runtime/state';
 import { dropVariable, hookCats, injectEditor } from './editor/workspace';
 import { buildToolbox } from './editor/toolbox';
 import { $, toast } from './ui/dom';
-import { applyTheme, dark, initControls, runProject, status } from './ui/controls';
+import { applyTheme, dark, initControls, runProject, setDark, status } from './ui/controls';
 import { initPanels } from './ui/panels';
 import { initLibrary } from './ui/library';
 import { initTabs, setTab } from './ui/tabs';
 import { initExtensions } from './ui/extensions';
 import { done, evalMissions, initMissions } from './ui/missions';
-import { initFileMenu, openFile } from './ui/filemenu';
+import { fileAction, initFileMenu, openFile } from './ui/filemenu';
+import { initMenubar } from './ui/menubar';
+import { editAction } from './editor/workspace';
 import { initTour, showStep, tourSeen } from './ui/tour';
 import { checkEmpty, loadExample, loadSaved, scheduleSave, serialize } from './app/project';
 import { project } from './app/state';
 import { t } from './i18n';
-import { initLang, translatePage } from './ui/lang';
+import { initLang, switchLang, translatePage } from './ui/lang';
 
 function boot() {
   translatePage();
@@ -50,6 +52,12 @@ function boot() {
   initExtensions();
   initMissions();
   initFileMenu();
+  initMenubar((menu, it) => {
+    if (menu === 'fileMenu') fileAction(it);
+    else if (menu === 'editMenu') editAction(it.dataset.edit);
+    else if (it.dataset.lang) switchLang(it.dataset.lang);
+    else if (it.dataset.look) setDark(it.dataset.look === 'dark');
+  });
   initTour();
   initLang();
   applyTheme();

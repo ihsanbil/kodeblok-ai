@@ -94,18 +94,28 @@ export const serialize = (): string => JSON.stringify(toV2(currentDef(), blockly
 
 let saveT: ReturnType<typeof setTimeout> | undefined,
   saveWarned = false;
+/** the "Saved" note in the menu bar */
+function showSaved(state: 'saving' | 'saved' | 'failed') {
+  const el = document.getElementById('saveState');
+  if (!el) return;
+  el.dataset.state = state;
+  el.textContent = state === 'saving' ? tr('Saving…') : state === 'saved' ? tr('Saved') : tr('Not saved');
+}
 export function scheduleSave(): void {
   clearTimeout(saveT);
+  showSaved('saving');
   saveT = setTimeout(() => {
     if (storage.set(KEY_STORE, serialize())) {
       saveWarned = false;
+      showSaved('saved');
       return;
     }
+    showSaved('failed');
     if (!saveWarned) {
       saveWarned = true;
       toast(
         tr(
-          'Project NOT saved: the browser storage is full or blocked. Use File → Save to file, or delete big uploaded costumes.'
+          'Project NOT saved: the browser storage is full or blocked. Use File → Save to your computer, or delete big uploaded costumes.'
         )
       );
     }
@@ -116,7 +126,9 @@ export function scheduleSave(): void {
 export function saveNow(): boolean {
   clearTimeout(saveT);
   saveCur();
-  return storage.set(KEY_STORE, serialize());
+  const ok = storage.set(KEY_STORE, serialize());
+  showSaved(ok ? 'saved' : 'failed');
+  return ok;
 }
 
 export const checkEmpty = (): void => {

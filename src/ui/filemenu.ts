@@ -70,34 +70,27 @@ function showJs() {
   );
 }
 
+/** an item of the File menu was chosen */
+export function fileAction(b: HTMLElement): void {
+  const act = b.dataset.act;
+  if (b.dataset.ex) loadExample(b.dataset.ex);
+  else if (act === 'save') saveFile();
+  else if (act === 'open') {
+    $in('fileIn').value = '';
+    $in('fileIn').click();
+  } else if (act === 'export')
+    openText(
+      t('Copy project'),
+      t('Copy this text and keep it somewhere safe. Paste it back with File → Import project.'),
+      serialize(),
+      false
+    );
+  else if (act === 'import')
+    openText(t('Import project'), t('Paste the project text you copied, then press Import.'), '', true);
+  else if (act === 'js') showJs();
+}
+
 export function initFileMenu(): void {
-  $('fileBtn').onclick = (e) => {
-    e.stopPropagation();
-    const d = $('fileDD');
-    d.classList.toggle('on');
-    $('fileBtn').setAttribute('aria-expanded', String(d.classList.contains('on')));
-  };
-  $('fileDD').onclick = (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('button');
-    if (!b) return;
-    $('fileDD').classList.remove('on');
-    const act = b.dataset.act;
-    if (b.dataset.ex) loadExample(b.dataset.ex);
-    else if (act === 'save') saveFile();
-    else if (act === 'open') {
-      $in('fileIn').value = '';
-      $in('fileIn').click();
-    } else if (act === 'export')
-      openText(
-        t('Copy project'),
-        t('Copy this text and keep it somewhere safe. Paste it back with File → Import project.'),
-        serialize(),
-        false
-      );
-    else if (act === 'import')
-      openText(t('Import project'), t('Paste the project text you copied, then press Import.'), '', true);
-    else if (act === 'js') showJs();
-  };
   $in('fileIn').onchange = () => void openFile($in('fileIn').files?.[0]);
   bindModal('txtModal', 'txtClose');
   $('txtCopy').onclick = () => {

@@ -97,15 +97,17 @@ export const PALETTE_PLUGINS = {
 /** Narrow editors (phones, small tablets) can't spare the width of an always-open palette: there it opens when a
  *  category is tapped and closes after a block is dragged out or the workspace is tapped. */
 export const NARROW_EDITOR = 640;
-export function fitPalette(ws: Blockly.WorkspaceSvg, editorWidth: number): void {
+/** Returns true when the palette changed between always-open and closes-by-itself. */
+export function fitPalette(ws: Blockly.WorkspaceSvg, editorWidth: number): boolean {
   const box = ws.getToolbox() as KbToolbox | null;
   const flyout = box?.getFlyout();
-  if (!box || !flyout) return;
+  if (!box || !flyout) return false;
   const narrow = editorWidth < NARROW_EDITOR;
-  if (flyout.autoClose === narrow) return;
+  if (flyout.autoClose === narrow) return false;
   flyout.autoClose = narrow;
   if (narrow) closePalette(ws);
   else box.selectItemByPosition(0);
+  return true;
 }
 /** close a palette that closes by itself (e.g. after the palette was rebuilt, which opens it again) */
 export function closePalette(ws: Blockly.WorkspaceSvg): void {

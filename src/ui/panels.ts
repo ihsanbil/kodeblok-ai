@@ -122,7 +122,6 @@ export function initPanels(): void {
   document.addEventListener('click', (e) => {
     const t = e.target as Element | null;
     if (!t?.closest('#spriteFab')) $('spriteFab').classList.remove('on');
-    if (!t?.closest('#fileMenu')) $('fileDD').classList.remove('on');
   });
   /* deleting a sprite can be undone */
   $('delSprite').onclick = () => {

@@ -37,7 +37,7 @@ into the repo.
 | `src/content/` + `content/missions/` | Missions (JSON data), example projects, tour steps |
 | `src/ai/`, `src/storage/` | Offline text AI; `localStorage` that never throws |
 | `src/app/` | The open project: load, autosave, select target (`project.ts`, `state.ts`) |
-| `src/ui/` | Panels, library, tabs, extensions, missions, File menu, tour, language switch, Run/Stop controls |
+| `src/ui/` | Menu bar (Settings, File, Edit), panels, library, tabs, extensions, missions, tour, language switch, Run/Stop controls |
 | `tests/unit/` | Vitest (jsdom, canvas mock in `setup.ts`) |
 | `tests/e2e/` | @playwright/test against `vite preview`; `*.spec.*` = desktop, `*.m.ts` = phone (iPhone 13) |
 

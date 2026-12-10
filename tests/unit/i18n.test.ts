@@ -88,7 +88,7 @@ describe('translations', () => {
     const w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       const k = (n.nodeValue ?? '').trim();
-      if (k && !n.parentElement?.closest('script,svg,[data-t-html]')) keys.push(k);
+      if (k && !n.parentElement?.closest('script,svg,[data-t-html],[translate=no]')) keys.push(k);
     }
     doc.querySelectorAll('[aria-label],[title],[placeholder]').forEach((e) =>
       ['aria-label', 'title', 'placeholder'].forEach((a) => {

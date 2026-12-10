@@ -15,3 +15,37 @@ test('phone: the palette opens on a category tap and closes after dragging a blo
   expect(after.open).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test('phone: the menu bar fits the screen and its menus stay inside it', async ({ page }) => {
+  const errors = await boot(page);
+  const width = page.viewportSize()?.width ?? 0;
+  for (const id of ['#setBtn', '#fileBtn', '#editBtn', '#missionBtn', '.top .flagBtn', '.top .stopBtn']) {
+    const b = await page.locator(id).boundingBox();
+    expect(b && b.x + b.width).toBeLessThanOrEqual(width);
+    expect(b?.height).toBeGreaterThanOrEqual(40);
+  }
+  await page.click('#editBtn');
+  const dd = await page.locator('#editDD').boundingBox();
+  expect(dd && dd.x >= 0 && dd.x + dd.width <= width).toBe(true);
+  await page.click('[data-edit=clean]');
+  await expect(page.locator('#editDD')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('phone: the code is not hidden under the palette when a project opens', async ({ page }) => {
+  const errors = await boot(page);
+  /* the left edge of the first script is right of the category column */
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const ws = KB.Blockly.getMainWorkspace() as unknown as {
+          getTopBlocks(o: boolean): { getSvgRoot(): SVGElement }[];
+        };
+        const first = ws.getTopBlocks(false)[0]?.getSvgRoot().getBoundingClientRect();
+        const box = document.querySelector('#blocklyDiv .blocklyToolbox')?.getBoundingClientRect();
+        return !!first && !!box && first.width > 0 && first.left >= box.right;
+      })
+    )
+    .toBe(true);
+  expect(errors).toEqual([]);
+});

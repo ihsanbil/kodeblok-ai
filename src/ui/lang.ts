@@ -1,7 +1,8 @@
 /* Language switch (header button) and translation of the static text in index.html. */
 import { lang, saveLang, t, type Lang } from '../i18n';
 import { saveNow } from '../app/project';
-import { $, toast } from './dom';
+import { toast } from './dom';
+import { markChoice } from './menubar';
 
 const ATTRS = ['aria-label', 'title', 'placeholder'];
 
@@ -14,7 +15,9 @@ export function translatePage(root: HTMLElement = document.body): void {
   root.querySelectorAll<HTMLElement>('[data-t-html]').forEach((el) => (el.innerHTML = t(el.innerHTML.trim())));
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) =>
-      n.parentElement?.closest('script,style,svg,[data-t-html]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+      n.parentElement?.closest('script,style,svg,[data-t-html],[translate=no]')
+        ? NodeFilter.FILTER_REJECT
+        : NodeFilter.FILTER_ACCEPT
   });
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const s = n.nodeValue ?? '',
@@ -29,22 +32,19 @@ export function translatePage(root: HTMLElement = document.body): void {
   });
 }
 
-export function initLang(): void {
-  const next: Lang = lang === 'en' ? 'id' : 'en';
-  $('langCode').textContent = lang.toUpperCase();
-  const btn = $('langBtn');
-  btn.title = next === 'id' ? 'Ganti ke Bahasa Indonesia' : 'Switch to English';
-  btn.onclick = () => {
-    /* the page reloads in the new language: keep the student's work first */
-    if (
-      !saveNow() &&
-      !confirm(t('Your project could not be saved, so it may be lost when the language changes. Change anyway?'))
-    )
-      return;
-    if (!saveLang(next)) {
-      toast(t('The language could not be changed: the browser storage is blocked.'));
-      return;
-    }
-    location.reload();
-  };
+export const initLang = (): void => markChoice('setMenu', 'lang', lang);
+
+/** Settings → Language. The page reloads in the new language, so the student's work is saved first. */
+export function switchLang(next: string): void {
+  if (next === lang || (next !== 'en' && next !== 'id')) return;
+  if (
+    !saveNow() &&
+    !confirm(t('Your project could not be saved, so it may be lost when the language changes. Change anyway?'))
+  )
+    return;
+  if (!saveLang(next as Lang)) {
+    toast(t('The language could not be changed: the browser storage is blocked.'));
+    return;
+  }
+  location.reload();
 }

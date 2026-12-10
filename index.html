@@ -23,6 +23,7 @@
  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z" fill="currentColor"/></symbol>
  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1-1.5 2M12 17v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 2.5l1.6 2.3 2.8-.6.6 2.8 2.3 1.6-1.2 2.4 1.2 2.4-2.3 1.6-.6 2.8-2.8-.6L12 21.5l-1.6-2.3-2.8.6-.6-2.8-2.3-1.6 1.2-2.4-1.2-2.4L7 6.9l.6-2.8 2.8.6zM15.2 12a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0z" fill="currentColor" fill-rule="evenodd"/></symbol>
  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -44,34 +45,53 @@
   <svg width="34" height="34" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#1B2540" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="22"/><circle cx="50" cy="8" r="6" fill="#FFC857"/><rect x="12" y="22" width="76" height="64" rx="24" fill="#FF6B3D"/><rect x="24" y="38" width="52" height="28" rx="13" fill="#1B2540"/><circle cx="40" cy="52" r="5.5" fill="#5BE3FF" stroke="none"/><circle cx="60" cy="52" r="5.5" fill="#5BE3FF" stroke="none"/></g></svg>
   <span class="bt">KodeBlok</span> <small>AI</small>
  </div>
- <div class="menu" id="fileMenu">
-  <button class="tbtn" id="fileBtn" aria-label="File" title="File" aria-haspopup="true" aria-expanded="false"><svg><use href="#i-code"/></svg>▾</button>
-  <input type="file" id="fileIn" accept=".kbk,application/zip,application/x-kodeblok" hidden>
-  <div class="dd" id="fileDD" role="menu">
-   <b>Start new</b>
-   <button data-ex="blank">Empty project</button>
-   <b>Example projects</b>
-   <button data-ex="square">Drawing a square</button>
-   <button data-ex="robot">Robot says hello</button>
-   <button data-ex="mood">Feeling check (AI)</button>
-   <button data-ex="duet">Two sprites chatting</button>
-   <button data-ex="game">Catch the stars</button>
-   <button data-ex="musik">Sing the notes</button>
-   <button data-ex="chat">Simple chatbot</button>
-   <b>Project</b>
-   <button data-act="save">Save to file (.kbk)</button>
-   <button data-act="open">Open file…</button>
-   <button data-act="export">Copy project (backup)</button>
-   <button data-act="import">Import project…</button>
-   <button data-act="js">See JavaScript code</button>
+ <nav class="mbar" aria-label="Menu">
+  <div class="menu" id="setMenu">
+   <button class="mbtn" id="setBtn" aria-haspopup="true" aria-expanded="false" aria-label="Settings"><svg><use href="#i-gear"/></svg><span class="lbl">Settings</span><span class="car">▾</span></button>
+   <div class="dd" id="setDD" role="menu">
+    <b>Language</b>
+    <button data-lang="en" role="menuitemradio" translate="no" lang="en">English</button>
+    <button data-lang="id" role="menuitemradio" translate="no" lang="id">Bahasa Indonesia</button>
+    <b>Colours</b>
+    <button data-look="light" role="menuitemradio">Light</button>
+    <button data-look="dark" role="menuitemradio">Dark</button>
+   </div>
   </div>
- </div>
- <input class="pname" id="pname" value="My first project" aria-label="Project name" maxlength="40">
+  <div class="menu" id="fileMenu">
+   <button class="mbtn" id="fileBtn" aria-haspopup="true" aria-expanded="false"><span>File</span><span class="car">▾</span></button>
+   <input type="file" id="fileIn" accept=".kbk,application/zip,application/x-kodeblok" hidden>
+   <div class="dd" id="fileDD" role="menu">
+    <button data-ex="blank" role="menuitem">New project</button>
+    <button data-act="open" role="menuitem">Open from your computer…</button>
+    <button data-act="save" role="menuitem">Save to your computer</button>
+    <b>Example projects</b>
+    <button data-ex="square" role="menuitem">Drawing a square</button>
+    <button data-ex="robot" role="menuitem">Robot says hello</button>
+    <button data-ex="mood" role="menuitem">Feeling check (AI)</button>
+    <button data-ex="duet" role="menuitem">Two sprites chatting</button>
+    <button data-ex="game" role="menuitem">Catch the stars</button>
+    <button data-ex="musik" role="menuitem">Sing the notes</button>
+    <button data-ex="chat" role="menuitem">Simple chatbot</button>
+    <b>More</b>
+    <button data-act="export" role="menuitem">Copy project (backup)</button>
+    <button data-act="import" role="menuitem">Import project…</button>
+    <button data-act="js" role="menuitem">See JavaScript code</button>
+   </div>
+  </div>
+  <div class="menu" id="editMenu">
+   <button class="mbtn" id="editBtn" aria-haspopup="true" aria-expanded="false"><span>Edit</span><span class="car">▾</span></button>
+   <div class="dd" id="editDD" role="menu">
+    <button data-edit="undo" role="menuitem">Undo <kbd>Ctrl+Z</kbd></button>
+    <button data-edit="redo" role="menuitem">Redo <kbd>Ctrl+Y</kbd></button>
+    <button data-edit="clean" role="menuitem">Tidy up blocks</button>
+   </div>
+  </div>
+ </nav>
+ <label class="pbox"><span class="vh">Project name</span><input class="pname" id="pname" value="My first project" aria-label="Project name" maxlength="40"></label>
+ <span class="saved" id="saveState" role="status">Saved</span>
  <span class="sp"></span>
- <button class="tbtn" id="missionBtn"><svg><use href="#i-star"/></svg><span class="badge" id="mBadge">0/8</span></button>
- <button class="ibtn" id="helpBtn" aria-label="Guide"><svg><use href="#i-help"/></svg></button>
- <button class="ibtn" id="langBtn" aria-label="Language"><span id="langCode">EN</span></button>
- <button class="ibtn" id="themeBtn" aria-label="Change theme"><svg><use href="#i-moon"/></svg></button>
+ <button class="mbtn" id="missionBtn"><svg><use href="#i-star"/></svg><span class="lbl">Missions</span><span class="badge" id="mBadge">0/8</span></button>
+ <button class="mbtn" id="helpBtn"><svg><use href="#i-help"/></svg><span class="lbl">Tutorial</span></button>
  <div class="runwrap mobile-run">
   <button class="tbtn run flagBtn" aria-label="Run"><svg><use href="#i-play"/></svg></button>
   <button class="tbtn stopb stopBtn" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>

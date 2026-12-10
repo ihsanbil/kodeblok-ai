@@ -11,7 +11,8 @@ test('loads without errors on a phone screen, light & dark', async ({ page }) =>
   await page.waitForFunction(() => 'KB' in window);
   await expect(page.locator('.bnav')).toBeVisible();
   await page.click('#tipSkip').catch(() => {});
-  await page.click('#themeBtn');
+  await page.click('#setBtn');
+  await page.click('[data-look=dark]');
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
   await page.click('.bnav button[data-v=stage]');
   await expect(page.locator('#stage')).toBeVisible();

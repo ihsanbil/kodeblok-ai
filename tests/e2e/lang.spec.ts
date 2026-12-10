@@ -23,7 +23,9 @@ test('English by default; switch to Indonesian and back without losing the proje
   await page.fill('#pname', 'My robot game');
   await page.locator('#pname').blur();
 
-  await page.click('#langBtn');
+  await page.click('#setBtn');
+  await expect(page.locator('[data-lang=en]')).toHaveAttribute('aria-checked', 'true');
+  await page.click('[data-lang=id]');
   await page.waitForFunction(() => document.documentElement.lang === 'id');
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
   await expect(cat(page, 'Peristiwa')).toBeVisible();
@@ -34,7 +36,9 @@ test('English by default; switch to Indonesian and back without losing the proje
   await cat(page, 'Gerak').click();
   await expect(page.locator('.blocklyFlyout:visible').getByText('geser', { exact: true })).toBeVisible();
 
-  await page.click('#langBtn');
+  await expect(page.locator('#fileBtn')).toContainText('Berkas');
+  await page.click('#setBtn');
+  await page.click('[data-lang=en]');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
   await expect(cat(page, 'Motion')).toBeVisible();

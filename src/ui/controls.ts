@@ -22,6 +22,7 @@ import { project } from '../app/state';
 import { saveCur, scheduleSave, selectTarget } from '../app/project';
 import { renderSprites, renderStagePane, syncProps, updateThumb } from './panels';
 import { evalMissions } from './missions';
+import { markChoice } from './menubar';
 
 const KEY_THEME = 'kb3-theme';
 const stored = storage.get(KEY_THEME);
@@ -34,9 +35,16 @@ export function setView(v: string): void {
 export function applyTheme(): void {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   setTheme(dark);
-  $('themeBtn').innerHTML = icon(dark ? 'sun' : 'moon');
+  markChoice('setMenu', 'look', dark ? 'dark' : 'light');
   invalidateBackdrop();
   dirty();
+}
+
+/** Settings → Colours */
+export function setDark(d: boolean): void {
+  dark = d;
+  storage.set(KEY_THEME, dark ? 'dark' : 'light');
+  applyTheme();
 }
 
 export function status(): void {
@@ -180,11 +188,6 @@ export function initControls(): void {
     if (isActive() || rt.armed) syncProps();
   }, 250);
   initStagePointer();
-  $('themeBtn').onclick = () => {
-    dark = !dark;
-    storage.set(KEY_THEME, dark ? 'dark' : 'light');
-    applyTheme();
-  };
   $('zIn').onclick = () => zoom(1);
   $('zOut').onclick = () => zoom(-1);
   document
