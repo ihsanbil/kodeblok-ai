@@ -84,6 +84,26 @@ export function renderStagePane(): void {
   if (app.tab === 'cost' && onStage) renderCostView();
 }
 
+/** the "add a sprite" menu opens as one panel above the + button, always whole on the screen
+ *  (it used to grow out of the short sprite pane and was cut off by the stage) */
+function setFabMenu(open: boolean): void {
+  const fab = $('spriteFab'),
+    menu = $('fabMenu'),
+    btn = $('fabMain');
+  fab.classList.toggle('on', open);
+  btn.setAttribute('aria-expanded', String(open));
+  if (!open) return;
+  const r = btn.getBoundingClientRect(),
+    m = menu.getBoundingClientRect(),
+    gap = 8;
+  const left = Math.max(gap, Math.min(r.right - m.width, innerWidth - m.width - gap));
+  /* above the button if it fits, else below it, else as high as the screen allows */
+  let top = r.top - m.height - gap;
+  if (top < gap) top = r.bottom + gap + m.height <= innerHeight - gap ? r.bottom + gap : gap;
+  menu.style.left = left + 'px';
+  menu.style.top = top + 'px';
+}
+
 /** the last deleted sprite, for Edit → Bring back deleted sprite (only into the project it came from) */
 let deleted: { sprite: Target; at: number; proj: Project } | null = null;
 export const canRestoreSprite = (): boolean =>
@@ -141,13 +161,18 @@ export function initPanels(): void {
   $('stageSel').onclick = () => selectTarget(project().stage);
   $('fabMain').onclick = (e) => {
     e.stopPropagation();
-    const fab = $('spriteFab');
-    fab.classList.toggle('on');
-    $('fabMain').setAttribute('aria-expanded', String(fab.classList.contains('on')));
+    setFabMenu(!$('spriteFab').classList.contains('on'));
   };
+  addEventListener('resize', () => setFabMenu(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('spriteFab').classList.contains('on')) {
+      setFabMenu(false);
+      $('fabMain').focus();
+    }
+  });
   document.addEventListener('click', (e) => {
     const t = e.target as Element | null;
-    if (!t?.closest('#spriteFab')) $('spriteFab').classList.remove('on');
+    if (!t?.closest('#spriteFab') && $('spriteFab').classList.contains('on')) setFabMenu(false);
   });
   /* deleting a sprite can be undone */
   $('delSprite').onclick = () => {
@@ -169,7 +194,7 @@ export function initPanels(): void {
   $('fabMenu').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button');
     if (!b) return;
-    $('spriteFab').classList.remove('on');
+    setFabMenu(false);
     if (b.dataset.f === 'pick') openSpriteLib();
     else if (b.dataset.f === 'surprise') {
       const s = SPRITES[Math.floor(Math.random() * SPRITES.length)];

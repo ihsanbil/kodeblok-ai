@@ -43,3 +43,43 @@ test('"Make a Variable" and "Make a List" are big enough to tap', async ({ page 
   }
   expect(errors).toEqual([]);
 });
+
+/** each item of the open "add a sprite" menu: whole on the screen and not covered by anything */
+const fabItemsClear = (page: import('@playwright/test').Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('#fabMenu button')].map((b) => {
+      const r = b.getBoundingClientRect();
+      const inside = r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
+      const corners = [
+        [r.left + 4, r.top + 4],
+        [r.right - 4, r.top + 4],
+        [r.left + 4, r.bottom - 4],
+        [r.right - 4, r.bottom - 4]
+      ];
+      const clear = corners.every(([x, y]) => b.contains(document.elementFromPoint(x ?? 0, y ?? 0)));
+      return { item: b.dataset.f, inside, clear };
+    })
+  );
+
+test('the "add a sprite" menu opens whole and uncovered on a laptop and a tablet (regression)', async ({ page }) => {
+  for (const size of [
+    { width: 1400, height: 900 },
+    { width: 1200, height: 750 },
+    { width: 1024, height: 640 }
+  ]) {
+    await page.setViewportSize(size);
+    const errors = await boot(page);
+    await page.click('#fabMain');
+    await expect(page.locator('#fabMenu')).toBeVisible();
+    for (const it of await fabItemsClear(page))
+      expect(it, `${size.width}: ${it.item}`).toMatchObject({ inside: true, clear: true });
+    /* Escape closes it; a choice still works */
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#fabMenu')).toBeHidden();
+    await page.click('#fabMain');
+    await page.click('[data-f=surprise]');
+    await expect(page.locator('#fabMenu')).toBeHidden();
+    await expect(page.locator('#spriteList .stile')).toHaveCount(2);
+    expect(errors).toEqual([]);
+  }
+});

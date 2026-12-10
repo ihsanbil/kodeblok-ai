@@ -170,10 +170,11 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .fabmain svg{width:26px;height:26px}
 .fabmain:hover{background:var(--blue3)}
 .fabmain.sm{width:44px;height:44px;margin:auto auto 12px}
-.fabmenu{position:absolute;right:0;bottom:62px;display:none;flex-direction:column;gap:8px;align-items:flex-end}
+.fabmenu{position:fixed;z-index:45;display:none;flex-direction:column;min-width:220px;padding:6px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -8px rgba(0,0,0,.35)}
 .fab.on .fabmenu{display:flex}
-.fabmenu button{display:flex;align-items:center;gap:8px;min-height:40px;border:0;border-radius:99px;background:var(--blue);color:#fff;font-weight:700;padding:6px 14px 6px 8px;box-shadow:0 2px 6px rgba(27,37,64,.25);white-space:nowrap}
-.fabmenu button svg{width:22px;height:22px;background:rgba(255,255,255,.22);border-radius:50%;padding:3px}
+.fabmenu button{display:flex;align-items:center;gap:12px;min-height:44px;border:0;border-radius:8px;background:transparent;color:inherit;font-weight:600;padding:8px 12px;text-align:left;white-space:nowrap}
+.fabmenu button:hover{background:var(--panel2)}
+.fabmenu button svg{width:22px;height:22px;color:var(--blueText);flex:none}
 /* delete button on the corner of the selected sprite: a 40 px touch area around a small round badge */
 .del{position:absolute;top:-14px;right:-14px;z-index:2;width:40px;height:40px;border:0;background:transparent;padding:0;display:grid;place-items:center}
 .del svg{width:28px;height:28px;padding:6px;border-radius:50%;background:var(--bad);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
