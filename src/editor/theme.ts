@@ -22,7 +22,7 @@ const css = [...DARK_TEXT]
   .map((k) => `.${k}_blocks>.blocklyLabelField>.blocklyText,.${k}_blocks>.blocklyDropdownField>.blocklyText`)
   .join(',');
 Blockly.Css.register(`${css}{fill:${BLOCK_INK}!important}`);
-const fontStyle = { family: 'DM Sans, system-ui, sans-serif', weight: '700', size: 12 };
+const fontStyle = { family: 'DM Sans, system-ui, sans-serif', weight: '700', size: 13 };
 const blockStyles = bs as Record<string, Blockly.Theme.BlockStyle>;
 
 export const themeLight = Blockly.Theme.defineTheme('kb-light', {

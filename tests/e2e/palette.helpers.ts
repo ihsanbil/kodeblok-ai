@@ -41,7 +41,14 @@ export const tapCategory = (page: Page, name: string) =>
 /** drag the first palette block of a category style (e.g. "mo_blocks") to the right side of the workspace */
 export async function dragFromPalette(page: Page, style: string): Promise<void> {
   const blk = page.locator(`.blocklyFlyout .${style}`).first();
-  const from = await blk.boundingBox();
+  /* clicking a category scrolls the palette with an animation: wait until the block stops moving */
+  let from = await blk.boundingBox();
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(100);
+    const now = await blk.boundingBox();
+    if (now && from && now.y === from.y) break;
+    from = now;
+  }
   const area = await page.locator('#blocklyDiv').boundingBox();
   if (!from || !area) throw new Error('palette or workspace not found');
   const to = { x: area.x + area.width - 90, y: area.y + area.height - 120 };

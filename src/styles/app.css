@@ -77,9 +77,11 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .etabs button[aria-selected=true]{background:var(--panel);color:var(--blueText)}
 .who{margin-left:auto;display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;font-family:var(--fd);padding-bottom:6px}
 .who img{width:30px;height:30px;background:#fff;border-radius:50%;padding:2px}
-.zb{display:flex;gap:4px;padding-bottom:6px}
-.zb button{width:28px;height:28px;border:0;background:rgba(255,255,255,.28);color:#fff;border-radius:9px;font-weight:800;line-height:1}
-.zb button:hover{background:rgba(255,255,255,.45)}
+.zoombar{position:absolute;right:22px;bottom:26px;z-index:80;display:flex;flex-direction:column;gap:8px}
+.zoombar button{display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--line);border-radius:50%;background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--edge);transition:transform .2s var(--spring)}
+.zoombar button:hover{transform:scale(1.08);border-color:var(--blue2)}
+.zoombar button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.zoombar svg{width:22px;height:22px}
 .ebody{position:relative;flex:1;min-height:0}
 .view{position:absolute;inset:0;display:none}
 .view.on{display:block}
@@ -268,11 +270,12 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
  .lowrow{min-height:300px}
  .sinfo{grid-template-columns:1fr 1fr 1fr 1fr}
  .sinfo .f-name{grid-column:1/-1}
- .etabs .who span,.etabs .zb{display:none}
+ .etabs .who span{display:none}
+ .zoombar{right:14px;bottom:20px}
  .etabs button[role=tab]{padding:9px 12px}
 }
 
-.etabs [role=tab]:not([aria-selected=true]) .tl{display:none}
+@media (max-width:1100px){.etabs [role=tab]:not([aria-selected=true]) .tl{display:none}}
 .flagBtn .lbl{display:none}
 .libview .tools .tbtn{padding:10px 16px}
 .libview .tools .tbtn svg{width:22px;height:22px}

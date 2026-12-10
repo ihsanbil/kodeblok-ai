@@ -17,6 +17,9 @@ export interface EditorEvents {
   unreadable(): void;
 }
 
+/** blocks start a little bigger than Blockly's default, so they are easy to read and to tap */
+export const START_SCALE = 1;
+
 export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): void {
   /* an always-open palette: clicking a category scrolls to its blocks (familiar to Scratch students) */
   registerPalette();
@@ -29,7 +32,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
     renderer: 'zelos',
     theme: dark ? themeDark : themeLight,
     grid: { spacing: 26, length: 2, colour: dark ? '#323C63' : '#F0E3CE', snap: true },
-    zoom: { controls: false, wheel: true, pinch: true, startScale: 0.9, minScale: 0.4, maxScale: 1.5 },
+    zoom: { controls: false, wheel: true, pinch: true, startScale: START_SCALE, minScale: 0.4, maxScale: 2 },
     trashcan: false,
     move: { scrollbars: true, drag: true, wheel: true }
   });
@@ -67,6 +70,11 @@ export function editAction(a: string | undefined): void {
   else if (a === 'clean') ws.cleanUp();
 }
 export const zoom = (dir: 1 | -1): void => ws.zoomCenter(dir);
+/** back to the normal size, with the start of the code in view */
+export function zoomReset(): void {
+  ws.setScale(START_SCALE);
+  showStart();
+}
 
 /* ---------- theme & palette ---------- */
 /** after the palette is rebuilt: fit the workspace to its new width */

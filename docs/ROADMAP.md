@@ -70,8 +70,9 @@ in 0B.2/0B.3.
 Notes on 0B.2 (in progress): done so far — always-open palette (ADR-0005; opens on tap on phones), KodeBlok's own
 category colours with readable block text (WCAG AA), message dropdowns for broadcast / when I receive with "New
 message…", sprite info in two rows, a menu bar with words (Settings: language & colours; File; Edit: undo, redo,
-tidy up; project name box; "Saved" note; Missions; Tutorial) that works with the keyboard. Next: zoom buttons,
-bigger touch blocks, sprite pane.
+tidy up; project name box; "Saved" note; Missions; Tutorial) that works with the keyboard, round zoom buttons
+(bigger, smaller, normal size) in the corner of the code area on every screen, bigger block text (13 px at 100%),
+and labels on every editor tab. Next: sprite pane polish, then mark 0B.2 done.
 
 Notes on 0B.1a: the language choice (now in Settings) saves the project and reloads the page. Stored values (dropdown values, IDs, message
 names) are the same in both languages. Block outputs that are words (the AI feeling block, word groups, chatbot

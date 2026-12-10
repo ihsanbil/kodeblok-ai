@@ -630,5 +630,7 @@ export const ID: Readonly<Record<string, string>> = {
   Tutorial: 'Tutorial',
   Menu: 'Menu',
   'Ctrl+Z': 'Ctrl+Z',
-  'Ctrl+Y': 'Ctrl+Y'
+  'Ctrl+Y': 'Ctrl+Y',
+  'Normal size': 'Ukuran normal',
+  Zoom: 'Zoom'
 };

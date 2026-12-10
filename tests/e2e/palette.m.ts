@@ -19,7 +19,17 @@ test('phone: the palette opens on a category tap and closes after dragging a blo
 test('phone: the menu bar fits the screen and its menus stay inside it', async ({ page }) => {
   const errors = await boot(page);
   const width = page.viewportSize()?.width ?? 0;
-  for (const id of ['#setBtn', '#fileBtn', '#editBtn', '#missionBtn', '.top .flagBtn', '.top .stopBtn']) {
+  for (const id of [
+    '#setBtn',
+    '#fileBtn',
+    '#editBtn',
+    '#missionBtn',
+    '.top .flagBtn',
+    '.top .stopBtn',
+    '#zIn',
+    '#zOut',
+    '#zReset'
+  ]) {
     const b = await page.locator(id).boundingBox();
     expect(b && b.x + b.width).toBeLessThanOrEqual(width);
     expect(b?.height).toBeGreaterThanOrEqual(40);

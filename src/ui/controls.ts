@@ -14,7 +14,7 @@ import {
 } from '../runtime/engine';
 import { dirty, hit, invalidateBackdrop, stagePoint } from '../runtime/stage';
 import { rt } from '../runtime/state';
-import { highlight, resize, setTheme, zoom } from '../editor/workspace';
+import { highlight, resize, setTheme, zoom, zoomReset } from '../editor/workspace';
 import { storage } from '../storage/local';
 import { t } from '../i18n';
 import { $, $in, caption, icon, toast } from './dom';
@@ -190,6 +190,7 @@ export function initControls(): void {
   initStagePointer();
   $('zIn').onclick = () => zoom(1);
   $('zOut').onclick = () => zoom(-1);
+  $('zReset').onclick = zoomReset;
   document
     .querySelectorAll<HTMLElement>('.bnav button')
     .forEach((b) => (b.onclick = () => setView(b.dataset.v ?? 'code')));
