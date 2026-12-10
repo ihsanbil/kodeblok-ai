@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FF6B3D">
 <title>KodeBlok AI – Block Coding Studio</title>
-  <script type="module" crossorigin src="./assets/index-KndzhZJz.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DZ8he7c0.css">
+  <script type="module" crossorigin src="./assets/index-2Pjc6iVj.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BSKG26wF.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -54,6 +54,9 @@
     <b>Colours</b>
     <button data-look="light" role="menuitemradio">Light</button>
     <button data-look="dark" role="menuitemradio">Dark</button>
+    <b>Block size</b>
+    <button data-size="normal" role="menuitemradio">Normal</button>
+    <button data-size="large" role="menuitemradio">Large</button>
    </div>
   </div>
   <div class="menu" id="fileMenu">
@@ -63,6 +66,7 @@
     <button data-ex="blank" role="menuitem">New project</button>
     <button data-act="open" role="menuitem">Open from your computer…</button>
     <button data-act="save" role="menuitem">Save to your computer</button>
+    <button data-act="png" role="menuitem">Save a picture of the stage</button>
     <b>Example projects</b>
     <button data-ex="square" role="menuitem">Drawing a square</button>
     <button data-ex="robot" role="menuitem">Robot says hello</button>
@@ -83,6 +87,19 @@
     <button data-edit="undo" role="menuitem">Undo <kbd>Ctrl+Z</kbd></button>
     <button data-edit="redo" role="menuitem">Redo <kbd>Ctrl+Y</kbd></button>
     <button data-edit="clean" role="menuitem">Tidy up blocks</button>
+    <button data-edit="collapse" role="menuitem">Fold all blocks</button>
+    <button data-edit="expand" role="menuitem">Unfold all blocks</button>
+    <button data-edit="restore" id="restoreSprite" role="menuitem" disabled>Bring back deleted sprite</button>
+    <b>Speed</b>
+    <button data-turbo="1" id="turboItem" role="menuitemcheckbox" aria-checked="false">Turbo mode</button>
+   </div>
+  </div>
+  <div class="menu" id="helpMenu">
+   <button class="mbtn" id="helpMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Help"><svg><use href="#i-help"/></svg><span class="lbl">Help</span><span class="car">▾</span></button>
+   <div class="dd" id="helpDD" role="menu">
+    <button id="helpBtn" role="menuitem">Tutorial</button>
+    <button data-help="keys" role="menuitem">Keyboard shortcuts</button>
+    <button data-help="about" role="menuitem">About KodeBlok</button>
    </div>
   </div>
  </nav>
@@ -90,7 +107,6 @@
  <span class="saved" id="saveState" role="status">Saved</span>
  <span class="sp"></span>
  <button class="mbtn" id="missionBtn"><svg><use href="#i-star"/></svg><span class="lbl">Missions</span><span class="badge" id="mBadge">0/8</span></button>
- <button class="mbtn" id="helpBtn"><svg><use href="#i-help"/></svg><span class="lbl">Tutorial</span></button>
  <div class="runwrap mobile-run">
   <button class="tbtn run flagBtn" aria-label="Run"><svg><use href="#i-play"/></svg></button>
   <button class="tbtn stopb stopBtn" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>
@@ -126,6 +142,7 @@
    <button class="tbtn run flagBtn" id="flagBtn" aria-label="Run"><svg><use href="#i-play"/></svg></button>
    <button class="tbtn stopb stopBtn" id="stopBtn" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>
    <span class="chip" id="chip"><i></i><span id="chipT">Ready</span></span>
+   <span class="chip turbo" id="turboChip" hidden>Turbo</span>
    <span class="sp"></span>
    <button class="ibtn sm" id="sizeBtn" aria-label="Stage size"><svg><use href="#i-small"/></svg></button>
    <button class="ibtn sm" id="presentBtn" aria-label="Full screen"><svg><use href="#i-expand"/></svg></button>
@@ -219,6 +236,13 @@
   <p class="sub" id="txtSub"></p>
   <textarea id="txtArea" spellcheck="false"></textarea>
   <div class="row"><button class="tbtn" id="txtCopy">Copy</button><button class="tbtn run" id="txtOk">Import</button></div>
+ </div>
+</div>
+<div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+ <div class="sheet">
+  <button class="ibtn x" id="infoClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="infoTitle">Help</h2>
+  <div class="info" id="infoBody"></div>
  </div>
 </div>
 <div id="spot"></div>
