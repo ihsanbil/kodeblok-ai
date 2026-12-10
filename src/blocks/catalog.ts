@@ -678,7 +678,6 @@ export const CATS: Category[] = [
     ]
   },
   { id: 'var', name: 'Variables', c: col('vr'), core: 1, custom: 'KB_VARS', items: [] },
-  { id: 'ls', name: 'Lists', c: col('ls'), core: 1, custom: 'KB_LISTS', items: [] },
   { id: 'my', name: 'My Blocks', c: col('my'), core: 1, custom: 'PROCEDURE', items: [] },
   {
     id: 'pn',

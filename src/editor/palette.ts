@@ -8,7 +8,7 @@ import {
   registerContinuousToolbox
 } from '@blockly/continuous-toolbox';
 
-/** Fills dynamic categories (Variables, Lists, My Blocks) itself. The base class hands them to the flyout as a
+/** Fills dynamic categories (Variables with lists, My Blocks) itself. The base class hands them to the flyout as a
  *  "category" item, which Blockly 13 expands but then also reports as an unknown item kind in the console. */
 class KbToolbox extends ContinuousToolbox {
   /** scrolling picks the category in view; a closed palette has nothing in view (else it would re-open itself) */

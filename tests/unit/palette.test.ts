@@ -23,7 +23,6 @@ describe('palette order', () => {
       'Sensing',
       'Operators',
       'Variables',
-      'Lists',
       'My Blocks'
     ]);
     expect(CATS.find((c) => c.id === 'pn')?.ext).toBe(1);

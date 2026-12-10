@@ -103,7 +103,14 @@ const button = (text: string, key: string) =>
   Blockly.utils.xml.textToDom(`<button text="${escXml(text)}" callbackKey="${key}"></button>`);
 const byName = (a: { getName(): string }, b: { getName(): string }) => a.getName().localeCompare(b.getName());
 
-/** Contents of the "Variables" category: a make-variable button + blocks for the first variable + one getter per variable. */
+/** Contents of the "Variables" category: variables first, then lists (students know lists from there). */
+export const dataFlyout = (w: Blockly.WorkspaceSvg): Element[] => [
+  ...varsFlyout(w),
+  Blockly.utils.xml.textToDom('<sep gap="36"></sep>'),
+  ...listsFlyout(w)
+];
+
+/** Variables: a make-variable button + blocks for the first variable + one getter per variable. */
 export function varsFlyout(w: Blockly.WorkspaceSvg): Element[] {
   const out = [button(t('Make a Variable'), 'KB_NEW_VAR')];
   const vars = w.getVariableMap().getVariablesOfType('').sort(byName);
@@ -125,7 +132,7 @@ export function varsFlyout(w: Blockly.WorkspaceSvg): Element[] {
   return out;
 }
 
-/** Contents of the "Lists" category: a make-list button + every list block for the first list. */
+/** Lists: a make-list button + every list block for the first list. */
 export function listsFlyout(w: Blockly.WorkspaceSvg): Element[] {
   const out = [button(t('Make a List'), 'KB_NEW_LIST')];
   const first = w.getVariableMap().getVariablesOfType(LIST).sort(byName)[0];
@@ -163,8 +170,7 @@ export function newList(w: Blockly.WorkspaceSvg): void {
 }
 
 function registerDataCategories(w: Blockly.WorkspaceSvg) {
-  w.registerToolboxCategoryCallback('KB_VARS', varsFlyout);
-  w.registerToolboxCategoryCallback('KB_LISTS', listsFlyout);
+  w.registerToolboxCategoryCallback('KB_VARS', dataFlyout);
   w.registerButtonCallback('KB_NEW_VAR', (b) =>
     Blockly.Variables.createVariableButtonHandler(b.getTargetWorkspace(), undefined, '')
   );

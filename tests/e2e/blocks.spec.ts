@@ -1,4 +1,4 @@
-/* Phase 0B.1: the core block categories (Variables, Lists, My Blocks) appear and work in the real app. */
+/* Phase 0B.1: the core block categories (Variables with lists, My Blocks) appear and work in the real app. */
 import { test, expect, type Page } from '@playwright/test';
 
 declare const KB: {
@@ -26,9 +26,11 @@ async function boot(page: Page) {
 const openCat = (page: Page, name: string) =>
   page.locator('#blocklyDiv .blocklyToolboxCategory', { hasText: new RegExp('^\\s*' + name + '\\s*$') }).click();
 
-test('Variables, Lists and My Blocks categories open; a new list can be made', async ({ page }) => {
+test('Variables (with lists) and My Blocks categories open; a new list can be made', async ({ page }) => {
   const errors = await boot(page);
-  await openCat(page, 'Lists');
+  /* like other block tools, lists live in the Variables category: there is no separate Lists button */
+  await expect(page.locator('#blocklyDiv .blocklyToolboxCategory', { hasText: /^\s*Lists\s*$/ })).toHaveCount(0);
+  await openCat(page, 'Variables');
   const flyout = page.locator('.blocklyFlyout:visible');
   await expect(flyout.getByText('Make a List')).toBeVisible();
   await flyout.getByText('Make a List').click();

@@ -7,9 +7,9 @@ test('desktop: the palette is always open, categories scroll to their blocks, bl
 }) => {
   const errors = await boot(page);
   expect(await palette(page)).toMatchObject({ open: true });
-  await tapCategory(page, 'Lists');
+  await tapCategory(page, 'Variables');
   await page.waitForTimeout(500);
-  expect(await palette(page)).toMatchObject({ open: true, selected: 'Lists' });
+  expect(await palette(page)).toMatchObject({ open: true, selected: 'Variables' });
   await tapCategory(page, 'Motion');
   await page.waitForTimeout(500);
   const before = (await palette(page)).blocks;

@@ -73,7 +73,7 @@ message…", sprite info in two rows, a menu bar with words (Settings: language 
 tidy up; project name box; "Saved" note; Missions; Tutorial) that works with the keyboard, round zoom buttons
 (bigger, smaller, normal size) in the corner of the code area on every screen, bigger block text (13 px at 100%),
 and labels on every editor tab. Categories come in the order students know (Motion, Looks, Sound, Events,
-Control, Sensing, Operators, Variables, Lists, My Blocks). Pen is now a normal extension: new projects start without
+Control, Sensing, Operators, Variables, My Blocks); lists are inside Variables, under the variable blocks. Pen is now a normal extension: new projects start without
 it, and a project that uses Pen (or any extension's) blocks gets that extension back when it opens. Next: sprite
 pane polish, then mark 0B.2 done.
 
