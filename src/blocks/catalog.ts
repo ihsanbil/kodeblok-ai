@@ -24,6 +24,8 @@ export type Row = [string, string, Arg[], string, string, 's' | 'r' | 'b', strin
 
 const N = (name: string, d: number | string): Arg => ({ type: 'input_value', name, check: 'Number', d });
 const T = (name: string, d: string): Arg => ({ type: 'input_value', name, d });
+/** a yes/no slot: an empty hexagon */
+const BL = (name: string): Arg => ({ type: 'input_value', name, check: 'Boolean' });
 const COL = (name: string, c: string): Arg => ({ type: 'field_colour', name, colour: c });
 const DD = (name: string, o: Arg['options']): Arg => ({ type: 'field_dropdown', name, options: o });
 /** list variable picker */
@@ -245,7 +247,17 @@ export const ROWS: Row[] = [
     'r',
     'Number'
   ],
-  /* Operators */
+  /* Operators: one block per operation with white slots (no menus), like students know them */
+  ['op_add', '%1 + %2', [T('A', ''), T('B', '')], 'op', 'add', 'r', 'Number'],
+  ['op_sub', '%1 - %2', [T('A', ''), T('B', '')], 'op', 'sub', 'r', 'Number'],
+  ['op_mul', '%1 * %2', [T('A', ''), T('B', '')], 'op', 'mul', 'r', 'Number'],
+  ['op_div', '%1 / %2', [T('A', ''), T('B', '')], 'op', 'div', 'r', 'Number'],
+  ['op_gt', '%1 > %2', [T('A', ''), T('B', '50')], 'op', 'gt', 'b', 'Boolean'],
+  ['op_lt', '%1 < %2', [T('A', ''), T('B', '50')], 'op', 'lt', 'b', 'Boolean'],
+  ['op_eq', '%1 = %2', [T('A', ''), T('B', '50')], 'op', 'eq', 'b', 'Boolean'],
+  ['op_and', '%1 and %2', [BL('A'), BL('B')], 'op', 'and', 'b', 'Boolean'],
+  ['op_or', '%1 or %2', [BL('A'), BL('B')], 'op', 'or', 'b', 'Boolean'],
+  ['op_not', 'not %1', [BL('A')], 'op', 'not', 'b', 'Boolean'],
   ['op_join', 'join %1 %2', [T('A', 'apple'), T('B', 'banana')], 'op', 'join', 'r', 'String'],
   ['op_letter', 'letter %1 of %2', [N('N', 1), T('T', 'apple')], 'op', 'letter', 'r', 'String'],
   ['op_len', 'length of %1', [T('T', 'apple')], 'op', 'length', 'r', 'Number'],
@@ -662,20 +674,23 @@ export const CATS: Category[] = [
     c: col('op'),
     core: 1,
     items: [
-      `<block type="math_arithmetic"><value name="A">${nb(1)}</value><value name="B">${nb(1)}</value></block>`,
+      'op_add',
+      'op_sub',
+      'op_mul',
+      'op_div',
       `<block type="math_random_int"><value name="FROM">${nb(1)}</value><value name="TO">${nb(10)}</value></block>`,
-      `<block type="math_modulo"><value name="DIVIDEND">${nb(10)}</value><value name="DIVISOR">${nb(3)}</value></block>`,
-      `<block type="math_round"><value name="NUM">${nb('3.7')}</value></block>`,
-      '<block type="logic_compare"></block>',
-      '<block type="logic_operation"></block>',
-      '<block type="logic_negate"></block>',
-      '<block type="logic_boolean"></block>',
-      '<block type="math_number"></block>',
-      '<block type="text"></block>',
+      'op_gt',
+      'op_lt',
+      'op_eq',
+      'op_and',
+      'op_or',
+      'op_not',
       'op_join',
       'op_letter',
       'op_len',
       'op_contains',
+      `<block type="math_modulo"><value name="DIVIDEND">${nb(10)}</value><value name="DIVISOR">${nb(3)}</value></block>`,
+      `<block type="math_round"><value name="NUM">${nb('3.7')}</value></block>`,
       'op_mathop'
     ]
   },

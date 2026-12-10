@@ -228,6 +228,44 @@ describe('core blocks (0B.1)', () => {
     expect(op?.items.join(' ')).not.toContain('text_join');
   });
 
+  it('operators with white slots: + - * /, > < = compare numbers as numbers, and/or/not', async () => {
+    const op = (type: string, a: string, b?: string) => blk(type, val('A', a) + (b === undefined ? '' : val('B', b)));
+    const join = (...parts: string[]) => parts.reduce((acc, p) => blk('op_join', val('A', acc) + val('B', p)), txt(''));
+    const p = project(
+      xml(
+        hat(
+          'ev_start',
+          say(
+            join(
+              op('op_add', txt('2'), txt('3')),
+              op('op_sub', txt(''), num(4)),
+              op('op_mul', txt('6'), txt('7')),
+              op('op_div', num(9), num(2)),
+              op('op_gt', txt('10'), txt('9')),
+              op('op_lt', txt('apple'), txt('Banana')),
+              op('op_eq', txt('HELLO'), txt('hello')),
+              op('op_and', op('op_gt', num(2), num(1)), op('op_lt', num(2), num(1))),
+              op('op_or', op('op_gt', num(2), num(1)), op('op_lt', num(2), num(1))),
+              blk('op_not', val('A', op('op_eq', num(1), num(2))))
+            )
+          )
+        )
+      )
+    );
+    await runAll(p);
+    expect(said(p)).toBe('5-4424.5truetruetruefalsetruetrue');
+  });
+
+  it('a text slot has no quote marks: just the white bubble with its text', () => {
+    const ws = new Blockly.Workspace();
+    try {
+      const b = Blockly.serialization.blocks.append({ type: 'text', fields: { TEXT: 'hi' } }, ws);
+      expect(b.inputList.flatMap((i) => i.fieldRow).map((f) => f.name)).toEqual(['TEXT']);
+    } finally {
+      ws.dispose();
+    }
+  });
+
   it('broadcast and wait: continues after the receivers finish', async () => {
     const send = hat('ev_start', chain(blk('ct_sendwait', val('T', txt('go'))), say(getN)));
     const recv = hat(

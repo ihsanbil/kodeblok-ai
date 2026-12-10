@@ -54,6 +54,14 @@ const num = (v: unknown): number => {
   const n = Number(v);
   return isFinite(n) ? n : 0;
 };
+/** Scratch-style comparison: numbers as numbers ("10" > "9"), other text by letters, ignoring upper/lower case */
+const compare = (a: unknown, b: unknown): number => {
+  const isNum = (v: unknown) => typeof v === 'number' || (String(v).trim() !== '' && isFinite(Number(v)));
+  if (isNum(a) && isNum(b)) return Number(a) - Number(b);
+  const x = String(a).toLowerCase(),
+    y = String(b).toLowerCase();
+  return x < y ? -1 : x > y ? 1 : 0;
+};
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 export const MAX_CLONES = 300;
 const MAX_LIST = 200000;
@@ -185,6 +193,16 @@ function makeApi(sp: Target, ctx: Ctx) {
     },
     /** Scratch-style numbers: empty/non-number text = 0 */
     n: num,
+    add: (a: unknown, b: unknown) => num(a) + num(b),
+    sub: (a: unknown, b: unknown) => num(a) - num(b),
+    mul: (a: unknown, b: unknown) => num(a) * num(b),
+    div: (a: unknown, b: unknown) => num(a) / num(b),
+    gt: (a: unknown, b: unknown) => compare(a, b) > 0,
+    lt: (a: unknown, b: unknown) => compare(a, b) < 0,
+    eq: (a: unknown, b: unknown) => compare(a, b) === 0,
+    and: (a: unknown, b: unknown) => Boolean(a) && Boolean(b),
+    or: (a: unknown, b: unknown) => Boolean(a) || Boolean(b),
+    not: (a: unknown) => !a,
     stopThis(): never {
       throw STOP;
     },

@@ -71,6 +71,17 @@ Blockly.Blocks['controls_if'].init = function (this: IfBlock) {
     };
   fixElse(this);
 };
+/* A text slot is a plain white bubble like a number slot: Blockly's "text" block draws quote marks around it */
+Blockly.Blocks['text'] = {
+  init(this: Blockly.Block) {
+    this.jsonInit({
+      message0: '%1',
+      args0: [{ type: 'field_input', name: 'TEXT', text: '' }],
+      output: 'String',
+      style: 'text_blocks'
+    });
+  }
+};
 /* Since Blockly 11 the colour field lives in the @blockly/field-colour plugin */
 registerFieldColour();
 
