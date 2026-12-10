@@ -49,7 +49,7 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.i
 
 /** Only images that are actually used get saved (the localStorage quota is limited). */
 export function toV2(def: ProjectDef, codec: BlockCodec): ProjectV2 {
-  const used = new Set(def.sprites.flatMap((s) => s.costumes));
+  const used = new Set([...def.sprites.flatMap((s) => s.costumes), ...def.stage.bds]);
   const assets: ProjectV2['assets'] = {};
   for (const [id, img] of Object.entries(def.custom)) {
     if (used.has(id)) assets[id] = { name: img.name, type: 'image/png', data: img.uri };

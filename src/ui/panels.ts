@@ -1,5 +1,5 @@
 /* Sprite panel (properties, sprite list, add button) and stage panel. */
-import { BACKDROPS, bdThumb } from '../assets/backdrops';
+import { bdThumb } from '../assets/backdrops';
 import { SPRITES } from '../assets/sprites';
 import { dirty } from '../runtime/stage';
 import { rt } from '../runtime/state';
@@ -12,7 +12,8 @@ import { app, cur, project } from '../app/state';
 import { addSprite, saveCur, scheduleSave, selectTarget, thumbOf } from '../app/project';
 import { initFabs, registerFab } from './fab';
 import { openBdLib, openSpriteLib, uploadImage, useBackdrop } from './library';
-import { renderCostView } from './tabs';
+import { newPainting, renderCostView, showPaint, surpriseBackdrop } from './tabs';
+import { BACKDROP_SIZE } from './paint';
 
 const P = () => ({ n: $in('pName'), x: $in('pX'), y: $in('pY'), s: $in('pSize'), d: $in('pDir') });
 const num = (v: string) => {
@@ -164,15 +165,21 @@ export function initPanels(): void {
       const s = SPRITES[Math.floor(Math.random() * SPRITES.length)];
       if (s) addSprite(s.id);
     } else if (f === 'upload') uploadImage((im) => addSprite(im.id, im.name));
+    else if (f === 'paint') {
+      const n = project().sprites.length,
+        name = tr('Sprite');
+      addSprite(newPainting(name), name);
+      if (project().sprites.length > n) showPaint();
+    }
   });
   registerFab({ fab: 'bdFab', menu: 'bdMenu', btn: 'addBd' }, (f) => {
     if (f === 'pick') openBdLib();
-    else if (f === 'surprise') {
-      /* a backdrop the stage doesn't show yet */
-      const now = project().backdrop,
-        pool = BACKDROPS.filter((d) => d.id !== now);
-      const d = pool[Math.floor(Math.random() * pool.length)];
-      if (d) useBackdrop(d.id);
+    else if (f === 'surprise') surpriseBackdrop();
+    else if (f === 'upload') uploadImage((im) => useBackdrop(im.id), BACKDROP_SIZE);
+    else if (f === 'paint') {
+      selectTarget(project().stage);
+      useBackdrop(newPainting(tr('Backdrop') + ' ' + (project().stage.bds.length + 1)), true);
+      showPaint();
     }
   });
 }

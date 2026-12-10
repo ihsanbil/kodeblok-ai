@@ -1,10 +1,15 @@
 /* Paint editor for costumes (ROADMAP 0C.1, part 1: bitmap tools).
-   One 320x320 picture: brush, eraser, paint bucket, text, line, circle, rectangle; fill and outline colours,
+   One picture (320x320 for costumes, 480x360 for backdrops): brush, eraser, paint bucket, text, line, circle, rectangle; fill and outline colours,
    thickness, undo/redo, flip, clear and zoom. Every finished stroke is handed to `commit` as a PNG data URI. */
 import { $, $in } from './dom';
 import { floodFill, hexToRgba } from './paintcore';
 
-export const PAINT_SIZE = 320;
+/** costumes are square; backdrops have the stage's shape */
+export const COSTUME_SIZE: Size = [320, 320];
+export const BACKDROP_SIZE: Size = [480, 360];
+type Size = [number, number];
+let W = 320,
+  H = 320;
 /** a clear 1x1 picture: the start of a new painted costume */
 export const BLANK_PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=';
@@ -23,7 +28,7 @@ let loadNo = 0;
 const fill = () => $in('pFill').value;
 const line = () => $in('pLine').value;
 const thick = () => Math.max(1, Math.min(40, Number($in('pThick').value) || 1));
-const snap = () => cx.getImageData(0, 0, PAINT_SIZE, PAINT_SIZE);
+const snap = () => cx.getImageData(0, 0, W, H);
 
 /** the picture as it is now */
 export const paintPng = (): string => can.toDataURL('image/png');
@@ -61,13 +66,14 @@ function setTool(t: Tool) {
 /** the board is drawn bigger than the picture; zoom 0 fits it to the free space */
 function fitZoom(): number {
   const w = $('pWrap');
-  const room = Math.min(w.clientWidth, w.clientHeight) - 24;
-  return Math.max(0.5, Math.floor((room / PAINT_SIZE) * 8) / 8);
+  const k = Math.min((w.clientWidth - 24) / W, (w.clientHeight - 24) / H);
+  return Math.max(0.5, Math.floor(k * 8) / 8);
 }
 export function layoutPaint(): void {
   const z = zoom || fitZoom(),
     b = $('pBoard');
-  b.style.width = b.style.height = PAINT_SIZE * z + 'px';
+  b.style.width = W * z + 'px';
+  b.style.height = H * z + 'px';
 }
 function setZoom(z: number) {
   zoom = Math.max(0.5, Math.min(4, z));
@@ -77,7 +83,7 @@ function setZoom(z: number) {
 /** picture coordinates of a pointer event */
 function point(e: PointerEvent | MouseEvent): [number, number] {
   const r = over.getBoundingClientRect();
-  return [((e.clientX - r.left) / r.width) * PAINT_SIZE, ((e.clientY - r.top) / r.height) * PAINT_SIZE];
+  return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
 }
 
 function shape(g: CanvasRenderingContext2D, t: Tool, x0: number, y0: number, x1: number, y1: number, square: boolean) {
@@ -111,7 +117,7 @@ function startText(x: number, y: number) {
   textAt = [x, y];
   const t = $in('pText'),
     r = over.getBoundingClientRect(),
-    k = r.width / PAINT_SIZE;
+    k = r.width / W;
   t.hidden = false;
   t.value = '';
   t.style.left = x * k + 'px';
@@ -138,13 +144,19 @@ function finishText() {
 }
 
 /** show a picture in the editor; `onCommit` gets the new PNG after every change */
-export function openPaint(src: string, onCommit: (uri: string) => void): void {
+export function openPaint(src: string, onCommit: (uri: string) => void, size: Size = COSTUME_SIZE): void {
   finishText();
+  [W, H] = size;
+  for (const c of [can, over]) {
+    c.width = W; /* also clears the picture */
+    c.height = H;
+  }
+  $('pBoard').dataset.shape = W === H ? 'square' : 'wide';
   commit = () => {};
   undo = [];
   redo = [];
   updateButtons();
-  cx.clearRect(0, 0, PAINT_SIZE, PAINT_SIZE);
+  cx.clearRect(0, 0, W, H);
   layoutPaint();
   const no = ++loadNo;
   const done = () => {
@@ -155,10 +167,10 @@ export function openPaint(src: string, onCommit: (uri: string) => void): void {
   im.onload = () => {
     if (no !== loadNo) return;
     /* fit inside the square, keeping its shape */
-    const k = Math.min(PAINT_SIZE / (im.naturalWidth || PAINT_SIZE), PAINT_SIZE / (im.naturalHeight || PAINT_SIZE));
-    const w = (im.naturalWidth || PAINT_SIZE) * k,
-      h = (im.naturalHeight || PAINT_SIZE) * k;
-    cx.drawImage(im, (PAINT_SIZE - w) / 2, (PAINT_SIZE - h) / 2, w, h);
+    const iw = im.naturalWidth || W,
+      ih = im.naturalHeight || H,
+      k = Math.min(W / iw, H / ih);
+    cx.drawImage(im, (W - iw * k) / 2, (H - ih * k) / 2, iw * k, ih * k);
     done();
   };
   im.onerror = done;
@@ -192,8 +204,8 @@ export function initPaint(): void {
     if (tool === 'fill') {
       const img = snap();
       const old = new Uint8ClampedArray(img.data);
-      if (floodFill(img.data, PAINT_SIZE, PAINT_SIZE, x, y, hexToRgba(fill()))) {
-        undo.push(new ImageData(old, PAINT_SIZE, PAINT_SIZE));
+      if (floodFill(img.data, W, H, x, y, hexToRgba(fill()))) {
+        undo.push(new ImageData(old, W, H));
         if (undo.length > MAX_UNDO) undo.shift();
         redo = [];
         cx.putImageData(img, 0, 0);
@@ -226,7 +238,7 @@ export function initPaint(): void {
       cx.beginPath();
       cx.moveTo(x, y);
     } else {
-      ox.clearRect(0, 0, PAINT_SIZE, PAINT_SIZE);
+      ox.clearRect(0, 0, W, H);
       shape(ox, tool, down.x, down.y, x, y, e.shiftKey);
     }
   };
@@ -235,7 +247,7 @@ export function initPaint(): void {
     const [x, y] = point(e);
     if (tool === 'brush' || tool === 'eraser') cx.restore();
     else {
-      ox.clearRect(0, 0, PAINT_SIZE, PAINT_SIZE);
+      ox.clearRect(0, 0, W, H);
       if (Math.hypot(x - down.x, y - down.y) < 2) {
         undo.pop(); /* a tap without dragging draws nothing */
         down = null;
@@ -266,11 +278,12 @@ export function initPaint(): void {
     before();
     const img = snap(),
       tmp = document.createElement('canvas');
-    tmp.width = tmp.height = PAINT_SIZE;
+    tmp.width = W;
+    tmp.height = H;
     tmp.getContext('2d')?.putImageData(img, 0, 0);
     cx.save();
-    cx.clearRect(0, 0, PAINT_SIZE, PAINT_SIZE);
-    cx.translate(h ? PAINT_SIZE : 0, h ? 0 : PAINT_SIZE);
+    cx.clearRect(0, 0, W, H);
+    cx.translate(h ? W : 0, h ? 0 : H);
     cx.scale(h ? -1 : 1, h ? 1 : -1);
     cx.drawImage(tmp, 0, 0);
     cx.restore();
@@ -280,7 +293,7 @@ export function initPaint(): void {
   $('pFlipV').onclick = () => flip(false);
   $('pClear').onclick = () => {
     before();
-    cx.clearRect(0, 0, PAINT_SIZE, PAINT_SIZE);
+    cx.clearRect(0, 0, W, H);
     save();
   };
   $('pZin').onclick = () => setZoom((zoom || fitZoom()) * 1.25);

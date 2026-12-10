@@ -240,6 +240,9 @@ Implemented in Phase 0 (`src/project/format.ts`). The shape stored in `localStor
 ```
 - `blocks` = Blockly JSON serialization (all variables included, even ones not yet used by a block). If conversion
   fails, the code is stored as-is as `{ "legacyXml": "..." }` so no work is lost.
+- `assets` holds the pictures a user painted or uploaded (`u…` IDs, PNG). They can be costumes (in a sprite's
+  `costumes`) or backdrops (in `stage.backdrops`; drawn stretched to 480×360). Only pictures used by a sprite or the
+  stage are saved. Painting on a built-in picture, or one another target uses, makes a new `u…` copy first.
 - Asset/backdrop/sound IDs (e.g. `putih`) are stored IDs: they stay the same in every UI language; only their display
   names are translated.
 - Format v1 (no `schemaVersion`, XML code) is read and migrated automatically; the original v1 copy in `localStorage`

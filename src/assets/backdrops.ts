@@ -1,5 +1,6 @@
 /* Built-in stage backdrops, drawn with canvas (480x360) */
 import { t } from '../i18n';
+import { custom, img } from './sprites';
 type Ctx = CanvasRenderingContext2D;
 type Pt = [number, number];
 export interface Backdrop {
@@ -52,13 +53,34 @@ export const BACKDROPS: readonly Backdrop[] = B;
 export const BD_BY_ID: Readonly<Record<string, Backdrop>> = Object.fromEntries(B.map((b) => [b.id, b]));
 export const isBackdrop = (id: string): boolean => Object.hasOwn(BD_BY_ID, id);
 export const DEFAULT_BD = 'putih';
+/** backdrops the user painted or uploaded live in `custom` (PNG, drawn stretched to the stage's 480x360) */
+export const isCustomBd = (id: string): boolean => !isBackdrop(id) && Object.hasOwn(custom, id);
+const customBd = (id: string): Backdrop => ({
+  id,
+  name: custom[id]?.name ?? id,
+  genre: '',
+  draw: (c) => {
+    R(c, '#FFFFFF', 0, 0, 480, 360);
+    const im = img(id);
+    if (im.complete && im.naturalWidth) c.drawImage(im, 0, 0, 480, 360);
+  }
+});
 /** an unknown id (e.g. from an imported project) falls back to the default backdrop instead of crashing */
-export const backdrop = (id: string): Backdrop => BD_BY_ID[id] ?? (BD_BY_ID[DEFAULT_BD] as Backdrop);
-export const bdName = (id: string): string => t(BD_BY_ID[id]?.name ?? id);
+export const backdrop = (id: string): Backdrop =>
+  BD_BY_ID[id] ?? (isCustomBd(id) ? customBd(id) : (BD_BY_ID[DEFAULT_BD] as Backdrop));
+/** changes whenever the picture to draw changes (a custom picture was repainted or has just loaded) */
+export function bdKey(id: string): string {
+  if (!isCustomBd(id)) return backdrop(id).id;
+  const uri = custom[id]?.uri ?? '',
+    im = img(id);
+  return `${id}:${uri.length}:${uri.slice(-24)}:${im.complete && im.naturalWidth ? 1 : 0}`;
+}
+export const bdName = (id: string): string => (isCustomBd(id) ? (custom[id]?.name ?? id) : t(BD_BY_ID[id]?.name ?? id));
 
 const thumbs = new Map<string, string>();
 /** a picture of a backdrop: 120x90 for tiles, or full stage size (480x360) */
 export function bdThumb(id: string, full = false): string {
+  if (isCustomBd(id)) return custom[id]?.uri ?? '';
   const b = backdrop(id),
     key = b.id + (full ? ':full' : '');
   const hit = thumbs.get(key);

@@ -1,6 +1,6 @@
 /* Draws the stage (480x360): backdrop, pen trails, sprites, speech bubbles, score HUD and the robot's LED face. */
 import { t } from '../i18n';
-import { backdrop } from '../assets/backdrops';
+import { backdrop, bdKey } from '../assets/backdrops';
 import { img } from '../assets/sprites';
 import type { Target } from './model';
 import { actors, project, rt, type Face } from './state';
@@ -117,12 +117,13 @@ function render() {
   const c = cx;
   if (!c || !rt.proj) return;
   const p = project();
-  const bd = backdrop(p.backdrop);
-  if (bgKey !== bd.id) {
+  const key = bdKey(p.backdrop);
+  if (bgKey !== key) {
+    const bd = backdrop(p.backdrop);
     const b = ctx2d(bgCanvas);
     b.clearRect(0, 0, W, H);
     bd.draw(b);
-    bgKey = bd.id;
+    bgKey = key;
   }
   c.drawImage(bgCanvas, 0, 0);
   c.drawImage(penCanvas, 0, 0);

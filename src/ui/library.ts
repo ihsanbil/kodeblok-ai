@@ -1,5 +1,5 @@
 /* Library (sprites, costumes, backdrops, sounds) and image upload. */
-import { BACKDROPS, BD_BY_ID, bdThumb, GENRES_BD } from '../assets/backdrops';
+import { BACKDROPS, BD_BY_ID, bdName, bdThumb, GENRES_BD, isCustomBd } from '../assets/backdrops';
 import { custom, GENRES_SPRITE, SPRITES, spriteUri } from '../assets/sprites';
 import { GENRES_SND, playSound, SOUNDS } from '../assets/sounds';
 import { dirty } from '../runtime/stage';
@@ -139,17 +139,17 @@ export const openBdLib = (): void =>
     onPick: (it) => useBackdrop(it.id)
   });
 /** add a backdrop to the stage (once) and show it */
-export function useBackdrop(id: string): void {
-  const p = project(),
-    b = BD_BY_ID[id];
-  if (!b) return;
+/** show backdrop `id` (adding it to the stage); `quiet` skips the message, e.g. when the paint editor opens on it */
+export function useBackdrop(id: string, quiet = false): void {
+  const p = project();
+  if (!BD_BY_ID[id] && !isCustomBd(id)) return;
   if (!p.stage.bds.includes(id)) p.stage.bds.push(id);
   p.backdrop = p.bdHome = id;
   renderStagePane();
   if (app.tab === 'cost') renderCostView();
   dirty();
   scheduleSave();
-  toast(t('Backdrop {name} chosen.', { name: t(b.name) }));
+  if (!quiet) toast(t('Backdrop {name} chosen.', { name: bdName(id) }));
 }
 export const openSoundLib = (): void =>
   openLib({
@@ -172,7 +172,8 @@ export const openSoundLib = (): void =>
   });
 
 /** Image upload: scaled down to max. 220 px and re-saved as PNG (data URI). */
-export function uploadImage(cb: (im: { id: string; name: string }) => void): void {
+/** read a picture file, shrunk to fit in `box` (costumes 220x220, backdrops the stage's 480x360) */
+export function uploadImage(cb: (im: { id: string; name: string }) => void, box: [number, number] = [220, 220]): void {
   const f = $in('fileUp');
   f.value = '';
   f.onchange = () => {
@@ -182,7 +183,7 @@ export function uploadImage(cb: (im: { id: string; name: string }) => void): voi
     rd.onload = () => {
       const im = new Image();
       im.onload = () => {
-        const k = Math.min(1, 220 / Math.max(im.width, im.height)),
+        const k = Math.min(1, box[0] / im.width, box[1] / im.height),
           c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(im.width * k));
         c.height = Math.max(1, Math.round(im.height * k));

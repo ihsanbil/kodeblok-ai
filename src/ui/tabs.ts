@@ -11,7 +11,8 @@ import type { Target } from '../runtime/model';
 import { scheduleSave } from '../app/project';
 import { openBdLib, openCostumeLib, openSoundLib, uploadImage, useBackdrop, useCostume } from './library';
 import { registerFab } from './fab';
-import { BLANK_PNG, initPaint, layoutPaint, openPaint, paintPng } from './paint';
+import { BACKDROP_SIZE, BLANK_PNG, COSTUME_SIZE, initPaint, layoutPaint, openPaint, paintPng } from './paint';
+import { setView } from './controls';
 import { renderSprites, renderStagePane } from './panels';
 
 export function setTab(t: Tab): void {
@@ -120,30 +121,51 @@ function costMenu(items: [string, string, string][]) {
 }
 
 const newId = () => 'u' + Date.now().toString(36) + Math.floor(Math.random() * 36 * 36).toString(36);
-const shortName = (n: string) => n.slice(0, 14) || tr('Costume');
+const shortName = (n: string, stage: boolean) => n.slice(0, 14) || tr(stage ? 'Backdrop' : 'Costume');
+/** the pictures a target can wear: costumes for sprites, backdrops for the stage */
+const picsOf = (t: Target) => (t.isStage ? project().stage.bds : t.costumes);
+const picName = (t: Target, id: string) => (t.isStage ? bdName(id) : spriteName(id));
+const picUri = (t: Target, id: string, full = false) => (t.isStage ? bdThumb(id, full) : spriteUri(id));
+/** the picture the target shows now */
+const shownPic = (t: Target) => (t.isStage ? project().backdrop : t.live.costume);
 
-/** keep a drawing: built-in pictures and pictures other sprites use are copied first, so they stay as they were */
-function saveCostume(t: Target, i: number, uri: string, name?: string) {
-  let id = t.costumes[i];
+/** a new, empty picture to paint on; returns its id */
+export function newPainting(name: string): string {
+  const id = newId();
+  custom[id] = { name: name.slice(0, 14), uri: BLANK_PNG };
+  return id;
+}
+
+/** keep a drawing: built-in pictures and pictures used elsewhere are copied first, so they stay as they were */
+function savePic(t: Target, i: number, uri: string, name?: string) {
+  const p = project(),
+    list = picsOf(t);
+  let id = list[i];
   if (id === undefined) return;
-  const shared = project().sprites.some((o) => o !== t && o.costumes.includes(id as string));
-  if (!Object.hasOwn(custom, id) || shared) {
+  const used = (o: Target) => o !== t && picsOf(o).includes(id as string);
+  if (!Object.hasOwn(custom, id) || used(p.stage) || p.sprites.some(used)) {
     const nid = newId();
-    custom[nid] = { name: shortName(name ?? spriteName(id)), uri };
-    if (t.home.costume === id) t.home.costume = nid;
-    if (t.live.costume === id) t.live.costume = nid;
-    t.costumes[i] = id = nid;
+    custom[nid] = { name: shortName(name ?? picName(t, id), t.isStage), uri };
+    if (t.isStage) {
+      if (p.backdrop === id) p.backdrop = nid;
+      if (p.bdHome === id) p.bdHome = nid;
+    } else {
+      if (t.home.costume === id) t.home.costume = nid;
+      if (t.live.costume === id) t.live.costume = nid;
+    }
+    list[i] = id = nid;
   } else {
     const c = custom[id] as { name: string; uri: string };
-    custom[id] = { name: name === undefined ? c.name : shortName(name), uri };
+    custom[id] = { name: name === undefined ? c.name : shortName(name, t.isStage), uri };
   }
   painting = { t, id };
   const th = document.querySelectorAll<HTMLImageElement>('#cTiles .th img')[i];
   if (th) th.src = uri;
   const nm = document.querySelectorAll<HTMLElement>('#cTiles .nm')[i];
-  if (nm) nm.textContent = spriteName(id);
+  if (nm) nm.textContent = picName(t, id);
   if (cur() === t) $<HTMLImageElement>('cImg').src = uri;
-  renderSprites();
+  if (t.isStage) $<HTMLImageElement>('bdImg').src = uri;
+  else renderSprites();
   changed();
 }
 
@@ -155,124 +177,100 @@ function removeAt<T>(list: T[], i: number, onBack: () => void, what: string) {
   });
 }
 
+/** show picture `id` of target `t`, as a costume or as the backdrop */
+function wear(t: Target, id: string) {
+  if (!t.isStage) return useCostume(id);
+  const p = project();
+  p.backdrop = p.bdHome = id;
+  renderStagePane();
+  changed();
+}
+
 export function renderCostView(): void {
   const t = cur(),
     p = project(),
+    stage = t.isStage,
+    list = picsOf(t),
     tiles = $('cTiles');
   tiles.replaceChildren();
-  $('paint').hidden = t.isStage;
-  $('bdShow').hidden = !t.isStage;
-  $('costAdd').setAttribute('aria-label', tr(t.isStage ? 'Add a backdrop' : 'Add a costume'));
-  if (t.isStage) {
-    painting = null;
-    const show = () => {
-      renderStagePane();
-      renderCostView();
-      changed();
-    };
-    tiles.setAttribute('aria-label', tr('Stage backdrops'));
-    p.stage.bds.forEach((id, i) =>
-      tiles.appendChild(
-        tile(
-          i + 1,
-          bdThumb(id),
-          bdName(id),
-          id === p.backdrop,
-          () => {
-            p.backdrop = p.bdHome = id;
-            show();
-          },
-          id === p.backdrop && p.stage.bds.length > 1
-            ? () => {
-                const was = { bd: p.backdrop, home: p.bdHome };
-                removeAt(
-                  p.stage.bds,
-                  i,
-                  () => {
-                    p.backdrop = was.bd;
-                    p.bdHome = was.home;
-                    show();
-                  },
-                  bdName(id)
-                );
-                if (p.bdHome === id) p.bdHome = p.stage.bds[Math.max(0, i - 1)] ?? 'putih';
-                if (!p.stage.bds.includes(p.backdrop)) p.backdrop = p.bdHome;
-                show();
-              }
-            : null
-        )
-      )
-    );
-    $<HTMLImageElement>('bdBig').src = bdThumb(p.backdrop, true);
-    $('bdBigName').textContent = bdName(p.backdrop);
-    costMenu([
-      ['pick', 'puzzle', tr('Choose a backdrop')],
-      ['surprise', 'dice', tr('Surprise')]
-    ]);
-    return;
-  }
-  tiles.setAttribute('aria-label', tr('Costumes of {name}', { name: t.name }));
-  const at = Math.max(0, t.costumes.indexOf(t.live.costume));
-  t.costumes.forEach((id, i) =>
+  tiles.setAttribute('aria-label', stage ? tr('Stage backdrops') : tr('Costumes of {name}', { name: t.name }));
+  $('costAdd').setAttribute('aria-label', tr(stage ? 'Add a backdrop' : 'Add a costume'));
+  const at = Math.max(0, list.indexOf(shownPic(t)));
+  list.forEach((id, i) =>
     tiles.appendChild(
       tile(
         i + 1,
-        spriteUri(id),
-        spriteName(id),
+        picUri(t, id),
+        picName(t, id),
         i === at,
-        () => useCostume(id),
-        i === at && t.costumes.length > 1
+        () => wear(t, id),
+        i === at && list.length > 1
           ? () => {
-              const was = { home: t.home.costume, live: t.live.costume };
-              removeAt(
-                t.costumes,
-                i,
-                () => {
-                  t.home.costume = was.home;
-                  t.live.costume = was.live;
-                  afterCostume(t);
-                },
-                spriteName(id)
-              );
-              t.home.costume = t.live.costume = t.costumes[Math.max(0, i - 1)] ?? 'blip';
-              afterCostume(t);
+              const was = stage ? [p.backdrop, p.bdHome] : [t.home.costume, t.live.costume];
+              const put = (a: string, b: string) => {
+                if (stage) [p.backdrop, p.bdHome] = [a, b];
+                else [t.home.costume, t.live.costume] = [a, b];
+              };
+              removeAt(list, i, () => (put(was[0] ?? id, was[1] ?? id), afterPics(t)), picName(t, id));
+              const next = list[Math.max(0, i - 1)] ?? id;
+              put(next, next);
+              afterPics(t);
             }
           : null
       )
     )
   );
-  costMenu([
-    ['pick', 'puzzle', tr('Choose a costume')],
-    ['paint', 'brush', tr('Paint')],
-    ['surprise', 'dice', tr('Surprise')],
-    ['upload', 'upload', tr('Upload image')]
-  ]);
-  const id = t.costumes[at] ?? t.live.costume,
-    nm = $in('costName');
-  nm.value = spriteName(id);
-  /* the costume in the editor: its id changes when a built-in picture becomes the sprite's own copy */
-  const shown = () => (painting?.t === t ? t.costumes.indexOf(painting.id) : -1);
+  costMenu(
+    stage
+      ? [
+          ['pick', 'puzzle', tr('Choose a backdrop')],
+          ['paint', 'brush', tr('Paint')],
+          ['surprise', 'dice', tr('Surprise')],
+          ['upload', 'upload', tr('Upload image')]
+        ]
+      : [
+          ['pick', 'puzzle', tr('Choose a costume')],
+          ['paint', 'brush', tr('Paint')],
+          ['surprise', 'dice', tr('Surprise')],
+          ['upload', 'upload', tr('Upload image')]
+        ]
+  );
+  const id = list[at] ?? shownPic(t),
+    nm = $in('costName'),
+    label = tr(stage ? 'Backdrop' : 'Costume');
+  $('costNameLbl').textContent = label;
+  nm.setAttribute('aria-label', label);
+  nm.value = picName(t, id);
+  /* the picture in the editor: its id changes when a built-in picture becomes the target's own copy */
+  const shown = () => (painting?.t === t ? picsOf(t).indexOf(painting.id) : -1);
   nm.onchange = () => {
     const v = nm.value.trim(),
       i = shown(),
-      now = t.costumes[i];
-    if (!v || now === undefined) return void (nm.value = now === undefined ? '' : spriteName(now));
-    saveCostume(t, i, Object.hasOwn(custom, now) ? spriteUri(now) : paintPng(), v);
+      now = picsOf(t)[i];
+    if (!v || now === undefined) return void (nm.value = now === undefined ? '' : picName(t, now));
+    savePic(t, i, Object.hasOwn(custom, now) ? (custom[now]?.uri ?? paintPng()) : paintPng(), v);
   };
   if (painting?.t !== t || painting.id !== id) {
     painting = { t, id };
-    openPaint(spriteUri(id), (uri) => {
-      const i = shown();
-      if (i >= 0) saveCostume(t, i, uri);
-    });
+    openPaint(
+      picUri(t, id, true),
+      (uri) => {
+        const i = shown();
+        if (i >= 0) savePic(t, i, uri);
+      },
+      stage ? BACKDROP_SIZE : COSTUME_SIZE
+    );
   }
   requestAnimationFrame(layoutPaint);
 }
 
-function afterCostume(t: Target) {
+function afterPics(t: Target) {
   renderCostView();
-  renderSprites();
-  if (cur() === t) $<HTMLImageElement>('cImg').src = spriteUri(t.live.costume);
+  if (t.isStage) renderStagePane();
+  else {
+    renderSprites();
+    if (cur() === t) $<HTMLImageElement>('cImg').src = spriteUri(t.live.costume);
+  }
   changed();
 }
 
@@ -280,12 +278,9 @@ function costPick(f: string) {
   const t = cur();
   if (t.isStage) {
     if (f === 'pick') openBdLib();
-    else if (f === 'surprise') {
-      const now = project().backdrop,
-        pool = BACKDROPS.filter((d) => d.id !== now);
-      const d = pool[Math.floor(Math.random() * pool.length)];
-      if (d) useBackdrop(d.id);
-    }
+    else if (f === 'paint') useBackdrop(newPainting(tr('Backdrop') + ' ' + (project().stage.bds.length + 1)), true);
+    else if (f === 'upload') uploadImage((im) => useBackdrop(im.id), BACKDROP_SIZE);
+    else if (f === 'surprise') surpriseBackdrop();
     return;
   }
   if (f === 'pick') openCostumeLib();
@@ -293,11 +288,21 @@ function costPick(f: string) {
   else if (f === 'surprise') {
     const s = SPRITES[Math.floor(Math.random() * SPRITES.length)];
     if (s) useCostume(s.id);
-  } else if (f === 'paint') {
-    const id = newId();
-    custom[id] = { name: shortName(tr('Costume') + ' ' + (t.costumes.length + 1)), uri: BLANK_PNG };
-    useCostume(id);
-  }
+  } else if (f === 'paint') useCostume(newPainting(tr('Costume') + ' ' + (t.costumes.length + 1)));
+}
+
+/** a built-in backdrop the stage doesn't show yet */
+export function surpriseBackdrop(): void {
+  const now = project().backdrop,
+    pool = BACKDROPS.filter((d) => d.id !== now);
+  const d = pool[Math.floor(Math.random() * pool.length)];
+  if (d) useBackdrop(d.id);
+}
+
+/** open the Costumes / Backdrops tab with the paint editor (also on a phone, where it sits in the code view) */
+export function showPaint(): void {
+  setView('code');
+  setTab('cost');
 }
 
 export function renderSoundView(): void {

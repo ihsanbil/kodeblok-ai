@@ -705,6 +705,7 @@ export const ID: Readonly<Record<string, string>> = {
     'Studio koding blok untuk kelas koding. Bisa dipakai tanpa internet dan menyimpan karyamu di komputer ini.',
   'Made with these free parts': 'Dibuat dengan bagian-bagian gratis ini',
   /* paint editor (Costumes tab) */
+  Sprite: 'Sprite',
   Costume: 'Kostum',
   'Flip sideways': 'Balik ke samping',
   'Flip upside down': 'Balik atas-bawah',

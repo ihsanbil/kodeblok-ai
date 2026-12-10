@@ -76,8 +76,8 @@ export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
       }
     }
   }
-  const okCos = (c: unknown): c is string => typeof c === 'string' && (cat.isSprite(c) || c in custom);
-  const okBd = (b: unknown): b is string => typeof b === 'string' && cat.isBackdrop(b);
+  const okCos = (c: unknown): c is string => typeof c === 'string' && (cat.isSprite(c) || Object.hasOwn(custom, c));
+  const okBd = (b: unknown): b is string => typeof b === 'string' && (cat.isBackdrop(b) || Object.hasOwn(custom, b));
   const names = new Set<string>();
   const sprites = d.sprites.slice(0, MAX_SPRITES).map((raw): SpriteDef => {
     const s = isObj(raw) ? raw : {};

@@ -157,20 +157,62 @@ test('the + button offers round choices; a costume can be deleted and brought ba
   expect(errors).toEqual([]);
 });
 
-test('the stage shows its backdrops as tiles with a big picture', async ({ page }) => {
+test('backdrops are painted in the same editor, in the shape of the stage', async ({ page }) => {
   const errors = await boot(page);
   await page.click('#stageSel');
   await page.click('[data-tab=cost]');
-  await expect(page.locator('#bdShow')).toBeVisible();
-  await expect(page.locator('#paint')).toBeHidden();
+  await expect(page.locator('#paint')).toBeVisible();
+  await expect(page.locator('#costNameLbl')).toHaveText('Backdrop');
   await expect(page.locator('#cTiles .ctile')).toHaveCount(1);
-  await expect(page.locator('#bdBig')).toHaveAttribute('src', /^data:image/);
+  expect(
+    await page.evaluate(() => [
+      (document.getElementById('pCan') as HTMLCanvasElement).width,
+      (document.getElementById('pCan') as HTMLCanvasElement).height
+    ])
+  ).toEqual([480, 360]);
+  const board = await page.locator('#pBoard').boundingBox();
+  expect(Math.abs((board?.width ?? 0) / (board?.height ?? 1) - 4 / 3)).toBeLessThan(0.02);
+
+  /* drawing on the built-in grid paper gives the stage its own copy, and the stage shows it */
+  await page.waitForTimeout(200);
+  await page.click('[data-tool=rect]');
+  await drag(page, [0.05, 0.05], [0.3, 0.3]);
+  const bd = await page.evaluate(() => ({ now: KB.__test.proj.stage.bds[0] ?? '', custom: Object.keys(KB.custom) }));
+  expect(bd.now).toMatch(/^u[a-z0-9]+$/);
+  await expect(page.locator('#bdImg')).toHaveAttribute('src', /^data:image\/png/);
+  await page.waitForTimeout(100);
+  const px = await page.evaluate(() => {
+    const c = document.getElementById('stage') as HTMLCanvasElement,
+      d = c.getContext('2d')?.getImageData(Math.round(c.width * 0.15), Math.round(c.height * 0.15), 1, 1).data;
+    return d ? [d[0], d[1], d[2]] : [];
+  });
+  expect(px).toEqual([0x4c, 0x97, 0xff]); /* the fill colour, not the grid paper */
 
   await page.click('#costAdd');
-  await expect(page.locator('#costMenu button')).toHaveCount(2);
+  await expect(page.locator('#costMenu button')).toHaveCount(4);
   await page.click('#costMenu [data-f=surprise]');
   await expect(page.locator('#cTiles .ctile')).toHaveCount(2);
   await expect(page.locator('#cTiles .csel').nth(1)).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#bdBigName')).toHaveText((await page.locator('#cTiles .nm').nth(1).textContent()) ?? '');
+  expect(errors).toEqual([]);
+});
+
+test('the paint brush on the sprite and stage + buttons opens the editor on a new picture', async ({ page }) => {
+  const errors = await boot(page);
+  await page.click('#fabMain');
+  await page.click('#fabMenu [data-f=paint]');
+  await expect(page.locator('#spriteList .stile')).toHaveCount(2);
+  await expect(page.locator('#paint')).toBeVisible();
+  await expect(page.locator('[data-tab=cost]')).toHaveAttribute('aria-selected', 'true');
+  expect(await alphaAt(page, 160, 160)).toBe(0);
+  const s = await page.evaluate(() => KB.__test.proj.sprites[1]?.costumes ?? []);
+  expect(s).toHaveLength(1);
+
+  await page.click('#addBd');
+  await expect(page.locator('#bdMenu button')).toHaveCount(4);
+  await page.click('#bdMenu [data-f=paint]');
+  await expect(page.locator('#costNameLbl')).toHaveText('Backdrop');
+  await expect(page.locator('#cTiles .ctile')).toHaveCount(2);
+  await expect(page.locator('#bdCount')).toHaveText('2');
+  expect(await page.evaluate(() => (document.getElementById('pCan') as HTMLCanvasElement).width)).toBe(480);
   expect(errors).toEqual([]);
 });

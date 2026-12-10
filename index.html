@@ -151,7 +151,7 @@
      </aside>
      <section class="paint" id="paint">
       <div class="prow">
-       <label class="pcname"><span>Costume</span><input id="costName" maxlength="14" autocomplete="off" aria-label="Costume"></label>
+       <label class="pcname"><span id="costNameLbl">Costume</span><input id="costName" maxlength="14" autocomplete="off" aria-label="Costume"></label>
        <div class="pgroup">
         <button class="pbtn" id="pUndo" aria-label="Undo" title="Undo"><svg><use href="#i-undo"/></svg></button>
         <button class="pbtn" id="pRedo" aria-label="Redo" title="Redo"><svg><use href="#i-redo"/></svg></button>
@@ -190,10 +190,6 @@
        <button class="pbtn" id="pZreset" aria-label="Normal size"><svg><use href="#i-zreset"/></svg></button>
        <button class="pbtn" id="pZin" aria-label="Bigger"><svg><use href="#i-zin"/></svg></button>
       </div>
-     </section>
-     <section class="bdshow" id="bdShow" hidden>
-      <img id="bdBig" alt="">
-      <b id="bdBigName"></b>
      </section>
     </div>
    </div>
@@ -234,6 +230,7 @@
      <button class="fabmain" id="fabMain" aria-label="Add sprite" aria-expanded="false"><svg><use href="#i-plus"/></svg></button>
      <div class="fabmenu" id="fabMenu">
       <button data-f="pick" aria-label="Choose a sprite"><svg><use href="#i-puzzle"/></svg><span>Choose a sprite</span></button>
+      <button data-f="paint" aria-label="Paint"><svg><use href="#i-brush"/></svg><span>Paint</span></button>
       <button data-f="surprise" aria-label="Surprise"><svg><use href="#i-dice"/></svg><span>Surprise</span></button>
       <button data-f="upload" aria-label="Upload image"><svg><use href="#i-upload"/></svg><span>Upload image</span></button>
      </div>
@@ -248,7 +245,9 @@
      <button class="fabmain sm" id="addBd" aria-label="Add a backdrop" aria-expanded="false"><svg><use href="#i-plus"/></svg></button>
      <div class="fabmenu" id="bdMenu">
       <button data-f="pick" aria-label="Choose a backdrop"><svg><use href="#i-puzzle"/></svg><span>Choose a backdrop</span></button>
+      <button data-f="paint" aria-label="Paint"><svg><use href="#i-brush"/></svg><span>Paint</span></button>
       <button data-f="surprise" aria-label="Surprise"><svg><use href="#i-dice"/></svg><span>Surprise</span></button>
+      <button data-f="upload" aria-label="Upload image"><svg><use href="#i-upload"/></svg><span>Upload image</span></button>
      </div>
     </div>
    </section>

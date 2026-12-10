@@ -65,6 +65,21 @@ describe('project validation', () => {
       usedExtensions(['<block type="ai_mood">', '<shadow type="pn_x">', '<block type="xx_y">'], ['pn', 'ai'])
     ).toEqual(['pn', 'ai']);
   });
+  it('keeps painted backdrops but refuses names that only exist on every object', () => {
+    const d = cleanDef(
+      {
+        backdrop: 'ubd',
+        custom: { ubd: { name: 'my room', uri: PNG } },
+        stage: { bds: ['ubd', 'toString', 'constructor', 'pantai'] },
+        sprites: [{ name: 'A', costumes: ['toString', 'blip'], home: { costume: 'toString' } }]
+      },
+      cat
+    );
+    expect(d.backdrop).toBe('ubd');
+    expect(d.stage.bds).toEqual(['ubd', 'pantai']);
+    expect(d.sprites[0]?.costumes).toEqual(['blip']);
+    expect(d.sprites[0]?.home.costume).toBe('blip');
+  });
   it('refuses a project without sprites', () => {
     expect(() => cleanDef({ sprites: [] }, cat)).toThrow();
   });
@@ -131,6 +146,14 @@ describe('.kbk files', () => {
     const bytes = packKbk(v2);
     expect(String.fromCharCode(bytes[0] ?? 0, bytes[1] ?? 0)).toBe('PK');
     expect(unpackKbk(bytes)).toEqual(JSON.parse(JSON.stringify(v2)));
+  });
+  it('a painted backdrop survives saving and opening the file', () => {
+    const withBd = { ...v1, backdrop: 'ub', stage: { ...v1.stage, bds: ['pantai', 'ub'] } };
+    const saved = toV2(readProject(withBd, fake, cat).def, fake);
+    const back = readProject(unpackKbk(packKbk(saved)), fake, cat).def;
+    expect(back.backdrop).toBe('ub');
+    expect(back.stage.bds).toEqual(['pantai', 'ub']);
+    expect(back.custom.ub?.uri).toBe(PNG);
   });
   it('refuses a file that is not a project', () => {
     expect(() => unpackKbk(strToU8('halo'))).toThrow(/not an EduBlock project file/);

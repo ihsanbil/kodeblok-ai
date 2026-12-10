@@ -4,7 +4,7 @@ import * as Blockly from 'blockly/core';
 import { gen, helperDefinitions } from '../codegen/js-runtime';
 import { HAT_KINDS, type HatKind } from '../blocks/catalog';
 import { BD_BY_ID } from '../assets/backdrops';
-import { img, spriteUri } from '../assets/sprites';
+import { custom, img, spriteUri } from '../assets/sprites';
 import { playSound, stopAllSounds, tone } from '../assets/sounds';
 import { category, reply, sentiment, translate, words } from '../ai/text';
 import { newStats, type Stats } from '../content/missions';
@@ -323,7 +323,9 @@ function makeApi(sp: Target, ctx: Ctx) {
     costumeInfo: (k: unknown) => (k === 'name' ? L.costume : sp.costumes.indexOf(L.costume) + 1),
     backdropInfo(k: unknown) {
       const p = project();
-      return k === 'name' ? (BD_BY_ID[p.backdrop]?.name ?? p.backdrop) : p.stage.bds.indexOf(p.backdrop) + 1;
+      return k === 'name'
+        ? (BD_BY_ID[p.backdrop]?.name ?? custom[p.backdrop]?.name ?? p.backdrop)
+        : p.stage.bds.indexOf(p.backdrop) + 1;
     },
     async stopSounds() {
       chk();
@@ -573,7 +575,7 @@ function makeApi(sp: Target, ctx: Ctx) {
     async backdrop(b: unknown) {
       chk();
       const id = String(b);
-      if (BD_BY_ID[id]) {
+      if (BD_BY_ID[id] || project().stage.bds.includes(id)) {
         project().backdrop = id;
         host.backdropChanged();
         dirty();

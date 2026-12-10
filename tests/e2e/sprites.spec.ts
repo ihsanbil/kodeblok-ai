@@ -83,7 +83,9 @@ test('the "add a sprite" choices are round buttons, whole and uncovered on a lap
     expect(await page.locator('#fabMenu').evaluate((m) => getComputedStyle(m).backgroundColor)).toBe(
       'rgba(0, 0, 0, 0)'
     );
-    for (const it of await fabItemsClear(page))
+    const items = await fabItemsClear(page);
+    expect(items.map((i) => i.item)).toEqual(['pick', 'paint', 'surprise', 'upload']);
+    for (const it of items)
       expect(it, `${size.width}: ${it.item}`).toMatchObject({ inside: true, clear: true, round: true });
     /* Escape closes it; a choice still works */
     await page.keyboard.press('Escape');
@@ -96,13 +98,13 @@ test('the "add a sprite" choices are round buttons, whole and uncovered on a lap
   }
 });
 
-test('the stage + button opens round choices too: choose a backdrop or a surprise one', async ({ page }) => {
+test('the stage + button opens round choices too: choose, paint, surprise or upload a backdrop', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 750 });
   const errors = await boot(page);
   await page.click('#addBd');
   await expect(page.locator('#bdMenu')).toBeVisible();
   const items = await fabItemsClear(page, '#bdMenu');
-  expect(items.map((i) => i.item)).toEqual(['pick', 'surprise']);
+  expect(items.map((i) => i.item)).toEqual(['pick', 'paint', 'surprise', 'upload']);
   for (const it of items) expect(it, String(it.item)).toMatchObject({ inside: true, clear: true, round: true });
   /* only one of the two menus is open at a time */
   await page.click('#fabMain');
