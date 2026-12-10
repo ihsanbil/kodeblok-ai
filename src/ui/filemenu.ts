@@ -2,7 +2,7 @@
 import { compile, run } from '../runtime/engine';
 import { toV2, ProjectError } from '../project/format';
 import { blocklyCodec } from '../project/blockly-codec';
-import { kbkFileName, KBK_MIME, MAX_KBK_BYTES, packKbk, unpackKbk } from '../project/kbk';
+import { KBK_EXT, MAX_KBK_BYTES, packKbk, projectFileName, unpackProject } from '../project/kbk';
 import { $, $in, bindModal, toast } from './dom';
 import { t } from '../i18n';
 import { project } from '../app/state';
@@ -32,8 +32,8 @@ function download(blob: Blob, file: string): string {
 }
 function saveFile() {
   try {
-    const blob = new Blob([packKbk(toV2(currentDef(), blocklyCodec)) as BlobPart], { type: KBK_MIME });
-    const file = download(blob, kbkFileName($in('pname').value));
+    const blob = new Blob([packKbk(toV2(currentDef(), blocklyCodec)) as BlobPart], { type: 'application/zip' });
+    const file = download(blob, projectFileName($in('pname').value, KBK_EXT));
     toast(t('Project saved to file {file}', { file }));
   } catch (e) {
     console.error(e);
@@ -48,7 +48,7 @@ export async function openFile(file: File | undefined): Promise<void> {
   }
   try {
     replaceProject(
-      unpackKbk(new Uint8Array(await file.arrayBuffer())),
+      unpackProject(new Uint8Array(await file.arrayBuffer())),
       t('Project opened: {file}', { file: file.name })
     );
   } catch (e) {
@@ -61,7 +61,7 @@ function savePicture() {
   try {
     $<HTMLCanvasElement>('stage').toBlob((b) => {
       if (!b) return fail();
-      const file = download(b, kbkFileName($in('pname').value).replace(/\.kbk$/, '.png'));
+      const file = download(b, projectFileName($in('pname').value, '.png'));
       toast(t('Picture saved: {file}', { file }));
     }, 'image/png');
   } catch (e) {

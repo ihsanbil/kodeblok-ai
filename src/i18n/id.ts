@@ -704,6 +704,9 @@ export const ID: Readonly<Record<string, string>> = {
   'A block coding studio for coding classes. It works without the internet and keeps your work on this computer.':
     'Studio koding blok untuk kelas koding. Bisa dipakai tanpa internet dan menyimpan karyamu di komputer ini.',
   'Made with these free parts': 'Dibuat dengan bagian-bagian gratis ini',
+  'This is not an EduBlock project file (.sb3).': 'Ini bukan berkas proyek EduBlock (.sb3).',
+  'This Scratch project was not made in EduBlock. Opening Scratch projects is coming soon.':
+    'Proyek Scratch ini tidak dibuat di EduBlock. Membuka proyek Scratch akan segera tersedia.',
   /* paint editor (Costumes tab) */
   Sprite: 'Sprite',
   Costume: 'Kostum',

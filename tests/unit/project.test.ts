@@ -5,7 +5,7 @@ import * as Id from 'blockly/msg/id';
 import { cleanDef, usedExtensions, type Catalog } from '../../src/project/validate';
 import { parseProjectText, readProject, toV2, ProjectError, type BlockCodec } from '../../src/project/format';
 import { blocklyCodec } from '../../src/project/blockly-codec';
-import { kbkFileName, packKbk, unpackKbk } from '../../src/project/kbk';
+import { KBK_EXT, packKbk, projectFileName, unpackProject as unpackKbk } from '../../src/project/kbk';
 import { zipSync, strToU8 } from 'fflate';
 
 Blockly.setLocale(Id as unknown as Record<string, string>);
@@ -165,7 +165,7 @@ describe('.kbk files', () => {
     expect(() => unpackKbk(big)).toThrow(/too big/);
   });
   it('safe file names', () => {
-    expect(kbkFileName('Proyek: berkas/1')).toBe('Proyek berkas 1.kbk');
-    expect(kbkFileName('  ')).toBe('project.kbk');
+    expect(projectFileName('Proyek: berkas/1', KBK_EXT)).toBe('Proyek berkas 1.kbk');
+    expect(projectFileName('  ', KBK_EXT)).toBe('project.kbk');
   });
 });
