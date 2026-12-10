@@ -11,8 +11,8 @@ export default defineConfig({
       injectRegister: 'script-defer',
       includeAssets: ['icon.svg', 'blockly-media/**/*'],
       manifest: {
-        name: 'KodeBlok – Block Coding Studio',
-        short_name: 'KodeBlok',
+        name: 'EduBlock – Block Coding Studio',
+        short_name: 'EduBlock',
         description: 'A block coding studio for kids and teens, in English and Indonesian.',
         lang: 'en',
         start_url: './',

@@ -143,7 +143,7 @@ export function readProject(raw: unknown, codec: BlockCodec, cat: Catalog): Read
   if (v === undefined) return { def: cleanDef(raw, cat), from: 1, problems: [] };
   if (typeof v !== 'number' || !Number.isInteger(v) || v < 2) throw new ProjectError(t('Unknown project version'));
   if (v > SCHEMA_VERSION)
-    throw new ProjectError(t('This project was made with a newer version of KodeBlok. Reload the page to update.'));
+    throw new ProjectError(t('This project was made with a newer version of EduBlock. Reload the page to update.'));
   const problems: string[] = [];
   return { def: cleanDef(fromV2(raw, codec, problems), cat), from: 2, problems };
 }

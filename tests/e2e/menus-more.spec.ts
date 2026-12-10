@@ -107,7 +107,7 @@ test('Help: tutorial, keyboard shortcuts and About (version and licenses), in En
   await expect(page.locator('#infoModal')).toBeVisible();
   await expect(page.locator('#infoBody tr')).toHaveCount(8);
   await page.click('#infoClose');
-  await pick(page, 'helpMenuBtn', 'About KodeBlok');
+  await pick(page, 'helpMenuBtn', 'About EduBlock');
   await expect(page.locator('#infoBody')).toContainText(/Version \d+\.\d+\.\d+/);
   await expect(page.locator('#infoBody')).toContainText('Apache-2.0');
   await page.click('#infoClose');
@@ -117,7 +117,7 @@ test('Help: tutorial, keyboard shortcuts and About (version and licenses), in En
   await page.evaluate(() => localStorage.setItem('kb3-lang', 'id'));
   await page.reload();
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
-  await pick(page, 'helpMenuBtn', 'Tentang KodeBlok');
+  await pick(page, 'helpMenuBtn', 'Tentang EduBlock');
   await expect(page.locator('#infoBody')).toContainText(/Versi \d/);
   expect(errors).toEqual([]);
 });
@@ -142,5 +142,15 @@ test('menu items and inputs use the app font and are readable in dark colours (r
   expect(look.ink).not.toBe('rgb(0, 0, 0)');
   expect(look.font).toContain('DM Sans');
   expect(look.inpColor).not.toBe('rgb(0, 0, 0)');
+  expect(errors).toEqual([]);
+});
+
+test('the app is called EduBlock and its icon is the elephant', async ({ page }) => {
+  const errors = await boot(page);
+  await expect(page).toHaveTitle(/^EduBlock/);
+  await expect(page.locator('.brand .bt')).toHaveText('EduBlock');
+  const icon = await (await page.request.get('icon.svg')).text();
+  expect(icon).toContain('#FFCB2E'); /* the yellow elephant */
+  expect(await page.locator('body').innerText()).not.toContain('KodeBlok');
   expect(errors).toEqual([]);
 });

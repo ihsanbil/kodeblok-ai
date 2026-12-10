@@ -126,7 +126,7 @@ test('saving to a .kbk file and opening it again gives the same project (undoabl
 
   /* a file that isn't a .kbk is refused with a clear message */
   await page.setInputFiles('#fileIn', { name: 'foto.kbk', mimeType: 'image/png', buffer: Buffer.from('bukan zip') });
-  await expect(page.locator('#toast')).toContainText('not a KodeBlok project file');
+  await expect(page.locator('#toast')).toContainText('not an EduBlock project file');
   await expect(page.locator('#pname')).toHaveValue('Two sprites chatting');
   expect(errors).toEqual([]);
 });

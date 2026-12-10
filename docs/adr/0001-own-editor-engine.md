@@ -4,7 +4,7 @@
 - Date: 2026-12-09
 
 ## Context
-KodeBlok should feel familiar to Scratch/PictoBlox students and support many boards. There are two paths:
+EduBlock should feel familiar to Scratch/PictoBlox students and support many boards. There are two paths:
 continue our own engine (Blockly 13 + our own stage runtime, already working) or fork the Scratch 3 editor as some
 other products do.
 

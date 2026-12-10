@@ -1,4 +1,4 @@
-# Hardware in KodeBlok
+# Hardware in EduBlock
 
 > Plans for boards & robot kits, browser limits, and how to test.
 > Information marked **[spike]** hasn't been proven in this project yet and must be tested before it is built.

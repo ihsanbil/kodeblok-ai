@@ -6,7 +6,7 @@ and propose an update to this file.
 
 ## 1. The product in 30 seconds
 
-KodeBlok is a block coding studio for kids' and teens' coding classes: stage + sprites (Scratch-style), extensions,
+EduBlock is a block coding studio for kids' and teens' coding classes: stage + sprites (Scratch-style), extensions,
 missions, and — per the roadmap — micro:bit/ESP32/Arduino/robot kits, teacher & student accounts, classes and
 assignments. Main users: **children aged 8–17** and **teachers**. The app is in **English** by default with
 **Bahasa Indonesia** as a built-in second language.
@@ -14,7 +14,7 @@ assignments. Main users: **children aged 8–17** and **teachers**. The app is i
 Read before working on a feature:
 - [`docs/PRD.md`](docs/PRD.md) — what & why (requirement IDs such as `B3`, `D4`)
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — the active phase & order of work
-- [`docs/COMPETITIVE.md`](docs/COMPETITIVE.md) — what Scratch & PictoBlox offer and where KodeBlok goes further
+- [`docs/COMPETITIVE.md`](docs/COMPETITIVE.md) — what Scratch & PictoBlox offer and where EduBlock goes further
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — structure, interfaces, data model
 - [`docs/HARDWARE.md`](docs/HARDWARE.md) — boards, protocols, test checklist
 - [`docs/adr/`](docs/adr/) — decisions already taken

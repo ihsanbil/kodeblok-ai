@@ -53,10 +53,10 @@ export function unpackKbk(bytes: Uint8Array): unknown {
     });
   } catch (e) {
     if (e instanceof ProjectError) throw e;
-    throw new ProjectError(t('This is not a KodeBlok project file (.kbk).'));
+    throw new ProjectError(t('This is not an EduBlock project file (.kbk).'));
   }
   const pj = entries['project.json'];
-  if (!pj) throw new ProjectError(t('This is not a KodeBlok project file (.kbk).'));
+  if (!pj) throw new ProjectError(t('This is not an EduBlock project file (.kbk).'));
   let raw: unknown;
   try {
     raw = JSON.parse(strFromU8(pj));

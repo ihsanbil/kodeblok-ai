@@ -96,7 +96,7 @@ describe('translations', () => {
         if (v) keys.push(v);
       })
     );
-    const ignore = new Set(['KodeBlok', 'AI', 'x', 'y', 'Sprite', 'Blip', 'EN', '0/8', '1', '–', '▾', '−', '+']);
+    const ignore = new Set(['EduBlock', 'AI', 'x', 'y', 'Sprite', 'Blip', 'EN', '0/8', '1', '–', '▾', '−', '+']);
     expect(missing(keys.filter((k) => !ignore.has(k)))).toEqual([]);
   });
 

@@ -1,4 +1,4 @@
-/* KodeBlok entry point: wire up the modules, then load the project. */
+/* EduBlock entry point: wire up the modules, then load the project. */
 import './assets/fonts/fonts.css';
 import './styles/app.css';
 import './assets/polyfill';
@@ -103,7 +103,7 @@ try {
   console.error(e);
   const el = $('err');
   el.style.display = 'block';
-  el.textContent = t('KodeBlok failed to load. Reload the page.');
+  el.textContent = t('EduBlock failed to load. Reload the page.');
 }
 
 /* hooks for e2e tests (not used by the app) */

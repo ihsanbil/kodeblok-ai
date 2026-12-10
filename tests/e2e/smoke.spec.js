@@ -1,4 +1,4 @@
-/* KodeBlok regression tests: run with `npm test` (needs Playwright + Chromium).
+/* EduBlock regression tests: run with `npm test` (needs Playwright + Chromium).
    Every network request is blocked: the app must work fully offline. */
 import { test, expect } from '@playwright/test';
 const URL = 'http://localhost:4173/';

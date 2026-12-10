@@ -4,9 +4,9 @@ about: Results of the HARDWARE.md §6 checklist on a real board
 labels: hardware
 ---
 
-**Board & version** (e.g. micro:bit V2.21, KodeBlok firmware 1.0.0)
+**Board & version** (e.g. micro:bit V2.21, EduBlock firmware 1.0.0)
 **Device & browser**
-**KodeBlok version/commit**
+**EduBlock version/commit**
 
 - [ ] Install firmware on a new board
 - [ ] Update offer for old firmware

@@ -1,4 +1,4 @@
-# KodeBlok Roadmap
+# EduBlock Roadmap
 
 > The order of work from where we are now to the vision in the [PRD](PRD.md). Every phase has **exit criteria**:
 > the next phase starts only after the previous phase's criteria are met.
@@ -49,7 +49,7 @@ old projects in localStorage open without losing anything.
 
 ## Phase 0B — Complete blocks & look (owner request, 2026-12-09)
 
-Goal: students used to Scratch/PictoBlox can build the same programs in KodeBlok, with a tidy look on laptops and
+Goal: students used to Scratch/PictoBlox can build the same programs in EduBlock, with a tidy look on laptops and
 tablets, in English or Indonesian. Work from the top down.
 
 | # | Work | Status |

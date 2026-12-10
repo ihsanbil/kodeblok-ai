@@ -1,4 +1,4 @@
-/* Help menu: keyboard shortcuts and "About KodeBlok" (version and the open-source parts it is built with). */
+/* Help menu: keyboard shortcuts and "About EduBlock" (version and the open-source parts it is built with). */
 import { version } from '../../package.json';
 import { t } from '../i18n';
 import { $, bindModal } from './dom';
@@ -14,7 +14,7 @@ export const SHORTCUTS: readonly (readonly [string, string])[] = [
   ['Ctrl + mouse wheel', 'Make blocks bigger or smaller'],
   ['Esc', 'Leave full screen, close a menu or window']
 ];
-/** the open-source parts inside KodeBlok, with their licenses */
+/** the open-source parts inside EduBlock, with their licenses */
 export const CREDITS: readonly (readonly [string, string])[] = [
   ['Blockly', 'Apache-2.0'],
   ['@blockly/field-colour, @blockly/continuous-toolbox', 'Apache-2.0'],
@@ -47,7 +47,7 @@ export function helpAction(what: string | undefined): void {
   if (what === 'keys') show(t('Keyboard shortcuts'), table(SHORTCUTS, 'kb', true));
   else if (what === 'about')
     show(
-      t('About KodeBlok'),
+      t('About EduBlock'),
       el('p', t('Version {v}', { v: version }), 'ver'),
       el(
         'p',

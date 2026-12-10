@@ -1,4 +1,4 @@
-# KodeBlok AI
+# EduBlock AI
 
 A Scratch-style block coding editor for students and everyone else: stack blocks, press Run, and watch sprites act
 on the stage. The app is in **English** by default; students can switch to **Bahasa Indonesia** with the **EN/ID**
@@ -10,7 +10,7 @@ button in the top bar.
 | --- | --- |
 | [docs/PRD.md](docs/PRD.md) | Product requirements: users, features & priorities, non-functional needs, risks, open decisions |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Work phases 0–6 with exit criteria and status |
-| [docs/COMPETITIVE.md](docs/COMPETITIVE.md) | Feature comparison with Scratch & PictoBlox and where KodeBlok goes further |
+| [docs/COMPETITIVE.md](docs/COMPETITIVE.md) | Feature comparison with Scratch & PictoBlox and where EduBlock goes further |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Target architecture, hardware layer, data model, security, testing |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | Boards & robot kits, browser support, hardware test checklist |
 | [docs/adr/](docs/adr/) | Architecture decision records |
@@ -104,5 +104,5 @@ other branches → `preview/<branch-name>/` (staging, removed when the branch is
 
 ## License
 
-Not decided yet for KodeBlok's own code. npm dependencies use their own licenses (Blockly & plugin: Apache-2.0;
+Not decided yet for EduBlock's own code. npm dependencies use their own licenses (Blockly & plugin: Apache-2.0;
 fflate: MIT). The fonts in `src/assets/fonts/` use the SIL OFL 1.1 (see `OFL.txt`).

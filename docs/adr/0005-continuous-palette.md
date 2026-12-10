@@ -15,7 +15,7 @@ default palette only opens after a category is clicked and closes after every dr
 3. Keep Blockly's default palette.
 
 ## Decision
-Use option 1, wrapped in `src/editor/palette.ts`, which adds what KodeBlok needs on top:
+Use option 1, wrapped in `src/editor/palette.ts`, which adds what EduBlock needs on top:
 - dynamic categories (Variables, Lists, My Blocks) are filled by our toolbox class (Blockly 13 otherwise logs a
   warning for them);
 - round category buttons in the category colour;

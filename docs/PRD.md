@@ -1,4 +1,4 @@
-# PRD — KodeBlok
+# PRD — EduBlock
 
 > Product Requirements Document. A living document: update it whenever a product decision is made.
 > Status: **Draft v0.3** · Product owner: Scratch & PictoBlox teacher (repo owner) · Last changed: 2026-12-10
@@ -9,7 +9,7 @@ Related documents: [ROADMAP](ROADMAP.md) · [COMPETITIVE](COMPETITIVE.md) · [AR
 
 ## 1. Summary
 
-KodeBlok is a web-based block coding studio for kids' and teens' coding classes, starting in Indonesia.
+EduBlock is a web-based block coding studio for kids' and teens' coding classes, starting in Indonesia.
 Teachers and students can make animations, games, interactive stories and **hardware** projects
 (micro:bit, then ESP32, Arduino and robot kits) from one website, in English or Bahasa Indonesia.
 The website will also have teacher and student accounts, classes, assignments and cloud storage.
@@ -102,7 +102,7 @@ The Phase column refers to the [ROADMAP](ROADMAP.md).
 | B5 | A **Code** panel shows the translated Python/C++ code (read-only; text editing P2) | P1 | 2 |
 | B6 | On-screen board simulator (try without a physical board) | P1 | 2 |
 | B7 | Connection troubleshooting guide (data cable vs charging cable, drivers, browser permissions) | P0 | 1 |
-| B8 | Automatic firmware install when the board doesn't have KodeBlok firmware yet | P0 | 1 |
+| B8 | Automatic firmware install when the board doesn't have EduBlock firmware yet | P0 | 1 |
 
 ### C. Boards & robot kits (step by step — see [HARDWARE](HARDWARE.md))
 | ID | Board / kit | Live | Upload | Prio | Phase |
@@ -256,8 +256,8 @@ messages) switches between English and Bahasa Indonesia without losing my projec
 
 | # | Question | Impact | Proposal |
 | --- | --- | --- | --- |
-| Q1 | Final product name & domain (keep "KodeBlok AI"?) | Branding, domain, email | Check domain & trademark availability before Phase 3 |
-| Q2 | License for KodeBlok's code (closed / MIT / AGPL) | Who may reuse it | Closed until there is a community plan |
+| Q1 | Final product name & domain (keep "EduBlock AI"?) | Branding, domain, email | Check domain & trademark availability before Phase 3 |
+| Q2 | License for EduBlock's code (closed / MIT / AGPL) | Who may reuse it | Closed until there is a community plan |
 | Q3 | Which robot kits does the teacher **own** now? | Order of Phase 5 | Start with the kits already in class |
 | Q4 | Student login: number PIN or picture password? | Primary-student UX | 4–6 digit PIN + picture option for young classes |
 | Q5 | How long is student data kept after a course ends? | Privacy | 12 months, then deleted, with a warning to the teacher |
@@ -269,7 +269,7 @@ messages) switches between English and Bahasa Indonesia without losing my projec
 - **Live mode**: the browser runs the program; the board stays connected (USB/Bluetooth) as sensor & actuator.
 - **Upload mode**: the program is translated into the board's language (MicroPython/C++) and flashed to the board;
   the board runs on its own.
-- **KodeBlok firmware**: a small program on the board that receives commands from the browser in Live mode.
+- **EduBlock firmware**: a small program on the board that receives commands from the browser in Live mode.
 - **Board driver**: a code module that knows how to connect to, install firmware on and upload programs to one board
   type.
 - **Transport**: the physical communication path (WebUSB, Web Serial, Web Bluetooth).

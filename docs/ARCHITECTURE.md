@@ -1,4 +1,4 @@
-# KodeBlok Architecture
+# EduBlock Architecture
 
 > The **target** architecture plus the current state. Big decisions are recorded as ADRs in [`docs/adr/`](adr/).
 > When the code differs from this document, fix one of them in the same PR.
@@ -152,8 +152,8 @@ interface Connection {
 Kit extensions (`hardware/kits/*`) only add blocks and map them to board commands (pins, I2C) — they don't create their
 own transport, unless the kit uses special firmware (discussed per kit in HARDWARE.md).
 
-### 5.2 Live protocol: KSP (KodeBlok Serial Protocol) — draft v1
-Used by KodeBlok's MicroPython-based firmware (micro:bit, ESP32, Pico). Arduino uses standard **Firmata**.
+### 5.2 Live protocol: KSP (EduBlock Serial Protocol) — draft v1
+Used by EduBlock's MicroPython-based firmware (micro:bit, ESP32, Pico). Arduino uses standard **Firmata**.
 
 - ASCII text per line, ending with `\n`, 115200 baud (USB). Easy to read in a serial monitor while debugging.
 - Request: `<id> <command> <arg>...` → reply `<id> ok [value]` or `<id> err <code> [message]`.
@@ -218,6 +218,10 @@ Indexes on every foreign key used in filters (`projects.owner_id`, `class_member
 - Every Nth upload or every 10 minutes creates a `project_versions` row.
 
 ## 7. Project format v2
+
+> The product was renamed from KodeBlok to **EduBlock** (owner, 2026-12-10). Stored identifiers keep the old name so
+> existing files and saved work still open: `app: "kodeblok"`, the `.kbk` extension, the `application/x-kodeblok` MIME
+> type, `kb3-*` localStorage keys and the firmware handshake word.
 
 Implemented in Phase 0 (`src/project/format.ts`). The shape stored in `localStorage` (`kb3-project`) and inside `.kbk`:
 

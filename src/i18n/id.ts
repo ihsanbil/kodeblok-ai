@@ -266,8 +266,8 @@ export const ID: Readonly<Record<string, string>> = {
   Key: 'Kunci',
   'key %1 pressed?': 'tombol %1 ditekan?',
   King: 'Raja',
-  'KodeBlok AI – Block Coding Studio': 'KodeBlok AI – Studio Coding Blok',
-  'KodeBlok failed to load. Reload the page.': 'KodeBlok gagal dimuat. Muat ulang halaman.',
+  'EduBlock AI – Block Coding Studio': 'EduBlock AI – Studio Coding Blok',
+  'EduBlock failed to load. Reload the page.': 'EduBlock gagal dimuat. Muat ulang halaman.',
   Lamp: 'Lampu',
   Language: 'Bahasa',
   Laser: 'Laser',
@@ -560,13 +560,13 @@ export const ID: Readonly<Record<string, string>> = {
   'This code is made automatically from your blocks.': 'Kode ini dihasilkan otomatis dari blokmu.',
   "This file can't be opened. Make sure its name ends with .kbk.":
     'Berkas ini tidak bisa dibuka. Pastikan berkasnya berakhiran .kbk.',
-  'This is not a KodeBlok project file (.kbk).': 'Ini bukan berkas proyek KodeBlok (.kbk).',
+  'This is not an EduBlock project file (.kbk).': 'Ini bukan berkas proyek EduBlock (.kbk).',
   'This is still the example code. Change it or add your own code so missions count ★':
     'Ini masih kode contoh. Ubah atau tambah kodemu sendiri supaya misi dihitung ★',
   'This is where sprites act. When nothing is running, you can drag a sprite to set where it starts.':
     'Di sinilah sprite beraksi. Saat belum jalan, kamu bisa menyeret sprite untuk mengatur posisi awalnya.',
-  'This project was made with a newer version of KodeBlok. Reload the page to update.':
-    'Proyek ini dibuat dengan KodeBlok versi lebih baru. Muat ulang halaman untuk memperbarui.',
+  'This project was made with a newer version of EduBlock. Reload the page to update.':
+    'Proyek ini dibuat dengan EduBlock versi lebih baru. Muat ulang halaman untuk memperbarui.',
   'this script': 'skrip ini',
   Time: 'Waktu',
   timer: 'timer',
@@ -687,7 +687,7 @@ export const ID: Readonly<Record<string, string>> = {
   Turbo: 'Turbo',
   Help: 'Bantuan',
   'Keyboard shortcuts': 'Pintasan keyboard',
-  'About KodeBlok': 'Tentang KodeBlok',
+  'About EduBlock': 'Tentang EduBlock',
   'Sprite is back.': 'Sprite sudah kembali.',
   'Could not save the picture. Try again.': 'Gambar tidak bisa disimpan. Coba lagi.',
   'Picture saved: {file}': 'Gambar tersimpan: {file}',

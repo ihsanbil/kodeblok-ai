@@ -1,4 +1,4 @@
-/* KodeBlok block catalog: the block table, palette categories and extensions.
+/* EduBlock block catalog: the block table, palette categories and extensions.
    One table row = definition + runtime call (api.<fn>) + block kind. See AGENTS.md §3 "New blocks". */
 
 import { t } from '../i18n';

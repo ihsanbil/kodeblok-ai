@@ -133,8 +133,8 @@ describe('.kbk files', () => {
     expect(unpackKbk(bytes)).toEqual(JSON.parse(JSON.stringify(v2)));
   });
   it('refuses a file that is not a project', () => {
-    expect(() => unpackKbk(strToU8('halo'))).toThrow(/not a KodeBlok project file/);
-    expect(() => unpackKbk(zipSync({ 'lain.txt': strToU8('x') }))).toThrow(/not a KodeBlok project file/);
+    expect(() => unpackKbk(strToU8('halo'))).toThrow(/not an EduBlock project file/);
+    expect(() => unpackKbk(zipSync({ 'lain.txt': strToU8('x') }))).toThrow(/not an EduBlock project file/);
     expect(() => unpackKbk(zipSync({ 'project.json': strToU8('{rusak') }))).toThrow(/damaged/);
   });
   it('refuses contents that are too big (zip bomb)', () => {

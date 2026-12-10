@@ -1,15 +1,15 @@
-# KodeBlok vs Scratch & PictoBlox — gap analysis
+# EduBlock vs Scratch & PictoBlox — gap analysis
 
-> Goal from the product owner (2026-12-10): **KodeBlok should be more complete than Scratch and PictoBlox.**
-> This document lists what those tools offer, where KodeBlok stands today, and what KodeBlok adds on top.
+> Goal from the product owner (2026-12-10): **EduBlock should be more complete than Scratch and PictoBlox.**
+> This document lists what those tools offer, where EduBlock stands today, and what EduBlock adds on top.
 > Competitor features are from public product knowledge (late 2026); re-check a row before building against it.
 > Rule (ADR-0001): match the *capability*, never copy code, assets, names or distinctive look.
 
-Legend: ✅ has it · 🟨 partly · ⬜ planned (PRD ID) · ➕ KodeBlok-only differentiator
+Legend: ✅ has it · 🟨 partly · ⬜ planned (PRD ID) · ➕ EduBlock-only differentiator
 
 ## 1. Feature matrix
 
-| Area | Feature | Scratch 3 | PictoBlox | KodeBlok today | KodeBlok plan |
+| Area | Feature | Scratch 3 | PictoBlox | EduBlock today | EduBlock plan |
 | --- | --- | --- | --- | --- | --- |
 | **Core coding** | Events, motion, looks, sound, control, sensing, operators | ✅ | ✅ | ✅ | — |
 | | Variables, lists, My Blocks, clones | ✅ | ✅ | ✅ | — |
@@ -59,9 +59,9 @@ Legend: ✅ has it · 🟨 partly · ⬜ planned (PRD ID) · ➕ KodeBlok-only d
 | | Version history / restore | ⬜ | ⬜ | 🟨 undo | D8 ➕ |
 | | Real-time pair programming | ⬜ | ⬜ | ⬜ | J1 ➕ |
 
-## 2. Where KodeBlok can win
+## 2. Where EduBlock can win
 
-Copying every feature is not a plan for one developer. KodeBlok wins by being **as complete as both** on the things
+Copying every feature is not a plan for one developer. EduBlock wins by being **as complete as both** on the things
 students touch every day, and **clearly better** on five things neither tool does well:
 
 1. **Built for the classroom.** Classes, no-email logins, assignments that check themselves, grades, live progress,

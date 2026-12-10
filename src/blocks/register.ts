@@ -1,4 +1,4 @@
-/* Registers every KodeBlok block with Blockly (once, when this module loads), in the current language. */
+/* Registers every EduBlock block with Blockly (once, when this module loads), in the current language. */
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
