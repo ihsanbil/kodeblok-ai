@@ -90,7 +90,7 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .extbtn svg{width:24px;height:24px}
 .extbtn:hover{transform:translateY(-3px) scale(1.06)}
 .extbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--blue3)}
-.empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;text-align:center;z-index:5}
+.empty{position:absolute;inset:0 0 0 var(--code-left,0);display:none;align-items:center;justify-content:center;pointer-events:none;text-align:center;z-index:5}
 .empty.on{display:flex}
 .empty div{max-width:280px;padding:18px;color:var(--mut);font-weight:500;line-height:1.5}
 .empty b{display:block;font-family:var(--fd);font-size:20px;color:var(--ink);margin:6px 0 4px}
@@ -164,13 +164,14 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .seg button{width:28px;height:28px;border:0;border-radius:50%;background:#fff;color:#3A2300;display:grid;place-items:center;padding:0}
 .seg button svg{width:15px;height:15px}
 .seg button.on{background:#3A2300;color:#fff}
-.sgrid{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start;padding:12px 12px 70px}
-.sth{position:relative;width:70px;height:70px;border:3px solid transparent;border-radius:22px;background:var(--panel2);padding:5px;transition:transform .25s var(--spring)}
-.sth:nth-child(odd){transform:rotate(-1.5deg)}.sth:nth-child(even){transform:rotate(1.5deg)}
-.sth:hover{transform:rotate(0) translateY(-3px)}
-.sth[aria-pressed=true]{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 16%,var(--panel2));box-shadow:0 5px 0 var(--coral)}
-.sth img{width:100%;height:100%;object-fit:contain;pointer-events:none}
-.sth span{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;background:var(--ink);color:var(--panel);border-radius:6px;padding:0 5px;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgrid{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;padding:12px 12px 74px}
+.stile{position:relative}
+.sth{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;border:3px solid transparent;border-radius:18px;background:var(--panel2);padding:6px 4px 5px;transition:transform .2s var(--spring)}
+.sth:hover{transform:translateY(-2px)}
+.sth[aria-pressed=true]{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--panel2))}
+.sth img{width:54px;height:54px;object-fit:contain;pointer-events:none}
+.sth span{max-width:72px;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sth[aria-pressed=true] span{color:var(--coral2)}
 .fab{position:absolute;right:12px;bottom:12px;z-index:4}
 .fabmain{width:52px;height:52px;border:0;border-radius:50%;background:linear-gradient(160deg,var(--blue2),var(--blue));color:#fff;display:grid;place-items:center;box-shadow:0 5px 0 var(--blue3);transition:transform .25s var(--spring)}
 .fabmain svg{width:26px;height:26px}
@@ -180,8 +181,11 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .fab.on .fabmenu{display:flex}
 .fabmenu button{display:flex;align-items:center;gap:8px;border:0;border-radius:99px;background:linear-gradient(160deg,var(--blue2),var(--blue));color:#fff;font-weight:700;padding:7px 14px 7px 8px;box-shadow:0 4px 0 var(--blue3);white-space:nowrap}
 .fabmenu button svg{width:22px;height:22px;background:rgba(255,255,255,.22);border-radius:50%;padding:3px}
-.del{position:absolute;left:10px;bottom:12px;width:36px;height:36px;border:0;border-radius:50%;background:var(--panel2);color:var(--bad);display:grid;place-items:center;box-shadow:0 3px 0 var(--edge);padding:0}
-.del svg{width:17px;height:17px}
+/* delete button on the corner of the selected sprite: a 40 px touch area around a small round badge */
+.del{position:absolute;top:-14px;right:-14px;z-index:2;width:40px;height:40px;border:0;background:transparent;padding:0;display:grid;place-items:center}
+.del svg{width:28px;height:28px;padding:6px;border-radius:50%;background:var(--bad);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.del:hover svg{transform:scale(1.12)}
+.spritepane>.del{display:none}
 .stagepane{align-items:center;text-align:center}
 .sphead{align-self:stretch;padding:10px 6px 8px;background:linear-gradient(100deg,#2FBF71,#7BE0A3);color:#fff;font-weight:800;font-family:var(--fd)}
 .bdthumb{margin:12px 10px 6px;width:calc(100% - 20px);border:3px solid transparent;border-radius:16px;padding:0;overflow:hidden;background:var(--panel2);aspect-ratio:4/3}
@@ -279,3 +283,10 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
 .flagBtn .lbl{display:none}
 .libview .tools .tbtn{padding:10px 16px}
 .libview .tools .tbtn svg{width:22px;height:22px}
+
+/* palette buttons ("Make a Variable", "Make a List") */
+.blocklyFlyoutButton .blocklyFlyoutButtonBackground{fill:var(--panel);stroke:#D92B1F;stroke-width:2px}
+.blocklyFlyoutButton .blocklyFlyoutButtonShadow{fill:#D92B1F;opacity:.35;transform:translateY(2px)}
+.blocklyFlyoutButton .blocklyText{fill:var(--ink)!important;font-weight:700;cursor:pointer}
+.blocklyFlyoutButton{cursor:pointer}
+.blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground{fill:color-mix(in srgb,#D92B1F 10%,var(--panel))}

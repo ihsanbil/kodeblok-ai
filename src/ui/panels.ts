@@ -48,8 +48,12 @@ function setHome<K extends keyof Home>(k: K, v: Home[K]) {
 
 export function renderSprites(): void {
   const box = $('spriteList');
+  /* keep the delete button in the page while the tiles are rebuilt (it is hidden when no sprite holds it) */
+  $('spritePane').appendChild($('delSprite'));
   box.replaceChildren();
   for (const sp of project().sprites) {
+    const tile = document.createElement('div');
+    tile.className = 'stile';
     const b = document.createElement('button');
     b.className = 'sth';
     b.setAttribute('aria-pressed', String(sp === rt.selected));
@@ -57,12 +61,15 @@ export function renderSprites(): void {
     b.innerHTML = `<img alt="" src="${esc(thumbOf(sp))}"><span></span>`;
     (b.lastChild as HTMLElement).textContent = sp.name;
     b.onclick = () => selectTarget(sp);
-    box.appendChild(b);
+    tile.appendChild(b);
+    /* the delete button sits on the corner of the selected sprite */
+    if (sp === rt.selected) tile.appendChild($('delSprite'));
+    box.appendChild(tile);
   }
 }
 export function updateThumb(sp: import('../runtime/model').Target): void {
   const b = $('spriteList').children[project().sprites.indexOf(sp)];
-  const im = b?.firstElementChild as HTMLImageElement | null | undefined;
+  const im = b?.querySelector('img');
   if (im) im.src = thumbOf(sp);
   if (sp === rt.selected) $<HTMLImageElement>('cImg').src = thumbOf(sp);
 }

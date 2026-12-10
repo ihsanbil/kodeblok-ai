@@ -56,7 +56,7 @@ tablets, in English or Indonesian. Work from the top down.
 | --- | --- | --- |
 | 0B.1 | Core blocks on par with Scratch: clones, lists, My Blocks (procedures), variable/list monitors on the stage, effects & layers, rotation style, point towards/go to a sprite or the mouse, distance to, date/time, text & math operators, broadcast and wait, when backdrop switches, stop with options, stop all sounds | ✅ |
 | 0B.1a | English as the default language, Indonesian as a switchable second language (`src/i18n`); code, docs and commits in English | ✅ |
-| 0B.2 | Editor redesign: a familiar layout (palette left, stage top right, sprite list bottom right), bigger and easier-to-read blocks, consistent category colors, our own icons & illustrations (no copying Scratch's assets or distinctive look — ADR-0001) | 🟨 |
+| 0B.2 | Editor redesign: a familiar layout (palette left, stage top right, sprite list bottom right), bigger and easier-to-read blocks, consistent category colors, our own icons & illustrations (no copying Scratch's assets or distinctive look — ADR-0001) | ✅ |
 | 0B.3 | Tablet/touch Chromebook layout: touch targets ≥ 44 px, comfortable block dragging, full-screen stage | ⬜ |
 | 0B.4 | Game block pack: collisions, scrolling backgrounds, automatic costume animation, game timer, levels | ⬜ |
 | 0B.5 | ~~PictoBlox-style AI extensions~~ — moved to Phase 0C (camera) and Phase 5 (ML, after its ADR) | – |
@@ -67,15 +67,16 @@ Notes on 0B.1: new **Lists** and **My Blocks** categories; variables use their o
 limited to 300 per project and disappear on Stop. The "Make a Variable/List" buttons are still small — they get bigger
 in 0B.2/0B.3.
 
-Notes on 0B.2 (in progress): done so far — always-open palette (ADR-0005; opens on tap on phones), KodeBlok's own
+Notes on 0B.2 (done; ADR-0005 still waits for the owner's approval): always-open palette (ADR-0005; opens on tap on phones), KodeBlok's own
 category colours with readable block text (WCAG AA), message dropdowns for broadcast / when I receive with "New
 message…", sprite info in two rows, a menu bar with words (Settings: language & colours; File; Edit: undo, redo,
 tidy up; project name box; "Saved" note; Missions; Tutorial) that works with the keyboard, round zoom buttons
 (bigger, smaller, normal size) in the corner of the code area on every screen, bigger block text (13 px at 100%),
 and labels on every editor tab. Categories come in the order students know (Motion, Looks, Sound, Events,
 Control, Sensing, Operators, Variables, My Blocks); lists are inside Variables, under the variable blocks. Pen is now a normal extension: new projects start without
-it, and a project that uses Pen (or any extension's) blocks gets that extension back when it opens. Next: sprite
-pane polish, then mark 0B.2 done.
+it, and a project that uses Pen (or any extension's) blocks gets that extension back when it opens. Sprite
+pane: tiles with the name under the picture and a delete button on the selected sprite (undoable); bigger
+"Make a Variable" / "Make a List" buttons; the empty-code hint is no longer hidden behind the palette.
 
 Notes on 0B.1a: the language choice (now in Settings) saves the project and reloads the page. Stored values (dropdown values, IDs, message
 names) are the same in both languages. Block outputs that are words (the AI feeling block, word groups, chatbot

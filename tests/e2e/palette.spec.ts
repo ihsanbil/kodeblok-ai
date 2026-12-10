@@ -50,3 +50,19 @@ test('Pen is an extension: a new project has no Pen until it is added', async ({
   await expect(penCat).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('the "code area is empty" hint is not hidden behind the open palette', async ({ page }) => {
+  const errors = await boot(page);
+  await page.click('#fileBtn');
+  await page.click('[data-ex=blank]');
+  const hint = page.locator('#emptyHint b').first();
+  await expect(hint).toBeVisible();
+  await expect
+    .poll(async () => {
+      const h = await hint.boundingBox();
+      const f = await page.locator('.blocklyFlyout:visible').first().boundingBox();
+      return !!h && !!f && h.x >= f.x + f.width;
+    })
+    .toBe(true);
+  expect(errors).toEqual([]);
+});

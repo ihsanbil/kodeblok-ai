@@ -59,7 +59,7 @@ test('Variables (with lists) and My Blocks categories open; a new list can be ma
   await expect(flyout.locator('.blocklyDraggable').first()).toBeVisible();
   /* switch to the stage and back: the list is still a list (regression: the type was lost when shared between targets) */
   await page.click('#stageSel');
-  await page.locator('#spriteList button').first().click();
+  await page.locator('#spriteList .sth').first().click();
   expect(
     await page.evaluate(() =>
       KB.Blockly.getMainWorkspace()

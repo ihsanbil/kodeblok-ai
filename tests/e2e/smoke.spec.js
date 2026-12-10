@@ -107,9 +107,9 @@ test('smoke: app, examples, security and audit regressions', async ({ browser })
   await importProj(page, { name: 'v', sprites: [
     { name: 'A', c: 'blip', xml: '<xml><variables><variable id="v1">poin</variable></variables>' + onFlag(blk('lk_say', val('T', txt('hai')))).slice(5) },
     { name: 'B', c: 'mimi' }] });
-  await page.locator('#spriteList button').nth(1).click(); await page.waitForTimeout(100);
+  await page.locator('#spriteList .sth').nth(1).click(); await page.waitForTimeout(100);
   ok(await page.evaluate(() => !!KB.Blockly.getMainWorkspace().getVariableMap().getVariable('poin')), 'shared variable appears in another sprite');
-  await page.locator('#spriteList button').nth(0).click(); await page.waitForTimeout(100);
+  await page.locator('#spriteList .sth').nth(0).click(); await page.waitForTimeout(100);
   const nBlocks = await page.evaluate(() => KB.Blockly.getMainWorkspace().getAllBlocks(false).length);
   await page.evaluate(() => KB.Blockly.getMainWorkspace().undo(false)); await page.waitForTimeout(100);
   const nAfter = await page.evaluate(() => KB.Blockly.getMainWorkspace().getAllBlocks(false).length);

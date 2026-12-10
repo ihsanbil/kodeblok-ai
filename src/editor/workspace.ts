@@ -23,6 +23,10 @@ export const START_SCALE = 1;
 export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): void {
   /* an always-open palette: clicking a category scrolls to its blocks (familiar to Scratch students) */
   registerPalette();
+  /* "Make a Variable" / "Make a List" buttons big enough to tap (≥ 40 px high) */
+  Blockly.FlyoutButton.TEXT_MARGIN_X = 16;
+  Blockly.FlyoutButton.TEXT_MARGIN_Y = 13;
+  Blockly.FlyoutButton.BORDER_RADIUS = 12;
   ws = Blockly.inject(el, {
     plugins: PALETTE_PLUGINS,
     /* media is self-hosted; Blockly's click sounds are loaded with fetch, which doesn't work on file:// */
@@ -56,6 +60,11 @@ export const resize = (): void => {
   const changed = fitPalette(ws, ws.getParentSvg().parentElement?.clientWidth ?? innerWidth);
   Blockly.svgResize(ws);
   if (changed) showStart();
+  /* where the free code area starts (right of the categories and an open palette), for hints drawn over it */
+  ws.getInjectionDiv().parentElement?.parentElement?.style.setProperty(
+    '--code-left',
+    ws.getMetrics().absoluteLeft + 'px'
+  );
 };
 /** scroll so the top-left of the student's code is visible (not hidden under the palette) */
 export function showStart(): void {
