@@ -168,6 +168,35 @@ describe('core blocks (0B.1)', () => {
     }
   });
 
+  it('Turbo mode: a loop of moves does not wait for the screen after every move', async () => {
+    const loop = (n: number) =>
+      xml(
+        hat(
+          'ev_start',
+          chain(
+            `<block type="controls_repeat_ext">${val('TIMES', num(n))}<statement name="DO">${blk('mo_move', val('N', num(1)))}</statement></block>`,
+            say(txt('done'))
+          )
+        )
+      );
+    try {
+      run.turbo = false;
+      const slow = project(loop(40));
+      await runAll(slow, 200);
+      /* normally every move waits for the next picture of the stage */
+      expect(said(slow)).not.toBe('done');
+      stopAll();
+      run.turbo = true;
+      const fast = project(loop(40));
+      await runAll(fast, 200);
+      expect(said(fast)).toBe('done');
+      expect(fast.sprites[0]?.live.x).toBe(40);
+    } finally {
+      run.turbo = false;
+      stopAll();
+    }
+  });
+
   it('Make a Block: a block whose define was deleted does nothing (no error)', async () => {
     const call = `<block type="my_call"><mutation proccode="gone %s" argids='["a1"]' argnames='["x"]'></mutation></block>`;
     const p = project(`<xml>${hat('ev_start', chain(call, say(txt('after'))))}</xml>`);

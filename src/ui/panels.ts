@@ -3,7 +3,8 @@ import { bdThumb } from '../assets/backdrops';
 import { SPRITES } from '../assets/sprites';
 import { dirty } from '../runtime/stage';
 import { rt } from '../runtime/state';
-import { targets, type Home } from '../runtime/model';
+import { targets, type Home, type Project, type Target } from '../runtime/model';
+import { MAX_SPRITES } from '../project/validate';
 import { renameSpriteRefs } from '../editor/workspace';
 import { $, $in, esc, toast } from './dom';
 import { t as tr } from '../i18n';
@@ -83,6 +84,24 @@ export function renderStagePane(): void {
   if (app.tab === 'cost' && onStage) renderCostView();
 }
 
+/** the last deleted sprite, for Edit → Bring back deleted sprite (only into the project it came from) */
+let deleted: { sprite: Target; at: number; proj: Project } | null = null;
+export const canRestoreSprite = (): boolean =>
+  !!deleted && deleted.proj === project() && project().sprites.length < MAX_SPRITES;
+export function restoreSprite(): void {
+  const d = deleted,
+    p = project();
+  if (!d || d.proj !== p) return;
+  if (p.sprites.length >= MAX_SPRITES) {
+    toast(tr('At most {n} sprites per project.', { n: MAX_SPRITES }));
+    return;
+  }
+  deleted = null;
+  p.sprites.splice(Math.min(d.at, p.sprites.length), 0, d.sprite);
+  selectTarget(d.sprite);
+  toast(tr('Sprite is back.'));
+}
+
 export function initPanels(): void {
   const f = P();
   f.x.oninput = () => setHome('x', num(f.x.value));
@@ -144,10 +163,8 @@ export function initPanels(): void {
     p.sprites.splice(i, 1);
     rt.selected = null;
     selectTarget(p.sprites[Math.max(0, i - 1)] ?? p.stage);
-    toast(tr('Sprite deleted.'), () => {
-      p.sprites.splice(i, 0, t);
-      selectTarget(t);
-    });
+    deleted = { sprite: t, at: i, proj: p };
+    toast(tr('Sprite deleted.'), restoreSprite);
   };
   $('fabMenu').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button');

@@ -54,6 +54,8 @@ Legend: ✅ has it · 🟨 partly · ⬜ planned (PRD ID) · ➕ KodeBlok-only d
 | | No ads, trackers or third-party CDNs | ✅ | ⬜ | ✅ | — |
 | | Indonesian + English UI | ✅ (many languages) | ✅ | ✅ | more languages: Phase 6 |
 | | Open Scratch `.sb3` projects | ✅ | ✅ | ⬜ | A7 |
+| | Turbo mode, bring back a deleted sprite, stage picture, fold all blocks | ✅ | 🟨 | ✅ | 0B.2a |
+| | Export/import one sprite, recent projects | ✅ | ✅ | ⬜ | 0B.2a |
 | | Version history / restore | ⬜ | ⬜ | 🟨 undo | D8 ➕ |
 | | Real-time pair programming | ⬜ | ⬜ | ⬜ | J1 ➕ |
 

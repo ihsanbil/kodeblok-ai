@@ -22,8 +22,16 @@ export interface EditorEvents {
  *  phone screen blocks stay a bit bigger, so they are still ≥ 40 px to tap. */
 export const START_SCALE = 0.675;
 export const PHONE_SCALE = 0.85;
+/** Settings → Block size → Large makes the normal zoom this much bigger */
+export const LARGE_FACTOR = 1.3;
+let large = false;
 const normalScale = (el: Element | null | undefined): number =>
-  (el?.clientWidth ?? innerWidth) < NARROW_EDITOR ? PHONE_SCALE : START_SCALE;
+  ((el?.clientWidth ?? innerWidth) < NARROW_EDITOR ? PHONE_SCALE : START_SCALE) * (large ? LARGE_FACTOR : 1);
+/** Settings → Block size; before the editor exists it only sets the starting size */
+export function setLargeBlocks(on: boolean): void {
+  large = on;
+  if (ws) zoomReset();
+}
 
 export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): void {
   /* an always-open palette: clicking a category scrolls to its blocks (familiar to Scratch students) */
@@ -94,6 +102,11 @@ export const isEmpty = (): boolean => ws.getAllBlocks(false).length === 0;
 export function editAction(a: string | undefined): void {
   if (a === 'undo' || a === 'redo') ws.undo(a === 'redo');
   else if (a === 'clean') ws.cleanUp();
+  else if (a === 'collapse' || a === 'expand') {
+    Blockly.Events.setGroup(true);
+    for (const b of ws.getTopBlocks(false)) b.setCollapsed(a === 'collapse');
+    Blockly.Events.setGroup(false);
+  }
 }
 export const zoom = (dir: 1 | -1): void => ws.zoomCenter(dir);
 /** back to the normal size, with the start of the code in view */

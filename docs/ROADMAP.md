@@ -57,6 +57,7 @@ tablets, in English or Indonesian. Work from the top down.
 | 0B.1 | Core blocks on par with Scratch: clones, lists, My Blocks (procedures), variable/list monitors on the stage, effects & layers, rotation style, point towards/go to a sprite or the mouse, distance to, date/time, text & math operators, broadcast and wait, when backdrop switches, stop with options, stop all sounds | ✅ |
 | 0B.1a | English as the default language, Indonesian as a switchable second language (`src/i18n`); code, docs and commits in English | ✅ |
 | 0B.2 | Editor redesign: a familiar layout (palette left, stage top right, sprite list bottom right), bigger and easier-to-read blocks, consistent category colors, our own icons & illustrations (no copying Scratch's assets or distinctive look — ADR-0001) | ✅ |
+| 0B.2a | Menus at least as complete as Scratch & PictoBlox (owner's request): Settings → block size; File → save a picture of the stage; Edit → fold/unfold all blocks, bring back a deleted sprite, Turbo mode; a Help menu (tutorial, keyboard shortcuts, About with version & licenses). Still to do: export/import one sprite, recent projects, high-contrast blocks | 🟨 |
 | 0B.3 | Tablet/touch Chromebook layout: touch targets ≥ 44 px, comfortable block dragging, full-screen stage | ⬜ |
 | 0B.4 | Game block pack: collisions, scrolling backgrounds, automatic costume animation, game timer, levels | ⬜ |
 | 0B.5 | ~~PictoBlox-style AI extensions~~ — moved to Phase 0C (camera) and Phase 5 (ML, after its ADR) | – |

@@ -16,13 +16,20 @@ test('phone: the palette opens on a category tap and closes after dragging a blo
   expect(errors).toEqual([]);
 });
 
-test('phone: the menu bar fits the screen and its menus stay inside it', async ({ page }) => {
+for (const lang of ['en', 'id'])
+  test(`phone: the menu bar fits the screen and its menus stay inside it (${lang})`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem('kb3-lang', l), lang);
+    await menuBarFits(page);
+  });
+async function menuBarFits(page: import('@playwright/test').Page) {
   const errors = await boot(page);
   const width = page.viewportSize()?.width ?? 0;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   for (const id of [
     '#setBtn',
     '#fileBtn',
     '#editBtn',
+    '#helpMenuBtn',
     '#missionBtn',
     '.top .flagBtn',
     '.top .stopBtn',
@@ -40,7 +47,7 @@ test('phone: the menu bar fits the screen and its menus stay inside it', async (
   await page.click('[data-edit=clean]');
   await expect(page.locator('#editDD')).toBeHidden();
   expect(errors).toEqual([]);
-});
+}
 
 test('phone: the code is not hidden under the palette when a project opens', async ({ page }) => {
   const errors = await boot(page);

@@ -114,7 +114,9 @@ export const run = {
   answer: '',
   lists: {} as Record<string, unknown[]>,
   /** the last code that ran (File -> View JavaScript code) */
-  lastJs: ''
+  lastJs: '',
+  /** Turbo mode: scripts don't wait for the screen after every move, only every few milliseconds */
+  turbo: false
 };
 let volume = 100,
   tempoBpm = 120,
@@ -437,7 +439,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       chk();
       /* "Run without screen refresh" skips frames, but never longer than WARP_MAX_MS, so the app can't freeze */
       if (ctx.warp && performance.now() - ctx.ly < WARP_MAX_MS) return;
-      if (yieldReq || performance.now() - ctx.ly > 12) {
+      if ((yieldReq && !run.turbo) || performance.now() - ctx.ly > 12) {
         await slp(16);
         ctx.ly = performance.now();
       }

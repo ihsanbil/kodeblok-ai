@@ -14,7 +14,7 @@ import {
 } from '../runtime/engine';
 import { dirty, hit, invalidateBackdrop, stagePoint } from '../runtime/stage';
 import { rt } from '../runtime/state';
-import { highlight, resize, setTheme, zoom, zoomReset } from '../editor/workspace';
+import { highlight, resize, setLargeBlocks, setTheme, zoom, zoomReset } from '../editor/workspace';
 import { storage } from '../storage/local';
 import { t } from '../i18n';
 import { $, $in, caption, icon, toast } from './dom';
@@ -45,6 +45,22 @@ export function setDark(d: boolean): void {
   dark = d;
   storage.set(KEY_THEME, dark ? 'dark' : 'light');
   applyTheme();
+}
+
+const KEY_SIZE = 'kb3-blocksize';
+export const largeBlocks = (): boolean => storage.get(KEY_SIZE) === 'large';
+/** Settings → Block size (remembered on this computer) */
+export function setBlockSize(large: boolean): void {
+  storage.set(KEY_SIZE, large ? 'large' : 'normal');
+  setLargeBlocks(large);
+  markChoice('setMenu', 'size', large ? 'large' : 'normal');
+}
+/** Edit → Turbo mode: loops don't wait for the screen after every move (for this visit only) */
+export function setTurbo(on: boolean): void {
+  run.turbo = on;
+  $('turboItem').setAttribute('aria-checked', String(on));
+  $('turboChip').hidden = !on;
+  toast(on ? t('Turbo mode is on: loops run much faster.') : t('Turbo mode is off.'));
 }
 
 export function status(): void {

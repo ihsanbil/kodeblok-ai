@@ -8,7 +8,7 @@ const count = (page: import('@playwright/test').Page) =>
 
 test('menus open on click, close on Escape or a click outside, and only one is open', async ({ page }) => {
   const errors = await boot(page);
-  for (const label of ['Settings', 'File', 'Edit', 'Missions', 'Tutorial'])
+  for (const label of ['Settings', 'File', 'Edit', 'Help', 'Missions'])
     await expect(page.locator('.top').getByText(label, { exact: true })).toBeVisible();
 
   await page.click('#fileBtn');

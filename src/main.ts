@@ -8,11 +8,23 @@ import { targets } from './runtime/model';
 import { resetStats, run, stopAll } from './runtime/engine';
 import { dirty, initStage } from './runtime/stage';
 import { rt } from './runtime/state';
-import { dropVariable, hookCats, injectEditor } from './editor/workspace';
+import { dropVariable, hookCats, injectEditor, setLargeBlocks } from './editor/workspace';
 import { buildToolbox } from './editor/toolbox';
 import { $, toast } from './ui/dom';
-import { applyTheme, dark, initControls, runProject, setDark, status } from './ui/controls';
-import { initPanels } from './ui/panels';
+import {
+  applyTheme,
+  dark,
+  initControls,
+  largeBlocks,
+  runProject,
+  setBlockSize,
+  setDark,
+  setTurbo,
+  status
+} from './ui/controls';
+import { canRestoreSprite, initPanels, restoreSprite } from './ui/panels';
+import { helpAction, initHelp } from './ui/help';
+import { markChoice } from './ui/menubar';
 import { initLibrary } from './ui/library';
 import { initTabs, setTab } from './ui/tabs';
 import { initExtensions } from './ui/extensions';
@@ -31,6 +43,7 @@ function boot() {
   translatePage();
   initStage($<HTMLCanvasElement>('stage'), $<HTMLCanvasElement>('matrix'));
   setOnImageLoad(dirty);
+  setLargeBlocks(largeBlocks());
   injectEditor($('blocklyDiv'), dark, {
     changed() {
       const p = rt.proj;
@@ -54,12 +67,23 @@ function boot() {
   initMissions();
   initFileMenu();
   initMakeBlock();
-  initMenubar((menu, it) => {
-    if (menu === 'fileMenu') fileAction(it);
-    else if (menu === 'editMenu') editAction(it.dataset.edit);
-    else if (it.dataset.lang) switchLang(it.dataset.lang);
-    else if (it.dataset.look) setDark(it.dataset.look === 'dark');
-  });
+  initHelp();
+  initMenubar(
+    (menu, it) => {
+      if (menu === 'fileMenu') fileAction(it);
+      else if (menu === 'helpMenu') helpAction(it.dataset.help);
+      else if (it.dataset.edit === 'restore') restoreSprite();
+      else if (it.dataset.turbo) setTurbo(!run.turbo);
+      else if (menu === 'editMenu') editAction(it.dataset.edit);
+      else if (it.dataset.lang) switchLang(it.dataset.lang);
+      else if (it.dataset.look) setDark(it.dataset.look === 'dark');
+      else if (it.dataset.size) setBlockSize(it.dataset.size === 'large');
+    },
+    (menu) => {
+      if (menu === 'editMenu') $<HTMLButtonElement>('restoreSprite').disabled = !canRestoreSprite();
+    }
+  );
+  markChoice('setMenu', 'size', largeBlocks() ? 'large' : 'normal');
   initTour();
   initLang();
   applyTheme();

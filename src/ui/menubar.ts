@@ -4,7 +4,8 @@ import { $ } from './dom';
 
 const menus = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('.mbar .menu')];
 const btnOf = (m: HTMLElement) => m.querySelector<HTMLButtonElement>('.mbtn');
-const items = (m: HTMLElement) => [...m.querySelectorAll<HTMLButtonElement>('.dd button')];
+const items = (m: HTMLElement) => [...m.querySelectorAll<HTMLButtonElement>('.dd button:not(:disabled)')];
+let beforeOpen: (menu: string) => void = () => {};
 
 export function closeMenus(except?: HTMLElement): void {
   for (const m of menus()) {
@@ -16,13 +17,19 @@ export function closeMenus(except?: HTMLElement): void {
 const isOpen = (m: HTMLElement) => !!m.querySelector('.dd.on');
 function open(m: HTMLElement, focusFirst = false) {
   closeMenus(m);
+  beforeOpen(m.id);
   m.querySelector('.dd')?.classList.add('on');
   btnOf(m)?.setAttribute('aria-expanded', 'true');
   if (focusFirst) items(m)[0]?.focus();
 }
 
-/** onPick gets the menu id and the chosen item; the menu is closed before it runs */
-export function initMenubar(onPick: (menu: string, item: HTMLButtonElement) => void): void {
+/** onPick gets the menu id and the chosen item; the menu is closed before it runs.
+ *  onOpen runs just before a menu opens, to update which items can be used. */
+export function initMenubar(
+  onPick: (menu: string, item: HTMLButtonElement) => void,
+  onOpen?: (menu: string) => void
+): void {
+  if (onOpen) beforeOpen = onOpen;
   /* a menu just opened by pointing at it must not be closed by the click that follows */
   let hoverOpened: HTMLElement | null = null;
   for (const m of menus()) {

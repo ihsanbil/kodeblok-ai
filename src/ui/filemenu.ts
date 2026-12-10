@@ -19,17 +19,22 @@ function openText(title: string, sub: string, text: string, canImport: boolean) 
 }
 const errText = (e: unknown, dflt: string) => (e instanceof ProjectError && e.message) || dflt;
 
+/** start a download of blob as file; returns the file name */
+function download(blob: Blob, file: string): string {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = file;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return file;
+}
 function saveFile() {
   try {
     const blob = new Blob([packKbk(toV2(currentDef(), blocklyCodec)) as BlobPart], { type: KBK_MIME });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = kbkFileName($in('pname').value);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast(t('Project saved to file {file}', { file: a.download }));
+    const file = download(blob, kbkFileName($in('pname').value));
+    toast(t('Project saved to file {file}', { file }));
   } catch (e) {
     console.error(e);
     toast(t('Could not save the file. Try again.'));
@@ -48,6 +53,20 @@ export async function openFile(file: File | undefined): Promise<void> {
     );
   } catch (e) {
     toast(errText(e, t("This file can't be opened. Make sure its name ends with .kbk.")));
+  }
+}
+/** File → Save a picture of the stage: the stage as it looks now, as a PNG image */
+function savePicture() {
+  const fail = () => toast(t('Could not save the picture. Try again.'));
+  try {
+    $<HTMLCanvasElement>('stage').toBlob((b) => {
+      if (!b) return fail();
+      const file = download(b, kbkFileName($in('pname').value).replace(/\.kbk$/, '.png'));
+      toast(t('Picture saved: {file}', { file }));
+    }, 'image/png');
+  } catch (e) {
+    console.error(e);
+    fail();
   }
 }
 function showJs() {
@@ -75,6 +94,7 @@ export function fileAction(b: HTMLElement): void {
   const act = b.dataset.act;
   if (b.dataset.ex) loadExample(b.dataset.ex);
   else if (act === 'save') saveFile();
+  else if (act === 'png') savePicture();
   else if (act === 'open') {
     $in('fileIn').value = '';
     $in('fileIn').click();
