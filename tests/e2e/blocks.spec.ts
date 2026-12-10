@@ -56,7 +56,7 @@ test('Variables (with lists) and My Blocks categories open; a new list can be ma
   await page.locator('.blocklyDialogInput').press('Enter');
   await expect(flyout.getByText('nyawaku').first()).toBeVisible();
   await openCat(page, 'My Blocks');
-  await expect(flyout.locator('.blocklyDraggable').first()).toBeVisible();
+  await expect(flyout.getByText('Make a Block')).toBeVisible();
   /* switch to the stage and back: the list is still a list (regression: the type was lost when shared between targets) */
   await page.click('#stageSel');
   await page.locator('#spriteList .sth').first().click();

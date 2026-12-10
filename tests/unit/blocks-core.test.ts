@@ -5,6 +5,7 @@ import { rt } from '../../src/runtime/state';
 import { dynamicOptions, messageOpts, NEW_MSG, newMessages, ROWS } from '../../src/blocks/catalog';
 import { blockXml } from '../../src/editor/toolbox';
 import * as Blockly from 'blockly/core';
+import { argsOf, cleanParts, partsFromState, proccodeOf } from '../../src/blocks/myblocks';
 
 /* Core blocks on par with Scratch (ROADMAP 0B.1): run through the real generator + engine. */
 const num = (v: number | string) => `<block type="math_number"><field name="NUM">${v}</field></block>`;
@@ -126,6 +127,54 @@ describe('core blocks (0B.1)', () => {
     expect(c.loose).toBe(0);
     expect(said(p)).toBe('halo');
     expect(host.error).not.toHaveBeenCalled();
+  });
+
+  it('Make a Block: define with inputs and labels, used with values (number/text and yes/no)', async () => {
+    const m = `<mutation proccode="greet %s twice %b" argids='["a1","a2"]' argnames='["word","loud"]'></mutation>`;
+    const arg = (t: string, n: string) => `<block type="${t}"><field name="A">${n}</field></block>`;
+    const def = `<block type="my_define" x="300" y="0">${m}${val('a1', arg('my_arg', 'word'))}${val('a2', arg('my_argb', 'loud'))}<next>${blk(
+      'controls_if',
+      val('IF0', arg('my_argb', 'loud')) + `<statement name="DO0">${say(arg('my_arg', 'word'))}</statement>`
+    )}</next></block>`;
+    const call = `<block type="my_call">${m}${val('a1', txt('hi'))}${val('a2', '<block type="logic_boolean"><field name="BOOL">TRUE</field></block>')}</block>`;
+    const p = project(`<xml>${hat('ev_start', call)}${def}</xml>`);
+    const c = await runAll(p);
+    expect(c.loose).toBe(0);
+    expect(said(p)).toBe('hi');
+    expect(host.error).not.toHaveBeenCalled();
+  });
+
+  it('Make a Block: a block whose define was deleted does nothing (no error)', async () => {
+    const call = `<block type="my_call"><mutation proccode="gone %s" argids='["a1"]' argnames='["x"]'></mutation></block>`;
+    const p = project(`<xml>${hat('ev_start', chain(call, say(txt('after'))))}</xml>`);
+    await runAll(p);
+    expect(said(p)).toBe('after');
+    expect(host.error).not.toHaveBeenCalled();
+  });
+
+  it('Make a Block: block shapes from a project file are cleaned (untrusted data)', () => {
+    const parts = partsFromState({
+      proccode: 'go %s %s %b' + ' x'.repeat(40) + ' %z',
+      argids: ['ok-1', 'ok-1', '<script>'],
+      argnames: ['a', 'a', 'x'.repeat(99)]
+    });
+    const args = argsOf(parts);
+    expect(args.map((a) => a.kind)).toEqual(['s', 's', 'b']);
+    /* names are unique and short; ids are unique and safe */
+    expect(new Set(args.map((a) => a.name)).size).toBe(3);
+    expect(args.every((a) => a.name.length <= 30 && /^[\w-]+$/.test(a.id))).toBe(true);
+    expect(new Set(args.map((a) => a.id)).size).toBe(3);
+    expect(parts.length).toBeLessThanOrEqual(20);
+    /* labels keep no "%" (it would change the block's shape) and empty ones are dropped */
+    expect(
+      proccodeOf(
+        cleanParts([
+          { kind: 'l', text: ' 50% off ' },
+          { kind: 'l', text: '  ' }
+        ])
+      )
+    ).toBe('50 off');
+    expect(partsFromState({ proccode: 42, argids: 'x', argnames: null })).toEqual([{ kind: 'l', text: '42' }]);
   });
 
   it('broadcast and wait: continues after the receivers finish', async () => {

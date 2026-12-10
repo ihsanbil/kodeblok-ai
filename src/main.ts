@@ -19,6 +19,7 @@ import { initExtensions } from './ui/extensions';
 import { done, evalMissions, initMissions } from './ui/missions';
 import { fileAction, initFileMenu, openFile } from './ui/filemenu';
 import { initMenubar } from './ui/menubar';
+import { initMakeBlock } from './ui/makeblock';
 import { editAction } from './editor/workspace';
 import { initTour, showStep, tourSeen } from './ui/tour';
 import { checkEmpty, loadExample, loadSaved, scheduleSave, serialize } from './app/project';
@@ -52,6 +53,7 @@ function boot() {
   initExtensions();
   initMissions();
   initFileMenu();
+  initMakeBlock();
   initMenubar((menu, it) => {
     if (menu === 'fileMenu') fileAction(it);
     else if (menu === 'editMenu') editAction(it.dataset.edit);

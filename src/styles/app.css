@@ -290,3 +290,26 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
 .blocklyFlyoutButton .blocklyText{fill:var(--ink)!important;font-weight:700;cursor:pointer}
 .blocklyFlyoutButton{cursor:pointer}
 .blocklyFlyoutButton:hover .blocklyFlyoutButtonBackground{fill:color-mix(in srgb,#D92B1F 10%,var(--panel))}
+
+/* ===== Make a Block ===== */
+.mbprev{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:64px;padding:12px 14px;margin:4px 0 16px;border-radius:14px;background:#BE185D;box-shadow:0 4px 0 #8E1046}
+.mbpart{position:relative;display:inline-flex}
+.mbprev input{font:inherit;font-weight:700;border:0;min-width:3ch;max-width:100%;padding:8px 10px;min-height:40px}
+.mbprev .mbl input{background:transparent;color:#fff;border-bottom:2px dashed rgba(255,255,255,.6);border-radius:0;padding:8px 4px}
+.mbprev .mbl input::placeholder{color:rgba(255,255,255,.88)}
+.mbprev .mbs input{background:#fff;color:#1B2540;border-radius:99px;padding:8px 14px}
+.mbprev .mbb input{background:#fff;color:#1B2540;padding:8px 18px;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
+.mbprev input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.mbprev .mbb input:focus{outline:0;background:#FFF2C4}
+.mbdel{position:absolute;top:-12px;right:-12px;width:40px;height:40px;border:0;background:transparent;padding:0;display:grid;place-items:center}
+.mbdel svg{width:22px;height:22px;padding:5px;border-radius:50%;background:#1B2540;color:#fff}
+.mbadd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mbadd button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:96px;border:2px solid var(--line);border-radius:18px;background:var(--panel2);padding:12px 8px;font-weight:700}
+.mbadd button:hover{border-color:#BE185D}
+.mbadd small{color:var(--mut);font-weight:600;font-size:12px}
+.shp{display:block;width:54px;height:26px;background:#BE185D}
+.shp.rnd{border-radius:99px}
+.shp.hex{clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+.shp.lbl{background:transparent;color:#BE185D;font-weight:800;line-height:26px;text-align:center}
+.mbfoot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+@media (max-width:520px){.mbadd{grid-template-columns:1fr}.mbadd button{min-height:56px;flex-direction:row;justify-content:flex-start;gap:10px}}

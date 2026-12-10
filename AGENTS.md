@@ -29,7 +29,7 @@ into the repo.
 | `index.html` | Page skeleton (English text), SVG icons; loads `src/main.ts` (wires all modules) |
 | `src/i18n/` | `t()` (English source text → current language) and `id.ts`, the Indonesian dictionary |
 | `src/assets/` | Sprite SVGs, backdrops (canvas), synthesized sounds, fonts (OFL), polyfill |
-| `src/blocks/` | `catalog.ts` (block table `ROWS`, categories `CATS`, extensions `EXTS`), `register.ts` (registers with Blockly) |
+| `src/blocks/` | `catalog.ts` (block table `ROWS`, categories `CATS`, extensions `EXTS`), `register.ts` (registers with Blockly), `myblocks.ts` (My Blocks made with "Make a Block") |
 | `src/codegen/js-runtime.ts` | Block → JavaScript generator that calls `api` |
 | `src/runtime/` | `engine.ts` (compile, scheduler, `makeApi`), `stage.ts` (stage drawing), `model.ts`, `state.ts` |
 | `src/editor/` | Blockly workspace, theme, palette contents (`toolbox.ts`) and always-open palette (`palette.ts`), save/load code per target |

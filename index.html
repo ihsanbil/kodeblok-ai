@@ -201,6 +201,20 @@
   <div class="extgrid" id="extGrid"></div>
  </div>
 </div>
+<div class="modal" id="mbModal" role="dialog" aria-modal="true" aria-labelledby="mbTitle">
+ <div class="sheet">
+  <button class="ibtn x" id="mbClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="mbTitle">Make a Block</h2>
+  <p class="sub">Type your block's name. Add inputs to give it values when you use it.</p>
+  <div class="mbprev" id="mbPrev"></div>
+  <div class="mbadd">
+   <button data-add="s"><span class="shp rnd"></span><b>Add an input</b><small>number or text</small></button>
+   <button data-add="b"><span class="shp hex"></span><b>Add an input</b><small>yes or no</small></button>
+   <button data-add="l"><span class="shp lbl">abc</span><b>Add a label</b><small>words between inputs</small></button>
+  </div>
+  <div class="mbfoot"><button class="tbtn" id="mbCancel">Cancel</button><button class="tbtn run" id="mbOk">OK</button></div>
+ </div>
+</div>
 <div class="modal" id="txtModal" role="dialog" aria-modal="true" aria-labelledby="txtTitle">
  <div class="sheet wide">
   <button class="ibtn x" id="txtClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>

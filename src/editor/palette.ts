@@ -17,6 +17,22 @@ class KbToolbox extends ContinuousToolbox {
     if (flyout.autoClose && !flyout.isVisible()) return;
     super.selectCategoryByName(name);
   }
+  /** The plugin scrolls to the category before a closed palette is shown, so the first tap on a phone landed on
+   *  the first category. Show the palette first, then scroll. */
+  override updateFlyout_(
+    oldItem: Blockly.ISelectableToolboxItem | null,
+    newItem: Blockly.ISelectableToolboxItem | null
+  ): void {
+    const flyout = this.getFlyout();
+    if (newItem && !flyout.isVisible()) {
+      /* private in the plugin; it builds the full palette contents */
+      const all = (
+        this as unknown as { getInitialFlyoutContents(): Blockly.utils.toolbox.FlyoutItemInfoArray }
+      ).getInitialFlyoutContents();
+      flyout.show(all);
+    }
+    super.updateFlyout_(oldItem, newItem);
+  }
   protected override convertToolboxItemToFlyoutItems(
     item: Blockly.IToolboxItem
   ): Blockly.utils.toolbox.FlyoutItemInfoArray {

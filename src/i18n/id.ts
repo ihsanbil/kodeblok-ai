@@ -632,5 +632,29 @@ export const ID: Readonly<Record<string, string>> = {
   'Ctrl+Z': 'Ctrl+Z',
   'Ctrl+Y': 'Ctrl+Y',
   'Normal size': 'Ukuran normal',
-  Zoom: 'Zoom'
+  Zoom: 'Zoom',
+  define: 'definisikan',
+  'Edit Block': 'Ubah Blok',
+  'Make a Block': 'Buat Blok',
+  'number or text': 'angka atau teks',
+  'yes or no': 'ya atau tidak',
+  "Type your block's name. Add inputs to give it values when you use it.":
+    'Ketik nama blokmu. Tambahkan masukan supaya blok bisa diberi nilai saat dipakai.',
+  'Add an input': 'Tambah masukan',
+  'Add a label': 'Tambah tulisan',
+  'words between inputs': 'kata di antara masukan',
+  abc: 'abc',
+  OK: 'OK',
+  Cancel: 'Batal',
+  'Words on the block': 'Tulisan di blok',
+  'Input name': 'Nama masukan',
+  'block name': 'nama blok',
+  Remove: 'Hapus',
+  label: 'tulisan',
+  'Give your block a name first.': 'Beri nama blokmu dulu.',
+  'You already have a block with this name. Choose another name.': 'Sudah ada blok dengan nama ini. Pilih nama lain.',
+  'The code under this block runs when your block is used.': 'Kode di bawah blok ini berjalan saat blokmu dipakai.',
+  'The value given to this input when your block is used.': 'Nilai yang diberikan ke masukan ini saat blokmu dipakai.',
+  'The yes/no value given to this input when your block is used.':
+    'Nilai ya/tidak yang diberikan ke masukan ini saat blokmu dipakai.'
 };

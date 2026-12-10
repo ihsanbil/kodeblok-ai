@@ -6,6 +6,7 @@ import { themeDark, themeLight } from './theme';
 import { blockXml, buildToolbox } from './toolbox';
 import { t } from '../i18n';
 import '../codegen/js-runtime';
+import { callXml, openMyBlockEditor, partsOf, proccodeOf, watchDefines } from '../blocks/myblocks';
 
 export let ws: Blockly.WorkspaceSvg;
 
@@ -50,6 +51,17 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
   });
   unreadable = ev.unreadable;
   registerDataCategories(ws);
+  watchDefines(ws);
+  /* the My Blocks palette lists the blocks made in this sprite: rebuild it when they change */
+  let defs = '';
+  ws.addChangeListener((e: Blockly.Events.Abstract) => {
+    if (e.isUiEvent || ws.isDragging()) return;
+    const now = myBlockCodes(ws).join('\n');
+    if (now !== defs) {
+      defs = now;
+      setTimeout(refreshPalette, 0);
+    }
+  });
   ws.updateToolbox(buildToolbox(false, new Set()));
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(el);
   addEventListener('resize', () => resize());
@@ -178,7 +190,23 @@ export function newList(w: Blockly.WorkspaceSvg): void {
   });
 }
 
+const myBlockCodes = (w: Blockly.Workspace) =>
+  w
+    .getBlocksByType('my_define', false)
+    .map((d) => proccodeOf(partsOf(d)))
+    .sort((a, b) => a.localeCompare(b));
+/** Contents of "My Blocks": the "Make a Block" button and one block for each block made in this sprite. */
+export function myBlocksFlyout(w: Blockly.WorkspaceSvg): Element[] {
+  const out = [button(t('Make a Block'), 'KB_MAKE_BLOCK')];
+  const defs = w.getBlocksByType('my_define', false).map(partsOf);
+  defs.sort((a, b) => proccodeOf(a).localeCompare(proccodeOf(b)));
+  for (const parts of defs) out.push(Blockly.utils.xml.textToDom(callXml(parts)));
+  return out;
+}
+
 function registerDataCategories(w: Blockly.WorkspaceSvg) {
+  w.registerToolboxCategoryCallback('KB_MYBLOCKS', myBlocksFlyout);
+  w.registerButtonCallback('KB_MAKE_BLOCK', (b) => openMyBlockEditor(b.getTargetWorkspace(), null));
   w.registerToolboxCategoryCallback('KB_VARS', dataFlyout);
   w.registerButtonCallback('KB_NEW_VAR', (b) =>
     Blockly.Variables.createVariableButtonHandler(b.getTargetWorkspace(), undefined, '')

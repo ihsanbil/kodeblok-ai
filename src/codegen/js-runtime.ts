@@ -4,6 +4,7 @@ import type * as Blockly from 'blockly/core';
 import { javascriptGenerator as gen, Order } from 'blockly/javascript';
 import { ROWS } from '../blocks/catalog';
 import '../blocks/register';
+import { argsOf, partsOf, proccodeOf } from '../blocks/myblocks';
 
 type Gen = typeof gen;
 type B = Blockly.Block;
@@ -81,6 +82,31 @@ gen.forBlock['procedures_callreturn'] = (b: B, g: Gen) => [
 ];
 gen.forBlock['procedures_ifreturn'] = (b: B, g: Gen) =>
   `if (${v(b, g, 'CONDITION', 'false')}) {\nreturn${b.getInput('VALUE') ? ' ' + v(b, g, 'VALUE', "''") : ''};\n}\n`;
+
+/* ---------- My Blocks made with "Make a Block" (my_define / my_call / my_arg) ---------- */
+const myName = (b: B) => 'm' + procName(proccodeOf(partsOf(b)));
+gen.forBlock['my_define'] = (b: B, g: Gen) => {
+  const next = b.getNextBlock();
+  const body = next ? String(g.blockToCode(next)) : '';
+  (g as unknown as { definitions_: Record<string, string> }).definitions_['%' + myName(b)] =
+    `async function ${myName(b)}(__p){\n${body}}`;
+  return null;
+};
+gen.forBlock['my_call'] = (b: B, g: Gen) => {
+  const n = myName(b);
+  const a = argsOf(partsOf(b)).map(
+    (p) => `${JSON.stringify(p.name)}:${v(b, g, p.id, p.kind === 'b' ? 'false' : "''")}`
+  );
+  /* a block whose define was deleted does nothing */
+  return `if (typeof ${n}==='function') await ${n}({${a.join(',')}});\n`;
+};
+const myArg = (dflt: string) => (b: B) => {
+  const n = JSON.stringify(String(b.getFieldValue('A') ?? ''));
+  return [`((typeof __p!=='undefined'&&Object.hasOwn(__p,${n}))?__p[${n}]:${dflt})`, Order.ATOMIC] as [string, number];
+};
+gen.forBlock['my_text'] = (b: B) => [JSON.stringify(String(b.getFieldValue('TEXT') ?? '')), Order.ATOMIC];
+gen.forBlock['my_arg'] = myArg("''");
+gen.forBlock['my_argb'] = myArg('false');
 
 gen.INFINITE_LOOP_TRAP = 'await api.tick();\n';
 gen.STATEMENT_PREFIX = 'api.hl(%1);\n';

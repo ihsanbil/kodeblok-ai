@@ -15,6 +15,8 @@ const bs: Record<string, Style> = {
 };
 for (const [k, c] of Object.entries(COLORS)) bs[k + '_blocks'] = { colourPrimary: c };
 bs.ev_blocks = { ...bs.ev_blocks, hat: 'cap' };
+/* "define" of My Blocks: a hat in the My Blocks colour */
+bs.myhat_blocks = { ...bs.my_blocks, hat: 'cap' };
 
 /* Blockly draws block text white; bright categories get dark text. Only the block's own labels and dropdowns are
    changed (direct children), never the blocks nested inside it. */

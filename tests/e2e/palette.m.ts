@@ -59,3 +59,10 @@ test('phone: the code is not hidden under the palette when a project opens', asy
     .toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('phone: the first tap on a lower category scrolls the palette to it (regression)', async ({ page }) => {
+  const errors = await boot(page);
+  await tapCategory(page, 'My Blocks');
+  await expect(page.locator('.blocklyFlyout:visible').getByText('Make a Block')).toBeInViewport();
+  expect(errors).toEqual([]);
+});

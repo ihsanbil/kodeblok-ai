@@ -874,7 +874,7 @@ export function compile(p: Project): { scripts: Script[]; loose: number } {
       gen.init(hw);
       const tops: { kind: HatKind; arg: string | null; code: string }[] = [];
       for (const b of hw.getTopBlocks(true)) {
-        if (b.type === 'procedures_defnoreturn' || b.type === 'procedures_defreturn') {
+        if (b.type === 'procedures_defnoreturn' || b.type === 'procedures_defreturn' || b.type === 'my_define') {
           gen.blockToCode(b); /* registers functions in definitions_ */
           continue;
         }

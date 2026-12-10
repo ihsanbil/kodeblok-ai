@@ -15,6 +15,7 @@ import {
   type DropdownOptions
 } from './catalog';
 import { lang, t } from '../i18n';
+import './myblocks';
 
 Blockly.setLocale((lang === 'id' ? Id : En) as unknown as Record<string, string>);
 if (lang === 'id') {
