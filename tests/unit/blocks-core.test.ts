@@ -177,6 +177,37 @@ describe('core blocks (0B.1)', () => {
     expect(partsFromState({ proccode: 42, argids: 'x', argnames: null })).toEqual([{ kind: 'l', text: '42' }]);
   });
 
+  it('slim C blocks: forever and if/else keep their mouths on their own rows, if has no gear (Blockly mutator)', () => {
+    const ws = new Blockly.Workspace();
+    try {
+      const fe = Blockly.serialization.blocks.append({ type: 'ct_forever' }, ws);
+      expect(fe.inputList.map((i) => i.name)).toEqual(['', 'DO']);
+      const ie = Blockly.Xml.domToBlock(
+        Blockly.utils.xml.textToDom('<block type="controls_if"><mutation else="1"></mutation></block>'),
+        ws
+      );
+      expect(ie.inputList.map((i) => i.name)).toEqual(['IF0', 'DO0', 'ELSE_LABEL', 'ELSE']);
+      expect(ie.getInput('ELSE_LABEL')?.fieldRow[0]?.getText()).toBe('else');
+      expect(ie.getInput('DO0')?.fieldRow.length).toBe(0); // no "then" word beside the mouth
+      const rep = Blockly.serialization.blocks.append({ type: 'controls_repeat_ext' }, ws);
+      expect(rep.getInput('DO')?.fieldRow.length).toBe(0); // no "do" word beside the mouth
+    } finally {
+      ws.dispose();
+    }
+  });
+
+  it('if / else still runs with the slim shape', async () => {
+    const ifElse = (cond: string) =>
+      `<block type="controls_if"><mutation else="1"></mutation>${val('IF0', cond)}<statement name="DO0">${say(txt('yes'))}</statement><statement name="ELSE">${say(txt('no'))}</statement></block>`;
+    const p = project(xml(hat('ev_start', ifElse(blk('logic_boolean', fld('BOOL', 'TRUE'))))));
+    await runAll(p);
+    expect(said(p)).toBe('yes');
+    stopAll();
+    const q = project(xml(hat('ev_start', ifElse(blk('logic_boolean', fld('BOOL', 'FALSE'))))));
+    await runAll(q);
+    expect(said(q)).toBe('no');
+  });
+
   it('broadcast and wait: continues after the receivers finish', async () => {
     const send = hat('ev_start', chain(blk('ct_sendwait', val('T', txt('go'))), say(getN)));
     const recv = hat(

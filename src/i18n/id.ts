@@ -656,5 +656,7 @@ export const ID: Readonly<Record<string, string>> = {
   'The code under this block runs when your block is used.': 'Kode di bawah blok ini berjalan saat blokmu dipakai.',
   'The value given to this input when your block is used.': 'Nilai yang diberikan ke masukan ini saat blokmu dipakai.',
   'The yes/no value given to this input when your block is used.':
-    'Nilai ya/tidak yang diberikan ke masukan ini saat blokmu dipakai.'
+    'Nilai ya/tidak yang diberikan ke masukan ini saat blokmu dipakai.',
+  forever: 'ulangi terus',
+  else: 'jika tidak'
 };

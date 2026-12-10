@@ -36,6 +36,39 @@ if (lang === 'id') {
     MATH_CHANGE_TOOLTIP: "Tambahkan angka ke variabel '%1'."
   });
 }
+/* C blocks (repeat, if, repeat until) have no "do" word next to their mouth: the word made the left arm as wide as
+   the word and pushed the inner blocks far to the right. Students know these blocks without it. */
+for (const k of [
+  'CONTROLS_REPEAT_INPUT_DO',
+  'CONTROLS_WHILEUNTIL_INPUT_DO',
+  'CONTROLS_FOR_INPUT_DO',
+  'CONTROLS_FOREACH_INPUT_DO',
+  'CONTROLS_IF_MSG_THEN'
+])
+  Blockly.Msg[k] = '';
+/* "if" and "if else" are separate palette blocks, so the if block has no gear (Blockly's editor for adding else-if
+   parts), and "else" sits on its own row above its mouth instead of pushing the inner blocks to the right. */
+Blockly.Msg['CONTROLS_IF_MSG_ELSE'] = '';
+type IfBlock = Blockly.Block & { updateShape_?: () => void };
+const fixElse = (b: Blockly.Block) => {
+  const hasElse = !!b.getInput('ELSE');
+  if (hasElse && !b.getInput('ELSE_LABEL')) {
+    b.appendDummyInput('ELSE_LABEL').appendField(t('else'));
+    b.moveInputBefore('ELSE_LABEL', 'ELSE');
+  } else if (!hasElse && b.getInput('ELSE_LABEL')) b.removeInput('ELSE_LABEL');
+};
+const ifInit = Blockly.Blocks['controls_if'].init as (this: IfBlock) => void;
+Blockly.Blocks['controls_if'].init = function (this: IfBlock) {
+  ifInit.call(this);
+  if (this instanceof Blockly.BlockSvg) this.setMutator(null);
+  const update = this.updateShape_;
+  if (update)
+    this.updateShape_ = function (this: IfBlock) {
+      update.call(this);
+      fixElse(this);
+    };
+  fixElse(this);
+};
 /* Since Blockly 11 the colour field lives in the @blockly/field-colour plugin */
 registerFieldColour();
 
@@ -127,8 +160,10 @@ blocks.push(
   },
   {
     type: 'ct_forever',
-    message0: t('forever %1'),
-    args0: [{ type: 'input_statement', name: 'DO' }],
+    /* the mouth goes under the word, like the other C blocks */
+    message0: t('forever'),
+    message1: '%1',
+    args1: [{ type: 'input_statement', name: 'DO' }],
     previousStatement: null,
     style: 'ct_blocks'
   },

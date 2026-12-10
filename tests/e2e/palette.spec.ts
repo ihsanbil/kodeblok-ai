@@ -66,3 +66,22 @@ test('the "code area is empty" hint is not hidden behind the open palette', asyn
     .toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('C blocks are slim: repeat is less than two stack blocks tall, forever has its mouth below the word', async ({
+  page
+}) => {
+  const errors = await boot(page);
+  await tapCategory(page, 'Control');
+  await page.waitForTimeout(600);
+  const box = async (type: string) =>
+    (await page.locator(`.blocklyFlyout g.${type} > path.blocklyPath`).first().boundingBox()) ?? { height: NaN };
+  const wait = await box('ct_wait');
+  const repeat = await box('controls_repeat_ext');
+  const forever = await box('ct_forever');
+  /* zelos' default bottom arm made an empty repeat ~1.93× a stack block; ours is ~1.8× */
+  expect(repeat.height).toBeLessThan(wait.height * 1.85);
+  /* forever: word on top, mouth on its own row (not beside the word) */
+  expect(forever.height).toBeGreaterThan(wait.height * 1.5);
+  await expect(page.locator('.blocklyFlyout g.controls_if .blocklyIconGroup')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

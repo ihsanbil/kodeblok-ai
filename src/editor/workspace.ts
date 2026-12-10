@@ -3,6 +3,7 @@ import * as Blockly from 'blockly/core';
 import type { Target } from '../runtime/model';
 import { closePalette, fitPalette, PALETTE_PLUGINS, registerPalette } from './palette';
 import { themeDark, themeLight } from './theme';
+import { registerRenderer, RENDERER } from './renderer';
 import { blockXml, buildToolbox } from './toolbox';
 import { t } from '../i18n';
 import '../codegen/js-runtime';
@@ -24,6 +25,7 @@ export const START_SCALE = 1;
 export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): void {
   /* an always-open palette: clicking a category scrolls to its blocks (familiar to Scratch students) */
   registerPalette();
+  registerRenderer();
   /* "Make a Variable" / "Make a List" buttons big enough to tap (≥ 40 px high) */
   Blockly.FlyoutButton.TEXT_MARGIN_X = 16;
   Blockly.FlyoutButton.TEXT_MARGIN_Y = 13;
@@ -34,7 +36,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
     media: 'blockly-media/',
     sounds: location.protocol !== 'file:',
     toolbox: buildToolbox(false, new Set(), false),
-    renderer: 'zelos',
+    renderer: RENDERER,
     theme: dark ? themeDark : themeLight,
     grid: { spacing: 26, length: 2, colour: dark ? '#323C63' : '#F0E3CE', snap: true },
     zoom: { controls: false, wheel: true, pinch: true, startScale: START_SCALE, minScale: 0.4, maxScale: 2 },
