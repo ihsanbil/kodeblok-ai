@@ -151,6 +151,7 @@ test('the app is called EduBlock and its icon is the elephant', async ({ page })
   await expect(page.locator('.brand .bt')).toHaveText('EduBlock');
   const icon = await (await page.request.get('icon.svg')).text();
   expect(icon).toContain('#FFCB2E'); /* the yellow elephant */
+  expect(icon).not.toContain('<rect'); /* just the character, no card behind it */
   expect(await page.locator('body').innerText()).not.toContain('KodeBlok');
   expect(errors).toEqual([]);
 });
