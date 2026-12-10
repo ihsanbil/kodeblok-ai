@@ -1,10 +1,20 @@
-/* Built-in sprites (our own SVGs) and images uploaded by the user */
+/* Built-in sprites (our own SVGs, plus PNGs from Kenney's CC0 packs in public/library) and images uploaded by the user */
 import { t } from '../i18n';
+import { LIB_SPRITES } from './library';
 export interface SpriteAsset {
   id: string;
   name: string;
   genre: string;
-  svg: string;
+  /** our own drawing (viewBox 0 0 100 100) ... */
+  svg?: string;
+  /** ... or a picture file */
+  src?: string;
+  /** more costumes a new sprite gets (e.g. walking poses) */
+  more?: string[];
+  /** only offered as a costume, not as a new sprite */
+  extra?: boolean;
+  /** costume number, shown after the name */
+  n?: number;
 }
 export interface CustomImage {
   name: string;
@@ -120,6 +130,8 @@ add('Buildings', 'toko', 'Shop', '<rect x="12" y="38" width="76" height="52" fil
 })();
 
 export const GENRES_SPRITE = ['All', 'Animals', 'People', 'Fantasy', 'Food', 'Space', 'Transport', 'Nature', 'Buildings', 'Music', 'Fashion', 'Things', 'Sports', 'Letters & Numbers'];
+const LIB_URL = (import.meta.env.BASE_URL || '/') + 'library/sprites/';
+for (const l of LIB_SPRITES) S.push({ ...l, src: LIB_URL + l.id + '.png' });
 export const SPRITES: readonly SpriteAsset[] = S;
 export const SPRITE_BY_ID: Readonly<Record<string, SpriteAsset>> = Object.fromEntries(S.map((s) => [s.id, s]));
 export const isSprite = (id: string): boolean => Object.hasOwn(SPRITE_BY_ID, id);
@@ -134,11 +146,13 @@ export function setCustom(next: Record<string, CustomImage>): void {
 /** name shown to the user: built-in sprites are translated, uploaded images keep the name the user gave */
 export const spriteName = (id: string): string => {
   const s = SPRITE_BY_ID[id];
-  return s ? t(s.name) : (custom[id]?.name ?? id);
+  if (!s) return custom[id]?.name ?? id;
+  return s.n ? t('{name} {n}', { name: t(s.name), n: s.n }) : t(s.name);
 };
 export function spriteUri(id: string): string {
   const s = SPRITE_BY_ID[id];
-  if (s) return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + s.svg + '</svg>');
+  if (s?.src) return s.src;
+  if (s) return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + (s.svg ?? '') + '</svg>');
   return custom[id]?.uri ?? '';
 }
 

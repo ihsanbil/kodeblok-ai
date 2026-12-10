@@ -286,7 +286,8 @@ function costPick(f: string) {
   if (f === 'pick') openCostumeLib();
   else if (f === 'upload') uploadImage((im) => useCostume(im.id));
   else if (f === 'surprise') {
-    const s = SPRITES[Math.floor(Math.random() * SPRITES.length)];
+    const pool = SPRITES.filter((x) => !x.extra),
+      s = pool[Math.floor(Math.random() * pool.length)];
     if (s) useCostume(s.id);
   } else if (f === 'paint') useCostume(newPainting(tr('Costume') + ' ' + (t.costumes.length + 1)));
 }

@@ -1,6 +1,6 @@
 /* Library (sprites, costumes, backdrops, sounds) and image upload. */
 import { BACKDROPS, BD_BY_ID, bdName, bdThumb, GENRES_BD, isCustomBd } from '../assets/backdrops';
-import { custom, GENRES_SPRITE, SPRITES, spriteUri } from '../assets/sprites';
+import { custom, GENRES_SPRITE, SPRITE_BY_ID, SPRITES, spriteName, spriteUri } from '../assets/sprites';
 import { GENRES_SND, playSound, SOUNDS } from '../assets/sounds';
 import { dirty } from '../runtime/stage';
 import { $, $in, bindModal, esc, icon, toast } from './dom';
@@ -97,10 +97,11 @@ function renderLib() {
 }
 let closeLib: () => void = () => {};
 
-const spriteItems = (): Item[] =>
-  SPRITES.map((s) => ({ id: s.id, name: t(s.name), genre: s.genre, thumb: spriteUri(s.id) })).concat(
-    Object.entries(custom).map(([k, c]) => ({ id: k, name: c.name, genre: 'Uploads', thumb: c.uri }))
-  );
+/** `all`: also the extra costumes of characters (walking poses...), for the costume library */
+const spriteItems = (all = false): Item[] =>
+  SPRITES.filter((s) => all || !s.extra)
+    .map((s) => ({ id: s.id, name: spriteName(s.id), genre: s.genre, thumb: spriteUri(s.id) }))
+    .concat(Object.entries(custom).map(([k, c]) => ({ id: k, name: c.name, genre: 'Uploads', thumb: c.uri })));
 const spriteGenres = () => GENRES_SPRITE.concat(Object.keys(custom).length ? ['Uploads'] : []);
 
 /** use a costume for the sprite being edited */
@@ -119,15 +120,15 @@ export const openSpriteLib = (): void =>
     title: t('Choose a Sprite'),
     kind: 'sprite',
     genres: spriteGenres(),
-    items: spriteItems,
-    onPick: (it) => addSprite(it.id, it.name)
+    items: () => spriteItems(),
+    onPick: (it) => addSprite(it.id, it.name, SPRITE_BY_ID[it.id]?.more)
   });
 export const openCostumeLib = (): void =>
   openLib({
     title: t('Choose a Costume'),
     kind: 'sprite',
     genres: spriteGenres(),
-    items: spriteItems,
+    items: () => spriteItems(true),
     onPick: (it) => useCostume(it.id)
   });
 export const openBdLib = (): void =>

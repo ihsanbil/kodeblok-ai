@@ -28,7 +28,8 @@ into the repo.
 | --- | --- |
 | `index.html` | Page skeleton (English text), SVG icons; loads `src/main.ts` (wires all modules) |
 | `src/i18n/` | `t()` (English source text → current language) and `id.ts`, the Indonesian dictionary |
-| `src/assets/` | Sprite SVGs, backdrops (canvas), synthesized sounds, fonts (OFL), polyfill |
+| `src/assets/` | Sprite SVGs, backdrops (canvas), synthesized sounds, fonts (OFL), polyfill; `library.ts` lists the Kenney pictures |
+| `public/library/` | Sprite & backdrop PNGs from Kenney's CC0 packs (+ license), made by `tools/import-kenney.py` |
 | `src/blocks/` | `catalog.ts` (block table `ROWS`, categories `CATS`, extensions `EXTS`), `register.ts` (registers with Blockly), `myblocks.ts` (My Blocks made with "Make a Block") |
 | `src/codegen/js-runtime.ts` | Block → JavaScript generator that calls `api` |
 | `src/runtime/` | `engine.ts` (compile, scheduler, `makeApi`), `stage.ts` (stage drawing), `model.ts`, `state.ts` |
@@ -99,7 +100,8 @@ npm run format                     # format the code (Prettier)
 ### Law & trademarks
 - Don't copy code, assets or the distinctive look of Scratch/PictoBlox/MakeCode (Scratch is AGPL-3.0 — ADR-0001).
 - Third-party names (micro:bit, Arduino, robot kit names) only to state compatibility, never as feature names.
-- New dependencies: check the license (allowed: MIT, Apache-2.0, BSD, ISC, OFL for fonts). GPL/AGPL needs the
+- New dependencies: check the license (allowed: MIT, Apache-2.0, BSD, ISC, OFL for fonts, CC0 for pictures and
+  sounds — approved by the owner 2026-12-10). GPL/AGPL needs the
   owner's approval. Include the license file when vendoring.
 
 ### Dependencies & architecture

@@ -162,7 +162,8 @@ export function initPanels(): void {
   registerFab({ fab: 'spriteFab', menu: 'fabMenu', btn: 'fabMain' }, (f) => {
     if (f === 'pick') openSpriteLib();
     else if (f === 'surprise') {
-      const s = SPRITES[Math.floor(Math.random() * SPRITES.length)];
+      const pool = SPRITES.filter((x) => !x.extra),
+        s = pool[Math.floor(Math.random() * pool.length)];
       if (s) addSprite(s.id);
     } else if (f === 'upload') uploadImage((im) => addSprite(im.id, im.name));
     else if (f === 'paint') {

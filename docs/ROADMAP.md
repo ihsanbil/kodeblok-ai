@@ -107,7 +107,7 @@ Goal: everything a Scratch student expects on day one, so nobody has to switch t
 | 0C.3 | Camera on the stage + video motion sensing (PRD G3) | ⬜ |
 | 0C.4 | Backpack: keep scripts/sprites/costumes for other projects, stored locally (PRD G4) | ⬜ |
 | 0C.5 | Monitor modes: large, slider, scrolling list (PRD G6) | ⬜ |
-| 0C.6 | Bigger asset library of our own art (PRD G7) | ⬜ |
+| 0C.6 | Bigger asset library of our own art (PRD G7) | 🟨 Added Kenney's CC0 packs (owner-approved 2026-12-10): 30 animals, 6 fish, 6 characters with 8 poses each (idle, walk, jump, cheer), space ships & UFOs, 8 nature backdrops — PNGs in `public/library/`, made by `tools/import-kenney.py`. Still to do: more themes (food, sports, music), sounds |
 | 0C.7 | Share my game: export one standalone offline web page (PRD G5) | ⬜ |
 | 0C.8 | Partial `.sb3` import: sprites, costumes, sounds, supported blocks; a report of what was skipped (PRD A7) | ⬜ |
 

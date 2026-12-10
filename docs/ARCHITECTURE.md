@@ -72,7 +72,7 @@ src/
   content/        # missions, example projects, tour, lessons (JSON data)
   ai/             # rule-based text AI, ML trainer (Phase 5)
   i18n/           # t() and the Indonesian dictionary (id.ts)
-  assets/         # SVG sprites, backdrops, synthesized sounds
+  assets/         # SVG sprites, backdrops, synthesized sounds; library.ts = Kenney pictures (files in public/library)
 firmware/         # board firmware sources (MicroPython main.py, Arduino sketches) + build scripts
 supabase/         # migrations/*.sql, functions/*, RLS tests
 tests/

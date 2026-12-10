@@ -19,7 +19,8 @@ export const CREDITS: readonly (readonly [string, string])[] = [
   ['Blockly', 'Apache-2.0'],
   ['@blockly/field-colour, @blockly/continuous-toolbox', 'Apache-2.0'],
   ['fflate', 'MIT'],
-  ['Bricolage Grotesque, DM Sans, JetBrains Mono', 'SIL OFL 1.1']
+  ['Bricolage Grotesque, DM Sans, JetBrains Mono', 'SIL OFL 1.1'],
+  ['Kenney (kenney.nl): animals, characters, fish, space, backdrops', 'CC0']
 ];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] {

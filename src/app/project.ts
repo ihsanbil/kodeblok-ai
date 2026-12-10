@@ -226,7 +226,8 @@ const uniqName = (base: string): string => {
   while (project().sprites.some((s) => s.name === n)) n = base + ++i;
   return n;
 };
-export function addSprite(costume: string, name?: string): void {
+/** add a sprite wearing `costume`; `more` are extra costumes it can switch to (a character's poses) */
+export function addSprite(costume: string, name?: string, more: readonly string[] = []): void {
   const p = project();
   if (p.sprites.length >= MAX_SPRITES) {
     toast(tr('At most {n} sprites per project.', { n: MAX_SPRITES }));
@@ -238,6 +239,7 @@ export function addSprite(costume: string, name?: string): void {
     Math.round((Math.random() - 0.5) * 280),
     Math.round((Math.random() - 0.5) * 180)
   );
+  for (const c of more) if (!sp.costumes.includes(c)) sp.costumes.push(c);
   p.sprites.push(sp);
   selectTarget(sp);
   toast(tr('{name} added. Give it its own code!', { name: sp.name }));

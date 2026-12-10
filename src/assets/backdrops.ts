@@ -1,6 +1,7 @@
 /* Built-in stage backdrops, drawn with canvas (480x360) */
 import { t } from '../i18n';
-import { custom, img } from './sprites';
+import { custom, img, onImageLoad } from './sprites';
+import { LIB_BACKDROPS } from './library';
 type Ctx = CanvasRenderingContext2D;
 type Pt = [number, number];
 export interface Backdrop {
@@ -8,6 +9,8 @@ export interface Backdrop {
   name: string;
   genre: string;
   draw(c: Ctx): void;
+  /** a picture file (Kenney's CC0 packs in public/library) instead of a drawing */
+  src?: string;
 }
 
 const R = (c: Ctx, col: string, x: number, y: number, w: number, h: number) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
@@ -49,6 +52,32 @@ bd('Sports', 'lapbola', 'Soccer field', c => { for (let i = 0; i < 8; i++) R(c, 
 bd('Sports', 'lapbasket', 'Basketball court', c => { R(c, '#D9A066', 0, 0, 480, 360); c.fillStyle = 'rgba(0,0,0,.05)'; for (let i = 0; i < 12; i++) c.fillRect(i * 40, 0, 20, 360); c.strokeStyle = '#fff'; c.lineWidth = 4; c.strokeRect(20, 20, 440, 320); c.beginPath(); c.moveTo(240, 20); c.lineTo(240, 340); c.stroke(); c.beginPath(); c.arc(240, 180, 40, 0, 7); c.stroke(); c.strokeRect(20, 120, 90, 120); c.strokeRect(370, 120, 90, 120); });
 
 export const GENRES_BD = ['All', 'Plain', 'Nature', 'Time', 'Space', 'Places', 'Sports'];
+/* picture backdrops: drawn once loaded (the stage redraws when a picture arrives) */
+const PICS = new Map<string, HTMLImageElement>();
+function pic(src: string): HTMLImageElement {
+  let im = PICS.get(src);
+  if (!im) {
+    im = new Image();
+    im.onload = () => onImageLoad();
+    im.src = src;
+    PICS.set(src, im);
+  }
+  return im;
+}
+const picReady = (im: HTMLImageElement) => im.complete && im.naturalWidth > 0;
+const LIB_URL = (import.meta.env.BASE_URL || '/') + 'library/backdrops/';
+for (const l of LIB_BACKDROPS) {
+  const src = LIB_URL + l.id + '.png';
+  B.push({
+    ...l,
+    src,
+    draw: (c) => {
+      const im = pic(src);
+      if (picReady(im)) c.drawImage(im, 0, 0, 480, 360);
+      else R(c, '#CFEFFF', 0, 0, 480, 360);
+    }
+  });
+}
 export const BACKDROPS: readonly Backdrop[] = B;
 export const BD_BY_ID: Readonly<Record<string, Backdrop>> = Object.fromEntries(B.map((b) => [b.id, b]));
 export const isBackdrop = (id: string): boolean => Object.hasOwn(BD_BY_ID, id);
@@ -70,6 +99,8 @@ export const backdrop = (id: string): Backdrop =>
   BD_BY_ID[id] ?? (isCustomBd(id) ? customBd(id) : (BD_BY_ID[DEFAULT_BD] as Backdrop));
 /** changes whenever the picture to draw changes (a custom picture was repainted or has just loaded) */
 export function bdKey(id: string): string {
+  const src = BD_BY_ID[id]?.src;
+  if (src) return `${id}:${picReady(pic(src)) ? 1 : 0}`;
   if (!isCustomBd(id)) return backdrop(id).id;
   const uri = custom[id]?.uri ?? '',
     im = img(id);
@@ -81,8 +112,9 @@ const thumbs = new Map<string, string>();
 /** a picture of a backdrop: 120x90 for tiles, or full stage size (480x360) */
 export function bdThumb(id: string, full = false): string {
   if (isCustomBd(id)) return custom[id]?.uri ?? '';
-  const b = backdrop(id),
-    key = b.id + (full ? ':full' : '');
+  const b = backdrop(id);
+  if (b.src) return b.src;
+  const key = b.id + (full ? ':full' : '');
   const hit = thumbs.get(key);
   if (hit) return hit;
   const cv = document.createElement('canvas');
