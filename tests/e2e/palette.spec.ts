@@ -67,21 +67,22 @@ test('the "code area is empty" hint is not hidden behind the open palette', asyn
   expect(errors).toEqual([]);
 });
 
-test('C blocks are slim: repeat is less than two stack blocks tall, forever has its mouth below the word', async ({
+test("blocks are slim: stack blocks, C blocks and reporters are lower than Blockly's default shapes", async ({
   page
 }) => {
   const errors = await boot(page);
   await tapCategory(page, 'Control');
   await page.waitForTimeout(600);
-  const box = async (type: string) =>
-    (await page.locator(`.blocklyFlyout g.${type} > path.blocklyPath`).first().boundingBox()) ?? { height: NaN };
-  const wait = await box('ct_wait');
-  const repeat = await box('controls_repeat_ext');
-  const forever = await box('ct_forever');
-  /* zelos' default bottom arm made an empty repeat ~1.93× a stack block; ours is ~1.8× */
-  expect(repeat.height).toBeLessThan(wait.height * 1.85);
+  const box = async (sel: string) =>
+    (await page.locator(`.blocklyFlyout ${sel} > path.blocklyPath`).first().boundingBox()) ?? { height: NaN };
+  /* Blockly's zelos shapes at 100%: wait 60 px, its number bubble 34 px, empty repeat 116 px, forever 100 px */
+  expect((await box('g.ct_wait')).height).toBeLessThanOrEqual(48);
+  expect((await box('g.ct_wait g.math_number')).height).toBeLessThanOrEqual(30);
+  expect((await box('g.controls_repeat_ext')).height).toBeLessThanOrEqual(92);
+  const forever = (await box('g.ct_forever')).height;
+  expect(forever).toBeLessThanOrEqual(86);
   /* forever: word on top, mouth on its own row (not beside the word) */
-  expect(forever.height).toBeGreaterThan(wait.height * 1.5);
+  expect(forever).toBeGreaterThan((await box('g.ct_wait')).height * 1.5);
   await expect(page.locator('.blocklyFlyout g.controls_if .blocklyIconGroup')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
