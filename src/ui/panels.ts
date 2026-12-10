@@ -1,5 +1,5 @@
 /* Sprite panel (properties, sprite list, add button) and stage panel. */
-import { bdThumb } from '../assets/backdrops';
+import { BACKDROPS, bdThumb } from '../assets/backdrops';
 import { SPRITES } from '../assets/sprites';
 import { dirty } from '../runtime/stage';
 import { rt } from '../runtime/state';
@@ -10,7 +10,7 @@ import { $, $in, esc, toast } from './dom';
 import { t as tr } from '../i18n';
 import { app, cur, project } from '../app/state';
 import { addSprite, saveCur, scheduleSave, selectTarget, thumbOf } from '../app/project';
-import { openBdLib, openSpriteLib, uploadImage } from './library';
+import { openBdLib, openSpriteLib, uploadImage, useBackdrop } from './library';
 import { renderCostView } from './tabs';
 
 const P = () => ({ n: $in('pName'), x: $in('pX'), y: $in('pY'), s: $in('pSize'), d: $in('pDir') });
@@ -84,13 +84,19 @@ export function renderStagePane(): void {
   if (app.tab === 'cost' && onStage) renderCostView();
 }
 
-/** the "add a sprite" choices open as round buttons stacked above the + button, always whole on the screen
- *  (they used to grow out of the short sprite pane and were cut off by the stage) */
-function setFabMenu(open: boolean): void {
-  const fab = $('spriteFab'),
-    menu = $('fabMenu'),
-    btn = $('fabMain');
-  fab.classList.toggle('on', open);
+/** the + buttons under the sprites and the stage: their choices open as round buttons stacked above the
+ *  button, always whole on the screen (they used to grow out of the short pane and were cut off by the stage) */
+const FABS = [
+  { fab: 'spriteFab', menu: 'fabMenu', btn: 'fabMain' },
+  { fab: 'bdFab', menu: 'bdMenu', btn: 'addBd' }
+] as const;
+type Fab = (typeof FABS)[number];
+const isOpen = (f: Fab) => $(f.fab).classList.contains('on');
+function setFab(f: Fab, open: boolean): void {
+  if (open) for (const o of FABS) if (o !== f && isOpen(o)) setFab(o, false);
+  const menu = $(f.menu),
+    btn = $(f.btn);
+  $(f.fab).classList.toggle('on', open);
   btn.setAttribute('aria-expanded', String(open));
   if (!open) return;
   const r = btn.getBoundingClientRect(),
@@ -103,6 +109,7 @@ function setFabMenu(open: boolean): void {
   menu.style.left = left + 'px';
   menu.style.top = top + 'px';
 }
+const closeFabs = () => FABS.forEach((f) => isOpen(f) && setFab(f, false));
 
 /** the last deleted sprite, for Edit → Bring back deleted sprite (only into the project it came from) */
 let deleted: { sprite: Target; at: number; proj: Project } | null = null;
@@ -159,20 +166,21 @@ export function initPanels(): void {
     if (rt.selected) f.n.value = rt.selected.name;
   };
   $('stageSel').onclick = () => selectTarget(project().stage);
-  $('fabMain').onclick = (e) => {
-    e.stopPropagation();
-    setFabMenu(!$('spriteFab').classList.contains('on'));
-  };
-  addEventListener('resize', () => setFabMenu(false));
+  for (const f of FABS)
+    $(f.btn).onclick = (e) => {
+      e.stopPropagation();
+      setFab(f, !isOpen(f));
+    };
+  addEventListener('resize', closeFabs);
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && $('spriteFab').classList.contains('on')) {
-      setFabMenu(false);
-      $('fabMain').focus();
-    }
+    const f = e.key === 'Escape' ? FABS.find(isOpen) : undefined;
+    if (!f) return;
+    setFab(f, false);
+    $(f.btn).focus();
   });
   document.addEventListener('click', (e) => {
     const t = e.target as Element | null;
-    if (!t?.closest('#spriteFab') && $('spriteFab').classList.contains('on')) setFabMenu(false);
+    for (const f of FABS) if (isOpen(f) && !t?.closest('#' + f.fab)) setFab(f, false);
   });
   /* deleting a sprite can be undone */
   $('delSprite').onclick = () => {
@@ -194,12 +202,24 @@ export function initPanels(): void {
   $('fabMenu').onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('button');
     if (!b) return;
-    setFabMenu(false);
+    closeFabs();
     if (b.dataset.f === 'pick') openSpriteLib();
     else if (b.dataset.f === 'surprise') {
       const s = SPRITES[Math.floor(Math.random() * SPRITES.length)];
       if (s) addSprite(s.id);
     } else if (b.dataset.f === 'upload') uploadImage((im) => addSprite(im.id, im.name));
   };
-  $('addBd').onclick = () => openBdLib();
+  $('bdMenu').onclick = (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('button');
+    if (!b) return;
+    closeFabs();
+    if (b.dataset.f === 'pick') openBdLib();
+    else if (b.dataset.f === 'surprise') {
+      /* a backdrop the stage doesn't show yet */
+      const now = project().backdrop,
+        pool = BACKDROPS.filter((d) => d.id !== now);
+      const d = pool[Math.floor(Math.random() * pool.length)];
+      if (d) useBackdrop(d.id);
+    }
+  };
 }

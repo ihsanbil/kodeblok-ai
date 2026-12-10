@@ -66,7 +66,7 @@ test('smoke: app, examples, security and audit regressions', async ({ browser })
 
   /* 5. the backdrop the user chose is not reset on Run */
   await page.evaluate(() => KB.__test.loadExample('square'));
-  await page.click('#addBd'); await page.locator('#libGrid .card', { hasText: 'Beach' }).click();
+  await page.click('#addBd'); await page.click('#bdMenu [data-f=pick]'); await page.locator('#libGrid .card', { hasText: 'Beach' }).click();
   await runFor(page, 200);
   ok(await page.evaluate(() => KB.__test.proj.backdrop) === 'pantai', 'chosen backdrop stays after Run');
   await page.evaluate(() => KB.__test.stopAll());

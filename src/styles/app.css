@@ -29,12 +29,11 @@ body.present .work{z-index:4}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .saved{font-size:13px;color:#C9D2EA;white-space:nowrap;margin-left:6px}
 .saved[data-state=failed]{color:#FFB3A3;font-weight:700}
-.brand{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-weight:800;font-size:20px;letter-spacing:-.02em;white-space:nowrap}
-.brand .bt{background:linear-gradient(90deg,#FF6B3D,#FFAA00 35%,#2FBF71 65%,#4C97FF);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:22px}
-.brand svg{transition:transform .35s var(--spring);animation:bobb 5s ease-in-out infinite}
-.brand:hover svg{transform:rotate(-14deg) scale(1.18)}
-@keyframes bobb{0%,86%,100%{transform:none}90%{transform:translateY(-5px) rotate(-6deg)}95%{transform:translateY(0) rotate(5deg)}}
-.brand small{font-family:var(--fb);font-weight:700;font-size:11px;background:linear-gradient(135deg,#E64980,#FF6B3D);color:#fff;border-radius:6px;padding:2px 6px;transform:rotate(-4deg);display:inline-block}
+.brand{display:flex;align-items:center;gap:8px;white-space:nowrap}
+/* the name: one plain white word, the elephant beside it; no gradients, tilts or wobbles */
+.brand .bt{font-family:var(--fb);font-weight:700;font-size:19px;letter-spacing:-.02em;color:#fff}
+.brand svg{flex:none}
+.brand small{font-family:var(--fb);font-weight:600;font-size:11px;line-height:1.3;color:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.28);border-radius:5px;padding:0 5px}
 .pname{width:100%;min-height:42px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;padding:6px 12px;font-family:var(--fd);font-weight:600;font-size:16px}
 .pname:hover{border-color:rgba(255,255,255,.6)}
 .pname:focus{background:#fff;color:#1B2540;border-color:var(--gold);outline:none}
@@ -169,7 +168,8 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .fabmain{width:52px;height:52px;border:0;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(27,37,64,.25)}
 .fabmain svg{width:26px;height:26px}
 .fabmain:hover{background:var(--blue3)}
-.fabmain.sm{width:44px;height:44px;margin:auto auto 12px}
+.fabmain.sm{width:44px;height:44px}
+.fab.bdfab{position:static;margin:auto auto 12px}
 .fabmenu{position:fixed;z-index:45;display:none;flex-direction:column-reverse;align-items:center;gap:10px}
 .fab.on .fabmenu{display:flex}
 .fabmenu button{position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(27,37,64,.3)}

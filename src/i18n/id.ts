@@ -19,6 +19,7 @@ export const ID: Readonly<Record<string, string>> = {
   'Add new block categories to the palette. You can remove them any time.':
     'Tambahkan kategori blok baru ke palet. Bisa dilepas kapan saja.',
   'Add sprite': 'Tambah sprite',
+  'Add a backdrop': 'Tambah latar',
   'Add the Music extension, then play at least 3 notes.': 'Tambahkan ekstensi Musik lalu mainkan minimal 3 nada.',
   'Added ✓ (remove)': 'Aktif ✓ (lepas)',
   'AI Text': 'AI Teks',

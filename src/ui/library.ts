@@ -1,5 +1,5 @@
 /* Library (sprites, costumes, backdrops, sounds) and image upload. */
-import { BACKDROPS, bdThumb, GENRES_BD } from '../assets/backdrops';
+import { BACKDROPS, BD_BY_ID, bdThumb, GENRES_BD } from '../assets/backdrops';
 import { custom, GENRES_SPRITE, SPRITES, spriteUri } from '../assets/sprites';
 import { GENRES_SND, playSound, SOUNDS } from '../assets/sounds';
 import { dirty } from '../runtime/stage';
@@ -136,17 +136,21 @@ export const openBdLib = (): void =>
     kind: 'bd',
     genres: GENRES_BD,
     items: () => BACKDROPS.map((b) => ({ id: b.id, name: t(b.name), genre: b.genre, thumb: bdThumb(b.id) })),
-    onPick: (it) => {
-      const p = project();
-      if (!p.stage.bds.includes(it.id)) p.stage.bds.push(it.id);
-      p.backdrop = p.bdHome = it.id;
-      renderStagePane();
-      if (app.tab === 'cost') renderCostView();
-      dirty();
-      scheduleSave();
-      toast(t('Backdrop {name} chosen.', { name: it.name }));
-    }
+    onPick: (it) => useBackdrop(it.id)
   });
+/** add a backdrop to the stage (once) and show it */
+export function useBackdrop(id: string): void {
+  const p = project(),
+    b = BD_BY_ID[id];
+  if (!b) return;
+  if (!p.stage.bds.includes(id)) p.stage.bds.push(id);
+  p.backdrop = p.bdHome = id;
+  renderStagePane();
+  if (app.tab === 'cost') renderCostView();
+  dirty();
+  scheduleSave();
+  toast(t('Backdrop {name} chosen.', { name: t(b.name) }));
+}
 export const openSoundLib = (): void =>
   openLib({
     title: t('Choose a Sound'),

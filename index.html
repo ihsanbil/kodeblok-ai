@@ -178,7 +178,13 @@
     <div class="sphead">Stage</div>
     <button class="bdthumb" id="stageSel" aria-label="Choose the stage"><img id="bdImg" alt=""></button>
     <div class="bdcount">Backdrops <b id="bdCount">1</b></div>
-    <button class="fabmain sm" id="addBd" aria-label="Choose a backdrop"><svg><use href="#i-plus"/></svg></button>
+    <div class="fab bdfab" id="bdFab">
+     <button class="fabmain sm" id="addBd" aria-label="Add a backdrop" aria-expanded="false"><svg><use href="#i-plus"/></svg></button>
+     <div class="fabmenu" id="bdMenu">
+      <button data-f="pick" aria-label="Choose a backdrop"><svg><use href="#i-puzzle"/></svg><span>Choose a backdrop</span></button>
+      <button data-f="surprise" aria-label="Surprise"><svg><use href="#i-dice"/></svg><span>Surprise</span></button>
+     </div>
+    </div>
    </section>
   </div>
  </aside>

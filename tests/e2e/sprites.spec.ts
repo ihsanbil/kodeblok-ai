@@ -45,24 +45,26 @@ test('"Make a Variable" and "Make a List" are big enough to tap', async ({ page 
 });
 
 /** each item of the open "add a sprite" menu: whole on the screen and not covered by anything */
-const fabItemsClear = (page: import('@playwright/test').Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('#fabMenu button')].map((b) => {
-      const r = b.getBoundingClientRect();
-      const inside = r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
-      const cx = r.left + r.width / 2,
-        cy = r.top + r.height / 2;
-      const points = [
-        [cx, cy],
-        [cx - 14, cy],
-        [cx + 14, cy],
-        [cx, cy - 14],
-        [cx, cy + 14]
-      ];
-      const clear = points.every(([x, y]) => b.contains(document.elementFromPoint(x ?? 0, y ?? 0)));
-      const round = getComputedStyle(b).borderRadius === '50%' && r.width >= 44 && r.height >= 44;
-      return { item: b.dataset.f, inside, clear, round };
-    })
+const fabItemsClear = (page: import('@playwright/test').Page, menu = '#fabMenu') =>
+  page.evaluate(
+    (menu) =>
+      [...document.querySelectorAll<HTMLElement>(menu + ' button')].map((b) => {
+        const r = b.getBoundingClientRect();
+        const inside = r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
+        const cx = r.left + r.width / 2,
+          cy = r.top + r.height / 2;
+        const points = [
+          [cx, cy],
+          [cx - 14, cy],
+          [cx + 14, cy],
+          [cx, cy - 14],
+          [cx, cy + 14]
+        ];
+        const clear = points.every(([x, y]) => b.contains(document.elementFromPoint(x ?? 0, y ?? 0)));
+        const round = getComputedStyle(b).borderRadius === '50%' && r.width >= 44 && r.height >= 44;
+        return { item: b.dataset.f, inside, clear, round };
+      }),
+    menu
   );
 
 test('the "add a sprite" choices are round buttons, whole and uncovered on a laptop and a tablet (regression)', async ({
@@ -92,4 +94,28 @@ test('the "add a sprite" choices are round buttons, whole and uncovered on a lap
     await expect(page.locator('#spriteList .stile')).toHaveCount(2);
     expect(errors).toEqual([]);
   }
+});
+
+test('the stage + button opens round choices too: choose a backdrop or a surprise one', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 750 });
+  const errors = await boot(page);
+  await page.click('#addBd');
+  await expect(page.locator('#bdMenu')).toBeVisible();
+  const items = await fabItemsClear(page, '#bdMenu');
+  expect(items.map((i) => i.item)).toEqual(['pick', 'surprise']);
+  for (const it of items) expect(it, String(it.item)).toMatchObject({ inside: true, clear: true, round: true });
+  /* only one of the two menus is open at a time */
+  await page.click('#fabMain');
+  await expect(page.locator('#bdMenu')).toBeHidden();
+  await expect(page.locator('#fabMenu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  const before = await page.locator('#bdCount').textContent();
+  await page.click('#addBd');
+  await page.click('#bdMenu [data-f=surprise]');
+  await expect(page.locator('#bdMenu')).toBeHidden();
+  await expect(page.locator('#bdCount')).toHaveText(String(Number(before) + 1));
+  await page.click('#addBd');
+  await page.click('#bdMenu [data-f=pick]');
+  await expect(page.locator('#libModal')).toBeVisible();
+  expect(errors).toEqual([]);
 });

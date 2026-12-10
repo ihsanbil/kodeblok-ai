@@ -149,6 +149,20 @@ test('the app is called EduBlock and its icon is the elephant', async ({ page })
   const errors = await boot(page);
   await expect(page).toHaveTitle(/^EduBlock/);
   await expect(page.locator('.brand .bt')).toHaveText('EduBlock');
+  /* a plain word: one solid colour, no gradient, nothing tilted or moving */
+  const look = await page.evaluate(() => {
+    const bt = document.querySelector('.brand .bt'),
+      svg = document.querySelector('.brand svg'),
+      ai = document.querySelector('.brand small');
+    if (!bt || !svg || !ai) throw new Error('missing');
+    return {
+      color: getComputedStyle(bt).color,
+      gradient: getComputedStyle(bt).backgroundImage,
+      moving: getComputedStyle(svg).animationName,
+      tilted: getComputedStyle(ai).transform
+    };
+  });
+  expect(look).toEqual({ color: 'rgb(255, 255, 255)', gradient: 'none', moving: 'none', tilted: 'none' });
   const icon = await (await page.request.get('icon.svg')).text();
   expect(icon).toContain('#FFCB2E'); /* the yellow elephant */
   expect(icon).not.toContain('<rect'); /* just the character, no card behind it */
