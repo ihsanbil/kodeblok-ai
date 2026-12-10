@@ -71,6 +71,29 @@ export function status(): void {
   $('chipT').textContent = running ? t('Running') : rt.armed ? t('Waiting for action') : t('Ready');
 }
 
+/** Presentation mode: hide the editor and fill the screen with the stage.
+ *  The Fullscreen API hides the browser's own bars when the browser allows it;
+ *  the CSS overlay is the fallback for browsers (notably Chrome Android) that refuse it. */
+function enterPresent(): void {
+  document.body.classList.add('present');
+  $('presentExit').setAttribute('aria-label', t('Exit full screen'));
+  $('presentExit').title = t('Exit full screen');
+  /* Fullscreen the document, not the stage element: Chrome forces a fullscreen
+     element to 100vw x 100vh, which would stretch the 4:3 stage into letterbox. */
+  const el = document.documentElement;
+  const req = el.requestFullscreen?.bind(el);
+  if (!req) return;
+  req().catch(() => {
+    /* CSS presentation mode already covers the screen; no error for the student. */
+  });
+}
+
+function leavePresent(exitBrowser = true): void {
+  document.body.classList.remove('present');
+  if (exitBrowser && document.fullscreenElement) void document.exitFullscreen?.().catch(() => {});
+  setTimeout(resize, 30);
+}
+
 function showError(e: unknown) {
   console.error(e);
   const d = String((e as { message?: unknown } | null)?.message ?? e);
@@ -192,7 +215,7 @@ export function initControls(): void {
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     if (e.key === 'Escape' && document.body.classList.contains('present')) {
-      document.body.classList.remove('present');
+      leavePresent();
       return;
     }
     keys.add(e.key);
@@ -216,7 +239,12 @@ export function initControls(): void {
     $('sizeBtn').setAttribute('aria-pressed', String(small));
     setTimeout(resize, 30); /* the code area changed width */
   };
-  $('presentBtn').onclick = () => document.body.classList.toggle('present');
+  $('presentBtn').onclick = () => enterPresent();
+  $('presentExit').onclick = () => leavePresent();
+  /* The browser may exit full screen with its own UI (or Esc); keep our overlay in sync. */
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && document.body.classList.contains('present')) leavePresent(false);
+  });
   $('pname').oninput = scheduleSave;
 }
 export { run };

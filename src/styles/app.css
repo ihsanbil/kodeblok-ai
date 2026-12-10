@@ -246,10 +246,18 @@ body.stage-small .sinfo .f-name,body.stage-small .sinfo .f-show{grid-column:1/-1
 .cf{position:fixed;top:-12px;width:10px;height:14px;z-index:90;pointer-events:none;border-radius:3px}
 pre.js{margin:0}
 
-/* presentation mode */
-body.present .stagebox{position:fixed;z-index:80;inset:0;margin:auto;height:min(100vh,calc(100vw*.75));width:min(100vw,calc(100vh*1.333));border-radius:0;border:0}
-body.present .stagehead{position:fixed;z-index:81;top:10px;left:10px}
-body.present .stagehead .sp,body.present .stagehead .sm{display:none}
+/* presentation mode: only the stage stays on screen, with a visible way out on touch devices */
+body.present .top,body.present .bnav,body.present .edit,body.present .lowrow{display:none!important}
+body.present .stagehead{position:fixed;z-index:81;top:10px;left:10px;gap:6px;padding:0;border:0;background:transparent}
+body.present .stagehead .sp,body.present .stagehead .sm,body.present .chip{display:none!important}
+body.present .stagehead .flagBtn,body.present .stagehead .stopBtn{display:inline-flex!important;min-width:48px;min-height:48px}
+body.present .work{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:0;background:#000}
+body.present .right{width:auto;height:auto;min-height:0;background:transparent;overflow:visible}
+body.present #stage{width:100%;height:auto;aspect-ratio:4/3}
+body.present .stagebox{position:relative;flex:none;width:min(100vw,calc(100dvh*4/3));height:auto;max-height:100dvh;border:0;border-radius:0;box-shadow:none;background:#000}
+.present-exit{display:none;position:absolute;z-index:82;top:10px;right:10px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(27,37,64,.85);color:#fff;place-items:center}
+.present-exit svg{width:22px;height:22px}
+body.present .present-exit{display:grid}
 
 /* ===== HP ===== */
 .bnav{display:none;gap:0;padding:0;border-top:1px solid var(--line);background:var(--panel)}
