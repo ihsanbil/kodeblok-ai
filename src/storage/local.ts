@@ -1,4 +1,4 @@
-/* localStorage bisa penuh atau diblokir (mode privat, kebijakan sekolah): jangan pernah melempar error. */
+/* localStorage can be full or blocked (private mode, school policy): never throw. */
 export const storage = {
   get(key: string): string | null {
     try {

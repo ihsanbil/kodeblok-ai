@@ -1,4 +1,4 @@
-/* Panel sprite (properti, daftar sprite, tombol tambah) dan panel panggung. */
+/* Sprite panel (properties, sprite list, add button) and stage panel. */
 import { bdThumb } from '../assets/backdrops';
 import { SPRITES } from '../assets/sprites';
 import { dirty } from '../runtime/stage';
@@ -90,7 +90,7 @@ export function initPanels(): void {
     setHome('show', false);
     syncProps();
   };
-  /* ganti nama sprite + perbarui blok "menyentuh ...?" yang merujuk nama lama */
+  /* rename a sprite + update "touching ...?" blocks that refer to the old name */
   f.n.onchange = () => {
     const t = rt.selected;
     if (!t || t.isStage) return;
@@ -124,7 +124,7 @@ export function initPanels(): void {
     if (!t?.closest('#spriteFab')) $('spriteFab').classList.remove('on');
     if (!t?.closest('#fileMenu')) $('fileDD').classList.remove('on');
   });
-  /* hapus sprite bisa diurungkan */
+  /* deleting a sprite can be undone */
   $('delSprite').onclick = () => {
     const t = cur(),
       p = project();
@@ -133,7 +133,7 @@ export function initPanels(): void {
       toast(tr('There must be at least one sprite.'));
       return;
     }
-    saveCur(); /* kode terakhir ikut tersimpan, supaya Urungkan mengembalikan sprite apa adanya */
+    saveCur(); /* the latest code is saved too, so Undo brings the sprite back exactly as it was */
     const i = p.sprites.indexOf(t);
     p.sprites.splice(i, 1);
     rt.selected = null;

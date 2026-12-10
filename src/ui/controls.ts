@@ -1,4 +1,4 @@
-/* Kontrol utama: Jalankan/Berhenti, status, papan ketik, klik & seret di panggung, tema, tampilan ponsel. */
+/* Main controls: Run/Stop, status, keyboard, click & drag on the stage, theme, phone layout. */
 import { ac } from '../assets/sounds';
 import {
   compile,
@@ -110,7 +110,7 @@ export function runProject(): void {
   $('led').style.background = '#ddd';
   $('note').textContent = '–';
   $('caption').classList.remove('on');
-  ac(); /* suara hanya boleh dimulai setelah aksi pengguna */
+  ac(); /* sound may only start after a user action */
   start(scripts);
   syncProps();
   renderSprites();

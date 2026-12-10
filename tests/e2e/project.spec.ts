@@ -1,4 +1,4 @@
-/* Fase 0: format v2, migrasi proyek lama, berkas .kbk, PWA offline, tampilan ponsel. */
+/* Phase 0: format v2, old project migration, .kbk files, offline PWA. */
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
@@ -53,7 +53,7 @@ async function boot(page: Page) {
   return errors;
 }
 
-test('proyek format lama di localStorage terbuka utuh dan disalin cadangannya', async ({ page }) => {
+test('an old-format project in localStorage opens intact and a backup copy is kept', async ({ page }) => {
   await page.addInitScript((v1) => {
     if (!sessionStorage.getItem('seeded')) {
       localStorage.setItem('kb3-project', v1);
@@ -73,7 +73,7 @@ test('proyek format lama di localStorage terbuka utuh dan disalin cadangannya', 
   expect(p[0]?.costumes).toEqual(['ua1', 'blip']);
   expect(await page.textContent('#mBadge')).toBe('2/8');
   expect(await page.evaluate(() => localStorage.getItem('kb3-project-v1-backup'))).toBe(JSON.stringify(V1));
-  /* setelah disimpan ulang, isinya format v2 dan tetap terbuka sama persis setelah muat ulang */
+  /* after saving again it is format v2 and opens exactly the same after a reload */
   await page.waitForTimeout(1000);
   const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('kb3-project'))) ?? '{}');
   expect(stored.schemaVersion).toBe(2);
@@ -87,7 +87,7 @@ test('proyek format lama di localStorage terbuka utuh dan disalin cadangannya', 
   expect(errors).toEqual([]);
 });
 
-test('proyek dari versi yang lebih baru tidak ditimpa', async ({ page }) => {
+test('a project from a newer version is not overwritten', async ({ page }) => {
   const newer = JSON.stringify({ schemaVersion: 99, sprites: [] });
   await page.addInitScript((t) => {
     if (!sessionStorage.getItem('seeded')) {
@@ -99,7 +99,7 @@ test('proyek dari versi yang lebih baru tidak ditimpa', async ({ page }) => {
   expect(await page.evaluate(() => localStorage.getItem('kb3-project-unreadable'))).toBe(newer);
 });
 
-test('simpan ke berkas .kbk lalu buka lagi menghasilkan proyek yang sama (bisa diurungkan)', async ({ page }) => {
+test('saving to a .kbk file and opening it again gives the same project (undoable)', async ({ page }) => {
   const errors = await boot(page);
   await page.evaluate((png) => {
     KB.custom.ub1 = { name: 'foto', uri: png };
@@ -120,18 +120,18 @@ test('simpan ke berkas .kbk lalu buka lagi menghasilkan proyek yang sama (bisa d
   const after = JSON.parse(await page.evaluate(() => KB.__test.serialize()));
   expect(after).toEqual(before);
 
-  /* Urungkan mengembalikan proyek sebelum berkas dibuka */
+  /* Undo brings back the project from before the file was opened */
   await page.click('#toast button');
   await expect(page.locator('#pname')).toHaveValue('Two sprites chatting');
 
-  /* berkas yang bukan .kbk ditolak dengan pesan yang jelas */
+  /* a file that isn't a .kbk is refused with a clear message */
   await page.setInputFiles('#fileIn', { name: 'foto.kbk', mimeType: 'image/png', buffer: Buffer.from('bukan zip') });
   await expect(page.locator('#toast')).toContainText('not a KodeBlok project file');
   await expect(page.locator('#pname')).toHaveValue('Two sprites chatting');
   expect(errors).toEqual([]);
 });
 
-test('PWA: setelah kunjungan pertama, aplikasi terbuka tanpa internet', async ({ page, context }) => {
+test('PWA: after the first visit the app opens without internet', async ({ page, context }) => {
   await boot(page);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
@@ -142,7 +142,7 @@ test('PWA: setelah kunjungan pertama, aplikasi terbuka tanpa internet', async ({
   await context.setOffline(false);
 });
 
-test('memuat contoh dari menu bisa diurungkan (pekerjaan siswa tidak hilang)', async ({ page }) => {
+test('loading an example from the menu can be undone (student work is not lost)', async ({ page }) => {
   await boot(page);
   await page.fill('#pname', 'Karyaku');
   await page.click('#fileBtn');

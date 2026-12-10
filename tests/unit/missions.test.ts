@@ -3,16 +3,16 @@ import { MISSIONS, isDone, migrateDoneList, newStats, parseMissionPack } from '.
 
 const byId = (id: string) => {
   const m = MISSIONS.find((x) => x.id === id);
-  if (!m) throw new Error('misi tidak ada: ' + id);
+  if (!m) throw new Error('no such mission: ' + id);
   return m;
 };
 
-describe('misi dari berkas data', () => {
-  it('paket dasar valid: 8 misi dengan ID unik', () => {
+describe('missions from data files', () => {
+  it('basics pack is valid: 8 missions with unique IDs', () => {
     expect(MISSIONS).toHaveLength(8);
     expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(8);
   });
-  it('syarat dievaluasi', () => {
+  it('conditions are evaluated', () => {
     const persegi = byId('persegi');
     const stats = { ...newStats(), lines: 4 };
     expect(isDone(persegi, { stats, usesBlock: () => false, spriteCount: 1 })).toBe(false);
@@ -20,7 +20,7 @@ describe('misi dari berkas data', () => {
     const tim = byId('kerja-tim');
     expect(isDone(tim, { stats: { ...newStats(), team: 1 }, usesBlock: () => false, spriteCount: 1 })).toBe(false);
   });
-  it('status lama (nomor urut) dimigrasi ke ID', () => {
+  it('old progress (index numbers) is migrated to IDs', () => {
     expect(migrateDoneList([0, 2, 99, 'pemain-game', 'palsu'], MISSIONS)).toEqual([
       'halo-dunia',
       'persegi',
@@ -28,7 +28,7 @@ describe('misi dari berkas data', () => {
     ]);
     expect(migrateDoneList('rusak', MISSIONS)).toEqual([]);
   });
-  it('syarat tak dikenal ditolak (tidak ada kode dari berkas misi)', () => {
+  it('unknown conditions are refused (no code from mission files)', () => {
     expect(() =>
       parseMissionPack({ missions: [{ id: 'a', title: 'a', desc: 'a', all: [{ eval: 'alert(1)' }] }] })
     ).toThrow();

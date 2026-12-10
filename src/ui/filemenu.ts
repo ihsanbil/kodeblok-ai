@@ -1,4 +1,4 @@
-/* Menu Berkas: contoh, simpan/buka .kbk, salin/impor teks, lihat kode JavaScript. */
+/* File menu: examples, save/open .kbk, copy/import text, view JavaScript code. */
 import { compile, run } from '../runtime/engine';
 import { toV2, ProjectError } from '../project/format';
 import { blocklyCodec } from '../project/blockly-codec';

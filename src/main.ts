@@ -1,4 +1,4 @@
-/* Titik masuk KodeBlok: rangkai modul lalu muat proyek. */
+/* KodeBlok entry point: wire up the modules, then load the project. */
 import './assets/fonts/fonts.css';
 import './styles/app.css';
 import './assets/polyfill';
@@ -32,7 +32,7 @@ function boot() {
     changed() {
       const p = rt.proj;
       if (!p) return;
-      /* contoh yang diubah pengguna: mulai sekarang misi dihitung */
+      /* the user changed the example: from now on missions count */
       if (p.pristine) {
         p.pristine = false;
         resetStats();
@@ -72,7 +72,7 @@ try {
   el.textContent = t('KodeBlok failed to load. Reload the page.');
 }
 
-/* kait untuk tes e2e (tidak dipakai aplikasi) */
+/* hooks for e2e tests (not used by the app) */
 Object.assign(window, {
   KB: {
     Blockly,

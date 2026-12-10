@@ -1,5 +1,5 @@
-/* Validasi proyek dari impor, berkas, atau localStorage.
-   Teks proyek bisa dibuat siapa saja, jadi semua isinya dianggap input tak tepercaya. */
+/* Validation of projects from imports, files or localStorage.
+   Anyone can write project text, so all of its contents are treated as untrusted input. */
 
 import { t } from '../i18n';
 export interface Catalog {
@@ -31,7 +31,7 @@ export interface SpriteDef {
   home: Home;
 }
 
-/** Bentuk proyek di memori editor (kode blok masih XML; v2 di berkas memakai JSON Blockly). */
+/** The project shape in the editor's memory (block code is still XML; v2 files use Blockly JSON). */
 export interface ProjectDef {
   name: string;
   backdrop: string;

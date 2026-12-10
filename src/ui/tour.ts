@@ -1,4 +1,4 @@
-/* Panduan awal (tur) untuk pengguna baru. */
+/* Welcome tour for new users. */
 import { storage } from '../storage/local';
 import { $ } from './dom';
 import { t as tr } from '../i18n';

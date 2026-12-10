@@ -1,5 +1,5 @@
-/* Berkas proyek .kbk: ZIP berisi project.json (format v2) + assets/<id>.png.
-   Gambar disimpan sebagai berkas biner (lebih kecil daripada base64 di dalam JSON). */
+/* .kbk project files: a ZIP containing project.json (format v2) + assets/<id>.png.
+   Images are stored as binary files (smaller than base64 inside JSON). */
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { CUSTOM_ID } from './validate';
 import { ProjectError, type ProjectV2 } from './format';
@@ -30,13 +30,13 @@ export function packKbk(p: ProjectV2): Uint8Array {
     assets[id] = { name: a.name, type: 'image/png', file };
   }
   files['project.json'] = strToU8(JSON.stringify({ ...p, assets }));
-  /* PNG sudah terkompresi: simpan tanpa kompresi ulang */
+  /* PNGs are already compressed: store them without compressing again */
   return zipSync(
     Object.fromEntries(Object.entries(files).map(([k, v]) => [k, [v, { level: k.endsWith('.png') ? 0 : 6 }]]))
   );
 }
 
-/** Kembalikan objek proyek mentah (belum divalidasi) dengan gambar sebagai data URI. */
+/** Returns the raw (unvalidated) project object with images as data URIs. */
 export function unpackKbk(bytes: Uint8Array): unknown {
   if (bytes.length > MAX_KBK_BYTES) throw new ProjectError(t('The file is too big (max 20 MB).'));
   let total = 0;
@@ -77,7 +77,7 @@ export function unpackKbk(bytes: Uint8Array): unknown {
   return { ...obj, assets };
 }
 
-/** Nama berkas aman dari nama proyek (tanpa karakter yang dilarang sistem berkas). */
+/** A safe file name from the project name (no characters that file systems forbid). */
 export function kbkFileName(projectName: string): string {
   const BAD = '\\/:*?"<>|';
   const clean = Array.from(projectName, (c) => (c.charCodeAt(0) < 32 || BAD.includes(c) ? ' ' : c)).join('');

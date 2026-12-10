@@ -57,7 +57,7 @@ describe('runtime', () => {
     vi.mocked(host.error).mockClear();
   });
 
-  it('contoh persegi: 4 garis, kembali ke titik awal', async () => {
+  it('square example: 4 lines, back to the start', async () => {
     const ex = EXAMPLES.square?.() as { sprites: { xml: string }[] };
     const p = project(ex.sprites[0]?.xml ?? '');
     await runAll(p, 600);
@@ -66,7 +66,7 @@ describe('runtime', () => {
     expect(host.error).not.toHaveBeenCalled();
   });
 
-  it('kode dari generator memakai fungsi bantu (blok acak) dan variabel bersama antar sprite', async () => {
+  it('generated code uses helper functions (random block) and variables shared between sprites', async () => {
     const setVar = `<xml><variables><variable id="v1">poin</variable></variables><block type="ev_start"><next><block type="variables_set"><field name="VAR" id="v1">poin</field>${val('VALUE', `<block type="math_random_int">${val('FROM', num(7))}${val('TO', num(7))}</block>`)}<next>${blk('ct_send', val('T', txt('lihat')))}</next></block></next></block></xml>`;
     const readVar = onMsg(
       'lihat',
@@ -79,7 +79,7 @@ describe('runtime', () => {
     expect(host.error).not.toHaveBeenCalled();
   });
 
-  it('pertanyaan dari dua sprite diantre, tidak saling membatalkan', async () => {
+  it('questions from two sprites are queued, not cancelling each other', async () => {
     answers = ['satu', 'dua'];
     const ask = (q: string) =>
       onFlag(chain(blk('sn_ask', val('T', txt(q))), blk('lk_say', val('T', blk('sn_answer')))));
@@ -88,7 +88,7 @@ describe('runtime', () => {
     expect(p.sprites.map((s) => s.live.say)).toEqual(['satu', 'dua']);
   });
 
-  it('Berhenti menghentikan "ulangi terus"', async () => {
+  it('Stop stops "forever"', async () => {
     const p = project(
       onFlag(`<block type="ct_forever"><statement name="DO">${blk('mo_cx', val('N', num(1)))}</statement></block>`)
     );
@@ -100,7 +100,7 @@ describe('runtime', () => {
     expect(p.sprites[0]?.live.x).toBe(x);
   });
 
-  it('reset statistik saat skrip berjalan tidak memutus penghitungan (regresi)', async () => {
+  it('resetting stats while scripts run does not break counting (regression)', async () => {
     const p = project(onFlag(chain(blk('ct_wait', val('S', num(0.05))), blk('lk_say', val('T', txt('hai'))))));
     start(compile(p).scripts);
     resetStats();
@@ -108,7 +108,7 @@ describe('runtime', () => {
     expect(run.stats.said).toBe(1);
   });
 
-  it('blok yang tidak terpasang di blok topi dihitung sebagai menganggur', () => {
+  it('blocks not attached to a hat block are counted as loose', () => {
     const p = project(`<xml>${blk('lk_say', val('T', txt('x')))}</xml>`);
     expect(compile(p)).toMatchObject({ scripts: [], loose: 1 });
   });

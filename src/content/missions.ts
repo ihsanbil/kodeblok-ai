@@ -1,5 +1,5 @@
-/* Misi sebagai data (content/missions/*.json): guru/penulis konten bisa menambah misi tanpa mengubah kode.
-   Syarat bersifat deklaratif; tidak ada kode yang dijalankan dari berkas misi. */
+/* Missions as data (content/missions/*.json): teachers/content writers can add missions without changing code.
+   Conditions are declarative; no code from a mission file is ever run. */
 import basics from '../../content/missions/basics.json';
 
 export const STATS = [
@@ -48,7 +48,7 @@ function parseCondition(c: unknown): Condition {
   throw new Error('Unknown mission condition: ' + JSON.stringify(c));
 }
 
-/** Validasi paket misi; gagal keras supaya kesalahan konten ketahuan saat tes, bukan di kelas. */
+/** Validate a mission pack; fail loudly so content mistakes are caught in tests, not in class. */
 export function parseMissionPack(raw: unknown): Mission[] {
   if (!isObj(raw) || !Array.isArray(raw.missions)) throw new Error('Invalid mission pack');
   const ids = new Set<string>();
@@ -76,7 +76,7 @@ export function isDone(m: Mission, ctx: MissionContext): boolean {
   });
 }
 
-/** Simpanan lama berisi nomor urut misi (0..7); ubah ke ID. Entri tak dikenal dibuang. */
+/** Old saves hold mission index numbers (0..7); convert them to IDs. Unknown entries are dropped. */
 export function migrateDoneList(raw: unknown, missions: Mission[]): string[] {
   if (!Array.isArray(raw)) return [];
   const ids = new Set(missions.map((m) => m.id));

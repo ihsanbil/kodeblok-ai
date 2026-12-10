@@ -1,4 +1,4 @@
-/* jsdom tidak punya canvas 2D: pakai konteks tiruan yang menerima semua panggilan. */
+/* jsdom has no 2D canvas: use a fake context that accepts every call. */
 const noop2d = new Proxy({} as Record<string | symbol, unknown>, {
   get: (t, k) => (k in t ? t[k] : k === 'measureText' ? () => ({ width: 10 }) : () => undefined),
   set: (t, k, v) => {

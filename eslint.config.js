@@ -7,7 +7,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.strict,
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
-  /* Batas modul (docs/ARCHITECTURE.md §3) */
+  /* Module boundaries (docs/ARCHITECTURE.md §3) */
   {
     files: ['src/runtime/**', 'src/codegen/**', 'src/blocks/**'],
     rules: {
@@ -17,7 +17,7 @@ export default tseslint.config(
           patterns: [
             {
               group: ['**/editor/*', '**/ui/*', '**/app/*'],
-              message: 'runtime/codegen/blocks tidak boleh bergantung pada editor atau UI.'
+              message: 'runtime/codegen/blocks must not depend on the editor or UI.'
             }
           ]
         }
@@ -25,7 +25,7 @@ export default tseslint.config(
     }
   },
   {
-    files: ['src/project/**', 'src/content/**', 'src/ai/**', 'src/storage/**', 'src/assets/**'],
+    files: ['src/project/**', 'src/content/**', 'src/ai/**', 'src/storage/**', 'src/assets/**', 'src/i18n/**'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -33,7 +33,7 @@ export default tseslint.config(
           patterns: [
             {
               group: ['**/editor/*', '**/ui/*', '**/app/*', '**/runtime/*'],
-              message: 'Modul data/logika murni tidak boleh bergantung pada UI, editor, atau runtime.'
+              message: 'Data/pure-logic modules must not depend on the UI, editor or runtime.'
             }
           ]
         }
@@ -45,7 +45,7 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['**/ui/*', '**/app/*'], message: 'editor tidak boleh bergantung pada UI aplikasi.' }] }
+        { patterns: [{ group: ['**/ui/*', '**/app/*'], message: 'The editor must not depend on the app UI.' }] }
       ]
     }
   },

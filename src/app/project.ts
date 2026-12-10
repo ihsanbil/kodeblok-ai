@@ -1,4 +1,4 @@
-/* Proyek yang terbuka: muat, simpan otomatis, pilih target, tambah sprite. */
+/* The open project: load, autosave, select a target, add sprites. */
 import { custom, isSprite, setCustom, spriteName, spriteUri } from '../assets/sprites';
 import { bdName, bdThumb, isBackdrop } from '../assets/backdrops';
 import { isSound, SND_BY_ID } from '../assets/sounds';
@@ -31,7 +31,7 @@ export const CATALOG = {
   extensions: EXTS.map((x) => x.id)
 };
 
-/* opsi dropdown blok mengikuti isi proyek */
+/* block dropdown options follow the project contents */
 dynamicOptions.costumes = () => {
   const seen = new Set<string>(),
     l: [string, string][] = [];
@@ -63,7 +63,7 @@ export const saveCur = (): void => {
   if (rt.selected) saveTo(rt.selected);
 };
 
-/** proyek di memori -> bentuk data (kode blok XML) */
+/** in-memory project -> data shape (block code as XML) */
 export function currentDef(): ProjectDef {
   saveCur();
   const p = project();
@@ -84,7 +84,7 @@ export function currentDef(): ProjectDef {
     cur: rt.selected?.isStage ? -1 : p.sprites.indexOf(cur())
   };
 }
-/** format v2; hanya gambar unggahan yang dipakai yang ikut disimpan, supaya kuota localStorage tidak habis */
+/** format v2; only uploaded images that are used get saved, so the localStorage quota doesn't run out */
 export const serialize = (): string => JSON.stringify(toV2(currentDef(), blocklyCodec));
 
 let saveT: ReturnType<typeof setTimeout> | undefined,
@@ -143,7 +143,7 @@ export function selectTarget(t: Target): void {
 }
 export const thumbOf = (t: Target): string => spriteUri(t.live.costume);
 
-/** raw: objek proyek v1/v2 yang belum divalidasi. Melempar ProjectError bila tidak valid. */
+/** raw: an unvalidated v1/v2 project object. Throws ProjectError if it is invalid. */
 export function loadDef(raw: unknown): void {
   const res = readProject(raw, blocklyCodec, CATALOG),
     def = res.def;
@@ -184,7 +184,7 @@ export function loadDef(raw: unknown): void {
   scheduleSave();
 }
 
-/** ganti proyek yang sedang dibuka; proyek lama bisa dikembalikan lewat tombol Urungkan */
+/** replace the open project; the old project can be brought back with the Undo button */
 export function replaceProject(raw: unknown, msg: string): void {
   const prev = serialize();
   loadDef(raw);
@@ -224,19 +224,19 @@ export function addSprite(costume: string, name?: string): void {
   toast(tr('{name} added. Give it its own code!', { name: sp.name }));
 }
 
-/** Saat aplikasi dibuka: muat proyek tersimpan (migrasi v1 bila perlu) atau contoh awal. Kembalikan true bila proyek tersimpan dimuat. */
+/** When the app opens: load the saved project (migrating v1 if needed) or the starter example. Returns true if a saved project was loaded. */
 export function loadSaved(): boolean {
   const s = storage.get(KEY_STORE);
   if (s) {
     try {
       const raw: unknown = JSON.parse(s);
-      /* proyek format lama: simpan salinan aslinya sebelum ditimpa format v2, supaya tidak ada yang hilang */
+      /* old-format project: keep a copy of the original before it is overwritten as v2, so nothing is lost */
       if (raw && typeof raw === 'object' && !('schemaVersion' in raw) && !storage.get(KEY_BACKUP_V1))
         storage.set(KEY_BACKUP_V1, s);
       loadDef(raw);
       return true;
     } catch (e) {
-      /* jangan timpa proyek yang tidak terbaca (mis. dari versi lebih baru): simpan salinannya dulu */
+      /* don't overwrite a project we can't read (e.g. from a newer version): keep a copy first */
       storage.set(KEY_UNREADABLE, s);
       console.warn('Saved project could not be opened; loading an example.', e);
     }

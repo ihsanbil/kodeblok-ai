@@ -15,9 +15,9 @@ svg{flex:none}
 @keyframes floaty{50%{transform:translateY(-14px) rotate(8deg)}}
 @keyframes bob{50%{transform:scale(1.25)}}
 
-/* ===== bar atas ===== */
+/* ===== top bar ===== */
 .top,.work,.bnav{position:relative;z-index:1}
-/* menu Berkas harus di atas area kerja; saat presentasi panggung di atas segalanya */
+/* the File menu must be above the workspace; in presentation mode the stage is above everything */
 .top{z-index:3}
 body.present .work{z-index:4}
 .top{display:flex;align-items:center;gap:10px;margin:12px 14px;padding:8px 10px 8px 14px;background:var(--panel);border-radius:999px;box-shadow:var(--sh)}
@@ -51,7 +51,7 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .dd button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 12px;border-radius:12px;font-weight:600}
 .dd button:hover{background:var(--panel2)}
 
-/* ===== area kerja ===== */
+/* ===== workspace ===== */
 .work{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,40vw,540px);gap:18px;padding:0 16px 16px;min-height:0}
 .edit{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border-radius:28px;box-shadow:var(--sh);overflow:hidden}
 .etabs{display:flex;align-items:center;gap:6px;padding:10px 12px 0;background:linear-gradient(100deg,#4C97FF,#7AB6FF)}
@@ -79,8 +79,8 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .empty b.hl{display:inline;font-size:inherit;color:var(--coral)}
 .empty svg{animation:floaty 4s ease-in-out infinite}
 
-/* palet bola ala Scratch */
-/* palet kategori (nama kelas Blockly 12+) */
+/* round category bubbles in the palette */
+/* palette categories (Blockly 12+ class names) */
 .blocklyToolbox{min-width:78px!important;padding:4px 0 80px!important;border-right:0!important}
 .blocklyToolboxCategoryContainer{margin:0!important;outline:none}
 .blocklyToolboxCategory{height:auto!important;display:flex!important;justify-content:center;padding:3px 2px 2px!important;margin:0!important;background:transparent!important;border:0!important;border-radius:0!important}
@@ -90,7 +90,7 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .blocklyToolboxCategory:hover .blocklyToolboxCategoryIcon{transform:scale(1.18) rotate(-6deg)}
 .blocklyToolboxSelected .blocklyToolboxCategoryIcon{transform:scale(1.15);box-shadow:0 0 0 4px var(--cat),0 6px 0 4px rgba(0,0,0,.12)!important}
 
-/* tab kostum & suara */
+/* costume & sound tabs */
 .libview{position:absolute;inset:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
 .libview h3{margin:0;font-family:var(--fd);font-size:20px}
 .libview .tools{display:flex;gap:8px;flex-wrap:wrap}
@@ -111,7 +111,7 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .snd .ic svg{width:42px;height:42px}
 .hintline{color:var(--mut);font-size:13px;margin:0}
 
-/* ===== kolom kanan ===== */
+/* ===== right column ===== */
 .right{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
 .stagehead{display:flex;align-items:center;gap:8px;flex:none}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;background:var(--panel);color:var(--mut);font-size:13px;font-weight:700;box-shadow:0 3px 0 var(--edge)}
@@ -220,7 +220,7 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .cf{position:fixed;top:-12px;width:10px;height:14px;z-index:90;pointer-events:none;border-radius:3px}
 pre.js{margin:0}
 
-/* mode presentasi */
+/* presentation mode */
 body.present .stagebox{position:fixed;z-index:80;inset:0;margin:auto;height:min(100vh,calc(100vw*.75));width:min(100vw,calc(100vh*1.333));border-radius:0;border:0}
 body.present .stagehead{position:fixed;z-index:81;top:10px;left:10px}
 body.present .stagehead .sp,body.present .stagehead .sm{display:none}

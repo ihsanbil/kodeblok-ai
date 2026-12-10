@@ -16,7 +16,7 @@ const cat: Catalog = {
   isSound: (id) => id === 'koin',
   extensions: ['pn', 'sc', 'ai']
 };
-/* codec palsu: cukup untuk menguji format tanpa Blockly */
+/* fake codec: enough to test the format without Blockly */
 const fake: BlockCodec = { toJson: (xml) => ({ xml }), toXml: (j) => String((j as { xml?: string }).xml ?? '') };
 const PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
@@ -38,8 +38,8 @@ const v1 = {
   cur: 0
 };
 
-describe('validasi proyek', () => {
-  it('membuang data berbahaya/tak dikenal dan membatasi angka', () => {
+describe('project validation', () => {
+  it('drops dangerous/unknown data and clamps numbers', () => {
     const d = cleanDef(
       {
         name: 'x',
@@ -54,20 +54,20 @@ describe('validasi proyek', () => {
     expect(d.sprites[1]?.name).not.toBe(d.sprites[0]?.name);
     expect(d.backdrop).toBe('putih');
   });
-  it('menolak proyek tanpa sprite', () => {
+  it('refuses a project without sprites', () => {
     expect(() => cleanDef({ sprites: [] }, cat)).toThrow();
   });
 });
 
-describe('format v2 & migrasi', () => {
-  it('v1 dibaca sebagai format lama', () => {
+describe('format v2 & migration', () => {
+  it('v1 is read as the old format', () => {
     const r = readProject(v1, fake, cat);
     expect(r.from).toBe(1);
     expect(r.def.ext).toEqual(['pn']);
     expect(r.def.stage.sounds).toEqual(['koin']);
     expect(r.def.sprites[0]?.home.x).toBe(240);
   });
-  it('v1 -> v2 -> dibaca lagi tanpa kehilangan isi; gambar tak terpakai tidak disimpan', () => {
+  it('v1 -> v2 -> read again without losing anything; unused images are not saved', () => {
     const def = readProject(v1, fake, cat).def;
     const v2 = toV2(def, fake);
     expect(v2.schemaVersion).toBe(2);
@@ -76,11 +76,11 @@ describe('format v2 & migrasi', () => {
     expect(back.from).toBe(2);
     expect(back.def).toEqual({ ...def, custom: { ua: def.custom.ua } });
   });
-  it('menolak versi yang lebih baru dengan pesan jelas', () => {
+  it('refuses a newer version with a clear message', () => {
     expect(() => readProject({ schemaVersion: 3, sprites: [{}] }, fake, cat)).toThrow(/newer version/);
     expect(() => parseProjectText('{rusak', fake, cat)).toThrow(ProjectError);
   });
-  it('kode yang tidak bisa dibaca dilewati dan dilaporkan', () => {
+  it('unreadable code is skipped and reported', () => {
     const bad: BlockCodec = {
       ...fake,
       toXml: () => {
@@ -91,7 +91,7 @@ describe('format v2 & migrasi', () => {
     expect(r.def.sprites[0]?.xml).toBe('');
     expect(r.problems.length).toBe(1);
   });
-  it('kode yang gagal diubah ke JSON disimpan apa adanya', () => {
+  it('code that fails to convert to JSON is kept as-is', () => {
     const bad: BlockCodec = {
       ...fake,
       toJson: () => {
@@ -101,7 +101,7 @@ describe('format v2 & migrasi', () => {
     const def = readProject(v1, fake, cat).def;
     expect(readProject(toV2(def, bad), bad, cat).def.sprites[0]?.xml).toBe('<xml>a</xml>');
   });
-  it('codec Blockly: XML -> JSON -> XML mempertahankan blok dan semua variabel', () => {
+  it('Blockly codec: XML -> JSON -> XML keeps the blocks and every variable', () => {
     const xml =
       '<xml xmlns="https://developers.google.com/blockly/xml"><variables><variable id="v1">poin</variable><variable id="v2">tidakdipakai</variable></variables>' +
       '<block type="controls_repeat_ext" x="10" y="10"><value name="TIMES"><block type="math_number"><field name="NUM">4</field></block></value></block></xml>';
@@ -114,23 +114,23 @@ describe('format v2 & migrasi', () => {
   });
 });
 
-describe('berkas .kbk', () => {
+describe('.kbk files', () => {
   const v2 = toV2(readProject(v1, fake, cat).def, fake);
-  it('simpan lalu buka menghasilkan proyek yang sama, gambar jadi berkas terpisah', () => {
+  it('save then open gives the same project, images become separate files', () => {
     const bytes = packKbk(v2);
     expect(String.fromCharCode(bytes[0] ?? 0, bytes[1] ?? 0)).toBe('PK');
     expect(unpackKbk(bytes)).toEqual(JSON.parse(JSON.stringify(v2)));
   });
-  it('menolak berkas yang bukan proyek', () => {
+  it('refuses a file that is not a project', () => {
     expect(() => unpackKbk(strToU8('halo'))).toThrow(/not a KodeBlok project file/);
     expect(() => unpackKbk(zipSync({ 'lain.txt': strToU8('x') }))).toThrow(/not a KodeBlok project file/);
     expect(() => unpackKbk(zipSync({ 'project.json': strToU8('{rusak') }))).toThrow(/damaged/);
   });
-  it('menolak isi yang terlalu besar (bom zip)', () => {
+  it('refuses contents that are too big (zip bomb)', () => {
     const big = zipSync({ 'project.json': new Uint8Array(11 * 1024 * 1024) });
     expect(() => unpackKbk(big)).toThrow(/too big/);
   });
-  it('nama berkas aman', () => {
+  it('safe file names', () => {
     expect(kbkFileName('Proyek: berkas/1')).toBe('Proyek berkas 1.kbk');
     expect(kbkFileName('  ')).toBe('project.kbk');
   });

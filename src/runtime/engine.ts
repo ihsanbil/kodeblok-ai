@@ -1,5 +1,5 @@
-/* Mesin eksekusi: kompilasi blok -> skrip async, penjadwal, dan objek `api` per sprite.
-   Tidak tahu apa-apa tentang UI; semua efek ke luar panggung lewat RuntimeHost. */
+/* Execution engine: compiles blocks -> async scripts, the scheduler, and the per-sprite `api` object.
+   Knows nothing about the UI; every effect outside the stage goes through RuntimeHost. */
 import * as Blockly from 'blockly/core';
 import { gen, helperDefinitions } from '../codegen/js-runtime';
 import { HAT_KINDS, type HatKind } from '../blocks/catalog';
@@ -13,16 +13,16 @@ import { actors, project, rt } from './state';
 import { clearPen, dirty, isFace, pen, redraw, W, H, yieldReq } from './stage';
 
 export interface RuntimeHost {
-  /** sorot blok yang sedang berjalan (hanya untuk target yang terbuka di editor) */
+  /** highlight the running block (only for the target open in the editor) */
   highlight(blockId: string): void;
-  /** tampilkan kolom jawaban; panggil onOk dengan jawabannya. Kembalikan fungsi penutup. */
+  /** show the answer box; call onOk with the answer. Returns a function that closes it. */
   openAsk(onOk: (answer: string) => void): () => void;
   led(colour: string): void;
   note(text: string): void;
   caption(text: string): void;
   costumeChanged(t: Target): void;
   backdropChanged(): void;
-  /** ada skrip mulai/selesai: perbarui tombol & status, periksa misi */
+  /** a script started/finished: update buttons & status, check missions */
   changed(): void;
   error(e: unknown): void;
 }
@@ -36,7 +36,7 @@ const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor as
 interface Ctx {
   alive: boolean;
   done: boolean;
-  /** waktu terakhir memberi giliran ke browser */
+  /** the last time we yielded to the browser */
   ly: number;
 }
 export interface Script {
@@ -59,7 +59,7 @@ export const MAX_CLONES = 300;
 const MAX_LIST = 200000;
 let cloneSeq = 0;
 const spriteNamed = (name: unknown): Target | undefined => project().sprites.find((s) => s.name === name);
-/** posisi sasaran: mouse, posisi acak, atau sprite (asli) bernama */
+/** target position: the mouse, a random position, or a named (original) sprite */
 function targetPos(t: unknown): [number, number] | null {
   if (t === '_mouse_') return [mouse.x, mouse.y];
   if (t === '_random_') return [Math.round((Math.random() - 0.5) * 480), Math.round((Math.random() - 0.5) * 360)];
@@ -79,7 +79,7 @@ const MATH: Record<string, (x: number) => number> = {
   exp: Math.exp,
   pow10: (x) => Math.pow(10, x)
 };
-/** indeks daftar ala Scratch (mulai 1); "terakhir"/"last" = item terakhir */
+/** Scratch-style list index (starts at 1); "last" = the last item */
 const listIndex = (l: unknown[], i: unknown): number =>
   String(i) === 'terakhir' || i === 'last' ? l.length - 1 : Math.floor(num(i)) - 1;
 function showMonitor(kind: 'var' | 'list', name: unknown) {
@@ -95,14 +95,14 @@ function backdropSwitched(id: string) {
   run.scripts.filter((s) => s.kind === 'bd' && s.arg === id).forEach((s) => void startScript(s));
 }
 
-/* ---------- keadaan satu kali jalan ---------- */
+/* ---------- state of one run ---------- */
 export const run = {
   scripts: [] as Script[],
   V: {} as Record<string, unknown>,
   stats: newStats() as Stats,
   answer: '',
   lists: {} as Record<string, unknown[]>,
-  /** teks kode terakhir yang dijalankan (Berkas -> Lihat kode JavaScript) */
+  /** the last code that ran (File -> View JavaScript code) */
   lastJs: ''
 };
 let volume = 100,
@@ -127,7 +127,7 @@ export function resetRuntime(): void {
   speechLang = 'id-ID';
   timerT0 = Date.now();
 }
-/** reset di tempat: skrip yang sedang berjalan tetap menulis ke objek yang sama */
+/** reset in place: running scripts keep writing to the same object */
 export const resetStats = (): void => {
   Object.assign(run.stats, newStats());
 };
@@ -183,7 +183,7 @@ function makeApi(sp: Target, ctx: Ctx) {
     hl(id: string) {
       if (sp === rt.selected) host.highlight(id);
     },
-    /** angka ala Scratch: teks kosong/bukan angka = 0 */
+    /** Scratch-style numbers: empty/non-number text = 0 */
     n: num,
     stopThis(): never {
       throw STOP;
@@ -205,14 +205,14 @@ function makeApi(sp: Target, ctx: Ctx) {
       chk();
       for (const s of run.scripts) if (s.sp === sp && s.ctx && s.ctx !== ctx) s.ctx.alive = false;
     },
-    /* klon */
+    /* clones */
     async clone(which: unknown) {
       chk();
       const src = which === '_self_' ? sp : spriteNamed(which);
       if (!src || src.isStage || rt.clones.length >= MAX_CLONES) return;
       const base = src.cloneOf ?? src;
       const c: Target = { ...src, id: base.id + '~' + ++cloneSeq, live: { ...src.live, say: '', z: 0 }, cloneOf: base };
-      c.live.z = src.live.z - 0.5; /* klon muncul tepat di belakang induknya */
+      c.live.z = src.live.z - 0.5; /* a clone appears right behind its parent */
       rt.clones.push(c);
       const scs = run.scripts
         .filter((s) => s.sp === base && s.kind !== 'flag')
@@ -337,7 +337,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       };
       return m[String(p)] ?? 0;
     },
-    /* operator */
+    /* operators */
     letter: (i: unknown, t: unknown) => Array.from(String(t))[Math.floor(num(i)) - 1] ?? '',
     length: (t: unknown) => Array.from(String(t)).length,
     contains: (a: unknown, b: unknown) => String(a).toLowerCase().includes(String(b).toLowerCase()),
@@ -345,7 +345,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       const r = (MATH[String(f)] ?? ((v: number) => v))(num(x));
       return isFinite(r) ? r : 0;
     },
-    /* variabel & daftar */
+    /* variables & lists */
     async showVar(n: unknown) {
       chk();
       showMonitor('var', n);
@@ -430,7 +430,7 @@ function makeApi(sp: Target, ctx: Ctx) {
           void startScript(s);
         });
     },
-    /* gerak */
+    /* motion */
     async move(n: unknown) {
       chk();
       const r = (L.dir * Math.PI) / 180;
@@ -515,7 +515,7 @@ function makeApi(sp: Target, ctx: Ctx) {
     getX: () => L.x,
     getY: () => L.y,
     getDir: () => L.dir,
-    /* tampilan */
+    /* looks */
     say: (t: unknown, s?: unknown) => bubbleSet(t, s, false),
     think: (t: unknown, s?: unknown) => bubbleSet(t, s, true),
     async costume(c: unknown) {
@@ -583,7 +583,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       dirty();
     },
     getSize: () => L.size,
-    /* suara */
+    /* sound */
     async play(id: unknown) {
       chk();
       stats.sounds++;
@@ -599,11 +599,11 @@ function makeApi(sp: Target, ctx: Ctx) {
       volume = clamp(num(n), 0, 100);
     },
     getVolume: () => volume,
-    /* sensor */
+    /* sensing */
     ask(q: unknown): Promise<void> {
       chk();
       stats.asked++;
-      /* beberapa sprite boleh bertanya bersamaan: pertanyaan diantre, bukan saling membatalkan */
+      /* several sprites may ask at once: questions are queued, not cancelling each other */
       const p = askChain
         .then(() => {
           chk();
@@ -655,7 +655,7 @@ function makeApi(sp: Target, ctx: Ctx) {
     async resetTimer() {
       timerT0 = Date.now();
     },
-    /* pena */
+    /* pen */
     async penDown() {
       chk();
       L.pen = true;
@@ -689,7 +689,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       pen.restore();
       dirty();
     },
-    /* musik */
+    /* music */
     async note(n: unknown, b: unknown) {
       chk();
       const d = Math.max(0.05, (num(b) * 60) / tempoBpm),
@@ -716,7 +716,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       chk();
       tempoBpm = clamp(num(n) || 120, 20, 400);
     },
-    /* bicara & AI */
+    /* speech & AI */
     async speak(t: unknown) {
       chk();
       const s = String(t);
@@ -728,7 +728,7 @@ function makeApi(sp: Target, ctx: Ctx) {
         speechSynthesis.cancel();
         speechSynthesis.speak(u);
       } catch {
-        /* suara bicara tidak tersedia: teks tetap tampil */
+        /* speech not available: the text is still shown */
       }
       await slp(Math.min(6000, 500 + s.length * 70));
     },
@@ -764,7 +764,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       await slp(s * 1000);
       host.note('–');
     },
-    /* bentuk & teks */
+    /* shapes & text */
     async rect(x: unknown, y: unknown, w: unknown, h: unknown, c: unknown) {
       chk();
       colorFill(String(c));
@@ -799,7 +799,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       pen.fillText(String(t), 240 + num(x), 180 - num(y));
       dirty();
     },
-    /* skor & fisika */
+    /* score & physics */
     async scoreSet(n: unknown) {
       chk();
       rt.score = num(n);
@@ -856,7 +856,7 @@ function makeApi(sp: Target, ctx: Ctx) {
   };
 }
 
-/** Kompilasi semua target. `loose` = jumlah tumpukan blok yang tidak terpasang di blok topi. */
+/** Compile every target. `loose` = the number of block stacks not attached to a hat block. */
 export function compile(p: Project): { scripts: Script[]; loose: number } {
   const out: Script[] = [];
   const hw = new Blockly.Workspace();
@@ -868,14 +868,14 @@ export function compile(p: Project): { scripts: Script[]; loose: number } {
         try {
           Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(sp.xml), hw);
         } catch {
-          /* kode yang tidak terbaca sudah dilaporkan saat dimuat */
+          /* unreadable code was already reported when loaded */
         }
       }
       gen.init(hw);
       const tops: { kind: HatKind; arg: string | null; code: string }[] = [];
       for (const b of hw.getTopBlocks(true)) {
         if (b.type === 'procedures_defnoreturn' || b.type === 'procedures_defreturn') {
-          gen.blockToCode(b); /* mendaftarkan fungsi di definitions_ */
+          gen.blockToCode(b); /* registers functions in definitions_ */
           continue;
         }
         const kind = HAT_KINDS[b.type];
@@ -929,7 +929,7 @@ export function startScript(sc: Script): Promise<void> {
 export function stopAll(): void {
   for (const s of run.scripts) if (s.ctx) s.ctx.alive = false;
   rt.armed = false;
-  /* klon hilang saat berhenti, seperti di Scratch */
+  /* clones disappear on stop, like in Scratch */
   run.scripts = run.scripts.filter((s) => !s.sp.cloneOf);
   rt.clones = [];
   stopAllSounds();
@@ -937,7 +937,7 @@ export function stopAll(): void {
   try {
     speechSynthesis.cancel();
   } catch {
-    /* tidak tersedia */
+    /* not available */
   }
   host.changed();
   dirty();
@@ -956,7 +956,7 @@ const describe = (s: Script) =>
             ? 'when I start as a clone'
             : 'when clicked';
 
-/** Mulai program: pulihkan posisi awal, lalu jalankan semua skrip "saat ▶ diklik". */
+/** Start the program: restore starting positions, then run every "when ▶ clicked" script. */
 export function start(compiled: Script[]): void {
   const p = project();
   run.scripts = compiled;
@@ -979,7 +979,7 @@ export function start(compiled: Script[]): void {
   dirty();
 }
 
-/** Peristiwa dari pengguna (tombol, klik sprite/panggung). Kembalikan true bila ada skrip yang dijalankan. */
+/** An event from the user (key, sprite/stage click). Returns true if any script was started. */
 export function trigger(match: (s: Script) => boolean): boolean {
   if (!rt.armed) return false;
   const m = run.scripts.filter(match);

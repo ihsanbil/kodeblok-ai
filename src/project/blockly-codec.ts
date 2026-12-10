@@ -1,4 +1,4 @@
-/* Pengubah XML <-> JSON memakai workspace Blockly tanpa tampilan. Event dimatikan agar tidak masuk undo. */
+/* XML <-> JSON converter using a headless Blockly workspace. Events are off so nothing enters undo. */
 import * as Blockly from 'blockly/core';
 import type { BlockCodec } from './format';
 
@@ -23,7 +23,7 @@ export const blocklyCodec: BlockCodec = {
   toXml(json) {
     return withWorkspace((ws) => {
       Blockly.serialization.workspaces.load(json as Record<string, unknown>, ws);
-      /* workspaceToDom hanya menulis variabel yang dipakai blok; tulis semua agar variabel baru tidak hilang */
+      /* workspaceToDom only writes variables used by blocks; write all of them so new variables aren't lost */
       const dom = Blockly.Xml.workspaceToDom(ws);
       Array.from(dom.children)
         .filter((c) => c.tagName.toLowerCase() === 'variables')

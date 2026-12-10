@@ -1,4 +1,4 @@
-/* Sprite bawaan (SVG buatan sendiri) dan gambar unggahan pengguna */
+/* Built-in sprites (our own SVGs) and images uploaded by the user */
 import { t } from '../i18n';
 export interface SpriteAsset {
   id: string;
@@ -81,15 +81,15 @@ add('Sports', 'basket', 'Basketball', '<circle cx="50" cy="50" r="38" fill="#FF8
 add('Sports', 'trofi', 'Trophy', '<path d="M28 12h44v26q0 24-22 28-22-4-22-28z" fill="#FFC857"/><path d="M28 20H12q0 22 18 26M72 20h16q0 22-18 26" fill="none"/><rect x="44" y="66" width="12" height="14" fill="#FFC857"/><rect x="30" y="80" width="40" height="12" rx="4" fill="#E5A100"/>');
 
 
-/* ---------- HEWAN (tambahan) ---------- */
+/* ---------- ANIMALS (extra) ---------- */
 add('Animals', 'penguin', 'Penguin', '<ellipse cx="50" cy="56" rx="34" ry="38" fill="#243055"/><ellipse cx="50" cy="62" rx="22" ry="28" fill="#fff"/>' + eyes(36, 12, 4) + '<path d="M42 44l8 10 8-10z" fill="#FF9F1C"/><path d="M16 60q-8 12 0 22M84 60q8 12 0 22" fill="#243055"/><path d="M36 92h10M54 92h10" stroke="#FF9F1C" stroke-width="6" fill="none"/>');
 add('Animals', 'singa', 'Lion', '<circle cx="50" cy="52" r="42" fill="#E8903A"/><circle cx="50" cy="54" r="29" fill="#FFD08A"/><circle cx="28" cy="30" r="8" fill="#FFD08A"/><circle cx="72" cy="30" r="8" fill="#FFD08A"/>' + eyes(48, 12, 4) + '<ellipse cx="50" cy="60" rx="6" ry="4.5" fill="#1B2540"/><path d="M50 65v5M42 72q8 5 16 0" fill="none"/>');
 add('Animals', 'kupu', 'Butterfly', '<path d="M50 50C30 10 6 20 12 46c4 14 24 10 38 4z" fill="#FF8FB1"/><path d="M50 50C70 10 94 20 88 46c-4 14-24 10-38 4z" fill="#FF8FB1"/><path d="M50 52C34 60 18 70 26 84c8 8 20-4 24-24z" fill="#FFC857"/><path d="M50 52C66 60 82 70 74 84c-8 8-20-4-24-24z" fill="#FFC857"/><rect x="45" y="30" width="10" height="50" rx="5" fill="#1B2540"/><path d="M47 30q-6-14-12-14M53 30q6-14 12-14" fill="none" stroke-width="2.5"/>');
 add('Animals', 'kura', 'Turtle', '<ellipse cx="50" cy="56" rx="38" ry="28" fill="#4CCB6A"/><path d="M28 50h44M40 34l-4 16 8 12M60 34l4 16-8 12" fill="none" stroke-width="2.5"/><circle cx="86" cy="48" r="11" fill="#7BDB8E"/>' + eye(89, 45, 2.5) + '<ellipse cx="26" cy="86" rx="9" ry="6" fill="#7BDB8E"/><ellipse cx="68" cy="86" rx="9" ry="6" fill="#7BDB8E"/>');
-/* ---------- FANTASI (tambahan) ---------- */
+/* ---------- FANTASY (extra) ---------- */
 add('Fantasy', 'peri', 'Fairy', '<path d="M50 52C26 24 8 34 14 52c4 12 24 8 36 2zM50 52C74 24 92 34 86 52c-4 12-24 8-36 2z" fill="#BDEBFF"/><circle cx="50" cy="34" r="16" fill="#F3D9B5"/><path d="M34 30q4-18 16-14 12-4 16 14-16-8-32 0z" fill="#FF8FB1"/>' + eyes(36, 6, 2.6) + '<path d="M38 52h24l6 36H32z" fill="#FF8FB1"/><path d="M44 8l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#FFC857" stroke-width="2"/>');
 add('Fantasy', 'robotjahat', 'Evil Robot', '<path d="M24 24L14 8M76 24L86 8" fill="none"/><rect x="14" y="22" width="72" height="62" rx="12" fill="#6E7A99"/><rect x="24" y="36" width="52" height="22" rx="6" fill="#1B2540"/><path d="M30 42l16 6-16 4zM70 42L54 48l16 4z" fill="#FF5C61" stroke="none"/><path d="M30 70h40M38 66v10M50 66v10M62 66v10" fill="none" stroke-width="3"/>');
-/* ---------- MAKANAN (tambahan) ---------- */
+/* ---------- FOOD (extra) ---------- */
 add('Food', 'cupcake', 'Cupcake', '<path d="M24 56h52l-8 36H32z" fill="#E6A965"/><path d="M30 56q-14-4-8-18 6-14 20-10 4-16 22-10 12 6 10 20 14 4 6 16z" fill="#FF8FB1"/><circle cx="50" cy="14" r="6" fill="#E5484D" stroke-width="2.5"/><path d="M36 62l4 26M50 62v28M64 62l-4 26" fill="none" stroke-width="2" opacity=".5"/>');
 add('Food', 'semangka', 'Watermelon', '<path d="M8 36a42 42 0 0 0 84 0z" fill="#4CCB6A"/><path d="M14 36a36 36 0 0 0 72 0z" fill="#FF5C7A"/><circle cx="34" cy="48" r="2.6" fill="#1B2540" stroke="none"/><circle cx="50" cy="58" r="2.6" fill="#1B2540" stroke="none"/><circle cx="66" cy="48" r="2.6" fill="#1B2540" stroke="none"/>');
 /* ---------- LUAR ANGKASA ---------- */
@@ -124,7 +124,7 @@ export const SPRITES: readonly SpriteAsset[] = S;
 export const SPRITE_BY_ID: Readonly<Record<string, SpriteAsset>> = Object.fromEntries(S.map((s) => [s.id, s]));
 export const isSprite = (id: string): boolean => Object.hasOwn(SPRITE_BY_ID, id);
 
-/** Gambar unggahan pengguna: id -> {name, uri}. Objeknya tetap; isinya diganti lewat setCustom(). */
+/** Images uploaded by the user: id -> {name, uri}. The object stays the same; its contents are replaced via setCustom(). */
 export const custom: Record<string, CustomImage> = {};
 export function setCustom(next: Record<string, CustomImage>): void {
   for (const k of Object.keys(custom)) Reflect.deleteProperty(custom, k);
@@ -142,7 +142,7 @@ export function spriteUri(id: string): string {
   return custom[id]?.uri ?? '';
 }
 
-/** Dipanggil saat gambar selesai dimuat (panggung perlu digambar ulang). */
+/** Called when an image has loaded (the stage needs redrawing). */
 export let onImageLoad: () => void = () => {};
 export const setOnImageLoad = (fn: () => void): void => {
   onImageLoad = fn;

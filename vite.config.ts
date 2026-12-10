@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  /* jalur relatif: aplikasi bisa di-host di subfolder (GitHub Pages, staging per branch) */
+  /* relative paths: the app can be hosted in a subfolder (GitHub Pages, staging per branch) */
   base: './',
   build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
   plugins: [
@@ -30,7 +30,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,mp3,ogg,wav,cur,json}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
-        /* SW produksi (akar situs) jangan melayani halaman staging di preview/<branch>/ */
+        /* the production service worker (site root) must not serve staging pages under preview/<branch>/ */
         navigateFallbackDenylist: [/\/preview\//],
         clientsClaim: true,
         skipWaiting: true,

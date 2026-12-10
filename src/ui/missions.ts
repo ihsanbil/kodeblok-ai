@@ -1,4 +1,4 @@
-/* Misi: periksa setelah program berjalan, tampilkan daftar & bintang. */
+/* Missions: check after the program runs, show the list & stars. */
 import { t } from '../i18n';
 import { isDone, migrateDoneList, MISSIONS } from '../content/missions';
 import { run } from '../runtime/engine';
@@ -47,7 +47,7 @@ export function evalMissions(): void {
   };
   for (const m of MISSIONS) {
     if (done.has(m.id) || !isDone(m, ctx)) continue;
-    /* proyek contoh yang belum diubah tidak dihitung: bintang harus didapat dari kode sendiri */
+    /* unchanged example projects don't count: stars must come from the student's own code */
     if (p.pristine) {
       hint = true;
       continue;
@@ -88,7 +88,7 @@ export function initMissions(): void {
   try {
     migrateDoneList(JSON.parse(storage.get(KEY_MISSIONS) || '[]'), MISSIONS).forEach((i) => done.add(i));
   } catch {
-    /* data rusak: mulai dari kosong */
+    /* broken data: start from empty */
   }
   $('missionBtn').onclick = () => {
     drawMissions();

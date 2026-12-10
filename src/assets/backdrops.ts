@@ -1,4 +1,4 @@
-/* Latar panggung bawaan, digambar dengan canvas (480x360) */
+/* Built-in stage backdrops, drawn with canvas (480x360) */
 import { t } from '../i18n';
 type Ctx = CanvasRenderingContext2D;
 type Pt = [number, number];
@@ -52,7 +52,7 @@ export const BACKDROPS: readonly Backdrop[] = B;
 export const BD_BY_ID: Readonly<Record<string, Backdrop>> = Object.fromEntries(B.map((b) => [b.id, b]));
 export const isBackdrop = (id: string): boolean => Object.hasOwn(BD_BY_ID, id);
 export const DEFAULT_BD = 'putih';
-/** id tak dikenal (mis. dari proyek impor) jatuh ke latar bawaan, tidak membuat crash */
+/** an unknown id (e.g. from an imported project) falls back to the default backdrop instead of crashing */
 export const backdrop = (id: string): Backdrop => BD_BY_ID[id] ?? (BD_BY_ID[DEFAULT_BD] as Backdrop);
 export const bdName = (id: string): string => t(BD_BY_ID[id]?.name ?? id);
 

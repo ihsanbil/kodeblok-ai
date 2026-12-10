@@ -1,4 +1,4 @@
-/* Fase 0B.1: kategori blok inti (Variabel, Daftar, Blok Buatanku) muncul dan bisa dipakai di aplikasi sungguhan. */
+/* Phase 0B.1: the core block categories (Variables, Lists, My Blocks) appear and work in the real app. */
 import { test, expect, type Page } from '@playwright/test';
 
 declare const KB: {
@@ -12,7 +12,7 @@ async function boot(page: Page) {
   page.on('console', (m) => {
     if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
   });
-  /* tur pengenalan dimatikan: kalau muncul belakangan, ia menutupi tombol yang diklik tes */
+  /* the welcome tour is turned off: if it appeared later it would cover the buttons the test clicks */
   await page.addInitScript(() => localStorage.setItem('kb3-seen', '1'));
   await page.goto('./');
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
@@ -26,7 +26,7 @@ async function boot(page: Page) {
 const openCat = (page: Page, name: string) =>
   page.locator('#blocklyDiv .blocklyToolboxCategory', { hasText: new RegExp('^\\s*' + name + '\\s*$') }).click();
 
-test('kategori Variabel, Daftar, dan Blok Buatanku bisa dibuka; daftar baru bisa dibuat', async ({ page }) => {
+test('Variables, Lists and My Blocks categories open; a new list can be made', async ({ page }) => {
   const errors = await boot(page);
   await openCat(page, 'Lists');
   const flyout = page.locator('.blocklyFlyout:visible');
@@ -55,7 +55,7 @@ test('kategori Variabel, Daftar, dan Blok Buatanku bisa dibuka; daftar baru bisa
   await expect(flyout.getByText('nyawaku').first()).toBeVisible();
   await openCat(page, 'My Blocks');
   await expect(flyout.locator('.blocklyDraggable').first()).toBeVisible();
-  /* pindah ke panggung lalu kembali: daftar tetap berjenis daftar (regresi: jenis hilang saat dibagi antar target) */
+  /* switch to the stage and back: the list is still a list (regression: the type was lost when shared between targets) */
   await page.click('#stageSel');
   await page.locator('#spriteList button').first().click();
   expect(
@@ -66,7 +66,7 @@ test('kategori Variabel, Daftar, dan Blok Buatanku bisa dibuka; daftar baru bisa
         .map((v) => v.getName())
     )
   ).toEqual(['belanja']);
-  /* variabel & daftar baru ikut tersimpan di proyek */
+  /* new variables & lists are saved in the project */
   const saved = await page.evaluate(() => KB.__test.serialize());
   expect(saved).toContain('nyawaku');
   expect(saved).toContain('belanja');

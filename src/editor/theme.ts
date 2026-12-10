@@ -1,4 +1,4 @@
-/* Tema Blockly terang & gelap */
+/* Light & dark Blockly themes */
 import * as Blockly from 'blockly/core';
 import { COLORS } from '../blocks/catalog';
 

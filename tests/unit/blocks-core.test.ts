@@ -5,7 +5,7 @@ import { rt } from '../../src/runtime/state';
 import { dynamicOptions, ROWS } from '../../src/blocks/catalog';
 import * as Blockly from 'blockly/core';
 
-/* Blok inti setara Scratch (ROADMAP 0B.1): dijalankan lewat generator + mesin sungguhan. */
+/* Core blocks on par with Scratch (ROADMAP 0B.1): run through the real generator + engine. */
 const num = (v: number | string) => `<block type="math_number"><field name="NUM">${v}</field></block>`;
 const txt = (v: string) => `<block type="text"><field name="TEXT">${v}</field></block>`;
 const val = (n: string, b: string) => `<value name="${n}">${b}</value>`;
@@ -57,13 +57,13 @@ const runAll = async (p: Project, ms = 300) => {
 const said = (p: Project, i = 0) => p.sprites[i]?.live.say;
 const js = () => run.lastJs;
 
-describe('blok inti (0B.1)', () => {
+describe('core blocks (0B.1)', () => {
   beforeEach(() => {
     stopAll();
     vi.mocked(host.error).mockClear();
   });
 
-  it('daftar: tambah, sisip, ganti, hapus, item, panjang, berisi', async () => {
+  it('lists: add, insert, replace, delete, item, length, contains', async () => {
     const p = project(
       xml(
         hat(
@@ -87,14 +87,14 @@ describe('blok inti (0B.1)', () => {
     expect(host.error).not.toHaveBeenCalled();
   });
 
-  it('item di luar jangkauan memberi teks kosong, bukan error', async () => {
+  it('an out-of-range item gives empty text, not an error', async () => {
     const p = project(xml(hat('ev_start', say(blk('ls_item', val('N', num(9)) + L)))));
     await runAll(p);
     expect(said(p)).toBe('');
     expect(host.error).not.toHaveBeenCalled();
   });
 
-  it('klon: membuat klon yang menjalankan "saat mulai sebagai klon", lalu hilang saat Berhenti', async () => {
+  it('clones: creates a clone that runs "when I start as a clone", then disappears on Stop', async () => {
     const p = project(
       xml(
         hat('ev_start', chain(blk('ct_clone', fld('T', '_self_')), blk('ct_clone', fld('T', '_self_')))),
@@ -110,14 +110,14 @@ describe('blok inti (0B.1)', () => {
     expect(host.error).not.toHaveBeenCalled();
   });
 
-  it('klon menghapus dirinya sendiri', async () => {
+  it('a clone deletes itself', async () => {
     const p = project(xml(hat('ev_start', blk('ct_clone', fld('T', '_self_'))), hat('ev_clone', blk('ct_delclone'))));
     await runAll(p);
     expect(rt.clones).toHaveLength(0);
     expect(run.scripts.every((s) => !s.sp.cloneOf)).toBe(true);
   });
 
-  it('Blok Buatanku dengan parameter', async () => {
+  it('My Blocks with parameters', async () => {
     const def = `<block type="procedures_defnoreturn" x="300" y="0"><mutation><arg name="kata"></arg></mutation><field name="NAME">sapa</field><statement name="STACK">${say(`<block type="variables_get"><field name="VAR">kata</field></block>`)}</statement></block>`;
     const call = `<block type="procedures_callnoreturn"><mutation name="sapa"><arg name="kata"></arg></mutation>${val('ARG0', txt('halo'))}</block>`;
     const p = project(`<xml><variables><variable>kata</variable></variables>${hat('ev_start', call)}${def}</xml>`);
@@ -127,7 +127,7 @@ describe('blok inti (0B.1)', () => {
     expect(host.error).not.toHaveBeenCalled();
   });
 
-  it('kirim pesan dan tunggu: lanjut setelah penerima selesai', async () => {
+  it('broadcast and wait: continues after the receivers finish', async () => {
     const send = hat('ev_start', chain(blk('ct_sendwait', val('T', txt('go'))), say(getN)));
     const recv = hat(
       'ev_recv',
@@ -142,7 +142,7 @@ describe('blok inti (0B.1)', () => {
     expect(said(p)).toBe('5');
   });
 
-  it('aritmetika menerima angka dalam bentuk teks (mis. dari variabel)', async () => {
+  it('arithmetic accepts numbers as text (e.g. from a variable)', async () => {
     const setN = `<block type="variables_set"><field name="VAR" id="v1">n</field>${val('VALUE', txt('2'))}</block>`;
     const sum = `<block type="math_arithmetic">${fld('OP', 'ADD')}${val('A', getN)}${val('B', num(3))}</block>`;
     const p = project(xml(hat('ev_start', chain(setN, say(sum)))));
@@ -150,7 +150,7 @@ describe('blok inti (0B.1)', () => {
     expect(said(p), js()).toBe('5');
   });
 
-  it('setiap blok pelapor & pertanyaan bisa dipasang ke lubang (regresi: item daftar tanpa keluaran)', () => {
+  it('every reporter & boolean block fits into an input (regression: list item had no output)', () => {
     const w = new Blockly.Workspace();
     try {
       for (const [type, , , , , kind] of ROWS) {
@@ -162,7 +162,7 @@ describe('blok inti (0B.1)', () => {
     }
   });
 
-  it('hentikan skrip ini hanya menghentikan skrip itu', async () => {
+  it('stop this script only stops that script', async () => {
     const p = project(
       xml(
         hat('ev_start', chain(say(txt('ya')), blk('ct_stop', fld('S', 'this')))),
@@ -175,7 +175,7 @@ describe('blok inti (0B.1)', () => {
     expect(host.error).not.toHaveBeenCalled();
   });
 
-  it('efek, lapisan, gaya putar, operator, dan sensor', async () => {
+  it('effects, layers, rotation style, operators and sensing', async () => {
     const p = project(
       xml(
         hat(
@@ -205,7 +205,7 @@ describe('blok inti (0B.1)', () => {
     expect(host.error).not.toHaveBeenCalled();
   });
 
-  it('saat latar berganti', async () => {
+  it('when backdrop switches', async () => {
     const p = project(
       xml(
         hat('ev_start', blk('lk_backdrop', fld('B', 'malam'))),

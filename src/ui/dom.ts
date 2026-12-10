@@ -1,4 +1,4 @@
-/* Bantuan DOM kecil: ambil elemen, escape HTML, toast, takarir. */
+/* Small DOM helpers: get elements, escape HTML, toasts, captions. */
 import { t as tr } from '../i18n';
 
 export function $<T extends HTMLElement = HTMLElement>(id: string): T {
@@ -7,7 +7,7 @@ export function $<T extends HTMLElement = HTMLElement>(id: string): T {
   return e as T;
 }
 export const $in = (id: string): HTMLInputElement => $<HTMLInputElement>(id);
-/** wajib untuk setiap data pengguna yang masuk ke innerHTML */
+/** required for any user data that goes into innerHTML */
 export const esc = (s: unknown): string =>
   String(s).replace(
     /[&<>"']/g,
@@ -16,7 +16,7 @@ export const esc = (s: unknown): string =>
 export const icon = (name: string): string => `<svg><use href="#i-${name}"/></svg>`;
 
 let toastT: ReturnType<typeof setTimeout> | undefined;
-/** pesan singkat; bila undo diberikan, muncul tombol "Urungkan" */
+/** a short message; when undo is given, an "Undo" button appears */
 export function toast(m: string, undo?: () => void): void {
   const t = $('toast');
   t.textContent = m;
@@ -50,7 +50,7 @@ export function caption(text: string): void {
   );
 }
 
-/** modal sederhana: tutup dengan tombol atau klik di luar kotak */
+/** a simple modal: close with the button or by clicking outside the box */
 export function bindModal(modalId: string, closeId: string, onClose?: () => void): () => void {
   const m = $(modalId);
   const close = () => {

@@ -1,4 +1,4 @@
-/* Suara bawaan, disintesis dengan WebAudio (tanpa berkas audio) */
+/* Built-in sounds, synthesized with WebAudio (no audio files) */
 import { t } from '../i18n';
 type Tone = [OscillatorType, number, number, number, number, number?];
 export interface SoundAsset {
@@ -39,7 +39,7 @@ export const GENRES_SND = ['All', 'Effects', 'Game', 'Animals', 'Music'];
 
 let audio: AudioContext | null = null;
 let master: GainNode | null = null;
-/** semua suara lewat satu simpul, supaya "hentikan semua suara" cukup memutusnya */
+/** every sound goes through one node, so "stop all sounds" only has to disconnect it */
 function out(a: AudioContext): AudioNode {
   if (!master) {
     master = a.createGain();
@@ -51,7 +51,7 @@ export function stopAllSounds(): void {
   master?.disconnect();
   master = null;
 }
-/** AudioContext dibuat saat pertama dipakai (browser mewajibkan aksi pengguna dulu). */
+/** The AudioContext is created on first use (browsers require a user action first). */
 export function ac(): AudioContext | null {
   try {
     const W = window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext };
@@ -59,7 +59,7 @@ export function ac(): AudioContext | null {
     if (!audio && Ctor) audio = new Ctor();
     if (audio?.state === 'suspended') void audio.resume();
   } catch {
-    /* audio tidak tersedia: proyek tetap berjalan tanpa suara */
+    /* audio not available: the project still runs, without sound */
   }
   return audio;
 }
@@ -90,7 +90,7 @@ export function noise(dur: number, gain: number): void {
   g.connect(out(a));
   s.start();
 }
-/** Mainkan suara; kembalikan durasinya (ms). */
+/** Play a sound; returns its duration (ms). */
 export function playSound(id: string, vol = 100): number {
   const s = SND_BY_ID[id];
   if (!s) return 0;

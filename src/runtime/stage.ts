@@ -1,4 +1,4 @@
-/* Menggambar panggung (480x360): latar, jejak pena, sprite, gelembung bicara, HUD skor, dan wajah LED robot. */
+/* Draws the stage (480x360): backdrop, pen trails, sprites, speech bubbles, score HUD and the robot's LED face. */
 import { t } from '../i18n';
 import { backdrop } from '../assets/backdrops';
 import { img } from '../assets/sprites';
@@ -29,7 +29,7 @@ const offscreen = () => {
   return c;
 };
 const penCanvas = offscreen();
-/** kanvas pena: garis, cap, bentuk, dan teks yang digambar skrip */
+/** pen canvas: lines, stamps, shapes and text drawn by scripts */
 export const pen = ctx2d(penCanvas);
 const bgCanvas = offscreen();
 let bgKey = '';
@@ -41,8 +41,8 @@ export function initStage(stage: HTMLCanvasElement, matrix: HTMLCanvasElement): 
   mx = ctx2d(matrix);
 }
 
-/* dirty(): ada perubahan visual sprite -> skrip menunggu frame berikutnya (animasi terlihat).
-   redraw(): cukup gambar ulang (HUD skor), skrip tidak perlu melambat. */
+/* dirty(): a sprite changed visually -> scripts wait for the next frame (so animation is visible).
+   redraw(): just redraw (score HUD); scripts don't need to slow down. */
 let raf = 0;
 export let yieldReq = false;
 export const redraw = (): void => {
@@ -52,7 +52,7 @@ export const dirty = (): void => {
   yieldReq = true;
   redraw();
 };
-/** latar perlu digambar ulang (mis. ganti tema) */
+/** the backdrop needs redrawing (e.g. theme change) */
 export const invalidateBackdrop = (): void => {
   bgKey = '';
 };
@@ -187,7 +187,7 @@ function render() {
   if (mx) drawFace(mx);
 }
 
-/** kotak nilai variabel/daftar di panggung (kiri atas, di bawah HUD) */
+/** variable/list monitors on the stage (top left, below the HUD) */
 function drawMonitors(c: CanvasRenderingContext2D) {
   let y = rt.hud ? 48 : 8;
   c.font = '700 12px "DM Sans",system-ui,sans-serif';
@@ -252,12 +252,12 @@ function drawMonitors(c: CanvasRenderingContext2D) {
   }
 }
 
-/** posisi pointer -> koordinat panggung (tengah = 0,0; y ke atas) */
+/** pointer position -> stage coordinates (centre = 0,0; y points up) */
 export function stagePoint(canvas: HTMLCanvasElement, e: { clientX: number; clientY: number }): [number, number] {
   const r = canvas.getBoundingClientRect();
   return [((e.clientX - r.left) * W) / r.width - 240, 180 - ((e.clientY - r.top) * H) / r.height];
 }
-/** sprite teratas di titik (px, py), atau null */
+/** the top sprite at point (px, py), or null */
 export function hit(px: number, py: number): Target | null {
   const s = actors();
   for (let i = s.length - 1; i >= 0; i--) {

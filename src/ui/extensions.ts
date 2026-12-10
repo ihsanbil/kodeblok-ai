@@ -1,4 +1,4 @@
-/* Jendela Ekstensi: tambah/lepas kategori blok tambahan. */
+/* Extensions dialog: add/remove extra block categories. */
 import { EXTS, EXTS_SOON } from '../blocks/catalog';
 import { $, bindModal, toast } from './dom';
 import { t } from '../i18n';

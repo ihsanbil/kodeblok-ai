@@ -1,5 +1,5 @@
-/* Generator target "js-runtime": blok -> JavaScript yang memanggil objek `api` per sprite dan variabel bersama `V`.
-   Kode yang dijalankan HANYA berasal dari generator ini, tidak pernah dari teks di dalam proyek. */
+/* The "js-runtime" target generator: blocks -> JavaScript that calls the per-sprite `api` object and the shared variables `V`.
+   Code that runs comes ONLY from this generator, never from text inside a project. */
 import type * as Blockly from 'blockly/core';
 import { javascriptGenerator as gen, Order } from 'blockly/javascript';
 import { ROWS } from '../blocks/catalog';
@@ -28,30 +28,30 @@ gen.forBlock['ct_forever'] = (b: B, g: Gen) => `while(true){\nawait api.tick();\
 gen.forBlock['ct_waituntil'] = (b: B, g: Gen) => `while(!(${v(b, g, 'C', 'false')})){await api.tick();}\n`;
 gen.forBlock['ct_stop'] = (b: B) => (b.getFieldValue('S') === 'this' ? 'api.stopThis();\n' : 'api.halt();\n');
 gen.forBlock['ct_delclone'] = () => 'api.deleteClone();\n';
-/* aritmetika ala Scratch: teks angka (mis. jawaban "5") dihitung sebagai angka, bukan disambung */
+/* Scratch-style arithmetic: number text (e.g. the answer "5") is added as a number, not joined */
 const ARITH: Record<string, string> = { ADD: '+', MINUS: '-', MULTIPLY: '*', DIVIDE: '/', POWER: '**' };
 gen.forBlock['math_arithmetic'] = (b: B, g: Gen) => {
   const op = ARITH[String(b.getFieldValue('OP'))] ?? '+';
   return [`(api.n(${v(b, g, 'A', '0')})${op}api.n(${v(b, g, 'B', '0')}))`, Order.ATOMIC];
 };
 gen.forBlock['ct_send'] = (b: B, g: Gen) => `await api.send(${v(b, g, 'T', "''")});\n`;
-/* say/think dengan durasi: argumen kedua ada hanya di varian "selama" */
+/* say/think with a duration: the second argument only exists in the "for … seconds" variant */
 const sayLike = (fn: string) => (b: B, g: Gen) =>
   `await api.${fn}(${v(b, g, 'T', "''")}${b.getInput('S') ? ',' + v(b, g, 'S', '2') : ''});\n`;
 gen.forBlock['lk_say'] = sayLike('say');
 gen.forBlock['lk_sayfor'] = sayLike('say');
 gen.forBlock['lk_think'] = sayLike('think');
 gen.forBlock['lk_thinkfor'] = sayLike('think');
-/* variabel dipakai bersama semua sprite */
+/* variables are shared by every sprite */
 const vn = (b: B) => JSON.stringify(b.getField('VAR')?.getText() ?? '');
-/* di dalam Blok Buatanku, nama parameter dibaca dari __p (lokal), selain itu dari V (bersama) */
+/* inside My Blocks, parameter names are read from __p (local), otherwise from V (shared) */
 gen.forBlock['variables_get'] = (b: B) => [
   `((typeof __p!=='undefined'&&Object.hasOwn(__p,${vn(b)}))?__p[${vn(b)}]:(V[${vn(b)}]??0))`,
   Order.ATOMIC
 ];
 gen.forBlock['variables_set'] = (b: B, g: Gen) => `V[${vn(b)}]=${v(b, g, 'VALUE', '0')};\n`;
 gen.forBlock['math_change'] = (b: B, g: Gen) => `V[${vn(b)}]=(Number(V[${vn(b)}])||0)+(${v(b, g, 'DELTA', '1')});\n`;
-/* ---------- Blok Buatanku (prosedur): fungsi async milik target itu ---------- */
+/* ---------- My Blocks (procedures): async functions owned by that target ---------- */
 const procName = (name: string) =>
   'p_' + Array.from(name, (c) => (/[A-Za-z0-9_]/.test(c) ? c : '_' + c.charCodeAt(0).toString(36))).join('');
 const procDef = (ret: boolean) => (b: B, g: Gen) => {
@@ -86,7 +86,7 @@ gen.STATEMENT_PREFIX = 'api.hl(%1);\n';
 
 export { gen };
 
-/** Fungsi bantu generator (mis. mathRandomInt untuk blok "acak") yang harus ikut disertakan; deklarasi var tidak dipakai karena variabel ada di V. */
+/** Generator helper functions (e.g. mathRandomInt for the "random" block) that must be included; var declarations are dropped because variables live in V. */
 export function helperDefinitions(): string {
   const d = (gen as unknown as { definitions_?: Record<string, string> }).definitions_ ?? {};
   return Object.keys(d)

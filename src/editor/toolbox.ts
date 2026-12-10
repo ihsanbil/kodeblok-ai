@@ -1,4 +1,4 @@
-/* Palet (toolbox) dinamis: kategori inti + ekstensi aktif; panggung hanya mendapat blok yang berfungsi untuknya. */
+/* Dynamic palette (toolbox): core categories + active extensions; the stage only gets blocks that work for it. */
 import { CATS, ROW_BY_TYPE, nb, tb } from '../blocks/catalog';
 import { t as tr } from '../i18n';
 

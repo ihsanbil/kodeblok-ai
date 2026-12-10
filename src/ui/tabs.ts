@@ -1,4 +1,4 @@
-/* Tab Kode / Kostum (atau Latar) / Suara di area editor. */
+/* Code / Costumes (or Backdrops) / Sounds tabs in the editor area. */
 import { bdName, bdThumb } from '../assets/backdrops';
 import { spriteName, spriteUri } from '../assets/sprites';
 import { playSound, SND_BY_ID, sndName } from '../assets/sounds';

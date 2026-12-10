@@ -2,7 +2,7 @@
   "name": "kodeblok-ai",
   "private": true,
   "version": "0.2.0",
-  "description": "Studio coding blok untuk kelas coding anak & remaja.",
+  "description": "Block coding studio for kids' and teens' coding classes.",
   "type": "module",
   "scripts": {
     "dev": "node scripts/copy-blockly-media.mjs && vite",

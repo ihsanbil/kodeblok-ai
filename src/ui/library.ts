@@ -1,4 +1,4 @@
-/* Pustaka (sprite, kostum, latar, suara) dan unggah gambar. */
+/* Library (sprites, costumes, backdrops, sounds) and image upload. */
 import { BACKDROPS, bdThumb, GENRES_BD } from '../assets/backdrops';
 import { custom, GENRES_SPRITE, SPRITES, spriteUri } from '../assets/sprites';
 import { GENRES_SND, playSound, SOUNDS } from '../assets/sounds';
@@ -22,7 +22,7 @@ interface LibOptions {
   genres: string[];
   items: () => Item[];
   onPick: (it: Item) => void;
-  /** pustaka tetap terbuka setelah memilih (suara) */
+  /** the library stays open after picking (sounds) */
   multi?: boolean;
 }
 let lib: (LibOptions & { genre: string; q: string }) | null = null;
@@ -103,7 +103,7 @@ const spriteItems = (): Item[] =>
   );
 const spriteGenres = () => GENRES_SPRITE.concat(Object.keys(custom).length ? ['Uploads'] : []);
 
-/** pakai kostum untuk sprite yang sedang diedit */
+/** use a costume for the sprite being edited */
 export function useCostume(id: string): void {
   const t = cur();
   if (!t.costumes.includes(id)) t.costumes.push(id);
@@ -167,7 +167,7 @@ export const openSoundLib = (): void =>
     }
   });
 
-/** Unggah gambar: diperkecil ke maks. 220 px dan disimpan ulang sebagai PNG (data URI). */
+/** Image upload: scaled down to max. 220 px and re-saved as PNG (data URI). */
 export function uploadImage(cb: (im: { id: string; name: string }) => void): void {
   const f = $in('fileUp');
   f.value = '';

@@ -1,12 +1,12 @@
-/* Format proyek v2 (schemaVersion 2) dan migrasi dari format lama (v1, tanpa schemaVersion).
-   v1: kode blok berupa teks XML per sprite. v2: kode blok berupa JSON serialisasi Blockly,
-   gambar unggahan dikumpulkan di `assets`. Lihat docs/ARCHITECTURE.md §5. */
+/* Project format v2 (schemaVersion 2) and migration from the old format (v1, no schemaVersion).
+   v1: block code is XML text per sprite. v2: block code is Blockly's JSON serialization,
+   uploaded images are collected in `assets`. See docs/ARCHITECTURE.md §7. */
 import { t } from '../i18n';
 import { cleanDef, MAX_CODE, type Catalog, type Home, type ProjectDef } from './validate';
 
 export const SCHEMA_VERSION = 2;
 
-/** Pengubah kode blok XML <-> JSON Blockly (butuh Blockly, jadi disuntikkan dari luar). */
+/** Block code converter XML <-> Blockly JSON (needs Blockly, so it is injected from outside). */
 export interface BlockCodec {
   toJson(xml: string): object | null;
   toXml(json: object): string;
@@ -32,7 +32,7 @@ export interface ProjectV2 {
   assets: Record<string, { name: string; type: 'image/png'; data: string }>;
 }
 
-/** Kode yang gagal diubah ke JSON disimpan apa adanya (XML) supaya tidak ada pekerjaan siswa yang hilang. */
+/** Code that fails to convert to JSON is stored as-is (XML) so no student work is lost. */
 function safeJson(xml: string, codec: BlockCodec): object | null {
   if (!xml) return null;
   try {
@@ -47,7 +47,7 @@ export class ProjectError extends Error {}
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
 
-/** Hanya gambar yang benar-benar dipakai yang ikut disimpan (kuota localStorage terbatas). */
+/** Only images that are actually used get saved (the localStorage quota is limited). */
 export function toV2(def: ProjectDef, codec: BlockCodec): ProjectV2 {
   const used = new Set(def.sprites.flatMap((s) => s.costumes));
   const assets: ProjectV2['assets'] = {};
@@ -97,7 +97,7 @@ function blocksToXml(b: unknown, codec: BlockCodec, problems: string[]): string 
   }
 }
 
-/** Ubah v2 ke bentuk lama lalu validasi dengan aturan yang sama (satu pintu validasi). */
+/** Convert v2 to the old shape, then validate with the same rules (one validation entry point). */
 function fromV2(d: Obj, codec: BlockCodec, problems: string[]): unknown {
   const st = isObj(d.stage) ? d.stage : {};
   const custom: Obj = {};
@@ -131,9 +131,9 @@ function fromV2(d: Obj, codec: BlockCodec, problems: string[]): unknown {
 
 export interface ReadResult {
   def: ProjectDef;
-  /** versi format asal (1 = format lama, sudah dimigrasi) */
+  /** the original format version (1 = old format, already migrated) */
   from: 1 | 2;
-  /** bagian yang tidak bisa dibaca dan dilewati */
+  /** parts that couldn't be read and were skipped */
   problems: string[];
 }
 
@@ -148,7 +148,7 @@ export function readProject(raw: unknown, codec: BlockCodec, cat: Catalog): Read
   return { def: cleanDef(fromV2(raw, codec, problems), cat), from: 2, problems };
 }
 
-/** Teks JSON -> proyek. Melempar ProjectError dengan pesan yang bisa ditampilkan ke anak. */
+/** JSON text -> project. Throws ProjectError with a message that can be shown to a child. */
 export function parseProjectText(text: string, codec: BlockCodec, cat: Catalog): ReadResult {
   let raw: unknown;
   try {

@@ -1,4 +1,4 @@
-/* Area kerja Blockly: injeksi, tema, palet, simpan/muat kode per target, variabel bersama, sorotan blok. */
+/* Blockly workspace: injection, theme, palette, save/load code per target, shared variables, block highlight. */
 import * as Blockly from 'blockly/core';
 import type { Target } from '../runtime/model';
 import { themeDark, themeLight } from './theme';
@@ -9,16 +9,16 @@ import '../codegen/js-runtime';
 export let ws: Blockly.WorkspaceSvg;
 
 export interface EditorEvents {
-  /** perubahan oleh pengguna (bukan event UI, bukan saat memuat) */
+  /** a change made by the user (not a UI event, not while loading) */
   changed(): void;
   varDeleted(name: string): void;
-  /** sebagian kode tidak bisa dibaca saat dimuat */
+  /** some code couldn't be read while loading */
   unreadable(): void;
 }
 
 export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): void {
   ws = Blockly.inject(el, {
-    /* media di-host sendiri; suara klik Blockly dimuat lewat fetch, yang tidak berfungsi di file:// */
+    /* media is self-hosted; Blockly's click sounds are loaded with fetch, which doesn't work on file:// */
     media: 'blockly-media/',
     sounds: location.protocol !== 'file:',
     toolbox: buildToolbox(false, new Set(['pn'])),
@@ -48,9 +48,9 @@ export const resize = (): void => Blockly.svgResize(ws);
 export const isEmpty = (): boolean => ws.getAllBlocks(false).length === 0;
 export const zoom = (dir: 1 | -1): void => ws.zoomCenter(dir);
 
-/* ---------- tema & palet ---------- */
+/* ---------- theme & palette ---------- */
 let catObs: MutationObserver | null = null;
-/** warnai kategori palet memakai warna kategorinya (CSS memakai --cat) */
+/** colour palette categories with their category colour (the CSS uses --cat) */
 function styleCats() {
   document.querySelectorAll<HTMLElement>('#blocklyDiv .blocklyToolboxCategory').forEach((r) => {
     const c = r.style.borderLeftColor;
@@ -81,7 +81,7 @@ export function setToolbox(isStage: boolean, exts: ReadonlySet<string>): void {
   setTimeout(hookCats, 40);
 }
 
-/* ---------- palet Variabel & Daftar ---------- */
+/* ---------- Variables & Lists palette ---------- */
 const LIST = 'List';
 const escXml = (t: string) =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -91,7 +91,7 @@ const button = (text: string, key: string) =>
   Blockly.utils.xml.textToDom(`<button text="${escXml(text)}" callbackKey="${key}"></button>`);
 const byName = (a: { getName(): string }, b: { getName(): string }) => a.getName().localeCompare(b.getName());
 
-/** Isi kategori "Variabel": tombol buat variabel + blok untuk variabel pertama + satu pengambil per variabel. */
+/** Contents of the "Variables" category: a make-variable button + blocks for the first variable + one getter per variable. */
 export function varsFlyout(w: Blockly.WorkspaceSvg): Element[] {
   const out = [button(t('Make a Variable'), 'KB_NEW_VAR')];
   const vars = w.getVariableMap().getVariablesOfType('').sort(byName);
@@ -113,7 +113,7 @@ export function varsFlyout(w: Blockly.WorkspaceSvg): Element[] {
   return out;
 }
 
-/** Isi kategori "Daftar": tombol buat daftar + semua blok daftar untuk daftar pertama. */
+/** Contents of the "Lists" category: a make-list button + every list block for the first list. */
 export function listsFlyout(w: Blockly.WorkspaceSvg): Element[] {
   const out = [button(t('Make a List'), 'KB_NEW_LIST')];
   const first = w.getVariableMap().getVariablesOfType(LIST).sort(byName)[0];
@@ -136,7 +136,7 @@ export function listsFlyout(w: Blockly.WorkspaceSvg): Element[] {
   return out;
 }
 
-/** Tombol "Buat daftar": tanya nama, tolak nama yang sudah dipakai variabel/daftar lain. */
+/** The "Make a List" button: ask for a name, refuse names already used by another variable/list. */
 export function newList(w: Blockly.WorkspaceSvg): void {
   Blockly.dialog.prompt(t('New list name:'), '', (text) => {
     const name = (text ?? '').trim();
@@ -146,7 +146,7 @@ export function newList(w: Blockly.WorkspaceSvg): void {
       return;
     }
     w.getVariableMap().createVariable(name, LIST);
-    w.refreshToolboxSelection(); /* blok daftar langsung muncul */
+    w.refreshToolboxSelection(); /* the list blocks appear right away */
   });
 }
 
@@ -159,9 +159,9 @@ function registerDataCategories(w: Blockly.WorkspaceSvg) {
   w.registerButtonCallback('KB_NEW_LIST', (b) => newList(b.getTargetWorkspace()));
 }
 
-/* ---------- simpan & muat ---------- */
+/* ---------- save & load ---------- */
 const parse = (xml: string): Element => Blockly.utils.xml.textToDom(xml);
-/** variabel (nama + jenis) yang tertulis di XML sebuah target */
+/** variables (name + type) written in a target's XML */
 const varNames = (xml: string): { name: string; type: string }[] => {
   if (!xml || !xml.includes('<variable')) return [];
   try {
@@ -174,7 +174,7 @@ const varNames = (xml: string): { name: string; type: string }[] => {
   }
 };
 
-/** Simpan kode area kerja ke target. Blockly hanya menulis variabel yang dipakai blok; tulis semua supaya variabel baru tidak hilang. */
+/** Save the workspace code to the target. Blockly only writes variables used by blocks; write all of them so new variables aren't lost. */
 export function saveTo(t: Target): void {
   const dom = Blockly.Xml.workspaceToDom(ws);
   Array.from(dom.children)
@@ -185,9 +185,9 @@ export function saveTo(t: Target): void {
   t.xml = Blockly.Xml.domToText(dom);
 }
 
-/** Muat kode target. Variabel dipakai bersama, jadi variabel dari semua target ikut muncul di palet. */
+/** Load a target's code. Variables are shared, so variables from every target appear in the palette. */
 export function loadFrom(t: Target, all: Target[]): void {
-  /* event dimatikan: memuat kode bukan perubahan oleh pengguna (tidak masuk undo, tidak menghapus status "contoh asli") */
+  /* events off: loading code is not a user change (no undo entry, doesn't clear the "unchanged example" state) */
   Blockly.Events.disable();
   try {
     ws.clear();
@@ -208,7 +208,7 @@ export function loadFrom(t: Target, all: Target[]): void {
   ws.clearUndo();
 }
 
-/** Variabel dihapus di satu target: hapus juga dari daftar variabel target lain (blok yang masih memakainya akan membuatnya lagi). */
+/** A variable was deleted in one target: remove it from the other targets' variable lists too (blocks still using it will recreate it). */
 export function dropVariable(all: Target[], except: Target | null, name: string): void {
   for (const t of all) {
     if (t === except || !t.xml.includes('<variable')) continue;
@@ -223,12 +223,12 @@ export function dropVariable(all: Target[], except: Target | null, name: string)
       }
       if (changed) t.xml = Blockly.Xml.domToText(dom);
     } catch {
-      /* XML rusak dibiarkan; sudah dilaporkan saat dimuat */
+      /* broken XML is left alone; it was reported when loaded */
     }
   }
 }
 
-/** Sprite berganti nama: perbarui blok "menyentuh ...?" yang merujuk nama lama, di semua target. */
+/** A sprite was renamed: update "touching ...?" blocks that refer to the old name, in every target. */
 export function renameSpriteRefs(all: Target[], current: Target | null, oldName: string, newName: string): void {
   for (const t of all) {
     if (t === current || !t.xml.includes('sn_touch')) continue;
@@ -246,14 +246,14 @@ export function renameSpriteRefs(all: Target[], current: Target | null, oldName:
       }
       if (changed) t.xml = Blockly.Xml.domToText(dom);
     } catch {
-      /* lewati XML rusak */
+      /* skip broken XML */
     }
   }
   for (const b of ws.getAllBlocks(false))
     if (b.type === 'sn_touch' && b.getFieldValue('W') === oldName) b.setFieldValue(newName, 'W');
 }
 
-/* ---------- sorotan blok yang sedang berjalan (dibatasi supaya tidak membebani loop cepat) ---------- */
+/* ---------- highlight of running blocks (throttled so it doesn't slow fast loops) ---------- */
 const hlTimers = new Map<string, ReturnType<typeof setTimeout>>();
 export function highlight(id: string): void {
   const t = hlTimers.get(id);

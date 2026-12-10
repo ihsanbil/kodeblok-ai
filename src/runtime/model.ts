@@ -1,4 +1,4 @@
-/* Model proyek di memori: target (sprite/panggung) dengan posisi awal (home) dan keadaan saat berjalan (live). */
+/* In-memory project model: targets (sprites/stage) with a starting position (home) and running state (live). */
 import type { Home } from '../project/validate';
 
 export type { Home };
@@ -12,24 +12,24 @@ export interface Live extends Home {
   vx: number;
   vy: number;
   floor: number;
-  /** efek gambar: warna (0–200 = satu putaran) dan kecerahan (-100–100) */
+  /** graphic effects: colour (0–200 = one full turn) and brightness (-100–100) */
   color: number;
   bright: number;
   rot: 'all' | 'lr' | 'none';
-  /** urutan lapisan (lebih besar = lebih depan) */
+  /** layer order (bigger = more in front) */
   z: number;
 }
 export interface Target {
   id: string;
   name: string;
   isStage: boolean;
-  /** kode blok (XML Blockly) */
+  /** block code (Blockly XML) */
   xml: string;
   home: Home;
   live: Live;
   costumes: string[];
   sounds: string[];
-  /** diisi untuk klon: sprite asalnya */
+  /** set for clones: the sprite it came from */
   cloneOf?: Target;
 }
 export interface Stage extends Target {
@@ -37,12 +37,12 @@ export interface Stage extends Target {
   bds: string[];
 }
 export interface Project {
-  /** latar yang sedang tampil (bisa diubah skrip) */
+  /** the backdrop showing now (scripts can change it) */
   backdrop: string;
-  /** latar pilihan pengguna; dipulihkan setiap kali Jalankan */
+  /** the backdrop the user chose; restored on every Run */
   bdHome: string;
   ext: string[];
-  /** contoh yang belum diubah: misi tidak dihitung */
+  /** an unchanged example: missions don't count */
   pristine: boolean;
   stage: Stage;
   sprites: Target[];

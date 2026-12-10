@@ -1,30 +1,30 @@
-/* Katalog blok KodeBlok: tabel blok, kategori palet, dan ekstensi.
-   Satu baris tabel = definisi + pemanggilan runtime (api.<fn>) + jenis blok. Lihat AGENTS.md §3 "Blok baru". */
+/* KodeBlok block catalog: the block table, palette categories and extensions.
+   One table row = definition + runtime call (api.<fn>) + block kind. See AGENTS.md §3 "New blocks". */
 
 import { t } from '../i18n';
 
 export type DropdownOptions = [string, string][];
 export interface Arg {
   type: 'input_value' | 'field_colour' | 'field_dropdown' | 'field_input' | 'field_variable';
-  /** field_variable: jenis variabel ('' = variabel biasa, 'List' = daftar) */
+  /** field_variable: variable type ('' = plain variable, 'List' = list) */
   variableTypes?: string[];
   defaultType?: string;
   variable?: string;
   name: string;
   check?: string;
-  /** nilai bawaan untuk bayangan (shadow) di palet */
+  /** default value for the shadow block in the palette */
   d?: string | number;
   colour?: string;
   options?: DropdownOptions | (() => DropdownOptions);
 }
-/** [tipe, pesan, argumen, kategori, fungsi api, jenis (s=perintah, r=nilai, b=benar/salah), output] */
+/** [type, message, arguments, category, api function, kind (s=statement, r=reporter, b=boolean), output] */
 export type Row = [string, string, Arg[], string, string, 's' | 'r' | 'b', string?];
 
 const N = (name: string, d: number | string): Arg => ({ type: 'input_value', name, check: 'Number', d });
 const T = (name: string, d: string): Arg => ({ type: 'input_value', name, d });
 const COL = (name: string, c: string): Arg => ({ type: 'field_colour', name, colour: c });
 const DD = (name: string, o: Arg['options']): Arg => ({ type: 'field_dropdown', name, options: o });
-/** pilihan variabel daftar (list) */
+/** list variable picker */
 const LV = (name = 'L'): Arg => ({
   type: 'field_variable',
   name,
@@ -32,10 +32,10 @@ const LV = (name = 'L'): Arg => ({
   variableTypes: ['List'],
   defaultType: 'List'
 });
-/** pilihan variabel biasa */
+/** plain variable picker */
 const VV = (name = 'VAR'): Arg => ({ type: 'field_variable', name, variable: 'my variable' });
 
-/* ---------- opsi dropdown dinamis (mengikuti proyek; diisi oleh aplikasi) ---------- */
+/* ---------- dynamic dropdown options (follow the project; filled in by the app) ---------- */
 export const dynamicOptions = {
   costumes: (): DropdownOptions => [],
   backdrops: (): DropdownOptions => [],
@@ -50,7 +50,7 @@ const costumeOpts = opt(() => dynamicOptions.costumes());
 const backdropOpts = opt(() => dynamicOptions.backdrops());
 const soundOpts = opt(() => dynamicOptions.sounds());
 const spriteOpts = opt(() => dynamicOptions.sprites());
-/* sasaran gerak/sensor: mouse, posisi acak, atau sprite lain */
+/* motion/sensing targets: the mouse, a random position, or another sprite */
 /* dynamic lists are translated here: only the fixed choices, never the user's sprite names */
 const MOUSE = (): [string, string] => [t('mouse pointer'), '_mouse_'];
 const towardsOpts = (): DropdownOptions => [MOUSE(), ...dynamicOptions.sprites()];
@@ -75,9 +75,9 @@ const FX: DropdownOptions = [
 ];
 
 export const ROWS: Row[] = [
-  /* Peristiwa */
+  /* Events */
   ['ct_send', 'broadcast %1', [T('T', 'hello')], 'ev', 'send', 's'],
-  /* Gerak */
+  /* Motion */
   ['mo_move', 'move %1 steps', [N('N', 50)], 'mo', 'move', 's'],
   ['mo_turn_r', 'turn ↻ %1 degrees', [N('N', 15)], 'mo', 'turnR', 's'],
   ['mo_turn_l', 'turn ↺ %1 degrees', [N('N', 15)], 'mo', 'turnL', 's'],
@@ -110,7 +110,7 @@ export const ROWS: Row[] = [
     'rotStyle',
     's'
   ],
-  /* Tampilan */
+  /* Looks */
   ['lk_say', 'say %1', [T('T', 'Hello!')], 'lk', 'say', 's'],
   ['lk_sayfor', 'say %1 for %2 seconds', [T('T', 'Hello!'), N('S', 2)], 'lk', 'say', 's'],
   ['lk_think', 'think %1', [T('T', 'Hmm...')], 'lk', 'think', 's'],
@@ -168,18 +168,18 @@ export const ROWS: Row[] = [
     'backdropInfo',
     'r'
   ],
-  /* Suara */
+  /* Sound */
   ['sd_play', 'play sound %1 until done', [DD('S', soundOpts)], 'sd', 'playWait', 's'],
   ['sd_start', 'start sound %1', [DD('S', soundOpts)], 'sd', 'play', 's'],
   ['sd_vol', 'set volume to %1 %', [N('N', 100)], 'sd', 'volume', 's'],
   ['sd_volr', 'volume', [], 'sd', 'getVolume', 'r', 'Number'],
   ['sd_stopall', 'stop all sounds', [], 'sd', 'stopSounds', 's'],
-  /* Kontrol */
+  /* Control */
   ['ct_wait', 'wait %1 seconds', [N('S', 1)], 'ct', 'wait', 's'],
   ['ct_sendwait', 'broadcast %1 and wait', [T('T', 'hello')], 'ev', 'sendWait', 's'],
   ['ct_stopother', 'stop other scripts in sprite', [], 'ct', 'stopOthers', 's'],
   ['ct_clone', 'create clone of %1', [DD('T', cloneOpts)], 'ct', 'clone', 's'],
-  /* Sensor */
+  /* Sensing */
   ['sn_ask', 'ask %1 and wait', [T('T', "What's your name?")], 'sn', 'ask', 's'],
   ['sn_answer', 'answer', [], 'sn', 'getAnswer', 'r', 'String'],
   ['sn_key', 'key %1 pressed?', [DD('K', KEYS)], 'sn', 'key', 'r', 'Boolean'],
@@ -228,7 +228,7 @@ export const ROWS: Row[] = [
     'r',
     'Number'
   ],
-  /* Operator */
+  /* Operators */
   ['op_letter', 'letter %1 of %2', [N('N', 1), T('T', 'apple')], 'op', 'letter', 'r', 'String'],
   ['op_len', 'length of %1', [T('T', 'apple')], 'op', 'length', 'r', 'Number'],
   ['op_contains', '%1 contains %2 ?', [T('A', 'apple'), T('B', 'a')], 'op', 'contains', 'b', 'Boolean'],
@@ -256,7 +256,7 @@ export const ROWS: Row[] = [
     'r',
     'Number'
   ],
-  /* Variabel & daftar */
+  /* Variables & lists */
   ['vr_show', 'show variable %1', [VV()], 'vr', 'showVar', 's'],
   ['vr_hide', 'hide variable %1', [VV()], 'vr', 'hideVar', 's'],
   ['ls_add', 'add %1 to %2', [T('T', 'thing'), LV()], 'ls', 'listAdd', 's'],
@@ -270,14 +270,14 @@ export const ROWS: Row[] = [
   ['ls_has', '%1 contains item %2 ?', [LV(), T('T', 'thing')], 'ls', 'listContains', 'b', 'Boolean'],
   ['ls_show', 'show list %1', [LV()], 'ls', 'showList', 's'],
   ['ls_hide', 'hide list %1', [LV()], 'ls', 'hideList', 's'],
-  /* Ekstensi: Pena */
+  /* Extension: Pen */
   ['pn_down', 'pen down', [], 'pn', 'penDown', 's'],
   ['pn_up', 'pen up', [], 'pn', 'penUp', 's'],
   ['pn_color', 'pen color %1', [COL('C', '#ff3355')], 'pn', 'penColor', 's'],
   ['pn_size', 'pen size %1', [N('N', 3)], 'pn', 'penSize', 's'],
   ['pn_stamp', 'stamp', [], 'pn', 'stamp', 's'],
   ['pn_clear', 'erase all', [], 'pn', 'clearPen', 's'],
-  /* Ekstensi: Musik */
+  /* Extension: Music */
   ['mu_note', 'play note %1 for %2 beats', [N('N', 60), N('B', 0.5)], 'mu', 'note', 's'],
   ['mu_rest', 'rest for %1 beats', [N('B', 0.5)], 'mu', 'rest', 's'],
   [
@@ -312,7 +312,7 @@ export const ROWS: Row[] = [
     's'
   ],
   ['mu_tempo', 'set tempo to %1 bpm', [N('N', 120)], 'mu', 'tempo', 's'],
-  /* Ekstensi: Bicara */
+  /* Extension: Speech */
   ['sp_speak', 'speak %1', [T('T', 'Hello, I am a robot')], 'sp', 'speak', 's'],
   [
     'sp_lang',
@@ -327,7 +327,7 @@ export const ROWS: Row[] = [
     'lang',
     's'
   ],
-  /* Ekstensi: AI Teks */
+  /* Extension: Text AI */
   ['ai_sentiment', 'AI: feeling of text %1', [T('T', 'I am very happy')], 'ai', 'sentiment', 'r', 'String'],
   ['ai_category', 'AI: group of word %1', [T('T', 'cat')], 'ai', 'category', 'r', 'String'],
   [
@@ -347,7 +347,7 @@ export const ROWS: Row[] = [
   ],
   ['ai_words', 'AI: number of words in %1', [T('T', 'i like learning to code')], 'ai', 'words', 'r', 'Number'],
   ['ai_reply', 'AI: chatbot reply to %1', [T('T', 'hi')], 'ai', 'reply', 'r', 'String'],
-  /* Ekstensi: Robot */
+  /* Extension: Robot */
   [
     'rb_face',
     'robot: face %1',
@@ -386,7 +386,7 @@ export const ROWS: Row[] = [
     'beep',
     's'
   ],
-  /* Ekstensi: Bentuk & teks */
+  /* Extension: Shapes & text */
   [
     'sh_rect',
     'draw rectangle x: %1 y: %2 width: %3 height: %4 color %5',
@@ -419,7 +419,7 @@ export const ROWS: Row[] = [
     'text',
     's'
   ],
-  /* Ekstensi: Skor & nyawa */
+  /* Extension: Score & lives */
   ['sc_set', 'set score to %1', [N('N', 0)], 'sc', 'scoreSet', 's'],
   ['sc_add', 'change score by %1', [N('N', 1)], 'sc', 'scoreAdd', 's'],
   ['sc_get', 'score', [], 'sc', 'scoreGet', 'r', 'Number'],
@@ -439,7 +439,7 @@ export const ROWS: Row[] = [
     'hud',
     's'
   ],
-  /* Ekstensi: Permainan (fisika) */
+  /* Extension: Game (physics) */
   ['gm_setv', 'set speed x: %1 y: %2', [N('X', 0), N('Y', 0)], 'gm', 'setV', 's'],
   ['gm_jump', 'jump with power %1', [N('N', 12)], 'gm', 'jump', 's'],
   ['gm_phys', 'apply gravity %1', [N('G', 1)], 'gm', 'physics', 's'],
@@ -481,7 +481,7 @@ export const COLORS: Readonly<Record<string, string>> = {
 };
 const col = (k: string): string => COLORS[k] ?? '#888888';
 
-/* ---------- kategori palet ---------- */
+/* ---------- palette categories ---------- */
 export const nb = (v: number | string): string => `<shadow type="math_number"><field name="NUM">${v}</field></shadow>`;
 export const tb = (v: number | string): string => `<shadow type="text"><field name="TEXT">${v}</field></shadow>`;
 export interface Category {
@@ -490,12 +490,12 @@ export interface Category {
   c: string;
   core?: 1;
   ext?: 1;
-  /** tidak ditampilkan untuk panggung */
+  /** not shown for the stage */
   noStage?: 1;
-  /** isi khusus untuk panggung (panggung tidak punya posisi/kostum) */
+  /** stage-only contents (the stage has no position/costume) */
   stageItems?: string[];
   custom?: string;
-  /** tipe blok, atau XML blok utuh bila diawali '<' */
+  /** a block type, or full block XML when it starts with '<' */
   items: string[];
 }
 export const CATS: Category[] = [
@@ -692,7 +692,7 @@ export const CATS: Category[] = [
   }
 ];
 
-/* ---------- ekstensi ---------- */
+/* ---------- extensions ---------- */
 export interface Extension {
   id: string;
   name: string;

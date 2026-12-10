@@ -1,4 +1,4 @@
-/* Polyfill roundRect untuk browser lama (Safari < 16, Chrome < 99) yang masih banyak di perangkat sekolah */
+/* roundRect polyfill for old browsers (Safari < 16, Chrome < 99) that are still common on school devices */
 type RoundRect = (x: number, y: number, w: number, h: number, r?: number) => void;
 const proto = (typeof CanvasRenderingContext2D !== 'undefined' ? CanvasRenderingContext2D.prototype : null) as
   | (CanvasRenderingContext2D & { roundRect?: RoundRect })
