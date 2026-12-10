@@ -57,9 +57,11 @@ export const backdrop = (id: string): Backdrop => BD_BY_ID[id] ?? (BD_BY_ID[DEFA
 export const bdName = (id: string): string => t(BD_BY_ID[id]?.name ?? id);
 
 const thumbs = new Map<string, string>();
-export function bdThumb(id: string): string {
-  const b = backdrop(id);
-  const hit = thumbs.get(b.id);
+/** a picture of a backdrop: 120x90 for tiles, or full stage size (480x360) */
+export function bdThumb(id: string, full = false): string {
+  const b = backdrop(id),
+    key = b.id + (full ? ':full' : '');
+  const hit = thumbs.get(key);
   if (hit) return hit;
   const cv = document.createElement('canvas');
   cv.width = 480;
@@ -67,10 +69,10 @@ export function bdThumb(id: string): string {
   const c = cv.getContext('2d');
   if (c) b.draw(c);
   const t = document.createElement('canvas');
-  t.width = 120;
-  t.height = 90;
-  t.getContext('2d')?.drawImage(cv, 0, 0, 120, 90);
+  t.width = full ? 480 : 120;
+  t.height = full ? 360 : 90;
+  t.getContext('2d')?.drawImage(cv, 0, 0, t.width, t.height);
   const uri = t.toDataURL('image/png');
-  thumbs.set(b.id, uri);
+  thumbs.set(key, uri);
   return uri;
 }

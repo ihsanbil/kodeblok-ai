@@ -703,5 +703,27 @@ export const ID: Readonly<Record<string, string>> = {
   'Version {v}': 'Versi {v}',
   'A block coding studio for coding classes. It works without the internet and keeps your work on this computer.':
     'Studio koding blok untuk kelas koding. Bisa dipakai tanpa internet dan menyimpan karyamu di komputer ini.',
-  'Made with these free parts': 'Dibuat dengan bagian-bagian gratis ini'
+  'Made with these free parts': 'Dibuat dengan bagian-bagian gratis ini',
+  /* paint editor (Costumes tab) */
+  Costume: 'Kostum',
+  'Flip sideways': 'Balik ke samping',
+  'Flip upside down': 'Balik atas-bawah',
+  Clear: 'Hapus semua',
+  Fill: 'Isi',
+  Outline: 'Garis tepi',
+  Thickness: 'Tebal',
+  'Paint tools': 'Alat gambar',
+  Brush: 'Kuas',
+  Eraser: 'Penghapus',
+  Line: 'Garis',
+  Circle: 'Lingkaran',
+  Rectangle: 'Kotak',
+  'Drawing area': 'Bidang gambar',
+  'Text to add': 'Teks yang ditambahkan',
+  Smaller: 'Perkecil',
+  Bigger: 'Perbesar',
+  'Add a costume': 'Tambah kostum',
+  Paint: 'Gambar',
+  'Delete {name}': 'Hapus {name}',
+  '{name} deleted.': '{name} dihapus.'
 };

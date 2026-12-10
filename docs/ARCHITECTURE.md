@@ -54,7 +54,7 @@ Principles:
 ```
 src/
   app/            # the open project: load, autosave, select target
-  ui/             # panels, library, tabs, menus, tour, Run/Stop controls, theme, language switch
+  ui/             # panels, library, tabs, paint editor (paint.ts, paintcore.ts), round + menus (fab.ts), menus, tour, Run/Stop controls, theme, language switch
   editor/         # Blockly injection, theme, dynamic palette, workspace settings
   blocks/         # block definitions per category: definition + generator + mode metadata
     core/         # motion, looks, sound, control, sensing, operators, variables

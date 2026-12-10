@@ -102,7 +102,7 @@ Goal: everything a Scratch student expects on day one, so nobody has to switch t
 
 | # | Work | Status |
 | --- | --- | --- |
-| 0C.1 | Paint editor for costumes & backdrops: vector shapes, bitmap brush, fill, text, eraser, undo (PRD G1) | ⬜ |
+| 0C.1 | Paint editor for costumes & backdrops: vector shapes, bitmap brush, fill, text, eraser, undo (PRD G1) | 🟨 Part 1 done: Costumes tab with costume tiles on the left, a round + button (choose, paint, surprise, upload) and a 320×320 bitmap editor (brush, eraser, bucket, text, line, circle, rectangle, fill & outline colour, thickness, undo/redo, flip, clear, zoom); drawing on a built-in or shared picture makes the sprite its own copy. The stage shows its backdrops as tiles with a big picture. Still to do: part 2 paintable & uploaded backdrops (project format change), part 3 vector mode (needs an ADR) |
 | 0C.2 | Sound recorder & editor: record, trim, fade, volume, speed (PRD G2) | ⬜ |
 | 0C.3 | Camera on the stage + video motion sensing (PRD G3) | ⬜ |
 | 0C.4 | Backpack: keep scripts/sprites/costumes for other projects, stored locally (PRD G4) | ⬜ |

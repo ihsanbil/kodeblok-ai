@@ -16,7 +16,7 @@ Legend: ✅ has it · 🟨 partly · ⬜ planned (PRD ID) · ➕ EduBlock-only d
 | | Variable/list monitors (sliders, large readout) | ✅ | ✅ | 🟨 normal readout | G6 |
 | | Cloud variables (shared between users) | ✅ (logged in) | ✅ | ⬜ | J3 (class-only) |
 | | Backpack (reuse scripts/sprites across projects) | ✅ (logged in) | ✅ | ⬜ | G4 |
-| **Creative tools** | Paint editor (vector + bitmap) | ✅ | ✅ | ⬜ | A6 → G1 (moved up) |
+| **Creative tools** | Paint editor (vector + bitmap) | ✅ | ✅ | 🟨 bitmap | A6 → G1 (moved up) |
 | | Sound recorder & editor (trim, effects) | ✅ | ✅ | ⬜ | G2 |
 | | Camera / video motion sensing | ✅ | ✅ | ⬜ | F3, G3 |
 | | Text to speech | ✅ | ✅ | ✅ | — |

@@ -10,6 +10,7 @@ import { $, $in, esc, toast } from './dom';
 import { t as tr } from '../i18n';
 import { app, cur, project } from '../app/state';
 import { addSprite, saveCur, scheduleSave, selectTarget, thumbOf } from '../app/project';
+import { initFabs, registerFab } from './fab';
 import { openBdLib, openSpriteLib, uploadImage, useBackdrop } from './library';
 import { renderCostView } from './tabs';
 
@@ -84,33 +85,6 @@ export function renderStagePane(): void {
   if (app.tab === 'cost' && onStage) renderCostView();
 }
 
-/** the + buttons under the sprites and the stage: their choices open as round buttons stacked above the
- *  button, always whole on the screen (they used to grow out of the short pane and were cut off by the stage) */
-const FABS = [
-  { fab: 'spriteFab', menu: 'fabMenu', btn: 'fabMain' },
-  { fab: 'bdFab', menu: 'bdMenu', btn: 'addBd' }
-] as const;
-type Fab = (typeof FABS)[number];
-const isOpen = (f: Fab) => $(f.fab).classList.contains('on');
-function setFab(f: Fab, open: boolean): void {
-  if (open) for (const o of FABS) if (o !== f && isOpen(o)) setFab(o, false);
-  const menu = $(f.menu),
-    btn = $(f.btn);
-  $(f.fab).classList.toggle('on', open);
-  btn.setAttribute('aria-expanded', String(open));
-  if (!open) return;
-  const r = btn.getBoundingClientRect(),
-    m = menu.getBoundingClientRect(),
-    gap = 8;
-  const left = Math.max(gap, Math.min(r.left + (r.width - m.width) / 2, innerWidth - m.width - gap));
-  /* above the button if it fits, else below it, else as high as the screen allows */
-  let top = r.top - m.height - gap;
-  if (top < gap) top = r.bottom + gap + m.height <= innerHeight - gap ? r.bottom + gap : gap;
-  menu.style.left = left + 'px';
-  menu.style.top = top + 'px';
-}
-const closeFabs = () => FABS.forEach((f) => isOpen(f) && setFab(f, false));
-
 /** the last deleted sprite, for Edit → Bring back deleted sprite (only into the project it came from) */
 let deleted: { sprite: Target; at: number; proj: Project } | null = null;
 export const canRestoreSprite = (): boolean =>
@@ -166,22 +140,7 @@ export function initPanels(): void {
     if (rt.selected) f.n.value = rt.selected.name;
   };
   $('stageSel').onclick = () => selectTarget(project().stage);
-  for (const f of FABS)
-    $(f.btn).onclick = (e) => {
-      e.stopPropagation();
-      setFab(f, !isOpen(f));
-    };
-  addEventListener('resize', closeFabs);
-  document.addEventListener('keydown', (e) => {
-    const f = e.key === 'Escape' ? FABS.find(isOpen) : undefined;
-    if (!f) return;
-    setFab(f, false);
-    $(f.btn).focus();
-  });
-  document.addEventListener('click', (e) => {
-    const t = e.target as Element | null;
-    for (const f of FABS) if (isOpen(f) && !t?.closest('#' + f.fab)) setFab(f, false);
-  });
+  initFabs();
   /* deleting a sprite can be undone */
   $('delSprite').onclick = () => {
     const t = cur(),
@@ -199,27 +158,21 @@ export function initPanels(): void {
     deleted = { sprite: t, at: i, proj: p };
     toast(tr('Sprite deleted.'), restoreSprite);
   };
-  $('fabMenu').onclick = (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('button');
-    if (!b) return;
-    closeFabs();
-    if (b.dataset.f === 'pick') openSpriteLib();
-    else if (b.dataset.f === 'surprise') {
+  registerFab({ fab: 'spriteFab', menu: 'fabMenu', btn: 'fabMain' }, (f) => {
+    if (f === 'pick') openSpriteLib();
+    else if (f === 'surprise') {
       const s = SPRITES[Math.floor(Math.random() * SPRITES.length)];
       if (s) addSprite(s.id);
-    } else if (b.dataset.f === 'upload') uploadImage((im) => addSprite(im.id, im.name));
-  };
-  $('bdMenu').onclick = (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('button');
-    if (!b) return;
-    closeFabs();
-    if (b.dataset.f === 'pick') openBdLib();
-    else if (b.dataset.f === 'surprise') {
+    } else if (f === 'upload') uploadImage((im) => addSprite(im.id, im.name));
+  });
+  registerFab({ fab: 'bdFab', menu: 'bdMenu', btn: 'addBd' }, (f) => {
+    if (f === 'pick') openBdLib();
+    else if (f === 'surprise') {
       /* a backdrop the stage doesn't show yet */
       const now = project().backdrop,
         pool = BACKDROPS.filter((d) => d.id !== now);
       const d = pool[Math.floor(Math.random() * pool.length)];
       if (d) useBackdrop(d.id);
     }
-  };
+  });
 }

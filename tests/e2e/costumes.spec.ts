@@ -1,0 +1,176 @@
+/* Costumes tab: costume tiles on the left, a round + button, and the paint editor (ROADMAP 0C.1, part 1). */
+import { test, expect, type Page } from '@playwright/test';
+import { boot } from './palette.helpers';
+
+declare const KB: {
+  custom: Record<string, { name: string; uri: string }>;
+  __test: { proj: { sprites: { costumes: string[]; live: { costume: string } }[]; stage: { bds: string[] } } };
+};
+
+const sprite = (page: Page) =>
+  page.evaluate(() => {
+    const s = KB.__test.proj.sprites[0];
+    return { costumes: [...(s?.costumes ?? [])], costume: s?.live.costume ?? '', custom: Object.keys(KB.custom) };
+  });
+/** alpha of a pixel of the picture in the editor (picture coordinates, 0..320) */
+const alphaAt = (page: Page, x: number, y: number) =>
+  page.evaluate(
+    ([x, y]) =>
+      (document.getElementById('pCan') as HTMLCanvasElement).getContext('2d')?.getImageData(x, y, 1, 1).data[3] ?? -1,
+    [x, y]
+  );
+/** drag on the drawing area, in fractions of its size */
+async function drag(page: Page, from: [number, number], to: [number, number]) {
+  const b = await page.locator('#pOver').boundingBox();
+  if (!b) throw new Error('no drawing area');
+  await page.mouse.move(b.x + b.width * from[0], b.y + b.height * from[1]);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width * to[0], b.y + b.height * to[1], { steps: 6 });
+  await page.mouse.up();
+}
+async function openCostumes(page: Page) {
+  await page.click('[data-tab=cost]');
+  await expect(page.locator('#paint')).toBeVisible();
+  await page.waitForTimeout(200);
+}
+
+test('drawing on a built-in costume makes the sprite its own copy, and it can be undone', async ({ page }) => {
+  const errors = await boot(page);
+  await openCostumes(page);
+  await expect(page.locator('#cTiles .ctile')).toHaveCount(1);
+  await expect(page.locator('#costName')).toHaveValue('Blip');
+  await expect(page.locator('#pUndo')).toBeDisabled();
+  expect(await alphaAt(page, 8, 8)).toBe(0);
+
+  await page.click('[data-tool=brush]');
+  await drag(page, [0.02, 0.02], [0.3, 0.02]);
+  expect(await alphaAt(page, 8, 8)).toBeGreaterThan(0);
+  const s = await sprite(page);
+  /* the built-in "blip" picture is untouched: the sprite now wears a painted copy */
+  expect(s.costumes).toEqual([s.costume]);
+  expect(s.costume).toMatch(/^u[a-z0-9]+$/);
+  expect(await page.evaluate((id) => KB.custom[id]?.uri.startsWith('data:image/png;base64,'), s.costume)).toBe(true);
+  await expect(page.locator('#cTiles .th img')).toHaveAttribute('src', /^data:image\/png/);
+  await expect(page.locator('#cImg')).toHaveAttribute('src', /^data:image\/png/);
+
+  await page.click('#pUndo');
+  expect(await alphaAt(page, 8, 8)).toBe(0);
+  await expect(page.locator('#pRedo')).toBeEnabled();
+  await page.click('#pRedo');
+  expect(await alphaAt(page, 8, 8)).toBeGreaterThan(0);
+
+  /* the name is the sprite's own too */
+  await page.fill('#costName', 'Robo');
+  await page.press('#costName', 'Enter');
+  await expect(page.locator('#cTiles .nm')).toHaveText('Robo');
+  expect(errors).toEqual([]);
+});
+
+test('shapes, fill, text and flip change the picture', async ({ page }) => {
+  const errors = await boot(page);
+  await openCostumes(page);
+  await page.click('#costAdd');
+  await page.click('#costMenu [data-f=paint]');
+  await expect(page.locator('#cTiles .ctile')).toHaveCount(2);
+  expect(await alphaAt(page, 160, 160)).toBe(0);
+
+  /* a tap with a shape tool draws nothing and leaves nothing to undo */
+  await page.click('[data-tool=rect]');
+  await drag(page, [0.5, 0.5], [0.5, 0.5]);
+  await expect(page.locator('#pUndo')).toBeDisabled();
+
+  await drag(page, [0.25, 0.25], [0.75, 0.75]);
+  expect(await alphaAt(page, 160, 160)).toBeGreaterThan(0); /* rectangles are filled */
+  expect(await alphaAt(page, 20, 20)).toBe(0);
+
+  await page.click('#pClear');
+  expect(await alphaAt(page, 160, 160)).toBe(0);
+  await page.click('[data-tool=circle]');
+  await drag(page, [0.1, 0.1], [0.4, 0.4]);
+  expect(await alphaAt(page, 80, 80)).toBeGreaterThan(0);
+
+  /* the bucket fills the empty space around the circle */
+  await page.click('[data-tool=fill]');
+  const b = await page.locator('#pOver').boundingBox();
+  if (!b) throw new Error('no drawing area');
+  await page.mouse.click(b.x + b.width * 0.9, b.y + b.height * 0.9);
+  expect(await alphaAt(page, 300, 300)).toBe(255);
+  await page.click('#pUndo');
+  expect(await alphaAt(page, 300, 300)).toBe(0);
+
+  /* flipping sideways moves the circle to the right */
+  await page.click('#pFlipH');
+  expect(await alphaAt(page, 80, 80)).toBe(0);
+  expect(await alphaAt(page, 240, 80)).toBeGreaterThan(0);
+
+  /* text is typed into a box and drawn on Enter, without starting key scripts */
+  await page.click('#pClear');
+  await page.click('[data-tool=text]');
+  await page.mouse.click(b.x + b.width * 0.1, b.y + b.height * 0.5);
+  await expect(page.locator('#pText')).toBeVisible();
+  await page.keyboard.type('Hi');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#pText')).toBeHidden();
+  const inked = await page.evaluate(() => {
+    const d = (document.getElementById('pCan') as HTMLCanvasElement)
+      .getContext('2d')
+      ?.getImageData(0, 150, 320, 60).data;
+    let n = 0;
+    for (let i = 3; d && i < d.length; i += 4) if ((d[i] ?? 0) > 0) n++;
+    return n;
+  });
+  expect(inked).toBeGreaterThan(20);
+  expect(errors).toEqual([]);
+});
+
+test('the + button offers round choices; a costume can be deleted and brought back', async ({ page }) => {
+  const errors = await boot(page);
+  await openCostumes(page);
+  await page.click('#costAdd');
+  const items = page.locator('#costMenu button');
+  await expect(items).toHaveCount(4);
+  for (const box of await items.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))) {
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+    expect(box.top).toBeGreaterThanOrEqual(0);
+  }
+  await page.click('#costMenu [data-f=surprise]');
+  await expect(page.locator('#costFab')).not.toHaveClass(/\bon\b/);
+  await expect(page.locator('#cTiles .ctile')).toHaveCount(2);
+  const before = await sprite(page);
+  expect(before.costume).toBe(before.costumes[1]);
+
+  /* only the selected tile has a delete button */
+  await expect(page.locator('#cTiles .rm')).toHaveCount(1);
+  await expect(page.locator('#cTiles .ctile').nth(1).locator('.rm')).toBeVisible();
+  await page.locator('#cTiles .ctile').nth(1).locator('.rm').click();
+  await expect(page.locator('#cTiles .ctile')).toHaveCount(1);
+  expect((await sprite(page)).costume).toBe(before.costumes[0]);
+  await page.click('#toast button');
+  await expect(page.locator('#cTiles .ctile')).toHaveCount(2);
+  expect(await sprite(page)).toMatchObject({ costumes: before.costumes, costume: before.costume });
+
+  /* choosing a tile shows that costume in the editor */
+  await page.locator('#cTiles .csel').first().click();
+  await expect(page.locator('#cTiles .csel').first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#costName')).toHaveValue('Blip');
+  expect(errors).toEqual([]);
+});
+
+test('the stage shows its backdrops as tiles with a big picture', async ({ page }) => {
+  const errors = await boot(page);
+  await page.click('#stageSel');
+  await page.click('[data-tab=cost]');
+  await expect(page.locator('#bdShow')).toBeVisible();
+  await expect(page.locator('#paint')).toBeHidden();
+  await expect(page.locator('#cTiles .ctile')).toHaveCount(1);
+  await expect(page.locator('#bdBig')).toHaveAttribute('src', /^data:image/);
+
+  await page.click('#costAdd');
+  await expect(page.locator('#costMenu button')).toHaveCount(2);
+  await page.click('#costMenu [data-f=surprise]');
+  await expect(page.locator('#cTiles .ctile')).toHaveCount(2);
+  await expect(page.locator('#cTiles .csel').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#bdBigName')).toHaveText((await page.locator('#cTiles .nm').nth(1).textContent()) ?? '');
+  expect(errors).toEqual([]);
+});
