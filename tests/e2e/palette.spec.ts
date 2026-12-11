@@ -6,6 +6,7 @@ declare const KB: {
   Blockly: {
     getMainWorkspace(): {
       getAllBlocks(o: boolean): { showContextMenu(e: Event): void }[];
+      getMetrics(): { absoluteLeft: number; viewWidth: number };
       newBlock(t: string): { initSvg(): void; render(): void };
     };
   };
@@ -47,6 +48,48 @@ test('a palette refresh does not close an open block menu', async ({ page }) => 
   await expect(menu).toContainText('Duplicate');
   await page.waitForTimeout(300);
   await expect(menu).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the palette can be hidden so the code canvas uses the full width', async ({ page }) => {
+  const errors = await boot(page);
+  const view = () =>
+    page.evaluate(() => {
+      const m = KB.Blockly.getMainWorkspace().getMetrics();
+      return { left: Math.round(m.absoluteLeft), width: Math.round(m.viewWidth) };
+    });
+  const before = await view();
+  expect(before.left).toBeGreaterThan(200);
+  await page.click('#blocksBtn');
+  await expect(page.locator('.blocklyFlyout')).toBeHidden();
+  await expect(page.locator('.blocklyToolbox')).toBeHidden();
+  await expect(page.locator('#blocksBtn')).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(async () => (await view()).left).toBe(0);
+  await expect.poll(async () => (await view()).width).toBeGreaterThan(before.width + 250);
+  /* the choice is remembered on the next visit */
+  await page.reload();
+  await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
+  await expect(page.locator('#blocksBtn')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.blocklyFlyout')).toBeHidden();
+  await expect.poll(async () => (await view()).left).toBe(0);
+  await page.click('#blocksBtn');
+  await expect(page.locator('.blocklyFlyout')).toBeVisible();
+  await expect(page.locator('.blocklyToolbox')).toBeVisible();
+  await expect.poll(async () => (await view()).left).toBe(before.left);
+  expect(errors).toEqual([]);
+});
+
+test('the start block shows a green flag, not a play icon', async ({ page }) => {
+  const errors = await boot(page);
+  await tapCategory(page, 'Events');
+  await page.waitForTimeout(400);
+  const start = page.locator('.blocklyFlyout .ev_blocks').first();
+  const flags = start.locator('image');
+  await expect(flags).toHaveCount(1);
+  expect(await flags.first().getAttribute('xlink:href')).toContain('data:image/svg+xml');
+  await expect(start).toContainText('when');
+  await expect(start).toContainText('clicked');
+  await expect(start).not.toContainText('Run');
   expect(errors).toEqual([]);
 });
 

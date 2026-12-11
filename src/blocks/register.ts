@@ -143,8 +143,23 @@ const blocks: JsonBlock[] = ROWS.map(([type, msg, args, cat, , kind, out]) => {
   return b;
 });
 /* hat blocks (start of a script), forever, wait until, stop */
+/* inline so the start block still shows its flag without a network or file access */
+const GREEN_FLAG =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
+      '<path d="M5 3v18" stroke="#2E8B3D" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
+      '<path d="M6.5 4c3.2 1.6 6.2-1.6 9.4 0 .9.45 1.6 1.1 2.6 1.7v8c-3.2-1.6-6.2 1.6-9.4 0-.9-.45-1.6-1.1-2.6-1.7z" fill="#3FA95C"/>' +
+      '</svg>'
+  );
 blocks.push(
-  { type: 'ev_start', message0: t('when ▶ Run clicked'), nextStatement: null, style: 'ev_blocks' },
+  {
+    type: 'ev_start',
+    message0: t('when %1 clicked'),
+    args0: [{ type: 'field_image', src: GREEN_FLAG, width: 20, height: 20, alt: t('green flag') }],
+    nextStatement: null,
+    style: 'ev_blocks'
+  },
   {
     type: 'ev_key',
     message0: t('when %1 key pressed'),

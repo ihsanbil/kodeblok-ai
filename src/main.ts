@@ -38,6 +38,7 @@ import { checkEmpty, loadExample, loadSaved, scheduleSave, serialize } from './a
 import { project } from './app/state';
 import { t } from './i18n';
 import { initLang, switchLang, translatePage } from './ui/lang';
+import { initBlockDragToSprites } from './ui/blockdrag';
 
 function boot() {
   translatePage();
@@ -61,6 +62,7 @@ function boot() {
   });
   initControls();
   initPanels();
+  initBlockDragToSprites();
   initLibrary();
   initTabs();
   initExtensions();

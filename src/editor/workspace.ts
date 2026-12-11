@@ -9,6 +9,8 @@ import '../codegen/js-runtime';
 import { callXml, openMyBlockEditor, partsOf, proccodeOf, watchDefines } from '../blocks/myblocks';
 
 export let ws: Blockly.WorkspaceSvg;
+/** the app's "the user changed something" callback (also used when a script leaves this workspace) */
+let userChanged: () => void = () => {};
 
 export interface EditorEvents {
   /** a change made by the user (not a UI event, not while loading) */
@@ -54,6 +56,10 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
     trashcan: false,
     move: { scrollbars: true, drag: true, wheel: true }
   });
+  /* The zoom buttons only zoom the student's code. The palette keeps the normal block size, so its blocks stay easy
+     to read and the category column does not grow or shrink with the canvas. */
+  const flyout = ws.getToolbox()?.getFlyout();
+  if (flyout) (flyout as Blockly.IFlyout & { getFlyoutScale(): number }).getFlyoutScale = () => normalScale(el);
   ws.addChangeListener((e: Blockly.Events.Abstract) => {
     if (e.isUiEvent) return;
     if (e.type === Blockly.Events.VAR_DELETE) {
@@ -63,6 +69,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
     ev.changed();
   });
   unreadable = ev.unreadable;
+  userChanged = ev.changed;
   registerDataCategories(ws);
   watchDefines(ws);
   /* the My Blocks palette lists the blocks made in this sprite: rebuild it when they change */
@@ -256,6 +263,21 @@ export function saveTo(t: Target): void {
   const vars = ws.getVariableMap().getAllVariables();
   if (vars.length) dom.insertBefore(Blockly.Xml.variablesToDom(vars), dom.firstChild);
   t.xml = Blockly.Xml.domToText(dom);
+}
+
+/** Take a dragged script out of the workspace and return its XML (with x/y), e.g. when it is dropped on another
+ *  sprite's tile. The removal is not undoable here: the caller offers to move the script back instead. */
+export function takeBlockXml(block: Blockly.BlockSvg): string {
+  const xml = Blockly.Xml.domToText(Blockly.Xml.blockToDomWithXY(block));
+  Blockly.Events.disable();
+  try {
+    block.dispose(false);
+  } finally {
+    Blockly.Events.enable();
+  }
+  userChanged();
+  setTimeout(refreshPalette, 0);
+  return xml;
 }
 
 /** Load a target's code. Variables are shared, so variables from every target appear in the palette. */

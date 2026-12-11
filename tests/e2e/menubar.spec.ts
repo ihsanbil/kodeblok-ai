@@ -71,14 +71,33 @@ test('Settings changes the colours; Edit undoes, redoes and tidies blocks; the p
 test('zoom buttons in the code area make blocks bigger, smaller and back to normal', async ({ page }) => {
   const errors = await boot(page);
   const scale = () => page.evaluate(() => (KB.Blockly.getMainWorkspace() as unknown as { scale: number }).scale);
+  const paletteBox = () => page.locator('.blocklyFlyout .mo_blocks').first().boundingBox();
+  const tabFont = () =>
+    page
+      .locator('.etabs [role=tab]')
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontSize);
   const start = await scale();
   expect(start).toBe(0.675); /* the same normal zoom as Scratch */
+  const palette = await paletteBox(),
+    font = await tabFont();
+  if (!palette) throw new Error('palette block not found');
+  const samePalette = async () => {
+    const now = await paletteBox();
+    expect(now && Math.round(now.width)).toBe(Math.round(palette.width));
+    expect(now && Math.round(now.height)).toBe(Math.round(palette.height));
+    expect(await tabFont()).toBe(font);
+  };
   await page.click('#zIn');
   await expect.poll(scale).toBeGreaterThan(start);
+  /* the palette and the tab labels keep their size: only the code canvas zooms */
+  await samePalette();
   await page.click('#zReset');
   await expect.poll(scale).toBe(start);
+  await samePalette();
   await page.click('#zOut');
   await expect.poll(scale).toBeLessThan(start);
+  await samePalette();
   /* every tab says what it is */
   for (const name of ['Code', 'Costumes', 'Sounds'])
     await expect(page.locator('.etabs [role=tab]', { hasText: name })).toBeVisible();

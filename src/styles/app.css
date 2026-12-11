@@ -65,11 +65,18 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 /* ===== workspace ===== */
 .work{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,40vw,540px);gap:0;padding:0;min-height:0;border-top:1px solid var(--line)}
 .edit{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border-right:1px solid var(--line);overflow:hidden}
-.etabs{display:flex;align-items:flex-end;gap:2px;padding:6px 8px 0;background:var(--panel2);border-bottom:1px solid var(--line)}
+.etabbar{display:flex;align-items:flex-end;gap:0;padding:6px 8px 0;background:var(--panel2);border-bottom:1px solid var(--line)}
+.etabs{display:flex;align-items:flex-end;gap:2px}
 .etabs button[role=tab]{display:inline-flex;align-items:center;gap:7px;min-height:40px;border:1px solid var(--line);border-bottom:0;margin-bottom:-1px;background:transparent;color:var(--mut);font-weight:700;padding:0 16px;border-radius:8px 8px 0 0}
 .etabs button[role=tab] svg{width:17px;height:17px}
 .etabs button[role=tab]:hover{color:var(--ink);background:color-mix(in srgb,var(--panel) 60%,transparent)}
 .etabs button[aria-selected=true]{background:var(--panel);color:var(--blueText)}
+/* the block palette can step aside so the code canvas gets the full width */
+.ptab{display:inline-flex;align-items:center;gap:6px;min-height:32px;margin:0 0 6px 10px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--mut);font-weight:700;font-size:12.5px}
+.ptab svg{width:16px;height:16px}
+.ptab:hover{color:var(--ink);border-color:var(--blue2)}
+.ptab[aria-pressed=true]{color:var(--blueText)}
+.ptab[aria-pressed=false]{border-style:dashed;background:var(--panel2)}
 .who{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:700;font-family:var(--fd);padding-bottom:6px}
 .who img{width:30px;height:30px;background:var(--panel);border:1px solid var(--line);border-radius:50%;padding:2px}
 .zoombar{position:absolute;right:22px;bottom:26px;z-index:80;display:flex;flex-direction:column;gap:8px}
@@ -164,6 +171,8 @@ body.stage-small .sinfo .f-name,body.stage-small .sinfo .f-show{grid-column:1/-1
 .stile{position:relative}
 .sth{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;border:2px solid var(--line);border-radius:10px;background:var(--panel);padding:6px 4px 5px}
 .sth[aria-pressed=true]{border-color:var(--blue2);background:color-mix(in srgb,var(--blue2) 12%,var(--panel))}
+/* a script is being dragged over this sprite: dropping it moves the code here */
+.stile.droptarget .sth{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,var(--panel));box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 35%,transparent)}
 .sth img{width:54px;height:54px;object-fit:contain;pointer-events:none}
 .sth span{max-width:72px;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sth[aria-pressed=true] span{color:var(--blueText)}
@@ -271,10 +280,6 @@ body.present .stagebox{position:relative;flex:none;width:var(--pres-stage);heigh
 .present-exit svg{width:18px;height:18px}
 body.present .present-exit{display:grid}
 body.present .present-exit:hover{background:#F7F9FA}
-/* the Run control shows a green flag while presenting */
-.flagIco{display:none}
-body.present .stagehead .flagBtn .flagIco{display:block}
-body.present .stagehead .flagBtn .playIco{display:none}
 /* keep the same layout in the dark theme, with the app's dark colours */
 [data-theme=dark] body.present .work{background:#0C1122}
 [data-theme=dark] body.present .stagehead{background:#1B2540;box-shadow:0 1px 0 rgba(255,255,255,.08)}
@@ -308,12 +313,17 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
  .lowrow{min-height:300px}
  .sinfo{grid-template-columns:1fr 1fr 1fr 1fr}
  .sinfo .f-name{grid-column:1/-1}
- .etabs .who span{display:none}
+ .etabbar .who span{display:none}
  .zoombar{right:14px;bottom:20px}
  .etabs button[role=tab]{padding:9px 12px}
 }
 
-@media (max-width:1100px){.etabs [role=tab]:not([aria-selected=true]) .tl{display:none}}
+/* without the wrapped categories and flyout the whole editor is free for blocks */
+@media (min-width:641px){
+ body.blocks-hidden .blocklyToolbox,body.blocks-hidden .blocklyFlyout,body.blocks-hidden .extbtn{display:none!important}
+}
+@media (max-width:640px){.ptab{display:none}}
+@media (max-width:1100px){.etabs [role=tab]:not([aria-selected=true]) .tl,.ptab .tl{display:none}}
 .flagBtn .lbl{display:none}
 .libview .tools .tbtn{padding:10px 16px}
 .libview .tools .tbtn svg{width:22px;height:22px}

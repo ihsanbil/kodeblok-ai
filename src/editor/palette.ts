@@ -63,6 +63,15 @@ class KbCategory extends ContinuousCategory {
   }
 }
 
+/** When the student hides the palette, the code canvas gets the whole editor. */
+let paletteHidden = false;
+export const isPaletteHidden = (): boolean => paletteHidden;
+export function setPaletteHidden(value: boolean): void {
+  paletteHidden = value;
+  document.body.classList.toggle('blocks-hidden', value);
+}
+const hiddenNow = (): boolean => paletteHidden && innerWidth > NARROW_EDITOR;
+
 /** When the palette closes by itself (narrow editors) it floats over the workspace like Blockly's normal flyout, so
  *  the workspace gets the full width; otherwise the always-open palette takes its own column. */
 class KbMetrics extends ContinuousMetrics {
@@ -70,11 +79,23 @@ class KbMetrics extends ContinuousMetrics {
     return !!this.workspace_.getToolbox()?.getFlyout()?.autoClose;
   }
   override getViewMetrics(coords = false): Blockly.MetricsManager.ContainerRegion {
+    if (hiddenNow()) {
+      /* neither the category column nor the flyout is on screen: all of the editor belongs to the canvas */
+      const scale = coords ? this.workspace_.scale : 1;
+      const svg = this.getSvgMetrics();
+      return {
+        width: svg.width / scale,
+        height: svg.height / scale,
+        top: -this.workspace_.scrollY / scale,
+        left: -this.workspace_.scrollX / scale
+      };
+    }
     return this.closes()
       ? Blockly.MetricsManager.prototype.getViewMetrics.call(this, coords)
       : super.getViewMetrics(coords);
   }
   override getAbsoluteMetrics(): Blockly.MetricsManager.AbsoluteMetrics {
+    if (hiddenNow()) return { top: 0, left: 0 };
     return this.closes() ? Blockly.MetricsManager.prototype.getAbsoluteMetrics.call(this) : super.getAbsoluteMetrics();
   }
 }

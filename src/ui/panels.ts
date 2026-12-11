@@ -57,6 +57,7 @@ export function renderSprites(): void {
   for (const sp of project().sprites) {
     const tile = document.createElement('div');
     tile.className = 'stile';
+    tile.dataset.idx = String(project().sprites.indexOf(sp));
     const b = document.createElement('button');
     b.className = 'sth';
     b.setAttribute('aria-pressed', String(sp === rt.selected));

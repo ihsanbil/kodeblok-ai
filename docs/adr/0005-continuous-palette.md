@@ -19,8 +19,10 @@ Use option 1, wrapped in `src/editor/palette.ts`, which adds what EduBlock needs
 - dynamic categories (Variables, Lists, My Blocks) are filled by our toolbox class (Blockly 13 otherwise logs a
   warning for them);
 - round category buttons in the category colour;
+- a "Blocks" button in the editor tab bar lets the student hide the palette so the code canvas gets the full editor
+  width; the choice is remembered. The palette still starts open, so the familiar layout is the default;
 - on narrow editors (< 640 px: phones, small tablets) the palette opens when a category is tapped and closes after a
-  block is dragged out, so the workspace keeps its full width.
+  block is dragged out, so the workspace keeps its full width; the "Blocks" button is hidden there.
 
 ## Consequences
 - One more npm dependency, from the Blockly project; upgrade it together with Blockly (same version number).

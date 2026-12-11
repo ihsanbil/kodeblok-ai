@@ -68,18 +68,19 @@ Notes on 0B.1: new **Lists** and **My Blocks** categories; variables use their o
 limited to 300 per project and disappear on Stop. The "Make a Variable/List" buttons are still small — they get bigger
 in 0B.2/0B.3.
 
-Notes on 0B.2 (done; ADR-0005 still waits for the owner's approval): always-open palette (ADR-0005; opens on tap on phones),
+Notes on 0B.2 (done; ADR-0005 still waits for the owner's approval): always-open palette (ADR-0005; opens on tap on phones) with a Blocks button that hides it when the student wants the full canvas,
 category colours in the colour families students know from Scratch (owner's request), each block exactly its category's
 colour (lists = Variables, all extensions one teal), dark block text for WCAG AA, message dropdowns for broadcast / when I receive with "New
 message…", sprite info in two rows, a menu bar with words (Settings: language & colours; File; Edit: undo, redo,
 tidy up; project name box; "Saved" note; Missions; Tutorial) that works with the keyboard, round zoom buttons
-(bigger, smaller, normal size) in the corner of the code area on every screen, block sizes like Scratch (owner's request: Blockly's zelos shapes — 48-unit blocks, 32-unit inputs — 12 pt text, normal
+(bigger, smaller, normal size) in the corner of the code area on every screen (they zoom only the code canvas: the palette and tab labels keep their size), block sizes like Scratch (owner's request: Blockly's zelos shapes — 48-unit blocks, 32-unit inputs — 12 pt text, normal
 zoom 0.675; on phones 0.85 so blocks stay ≥ 40 px to tap; flat 20 px category balls), C blocks without "do"/"then"
 words beside the mouth, else on its own row, no gear on if, one joined flat screen (no floating rounded cards; panels meet at thin lines, owner's request) with the Extensions button as a bar under the category column that covers no category,
 and labels on every editor tab. Categories come in the order students know (Motion, Looks, Sound, Events,
 Control, Sensing, Operators, Variables, My Blocks); lists are inside Variables, under the variable blocks. Pen is now a normal extension: new projects start without
 it, and a project that uses Pen (or any extension's) blocks gets that extension back when it opens. Sprite
-pane: tiles with the name under the picture and a delete button on the selected sprite (undoable); bigger
+pane: tiles with the name under the picture and a delete button on the selected sprite (undoable); dragging a script
+onto another sprite's tile moves the code there, with Undo; bigger
 "Make a Variable" / "Make a List" buttons; the empty-code hint is no longer hidden behind the palette. My Blocks
 work like other block tools: "Make a Block" opens a dialog (name, number/text and yes/no inputs, labels); the
 define block's inputs are dragged out as copies; right-click → Edit renames the block, its uses and its inputs.

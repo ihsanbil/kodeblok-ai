@@ -979,7 +979,7 @@ export function stopAll(): void {
 
 const describe = (s: Script) =>
   s.kind === 'flag'
-    ? 'when ▶ clicked'
+    ? 'when green flag clicked'
     : s.kind === 'key'
       ? 'when key ' + s.arg
       : s.kind === 'msg'
@@ -990,7 +990,7 @@ const describe = (s: Script) =>
             ? 'when I start as a clone'
             : 'when clicked';
 
-/** Start the program: restore starting positions, then run every "when ▶ clicked" script. */
+/** Start the program: restore starting positions, then run every "when green flag clicked" script. */
 export function start(compiled: Script[]): void {
   const p = project();
   run.scripts = compiled;

@@ -15,6 +15,7 @@ import {
 import { dirty, hit, invalidateBackdrop, stagePoint } from '../runtime/stage';
 import { rt } from '../runtime/state';
 import { highlight, resize, setLargeBlocks, setTheme, zoom, zoomReset } from '../editor/workspace';
+import { isPaletteHidden, setPaletteHidden } from '../editor/palette';
 import { storage } from '../storage/local';
 import { t } from '../i18n';
 import { $, $in, caption, icon, toast } from './dom';
@@ -25,12 +26,20 @@ import { evalMissions } from './missions';
 import { markChoice } from './menubar';
 
 const KEY_THEME = 'kb3-theme';
+const KEY_BLOCKS_HIDDEN = 'kb3-blocks-hidden';
 const stored = storage.get(KEY_THEME);
 export let dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
 
 export function setView(v: string): void {
   document.body.dataset.view = v;
   if (v === 'code') setTimeout(resize, 30);
+}
+/** Show or hide the palette; the choice is remembered for the next visit. */
+function setBlocksHidden(hidden: boolean, remember = true): void {
+  setPaletteHidden(hidden);
+  if (remember) storage.set(KEY_BLOCKS_HIDDEN, hidden ? '1' : '0');
+  $('blocksBtn').setAttribute('aria-pressed', String(!hidden));
+  setTimeout(resize, 30);
 }
 export function applyTheme(): void {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -239,6 +248,8 @@ export function initControls(): void {
     $('sizeBtn').setAttribute('aria-pressed', String(small));
     setTimeout(resize, 30); /* the code area changed width */
   };
+  $('blocksBtn').onclick = () => setBlocksHidden(!isPaletteHidden());
+  setBlocksHidden(storage.get(KEY_BLOCKS_HIDDEN) === '1', false);
   $('presentBtn').onclick = () => enterPresent();
   $('presentExit').onclick = () => leavePresent();
   /* The browser may exit full screen with its own UI (or Esc); keep our overlay in sync. */

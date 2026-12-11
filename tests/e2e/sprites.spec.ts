@@ -76,6 +76,8 @@ test('the "add a sprite" choices are round buttons, whole and uncovered on a lap
     { width: 1024, height: 640 }
   ]) {
     await page.setViewportSize(size);
+    /* every round starts from the same one-sprite project, so the sprite count is predictable */
+    await page.addInitScript(() => localStorage.removeItem('kb3-project'));
     const errors = await boot(page);
     await page.click('#fabMain');
     await expect(page.locator('#fabMenu')).toBeVisible();

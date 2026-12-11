@@ -92,6 +92,7 @@ The Phase column refers to the [ROADMAP](ROADMAP.md).
 | A7 | Partial import of Scratch `.sb3` projects (sprites, costumes, sounds; supported blocks only) | P1 | 0C |
 | A8 | Two UI languages: English (default) and Bahasa Indonesia, switchable in the app | P0 | ✅ 0B |
 | A9 | Full-screen presentation: the 4:3 stage is centred below a compact bar with Run/Stop and an always-visible exit control (works on phones without an Esc key; follows the light/dark theme) | P1 | ✅ 0B |
+| A10 | Drag a script onto another sprite's tile to move the code there, with Undo (like Scratch) | P1 | ✅ 0B |
 
 ### B. Hardware — general
 | ID | Requirement | Prio | Phase |
