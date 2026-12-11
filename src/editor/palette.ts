@@ -82,8 +82,19 @@ class KbMetrics extends ContinuousMetrics {
 /** A palette that closes by itself only opens for a chosen category (the plugin also re-shows it after a delayed
  *  refresh, which would open it again right after it was closed). */
 class KbFlyout extends ContinuousFlyout {
+  private popupWait?: ReturnType<typeof setTimeout>;
+
   override show(contents: Blockly.utils.toolbox.FlyoutDefinition): void {
     if (this.autoClose && !this.getTargetWorkspace().getToolbox()?.getSelectedItem()) return;
+    /* Rebuilding the palette disposes the blocks drawn in it, and Blockly closes an open popup (block menu,
+       field editor) whenever a block is disposed. Let the popup finish first: a block change up to 100 ms
+       after the menu opens must not make the menu disappear. */
+    if (Blockly.WidgetDiv.isVisible()) {
+      clearTimeout(this.popupWait);
+      this.popupWait = setTimeout(() => this.show(contents), 100);
+      return;
+    }
+    clearTimeout(this.popupWait);
     super.show(contents);
   }
 }

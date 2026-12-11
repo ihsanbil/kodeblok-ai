@@ -2,6 +2,15 @@
 import { test, expect } from '@playwright/test';
 import { boot, dragFromPalette, palette, tapCategory } from './palette.helpers';
 
+declare const KB: {
+  Blockly: {
+    getMainWorkspace(): {
+      getAllBlocks(o: boolean): { showContextMenu(e: Event): void }[];
+      newBlock(t: string): { initSvg(): void; render(): void };
+    };
+  };
+};
+
 test('desktop: the palette is always open, categories scroll to their blocks, blocks drag into the workspace', async ({
   page
 }) => {
@@ -17,6 +26,27 @@ test('desktop: the palette is always open, categories scroll to their blocks, bl
   const after = await palette(page);
   expect(after.blocks).toBeGreaterThan(before);
   expect(after.open).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('a palette refresh does not close an open block menu', async ({ page }) => {
+  const errors = await boot(page);
+  await dragFromPalette(page, 'mo_blocks');
+  await page.evaluate(() => {
+    const ws = KB.Blockly.getMainWorkspace();
+    const block = ws.getAllBlocks(false)[0];
+    /* a block change makes the palette rebuild itself after 100 ms, disposing the blocks drawn in it */
+    const say = ws.newBlock('lk_say');
+    say.initSvg();
+    say.render();
+    /* open the menu inside that window: rebuilding the palette must wait, not close the menu */
+    block.showContextMenu(new MouseEvent('contextmenu', { bubbles: true, clientX: 500, clientY: 300 }));
+  });
+  const menu = page.locator('.blocklyContextMenu');
+  await expect(menu).toBeVisible();
+  await expect(menu).toContainText('Duplicate');
+  await page.waitForTimeout(300);
+  await expect(menu).toBeVisible();
   expect(errors).toEqual([]);
 });
 
