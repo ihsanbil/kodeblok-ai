@@ -7,12 +7,13 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FF6B3D">
 <title>EduBlock AI – Block Coding Studio</title>
-  <script type="module" crossorigin src="./assets/index-ABQGtNsg.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Xlxn2JM6.css">
+  <script type="module" crossorigin src="./assets/index-FxoUkh4n.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CtWwbKmW.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+ <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 3v18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M6 4.2c3.2 1.6 6.2-1.6 9.4 0 .9.45 1.6 1.1 2.6 1.7v7.9c-3.2-1.6-6.2 1.6-9.4 0-.9-.45-1.6-1.1-2.6-1.7z" fill="currentColor"/></symbol>
  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none"/></symbol>
  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
@@ -31,6 +32,7 @@
  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none"/></symbol>
  <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 4a2 2 0 114 0v2h4v4h-2a2 2 0 100 4h2v4h-4v-2a2 2 0 10-4 0v2H6v-4h2a2 2 0 100-4H6V6h4z" fill="currentColor"/></symbol>
  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
  <symbol id="i-small" viewBox="0 0 24 24"><rect x="3" y="6" width="9" height="12" rx="2" fill="currentColor"/><rect x="14" y="6" width="7" height="12" rx="2" fill="currentColor" opacity=".35"/></symbol>
  <symbol id="i-normal" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2" fill="currentColor"/><rect x="18" y="6" width="3" height="12" rx="1.5" fill="currentColor" opacity=".35"/></symbol>
  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="3" fill="currentColor"/></symbol>
@@ -201,16 +203,16 @@
 
  <aside class="right" id="rightPane">
   <div class="stagehead">
-   <button class="tbtn run flagBtn" id="flagBtn" aria-label="Run"><svg><use href="#i-play"/></svg></button>
+   <button class="tbtn run flagBtn" id="flagBtn" aria-label="Run"><svg class="playIco"><use href="#i-play"/></svg><svg class="flagIco"><use href="#i-flag"/></svg></button>
    <button class="tbtn stopb stopBtn" id="stopBtn" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>
    <span class="chip" id="chip"><i></i><span id="chipT">Ready</span></span>
    <span class="chip turbo" id="turboChip" hidden>Turbo</span>
    <span class="sp"></span>
    <button class="ibtn sm" id="sizeBtn" aria-label="Stage size"><svg><use href="#i-small"/></svg></button>
    <button class="ibtn sm" id="presentBtn" aria-label="Full screen"><svg><use href="#i-expand"/></svg></button>
+   <button class="present-exit" id="presentExit" aria-label="Exit full screen" title="Exit full screen"><svg><use href="#i-collapse"/></svg></button>
   </div>
   <section class="stagebox" id="stageWrap">
-   <button class="present-exit" id="presentExit" aria-label="Exit full screen" title="Exit full screen"><svg><use href="#i-x"/></svg></button>
    <canvas id="stage" width="480" height="360" aria-label="Stage"></canvas>
    <div class="hudcap" id="caption"></div>
    <div class="robotdock" id="robotDock"><canvas id="matrix" width="96" height="96"></canvas><div class="rinfo"><span class="led" id="led"></span><b id="note">–</b></div></div>
