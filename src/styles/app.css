@@ -65,6 +65,12 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 /* ===== workspace ===== */
 .work{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,40vw,540px);gap:0;padding:0;min-height:0;border-top:1px solid var(--line)}
 .edit{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--panel);border-right:1px solid var(--line);overflow:hidden}
+/* a dragged script follows the pointer over the stage and sprite panels instead of being clipped by the editor */
+body.dragging-script .work{z-index:71}
+body.dragging-script .edit{overflow:visible}
+body.dragging-script #blocklyDiv{overflow:visible;z-index:86}
+/* the block drag surface is a sibling of the workspace SVG, so its clipping parent must let it out */
+body.dragging-script .injectionDiv{overflow:visible!important}
 .etabbar{display:flex;align-items:flex-end;gap:0;padding:6px 8px 0;background:var(--panel2);border-bottom:1px solid var(--line)}
 .etabs{display:flex;align-items:flex-end;gap:2px}
 .etabs button[role=tab]{display:inline-flex;align-items:center;gap:7px;min-height:40px;border:1px solid var(--line);border-bottom:0;margin-bottom:-1px;background:transparent;color:var(--mut);font-weight:700;padding:0 16px;border-radius:8px 8px 0 0}
@@ -171,7 +177,7 @@ body.stage-small .sinfo .f-name,body.stage-small .sinfo .f-show{grid-column:1/-1
 .stile{position:relative}
 .sth{display:flex;flex-direction:column;align-items:center;gap:3px;width:84px;border:2px solid var(--line);border-radius:10px;background:var(--panel);padding:6px 4px 5px}
 .sth[aria-pressed=true]{border-color:var(--blue2);background:color-mix(in srgb,var(--blue2) 12%,var(--panel))}
-/* a script is being dragged over this sprite: dropping it moves the code here */
+/* a script is being dragged over this sprite: dropping it copies the code here */
 .stile.droptarget .sth{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,var(--panel));box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 35%,transparent)}
 .sth img{width:54px;height:54px;object-fit:contain;pointer-events:none}
 .sth span{max-width:72px;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

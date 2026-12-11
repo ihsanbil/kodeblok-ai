@@ -1,8 +1,8 @@
-/* Drag a script out of the code area and drop it on another sprite's tile to move it there, like in Scratch. */
+/* Drag a script out of the code area and drop it on another sprite's tile to copy it there, like in Scratch. */
 import * as Blockly from 'blockly/core';
 import { project } from '../app/state';
-import { checkEmpty, saveCur, scheduleSave } from '../app/project';
-import { loadFrom, takeBlockXml, ws } from '../editor/workspace';
+import { checkEmpty, saveCur } from '../app/project';
+import { copyBlockXml, loadFrom, markChanged, ws } from '../editor/workspace';
 import { targets, type Target } from '../runtime/model';
 import { rt } from '../runtime/state';
 import { t } from '../i18n';
@@ -54,8 +54,8 @@ function cutBlock(dest: string, id: string): { xml: string; block: Element } | n
   return { xml: Blockly.Xml.domToText(dom), block };
 }
 
-/** move the script that was just dropped on `to`; the toast offers to move it back */
-function move(id: string, to: Target): void {
+/** copy the script that was just dropped on `to`; the source keeps its script and the toast can remove the copy */
+function copy(id: string, to: Target): void {
   const from = rt.selected,
     block = ws.getBlockById(id) as Blockly.BlockSvg | null;
   if (!from || !block) return;
@@ -68,24 +68,23 @@ function move(id: string, to: Target): void {
     }
     return;
   }
-  saveCur(); /* the source's latest code, before the block leaves */
-  const blockId = block.id;
-  to.xml = addBlock(to.xml, Blockly.utils.xml.textToDom(takeBlockXml(block)));
-  scheduleSave();
-  toast(t('Script moved to {name}.', { name: to.name }), () => {
-    saveCur(); /* keep edits made since the move */
+  saveCur(); /* save the source's latest code and the script's position */
+  const copied = copyBlockXml(block);
+  to.xml = addBlock(to.xml, Blockly.utils.xml.textToDom(copied.xml));
+  markChanged(); /* the project changed, even though the source workspace did not */
+  toast(t('Script copied to {name}.', { name: to.name }), () => {
+    saveCur(); /* keep edits made since the copy */
     const all = targets(project());
-    if (!all.includes(from) || !all.includes(to)) return;
-    const cut = cutBlock(to.xml, blockId);
+    if (!all.includes(to)) return;
+    const cut = cutBlock(to.xml, copied.id);
     if (!cut) return;
     to.xml = cut.xml;
-    from.xml = addBlock(from.xml, cut.block);
-    if (rt.selected === from || rt.selected === to) {
-      loadFrom(rt.selected, targets(project()));
+    if (rt.selected === to) {
+      loadFrom(to, all);
       checkEmpty();
     }
-    scheduleSave();
-    toast(t('Script moved back.'));
+    markChanged();
+    toast(t('Script copy removed.'));
   });
 }
 
@@ -97,6 +96,7 @@ export function initBlockDragToSprites(): void {
     if (d.isStart) {
       dragging = d.blockId ?? null;
       if (!dragging) return;
+      document.body.classList.add('dragging-script');
       if (dragStart?.id !== dragging) {
         /* keyboard drag: there was no pointerdown, so remember where the block is now */
         const block = ws.getBlockById(dragging) as Blockly.BlockSvg | null;
@@ -108,6 +108,7 @@ export function initBlockDragToSprites(): void {
     /* a drag can also end without a pointerup (Escape, keyboard): drop the highlight next tick */
     const id = dragging;
     setTimeout(() => {
+      document.body.classList.remove('dragging-script');
       if (dragging === id) {
         dragging = null;
         markTile(null);
@@ -140,7 +141,8 @@ export function initBlockDragToSprites(): void {
         to = tileAt(e.clientX, e.clientY)?.target ?? null;
       dragging = null;
       markTile(null);
-      if (to) setTimeout(() => move(id, to), 0);
+      setTimeout(() => document.body.classList.remove('dragging-script'), 0);
+      if (to) setTimeout(() => copy(id, to), 0);
     },
     true
   );

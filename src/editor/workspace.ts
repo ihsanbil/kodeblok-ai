@@ -265,19 +265,22 @@ export function saveTo(t: Target): void {
   t.xml = Blockly.Xml.domToText(dom);
 }
 
-/** Take a dragged script out of the workspace and return its XML (with x/y), e.g. when it is dropped on another
- *  sprite's tile. The removal is not undoable here: the caller offers to move the script back instead. */
-export function takeBlockXml(block: Blockly.BlockSvg): string {
-  const xml = Blockly.Xml.domToText(Blockly.Xml.blockToDomWithXY(block));
-  Blockly.Events.disable();
-  try {
-    block.dispose(false);
-  } finally {
-    Blockly.Events.enable();
-  }
+/** XML for a copy of a dragged script (with x/y). Fresh block ids keep the two sprites' copies independent; the
+ *  source stays in the workspace. */
+export function copyBlockXml(block: Blockly.BlockSvg): { xml: string; id: string } {
+  const dom = Blockly.Xml.blockToDomWithXY(block) as Element;
+  const id = Blockly.utils.idGenerator.genUid();
+  dom.setAttribute('id', id);
+  for (const el of Array.from(dom.getElementsByTagName('block')))
+    el.setAttribute('id', Blockly.utils.idGenerator.genUid());
+  for (const el of Array.from(dom.getElementsByTagName('shadow')))
+    el.setAttribute('id', Blockly.utils.idGenerator.genUid());
+  return { xml: Blockly.Xml.domToText(dom), id };
+}
+
+/** Tell the app that code changed outside the workspace (e.g. a script was copied to another sprite). */
+export function markChanged(): void {
   userChanged();
-  setTimeout(refreshPalette, 0);
-  return xml;
 }
 
 /** Load a target's code. Variables are shared, so variables from every target appear in the palette. */

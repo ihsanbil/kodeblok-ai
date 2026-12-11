@@ -80,7 +80,7 @@ and labels on every editor tab. Categories come in the order students know (Moti
 Control, Sensing, Operators, Variables, My Blocks); lists are inside Variables, under the variable blocks. Pen is now a normal extension: new projects start without
 it, and a project that uses Pen (or any extension's) blocks gets that extension back when it opens. Sprite
 pane: tiles with the name under the picture and a delete button on the selected sprite (undoable); dragging a script
-onto another sprite's tile moves the code there, with Undo; bigger
+onto another sprite's tile copies the code there (the source keeps its script), with Undo; bigger
 "Make a Variable" / "Make a List" buttons; the empty-code hint is no longer hidden behind the palette. My Blocks
 work like other block tools: "Make a Block" opens a dialog (name, number/text and yes/no inputs, labels); the
 define block's inputs are dragged out as copies; right-click → Edit renames the block, its uses and its inputs.
