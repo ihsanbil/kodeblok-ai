@@ -246,18 +246,44 @@ body.stage-small .sinfo .f-name,body.stage-small .sinfo .f-show{grid-column:1/-1
 .cf{position:fixed;top:-12px;width:10px;height:14px;z-index:90;pointer-events:none;border-radius:3px}
 pre.js{margin:0}
 
-/* presentation mode: only the stage stays on screen, with a visible way out on touch devices */
+/* presentation mode: a compact bar with Run/Stop on the left and an exit control on the
+   right, above the 4:3 stage centred on the page background */
+body.present{
+ --pres-bar:48px;
+ --pres-stage:min(calc(100vw - 6px),calc((100dvh - var(--pres-bar) - 12px)*4/3 + 6px));
+ --pres-canvas:calc(var(--pres-stage) - 6px);
+ --pres-pad:max(6px,calc((100vw - var(--pres-canvas))/2));
+}
 body.present .top,body.present .bnav,body.present .edit,body.present .lowrow{display:none!important}
-body.present .stagehead{position:fixed;z-index:81;top:10px;left:10px;gap:6px;padding:0;border:0;background:transparent}
-body.present .stagehead .sp,body.present .stagehead .sm,body.present .chip{display:none!important}
-body.present .stagehead .flagBtn,body.present .stagehead .stopBtn{display:inline-flex!important;min-width:48px;min-height:48px}
-body.present .work{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:0;background:#000}
+body.present .stagehead{position:fixed;z-index:81;top:0;left:0;right:0;height:var(--pres-bar);gap:8px;padding:4px var(--pres-pad);border:0;background:#E8EDF1;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+body.present .stagehead .sp{display:block}
+body.present .stagehead .sm,body.present .stagehead .chip{display:none!important}
+body.present .stagehead .flagBtn,body.present .stagehead .stopBtn{display:inline-flex!important;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:0;border-radius:8px;background:transparent;color:#575E75;transform:none}
+body.present .stagehead .flagBtn{color:#3FA95C}
+body.present .stagehead .stopBtn{color:#EC5959}
+body.present .stagehead .flagBtn:hover,body.present .stagehead .stopBtn:hover{background:rgba(0,0,0,.07)}
+body.present .stagehead .flagBtn svg,body.present .stagehead .stopBtn svg{width:22px;height:22px}
+body.present .work{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:calc(var(--pres-bar) + 3px) 3px 3px;background:#fff}
 body.present .right{width:auto;height:auto;min-height:0;background:transparent;overflow:visible}
 body.present #stage{width:100%;height:auto;aspect-ratio:4/3}
-body.present .stagebox{position:relative;flex:none;width:min(100vw,calc(100dvh*4/3));height:auto;max-height:100dvh;border:0;border-radius:0;box-shadow:none;background:#000}
-.present-exit{display:none;position:absolute;z-index:82;top:10px;right:10px;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:rgba(27,37,64,.85);color:#fff;place-items:center}
-.present-exit svg{width:22px;height:22px}
+body.present .stagebox{position:relative;flex:none;width:var(--pres-stage);height:auto;max-height:calc(100dvh - var(--pres-bar) - 6px);border:3px solid #7E8597;border-radius:8px;box-shadow:none;background:#fff}
+.present-exit{display:none;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:1px solid rgba(0,0,0,.15);border-radius:4px;background:#fff;color:#575E75;place-items:center}
+.present-exit svg{width:18px;height:18px}
 body.present .present-exit{display:grid}
+body.present .present-exit:hover{background:#F7F9FA}
+/* the Run control shows a green flag while presenting */
+.flagIco{display:none}
+body.present .stagehead .flagBtn .flagIco{display:block}
+body.present .stagehead .flagBtn .playIco{display:none}
+/* keep the same layout in the dark theme, with the app's dark colours */
+[data-theme=dark] body.present .work{background:#0C1122}
+[data-theme=dark] body.present .stagehead{background:#1B2540;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+[data-theme=dark] body.present .stagehead .flagBtn{color:#4CD07A}
+[data-theme=dark] body.present .stagehead .stopBtn{color:#FF6B70}
+[data-theme=dark] body.present .stagehead .flagBtn:hover,[data-theme=dark] body.present .stagehead .stopBtn:hover{background:rgba(255,255,255,.12)}
+[data-theme=dark] body.present .stagebox{border-color:#3A4664;background:#0C1122}
+[data-theme=dark] .present-exit{background:#1B2540;border-color:rgba(255,255,255,.24);color:#E6ECFF}
+[data-theme=dark] .present-exit:hover{background:#243052}
 
 /* ===== HP ===== */
 .bnav{display:none;gap:0;padding:0;border-top:1px solid var(--line);background:var(--panel)}

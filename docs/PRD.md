@@ -91,7 +91,7 @@ The Phase column refers to the [ROADMAP](ROADMAP.md).
 | A6 | Costume paint editor — replaced by G1 | – | – |
 | A7 | Partial import of Scratch `.sb3` projects (sprites, costumes, sounds; supported blocks only) | P1 | 0C |
 | A8 | Two UI languages: English (default) and Bahasa Indonesia, switchable in the app | P0 | ✅ 0B |
-| A9 | Full-screen presentation: the 4:3 stage fills the available screen with a dark background, Run/Stop and an always-visible exit control (works on phones without an Esc key) | P1 | ✅ 0B |
+| A9 | Full-screen presentation: the 4:3 stage is centred below a compact bar with Run/Stop and an always-visible exit control (works on phones without an Esc key; follows the light/dark theme) | P1 | ✅ 0B |
 
 ### B. Hardware — general
 | ID | Requirement | Prio | Phase |
