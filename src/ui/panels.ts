@@ -6,7 +6,7 @@ import { rt } from '../runtime/state';
 import { targets, type Home, type Project, type Target } from '../runtime/model';
 import { MAX_SPRITES } from '../project/validate';
 import { renameSpriteRefs } from '../editor/workspace';
-import { $, $in, esc, toast } from './dom';
+import { $, $in, esc, shownName, toast } from './dom';
 import { t as tr } from '../i18n';
 import { app, cur, project } from '../app/state';
 import { addSprite, saveCur, scheduleSave, selectTarget, thumbOf } from '../app/project';
@@ -32,7 +32,7 @@ export function syncProps(): void {
   inputs.forEach((i) => (i.disabled = dis));
   $<HTMLButtonElement>('pShowOn').disabled = $<HTMLButtonElement>('pShowOff').disabled = dis;
   $('delSprite').style.display = dis ? 'none' : '';
-  f.n.value = t.name;
+  f.n.value = shownName(t);
   f.x.value = dis ? '' : String(Math.round(L.x));
   f.y.value = dis ? '' : String(Math.round(L.y));
   f.s.value = dis ? '' : String(Math.round(L.size));
@@ -138,7 +138,7 @@ export function initPanels(): void {
     scheduleSave();
   };
   f.n.onblur = () => {
-    if (rt.selected) f.n.value = rt.selected.name;
+    if (rt.selected) f.n.value = shownName(rt.selected);
   };
   $('stageSel').onclick = () => selectTarget(project().stage);
   initFabs();

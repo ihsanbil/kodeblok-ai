@@ -184,6 +184,21 @@ function initStagePointer() {
   cv.addEventListener('pointercancel', endDrag);
 }
 
+/** Presentation mode: the stage fills the screen. Uses the browser's real full screen where it is allowed (not inside
+ *  every embedded frame); the page layout alone works everywhere. */
+export function setPresent(on: boolean): void {
+  document.body.classList.toggle('present', on);
+  const b = $('presentBtn');
+  b.innerHTML = icon(on ? 'shrink' : 'expand');
+  b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', on ? t('Exit full screen') : t('Full screen'));
+  const el = document.documentElement;
+  if (on && !document.fullscreenElement && document.fullscreenEnabled && el.requestFullscreen)
+    el.requestFullscreen().catch(() => undefined);
+  else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
+  dirty();
+}
+
 export function initControls(): void {
   setHost(host);
   document.querySelectorAll<HTMLElement>('.flagBtn').forEach((b) => (b.onclick = runProject));
@@ -192,7 +207,7 @@ export function initControls(): void {
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     if (e.key === 'Escape' && document.body.classList.contains('present')) {
-      document.body.classList.remove('present');
+      setPresent(false);
       return;
     }
     keys.add(e.key);
@@ -216,7 +231,11 @@ export function initControls(): void {
     $('sizeBtn').setAttribute('aria-pressed', String(small));
     setTimeout(resize, 30); /* the code area changed width */
   };
-  $('presentBtn').onclick = () => document.body.classList.toggle('present');
+  $('presentBtn').onclick = () => setPresent(!document.body.classList.contains('present'));
+  /* the system's own way out of full screen (back gesture, F11, Esc in the browser) also ends presentation mode */
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && document.body.classList.contains('present')) setPresent(false);
+  });
   $('pname').oninput = scheduleSave;
 }
 export { run };

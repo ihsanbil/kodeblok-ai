@@ -111,8 +111,10 @@ export function initMakeBlock(): void {
   window.addEventListener('resize', () => $('mbModal').classList.contains('on') && placeTrash());
   $('mbOk').onclick = () => ok(close);
   $('mbModal').addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') close();
-    else if (e.key === 'Enter' && (e.target as Element).tagName === 'INPUT') ok(close);
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+    } else if (e.key === 'Enter' && (e.target as Element).tagName === 'INPUT') ok(close);
   });
   document.querySelectorAll<HTMLButtonElement>('.mbadd button').forEach((b) => {
     b.onclick = () => {

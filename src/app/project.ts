@@ -13,7 +13,7 @@ import { resetRuntime, resetStats, stopAll } from '../runtime/engine';
 import { clearPen, dirty, invalidateBackdrop } from '../runtime/stage';
 import { rt } from '../runtime/state';
 import { isEmpty, loadFrom, refreshPalette, resize, saveTo, setToolbox, ws } from '../editor/workspace';
-import { $, $in, toast } from '../ui/dom';
+import { $, $in, shownName, toast } from '../ui/dom';
 import { t as tr } from '../i18n';
 import { app, cur, project } from './state';
 import { renderSprites, renderStagePane, syncProps } from '../ui/panels';
@@ -149,7 +149,7 @@ export function selectTarget(t: Target): void {
   renderSprites();
   renderStagePane();
   syncProps();
-  $('cName').textContent = t.name;
+  $('cName').textContent = shownName(t);
   $<HTMLImageElement>('cImg').src = t.isStage ? bdThumb(project().backdrop) : thumbOf(t);
   $('costTabName').textContent = t.isStage ? tr('Backdrops') : tr('Costumes');
   if (app.tab === 'cost') renderCostView();

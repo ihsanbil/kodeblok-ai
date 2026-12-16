@@ -42,7 +42,7 @@ body.present .work{z-index:4}
 .ibtn svg,.tbtn svg{width:18px;height:18px}
 .ibtn:hover,.tbtn:hover{filter:brightness(.96)}
 .ibtn:active,.tbtn:active{transform:translateY(1px)}
-.ibtn.sm{min-height:34px;min-width:34px;border-radius:12px;padding:0 8px}
+.ibtn.sm{min-height:40px;min-width:40px;border-radius:12px;padding:0 8px}
 .badge{background:linear-gradient(135deg,#FFC857,#FF9F1C);color:#3A2300;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:800}
 .runwrap{display:flex;gap:6px}
 .tbtn.run{background:#2FBF71;color:#fff;border-color:#1E9A57;border-radius:8px;padding:0 18px 0 14px;font-size:15px}
@@ -131,7 +131,8 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .chip i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
 .chip.run i{background:var(--teal);animation:bob 1s infinite}.chip.wait i{background:var(--gold)}
 .stagebox{position:relative;flex:none;background:var(--panel);overflow:hidden;border-bottom:1px solid var(--line)}
-#stage{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:default;background:#fff}
+/* on short screens (a tablet held sideways, inside a browser) the stage gets smaller so the sprite list stays usable */
+#stage{display:block;width:min(100%,max(240px,calc((100dvh - 400px)*4/3)));margin:0 auto;aspect-ratio:4/3;touch-action:none;cursor:default;background:#fff}
 .hudcap{position:absolute;left:10px;right:10px;bottom:10px;display:none;justify-content:center;pointer-events:none}
 .hudcap.on{display:flex}
 .hudcap span{background:rgba(27,37,64,.82);color:#fff;border-radius:99px;padding:5px 14px;font-weight:700;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -246,10 +247,15 @@ body.stage-small .sinfo .f-name,body.stage-small .sinfo .f-show{grid-column:1/-1
 .cf{position:fixed;top:-12px;width:10px;height:14px;z-index:90;pointer-events:none;border-radius:3px}
 pre.js{margin:0}
 
-/* presentation mode */
-body.present .stagebox{position:fixed;z-index:80;inset:0;margin:auto;height:min(100vh,calc(100vw*.75));width:min(100vw,calc(100vh*1.333));border-radius:0;border:0}
-body.present .stagehead{position:fixed;z-index:81;top:10px;left:10px}
-body.present .stagehead .sp,body.present .stagehead .sm{display:none}
+/* presentation mode: the stage alone, as big as the screen allows, with its controls in a bar above it */
+/* the cover lives inside .work: the stage and its bar are in the same stacking context, above everything else */
+body.present .work::before{content:"";position:fixed;inset:0;z-index:85;background:#0E1426}
+body.present .stagebox{position:fixed;z-index:86;left:0;right:0;top:64px;bottom:8px;margin:auto;height:min(calc(100vh - 72px),calc((100vw - 16px)*.75));width:min(calc(100vw - 16px),calc((100vh - 72px)*4/3));border:0;border-radius:12px}
+body.present .stagehead{position:fixed;z-index:87;top:0;left:0;right:0;height:64px;padding:0 12px;background:transparent;border:0}
+body.present .stagehead #sizeBtn{display:none}
+body.present #stage{width:100%}
+body.present #presentBtn{background:#fff;color:#1B2540}
+body.present .toast{z-index:95}
 
 /* ===== HP ===== */
 .bnav{display:none;gap:0;padding:0;border-top:1px solid var(--line);background:var(--panel)}
@@ -266,6 +272,7 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
  .dd{position:fixed;top:60px;left:8px;right:8px;min-width:0}
  .mobile-run{display:flex}
  .stagehead .flagBtn,.stagehead .stopBtn{display:none}
+ body.present .stagehead .flagBtn,body.present .stagehead .stopBtn{display:inline-flex}
  .work,body.stage-small .work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
  .bnav{display:flex}
  body[data-view=code] .right{display:none}

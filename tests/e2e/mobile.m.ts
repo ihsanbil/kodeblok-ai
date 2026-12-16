@@ -52,3 +52,15 @@ test('the paint editor fits a phone and draws with a finger', async ({ page }) =
   await expect(page.locator('#pUndo')).toBeEnabled();
   expect(errors).toEqual([]);
 });
+
+test('full screen on a phone keeps Run and Stop and leads back out', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kb3-seen', '1'));
+  await page.goto('./');
+  await page.waitForFunction(() => 'KB' in window);
+  await page.click('.bnav button[data-v=stage]');
+  await page.click('#presentBtn');
+  await expect(page.locator('#rightPane .stagehead #flagBtn')).toBeVisible();
+  await expect(page.locator('#rightPane .stagehead #stopBtn')).toBeVisible();
+  await page.click('#presentBtn');
+  await expect(page.locator('body')).not.toHaveClass(/present/);
+});

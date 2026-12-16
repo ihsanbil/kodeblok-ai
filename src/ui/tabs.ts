@@ -4,7 +4,7 @@ import { custom, SPRITES, spriteName, spriteUri } from '../assets/sprites';
 import { playSound, SND_BY_ID, sndName } from '../assets/sounds';
 import { dirty } from '../runtime/stage';
 import { resize } from '../editor/workspace';
-import { $, $in, esc, icon, toast } from './dom';
+import { $, $in, esc, icon, shownName, toast } from './dom';
 import { t as tr } from '../i18n';
 import { app, cur, project, type Tab } from '../app/state';
 import type { Target } from '../runtime/model';
@@ -308,12 +308,12 @@ export function showPaint(): void {
 
 export function renderSoundView(): void {
   const t = cur();
-  const { tools, grid } = view('soundView', tr('Sounds of {name}', { name: t.name }));
+  const { tools, grid } = view('soundView', tr('Sounds of {name}', { name: shownName(t) }));
   tools.appendChild(toolBtn('tbtn run', 'plus', tr('Choose a sound'), openSoundLib));
   if (!t.sounds.length) {
     const p = document.createElement('p');
     p.className = 'hintline';
-    p.textContent = tr('{name} has no sounds yet.', { name: t.name });
+    p.textContent = tr('{name} has no sounds yet.', { name: shownName(t) });
     grid.appendChild(p);
   }
   t.sounds.forEach((id, i) => {

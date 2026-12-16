@@ -113,3 +113,15 @@ describe('runtime', () => {
     expect(compile(p)).toMatchObject({ scripts: [], loose: 1 });
   });
 });
+
+describe('stage sharpness', () => {
+  it('holds as many canvas pixels as the stage shows on screen, in quarter steps between 1 and 4', async () => {
+    const { stageScale } = await import('../../src/runtime/stage');
+    expect(stageScale(480, 1)).toBe(1);
+    expect(stageScale(300, 1)).toBe(1); /* never fewer than 480x360 */
+    expect(stageScale(400, 2)).toBe(1.75);
+    expect(stageScale(1000, 1)).toBe(2.25);
+    expect(stageScale(1360, 1.6)).toBe(4);
+    expect(stageScale(0, 0)).toBe(1); /* not laid out yet */
+  });
+});

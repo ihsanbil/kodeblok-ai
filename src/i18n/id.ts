@@ -198,6 +198,7 @@ export const ID: Readonly<Record<string, string>> = {
   front: 'paling depan',
   fruit: 'buah',
   'Full screen': 'Layar penuh',
+  'Exit full screen': 'Keluar dari layar penuh',
   Game: 'Game',
   'Game over': 'Game over',
   'Game Physics': 'Fisika Game',

@@ -7,6 +7,8 @@ export function $<T extends HTMLElement = HTMLElement>(id: string): T {
   return e as T;
 }
 export const $in = (id: string): HTMLInputElement => $<HTMLInputElement>(id);
+/** the name shown for a sprite or the stage: the stage's stored name is fixed data, its label follows the language */
+export const shownName = (t: { isStage?: boolean; name: string }): string => (t.isStage ? tr('Stage') : t.name);
 /** required for any user data that goes into innerHTML */
 export const esc = (s: unknown): string =>
   String(s).replace(
@@ -50,13 +52,25 @@ export function caption(text: string): void {
   );
 }
 
-/** a simple modal: close with the button or by clicking outside the box */
+const modalClosers = new Map<HTMLElement, () => void>();
+/* Escape closes the open modal (the last one in the page, which is drawn on top). A modal that handles Escape itself
+   (e.g. Make a Block) stops the event first. */
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  const open = [...modalClosers.keys()].filter((m) => m.classList.contains('on')).pop();
+  if (!open) return;
+  e.preventDefault();
+  modalClosers.get(open)?.();
+});
+
+/** a simple modal: close with the button, by clicking outside the box or with Escape */
 export function bindModal(modalId: string, closeId: string, onClose?: () => void): () => void {
   const m = $(modalId);
   const close = () => {
     m.classList.remove('on');
     onClose?.();
   };
+  modalClosers.set(m, close);
   $(closeId).onclick = close;
   m.onclick = (e) => {
     if (e.target === m) close();

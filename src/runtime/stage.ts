@@ -22,23 +22,34 @@ const ctx2d = (c: HTMLCanvasElement): CanvasRenderingContext2D => {
   if (!x) throw new Error('Canvas is not supported');
   return x;
 };
-const offscreen = () => {
+const offscreen = (k = 1) => {
   const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
+  c.width = W * k;
+  c.height = H * k;
   return c;
 };
-const penCanvas = offscreen();
+/* Scripts and sprites always use 480x360 stage units. The canvases hold more pixels than that (scale `k`) so the
+   stage stays sharp on big and high-density screens, e.g. a tablet in full screen. */
+const PEN_K = 2;
+const penCanvas = offscreen(PEN_K);
 /** pen canvas: lines, stamps, shapes and text drawn by scripts */
 export const pen = ctx2d(penCanvas);
+pen.scale(PEN_K, PEN_K);
 const bgCanvas = offscreen();
 let bgKey = '';
+let scale = 1;
+/** pixels per stage unit for the stage's current size on screen (in quarter steps, at most 4) */
+export function stageScale(cssWidth: number, dpr: number): number {
+  const k = Math.ceil(((cssWidth || W) * (dpr || 1)) / W / 0.25) * 0.25;
+  return Math.min(4, Math.max(1, k));
+}
 let cx: CanvasRenderingContext2D | null = null;
 let mx: CanvasRenderingContext2D | null = null;
 
 export function initStage(stage: HTMLCanvasElement, matrix: HTMLCanvasElement): void {
   cx = ctx2d(stage);
   mx = ctx2d(matrix);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(redraw).observe(stage);
 }
 
 /* dirty(): a sprite changed visually -> scripts wait for the next frame (so animation is visible).
@@ -117,16 +128,27 @@ function render() {
   const c = cx;
   if (!c || !rt.proj) return;
   const p = project();
+  const k = stageScale(c.canvas.clientWidth, globalThis.devicePixelRatio);
+  if (k !== scale || c.canvas.width !== W * k) {
+    scale = k;
+    c.canvas.width = W * k; /* also resets the context */
+    c.canvas.height = H * k;
+    bgCanvas.width = W * k;
+    bgCanvas.height = H * k;
+    bgKey = '';
+  }
+  c.setTransform(k, 0, 0, k, 0, 0);
   const key = bdKey(p.backdrop);
   if (bgKey !== key) {
     const bd = backdrop(p.backdrop);
     const b = ctx2d(bgCanvas);
+    b.setTransform(k, 0, 0, k, 0, 0);
     b.clearRect(0, 0, W, H);
     bd.draw(b);
     bgKey = key;
   }
-  c.drawImage(bgCanvas, 0, 0);
-  c.drawImage(penCanvas, 0, 0);
+  c.drawImage(bgCanvas, 0, 0, W, H);
+  c.drawImage(penCanvas, 0, 0, W, H);
   const bubbles: [string, number, number, number, boolean][] = [];
   for (const sp of actors()) {
     const L = sp.live;
