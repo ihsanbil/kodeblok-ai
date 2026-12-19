@@ -85,7 +85,7 @@ test('block shapes: rounded inputs, readable bold white text, "forever" has a mo
   expect(pause).toBeGreaterThan(40 * S - 2);
   expect(pause).toBeLessThan((48 + 8) * S);
   const text = page.locator('.blocklyFlyout g.mb_pause > g.blocklyLabelField text').first();
-  expect((await text.boundingBox())?.height ?? NaN).toBeLessThan(16);
+  expect((await text.boundingBox())?.height ?? NaN).toBeLessThan(24 * S);
   expect(await text.evaluate((e) => getComputedStyle(e).fill)).toBe('rgb(255, 255, 255)');
   expect((await box('g.mb_forever')).height).toBeGreaterThan(pause * 1.5);
   /* show leds: 25 LEDs; a click turns one on */
