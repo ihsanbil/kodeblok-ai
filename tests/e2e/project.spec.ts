@@ -148,3 +148,52 @@ test('loading an example from the menu can be undone (student work is not lost)'
   await page.click('#toast button');
   await expect(page.locator('#pname')).toHaveValue('Karyaku');
 });
+
+test('a project saved by the first test version (blocks this version does not know) opens with "on start" and "forever"', async ({
+  page
+}) => {
+  const old = JSON.stringify({
+    schemaVersion: 3,
+    app: 'kodeblok',
+    name: 'Tes R0',
+    board: 'microbit',
+    pristine: false,
+    extensions: [],
+    blocks: {
+      blocks: {
+        languageVersion: 0,
+        blocks: [
+          {
+            type: 'ev_start',
+            x: 20,
+            y: 20,
+            next: { block: { type: 'sr_print', inputs: { T: { shadow: { type: 'text', fields: { TEXT: 'hai' } } } } } }
+          }
+        ]
+      }
+    }
+  });
+  await page.addInitScript((v) => {
+    if (!sessionStorage.getItem('seeded')) {
+      localStorage.setItem('kb3-project', v);
+      localStorage.setItem('kb3-seen', '1');
+      sessionStorage.setItem('seeded', '1');
+    }
+  }, old);
+  const errors = await boot(page);
+  await expect(page.locator('#pname')).toHaveValue('Tes R0');
+  expect(
+    await page.evaluate(() =>
+      (
+        window as unknown as {
+          KB: { Blockly: { getMainWorkspace(): { getTopBlocks(o: boolean): { type: string }[] } } };
+        }
+      ).KB.Blockly.getMainWorkspace()
+        .getTopBlocks(true)
+        .map((b) => b.type)
+    )
+  ).toEqual(['mb_onstart', 'mb_forever']);
+  expect(await page.evaluate(() => localStorage.getItem('kb3-project-unreadable'))).toBe(old);
+  await expect(page.locator('#toast')).toContainText('could not be read');
+  expect(errors).toEqual([]);
+});

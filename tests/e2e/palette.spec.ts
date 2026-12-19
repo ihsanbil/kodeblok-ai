@@ -1,9 +1,12 @@
 /* The block palette in the pattern of the micro:bit block editor: a list of categories with an icon and a name;
    choosing one opens its blocks next to the list; "Advanced" folds more categories away. */
 import { test, expect } from '@playwright/test';
-import { boot, dragFromPalette, palette, tapCategory } from './palette.helpers';
+import { boot, dragFromPalette, dragIntoMouth, palette, tapCategory } from './palette.helpers';
 
-declare const KB: { Blockly: { getMainWorkspace(): unknown } };
+declare const KB: {
+  Blockly: { getMainWorkspace(): unknown };
+  __test: { run(): void; sim: { leds: number[] }; console: string[] };
+};
 
 test('desktop: a category opens its blocks; dragging a block out closes them and adds the block', async ({ page }) => {
   const errors = await boot(page);
@@ -150,5 +153,41 @@ test('the board panel sits left of the code (as in the micro:bit block editor): 
   expect(sim.x + sim.width).toBeLessThanOrEqual(right.x + right.width + 1);
   expect(cons.y).toBeGreaterThanOrEqual(sim.y + sim.height - 1);
   expect(right.x + right.width).toBeLessThanOrEqual(edit.x + 1);
+  expect(errors).toEqual([]);
+});
+
+test('a block dragged from the palette into "on start" runs and shows on the simulator', async ({ page }) => {
+  const errors = await boot(page);
+  await page.click('#fileBtn');
+  await page.click('[data-ex=blank]');
+  await page.waitForTimeout(300);
+  await tapCategory(page, 'Basic');
+  await dragIntoMouth(page, 'mb_showicon', 'mb_onstart');
+  /* the block now sits inside "on start" */
+  expect(
+    await page.evaluate(() => {
+      const ws = KB.Blockly.getMainWorkspace() as {
+        getBlocksByType(t: string, o: boolean): { getParent(): { type: string } | null }[];
+      };
+      return ws.getBlocksByType('mb_showicon', false)[0]?.getParent()?.type ?? null;
+    })
+  ).toBe('mb_onstart');
+  await page.click('#flagBtn');
+  /* the heart (the first icon) lights up 12 of the 25 LEDs */
+  await expect.poll(() => page.evaluate(() => KB.__test.sim.leds.filter((v) => v > 0).length)).toBe(12);
+  await expect(page.locator('#simLeds .led.on')).toHaveCount(12);
+  expect(errors).toEqual([]);
+});
+
+test('pressing button A on the simulator runs "on button A pressed" (Counting example)', async ({ page }) => {
+  const errors = await boot(page);
+  await page.click('#fileBtn');
+  await page.click('[data-ex=count]');
+  await page.click('#flagBtn');
+  await page.waitForTimeout(800);
+  const a = page.getByRole('button', { name: 'Button A' });
+  await a.click();
+  await a.click();
+  await expect.poll(() => page.evaluate(() => KB.__test.console)).toEqual(['1', '2']);
   expect(errors).toEqual([]);
 });

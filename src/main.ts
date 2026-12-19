@@ -28,7 +28,7 @@ import { editAction } from './editor/workspace';
 import { initTour, showStep, tourSeen } from './ui/tour';
 import { initBoard } from './ui/board';
 import { sim } from './ui/simulator';
-import { checkEmpty, loadExample, loadSaved, scheduleSave, serialize } from './app/project';
+import { checkEmpty, loadExample, loadSaved, saveNow, scheduleSave, serialize } from './app/project';
 import { app } from './app/state';
 import { t } from './i18n';
 import { initLang, switchLang, translatePage } from './ui/lang';
@@ -90,6 +90,19 @@ function boot() {
     if (loaded.old) showOldNotice();
     else if (!tourSeen() && !loaded.saved) showStep(0);
   }, 300);
+}
+
+/* When a new version of the app has taken over (the service worker updated), reload once so the page runs the new
+   version, not the copy that was cached before. The project is saved first. */
+if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    const last = Number(sessionStorage.getItem('kb-sw-reload') ?? 0);
+    if (!hadController || Date.now() - last < 15000) return;
+    sessionStorage.setItem('kb-sw-reload', String(Date.now()));
+    saveNow();
+    location.reload();
+  });
 }
 
 try {

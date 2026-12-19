@@ -224,9 +224,57 @@ export function saveJson(): object | null {
   return blocks.length || vars.length ? json : null;
 }
 
+type JsonBlock = {
+  type?: unknown;
+  inputs?: Record<string, { block?: JsonBlock; shadow?: JsonBlock }>;
+  next?: { block?: JsonBlock };
+};
+/** Leave out blocks this version doesn't know (e.g. from an earlier test version), with what hangs under them,
+ *  so the rest of the program still loads. Returns how many were left out. */
+export function dropUnknownBlocks(json: object): number {
+  let dropped = 0;
+  const known = (b: JsonBlock | undefined) => !!b && typeof b.type === 'string' && !!Blockly.Blocks[b.type];
+  const clean = (b: JsonBlock) => {
+    for (const inp of Object.values(b.inputs ?? {})) {
+      for (const k of ['block', 'shadow'] as const) {
+        const c = inp[k];
+        if (!c) continue;
+        if (known(c)) clean(c);
+        else {
+          if (k === 'block') delete inp.block;
+          else delete inp.shadow;
+          dropped++;
+        }
+      }
+    }
+    if (b.next?.block) {
+      if (known(b.next.block)) clean(b.next.block);
+      else {
+        delete b.next;
+        dropped++;
+      }
+    }
+  };
+  const top = (json as { blocks?: { blocks?: JsonBlock[] } }).blocks;
+  if (top && Array.isArray(top.blocks)) {
+    const before = top.blocks.length;
+    top.blocks = top.blocks.filter(known);
+    dropped += before - top.blocks.length;
+    top.blocks.forEach(clean);
+  }
+  return dropped;
+}
+
 /** Load the program. Returns false if some of the code could not be read (it is skipped). */
 export function loadJson(json: object | null): boolean {
   let ok = true;
+  if (json) {
+    json = structuredClone(json);
+    if (dropUnknownBlocks(json)) {
+      ok = false;
+      unreadable();
+    }
+  }
   /* events off: loading code is not a user change (no undo entry, doesn't clear the "unchanged example" state) */
   Blockly.Events.disable();
   try {

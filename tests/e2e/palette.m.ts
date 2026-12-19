@@ -1,6 +1,6 @@
 /* On a phone: the palette opens when a category is tapped and closes after a block is dragged out. */
 import { test, expect } from '@playwright/test';
-import { boot, dragFromPalette, palette, tapCategory } from './palette.helpers';
+import { boot, dragFromPalette, dragIntoMouth, palette, tapCategory } from './palette.helpers';
 
 test('phone: the palette opens on a category tap and closes after dragging a block out', async ({ page }) => {
   const errors = await boot(page);
@@ -80,5 +80,18 @@ test('phone: blocks stay big enough to tap (≥ 40 px), a little bigger than on 
   await page.waitForTimeout(600);
   const move = await page.locator('.blocklyFlyout g.mb_pause > path.blocklyPath').first().boundingBox();
   expect(move?.height ?? 0).toBeGreaterThanOrEqual(40);
+  expect(errors).toEqual([]);
+});
+
+test('phone: a block dragged into "on start" runs; the board view shows it on the simulator', async ({ page }) => {
+  const errors = await boot(page);
+  await page.click('#fileBtn');
+  await page.click('[data-ex=blank]');
+  await page.waitForTimeout(300);
+  await tapCategory(page, 'Basic');
+  await dragIntoMouth(page, 'mb_showicon', 'mb_onstart');
+  await page.locator('.mobile-run .flagBtn').click();
+  await expect(page.locator('#simHost svg')).toBeVisible();
+  await expect(page.locator('#simLeds .led.on')).toHaveCount(12);
   expect(errors).toEqual([]);
 });

@@ -64,3 +64,41 @@ export async function dragFromPalette(page: Page, style: string): Promise<void> 
   await page.mouse.up();
   await page.waitForTimeout(300);
 }
+
+/** Drag a block from the open palette into the mouth of a block in the code area (e.g. "show icon" into "on start"),
+ *  with the mouse, like a student does. */
+export async function dragIntoMouth(page: Page, type: string, into: string): Promise<void> {
+  type P = { x: number; y: number };
+  const where = () =>
+    page.evaluate(
+      ([type, into]) => {
+        const B = (window as unknown as { KB: { Blockly: Record<string, any> } }).KB.Blockly; // eslint-disable-line @typescript-eslint/no-explicit-any
+        const ws = B.getMainWorkspace();
+        const fly = ws.getToolbox().getFlyout().getWorkspace();
+        const src = fly.getTopBlocks(false).find((b: { type: string }) => b.type === type);
+        const r = src?.getSvgRoot().getBoundingClientRect();
+        const dst = ws.getBlocksByType(into, false)[0];
+        const c = dst?.getInput('DO')?.connection;
+        if (!r || !c) return null;
+        const p = B.utils.svgMath.wsToScreenCoordinates(ws, new B.utils.Coordinate(c.x, c.y));
+        return { from: { x: r.x, y: r.y } as P, to: { x: p.x, y: p.y } as P };
+      },
+      [type, into]
+    );
+  /* the palette opens with an animation: wait until the block stops moving */
+  let w = await where();
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(100);
+    const now = await where();
+    if (now && w && now.from.y === w.from.y) break;
+    w = now;
+  }
+  if (!w) throw new Error('block or mouth not found');
+  const grab = { x: w.from.x + 14, y: w.from.y + 12 };
+  await page.mouse.move(grab.x, grab.y);
+  await page.mouse.down();
+  await page.mouse.move(grab.x + 40, grab.y + 20, { steps: 5 });
+  await page.mouse.move(w.to.x + 14, w.to.y + 12, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+}

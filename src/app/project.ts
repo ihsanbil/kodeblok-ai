@@ -78,7 +78,10 @@ export function loadDef(raw: unknown): void {
   /* the board's palette and pin names first, so the program's pins are read correctly */
   applyBoard(res.def.board);
   const ok = loadJson(res.def.blocks);
+  if (!ok) storage.set(KEY_UNREADABLE, JSON.stringify(raw)); /* keep a copy of what could not be read */
   if (res.problems.length && ok) setTimeout(() => toast(tr('Some code could not be read and was skipped.')), 50);
+  /* a program with no blocks starts with "on start" and "forever", like a new project */
+  if (isEmpty()) loadJson(exampleProject('blank')?.blocks as object | null);
   checkEmpty();
   refreshPalette(); /* the palette's message menus follow the project */
   resetStats();
