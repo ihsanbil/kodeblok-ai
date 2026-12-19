@@ -34,8 +34,7 @@ test('smoke: app, examples, board panel, security and audit regressions', async 
     const B = KB.Blockly, ws = new B.Workspace();
     B.Xml.domToWorkspace(B.utils.xml.textToDom(xml), ws);
     const blocks = B.serialization.workspaces.save(ws); ws.dispose();
-    document.getElementById('txtArea').value = JSON.stringify({ schemaVersion: 3, app: 'kodeblok', name, board, blocks });
-    document.getElementById('txtOk').click();
+    KB.__test.replace({ schemaVersion: 3, app: 'kodeblok', name, board, blocks });
   }, [name, xml, board]);
   const runFor = async (page, ms) => { await page.evaluate(() => KB.__test.run()); await page.waitForTimeout(ms); };
   const errText = page => page.evaluate(() => { const e = document.getElementById('err'); return e.style.display === 'block' ? e.textContent : ''; });
@@ -45,9 +44,12 @@ test('smoke: app, examples, board panel, security and audit regressions', async 
   let { ctx, page, errors, dialogs, warnings } = await open();
   ok(await page.evaluate(() => !!KB.Blockly && !!KB.__test), 'app loads without internet');
   ok(await page.evaluate(() => Number(KB.Blockly.VERSION.split('.')[0]) >= 13), 'Blockly 13+', await page.evaluate(() => KB.Blockly.VERSION));
-  await page.click('#fileBtn'); await page.click('[data-act=js]', { timeout: 3000 }).catch(() => {});
-  ok(await page.evaluate(() => document.getElementById('txtModal').classList.contains('on')), 'File menu is not covered by the editor panel');
-  await page.click('#txtClose');
+  await page.click('#fileBtn');
+  ok(await page.evaluate(() => {
+    const b = document.querySelector('[data-act=save]').getBoundingClientRect();
+    return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('[data-act=save]') !== null;
+  }), 'File menu is not covered by the editor panel');
+  await page.keyboard.press('Escape');
 
   /* 2. the first example prints in the Console */
   await runFor(page, 500);

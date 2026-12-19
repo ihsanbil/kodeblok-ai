@@ -31,7 +31,7 @@ import { initBoard } from './ui/board';
 import { initDevice } from './ui/device';
 import { initDock } from './ui/dock';
 import { sim } from './ui/simulator';
-import { checkEmpty, loadExample, loadSaved, saveNow, scheduleSave, serialize } from './app/project';
+import { checkEmpty, loadExample, loadSaved, replaceProject, saveNow, scheduleSave, serialize } from './app/project';
 import { app } from './app/state';
 import { t } from './i18n';
 import { initLang, switchLang, translatePage } from './ui/lang';
@@ -128,6 +128,7 @@ Object.assign(window, {
     __test: {
       openFile,
       loadExample,
+      replace: (raw: unknown) => replaceProject(raw, t('Project imported.')),
       run: () => runProject(),
       board,
       fireEvent,
