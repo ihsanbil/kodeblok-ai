@@ -279,24 +279,52 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=board] .bnav butto
 .csel:hover{border-color:var(--blue2)}
 .csel[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue2) 14%,var(--panel))}
 
-/* ===== Extensions: button under the palette, gallery ===== */
+/* ===== Extensions: button under the palette, gallery (a parts drawer: a drawing of each part, then its name) ===== */
 .blocklyToolbox{display:flex!important;flex-direction:column}
 .blocklyToolbox .blocklyToolboxCategoryGroup{flex:1 0 auto}
 .extbtn{position:sticky;bottom:0;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:6px;padding:8px 10px;border:0;border-top:1px solid var(--line);background:var(--brand);color:var(--brandInk);font-weight:800;font-size:14px}
-.extbtn svg{width:18px;height:18px}
-.extbtn:hover{background:var(--blue2)}
-.extsearch{width:100%;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);margin:6px 0 12px}
-.extlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;max-height:46vh;overflow:auto;padding:2px}
-.extcard{display:flex;flex-direction:column;gap:6px;padding:14px;border:2px solid var(--line);border-left:8px solid var(--ext);border-radius:12px;background:var(--panel)}
-.extcard.on{background:var(--panel2)}
-.extcard h3{margin:0;font-family:var(--fd);font-size:16px}
-.extcard p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.4;flex:1}
-.extcard small{color:var(--mut)}
-.extcard .tbtn{align-self:flex-start;min-height:40px}
-.extmore{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.extmore h3{margin:0 0 4px;font-size:15px}
-.extmore .row{display:flex;gap:8px;align-items:center;margin-top:8px}
-.extmore .row .extsearch{margin:0;flex:1}
+.extbtn svg{width:18px;height:18px;transition:transform .2s var(--spring)}
+.extbtn:hover svg{transform:rotate(90deg)}
+#extModal .sheet{display:flex;flex-direction:column;max-height:min(88vh,760px)}
+.extfield{width:100%;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:var(--panel)}
+.extfield:focus{border-color:var(--blue2);outline:none}
+.extsearch{margin:10px 0 4px}
+.extlist{flex:1;min-height:120px;overflow:auto;margin:0 -6px;padding:0 6px 8px}
+.extgroup{margin:16px 0 4px;font-size:13px;font-weight:700;color:var(--mut)}
+.extitem{display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:14px;padding:10px 6px;border-bottom:1px dashed var(--line)}
+.extitem:last-child{border-bottom:0}
+.extitem .part{width:56px;height:56px;padding:4px;border-radius:14px;background:var(--panel2)}
+.extitem.on .part{background:color-mix(in srgb,var(--part) 18%,var(--panel2))}
+.exttext h3{margin:0;font-family:var(--fd);font-size:16px}
+.exttext p{margin:2px 0 0;color:var(--mut);font-size:13.5px;line-height:1.4;max-width:58ch}
+.exttext small{display:block;margin-top:2px;color:var(--mut);font-size:12px}
+.extadd{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border:2px solid var(--ink);border-radius:999px;background:var(--panel);color:var(--ink);font-weight:800;font-size:14px}
+.extadd svg{width:16px;height:16px}
+.extadd:hover{background:var(--panel2)}
+.extadd[aria-pressed=true]{border-color:var(--blue2);background:var(--brand);color:var(--brandInk)}
+.extadd[aria-pressed=true] svg{animation:pop .3s var(--spring)}
+@keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+.extnone{margin:18px 4px;color:var(--mut)}
+.extmore{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.extmore summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px;display:flex;align-items:center}
+.extmore p{margin:4px 0 8px;color:var(--mut);font-size:13px}
+.extlink{display:flex;flex-wrap:wrap;gap:8px}
+.extlink .extfield{flex:1 1 240px}
+.part .p-pcb{fill:var(--part);stroke:rgba(0,0,0,.25);stroke-width:1.2}
+.part .p-dark{fill:#2B2F36}
+.part .p-light{fill:#F5F1E6}
+.part .p-metal{fill:#C9CFD6;stroke:#7B838C;stroke-width:1.5}
+.part .p-cool{fill:#3E8EDE;stroke:#245B94;stroke-width:1.2}
+.part .p-slot{fill:#245B94}
+.part .p-pin{fill:#B8A04A}
+.part .p-screen{fill:#9BD36A;stroke:#2B2F36;stroke-width:2}
+.part .p-glyph{fill:#2F4A1C}
+.part .p-oled{fill:#101418}
+.part .p-glow{fill:#6FD3FF}
+.part .p-wheel{fill:#2B2F36;stroke:#55606B;stroke-width:3}
+.part .p-header{fill:#2B2F36}
+.part .p-lamp{fill:#FFF3B0;stroke:#B8930A;stroke-width:1}
+.part .p-arm{stroke:#F5F1E6;stroke-width:5;stroke-linecap:round}
 
 /* ===== Board panel: modules, network, other boards ===== */
 .modhost{display:flex;flex-wrap:wrap;gap:10px;padding:10px 12px;background:var(--panel2);border-bottom:1px solid var(--line)}
@@ -327,3 +355,42 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=board] .bnav butto
 .simgeneric .gled{fill:#4A2A2A;stroke:#000;stroke-width:1}
 .simgeneric .gled.on{fill:#FF3B30;filter:drop-shadow(0 0 6px #FF3B30)}
 @media (max-width:900px){.extbtn{flex-direction:column;gap:2px;font-size:10px;padding:6px 2px;min-height:52px}}
+
+/* the kits in the board panel: they move when the program drives them */
+.kitdraw{display:block;width:100%;max-width:300px;margin:2px auto 6px}
+.kitdraw .k-pcb{fill:var(--mod);stroke:rgba(0,0,0,.25);stroke-width:2}
+.kitdraw .k-body{fill:var(--mod);stroke:rgba(0,0,0,.3);stroke-width:2}
+.kitdraw .k-bit{fill:#1F2328;stroke:#FFC400;stroke-width:2}
+.kitdraw .k-label{fill:#F5F1E6;font-size:12px;font-weight:700;font-family:var(--fb)}
+.kitdraw .k-small{fill:#fff;font-size:11px;font-weight:700;font-family:var(--fb)}
+.kitdraw .k-tyre{fill:#22252B}
+.kitdraw .k-tread{fill:#3A3F47;stroke:#55606B;stroke-width:1;stroke-dasharray:4 4}
+.kitdraw .k-tread.fwd{animation:tread var(--spd,1s) linear infinite}
+.kitdraw .k-tread.back{animation:tread var(--spd,1s) linear infinite reverse}
+@keyframes tread{to{stroke-dashoffset:-16}}
+.kitdraw .k-head,.kitdraw .k-lamp{fill:#5A5440;stroke:#2B2F36;stroke-width:2;transition:fill .15s}
+.kitdraw .k-head.on,.kitdraw .k-lamp.on{fill:#FFF6C8;filter:drop-shadow(0 0 6px #FFE27A)}
+.kitdraw .k-housing{fill:#22252B}
+.kitdraw .k-red,.kitdraw .k-yellow,.kitdraw .k-green{stroke:#111;stroke-width:2;transition:fill .15s}
+.kitdraw .k-red{fill:#4A1E1E}.kitdraw .k-red.on{fill:#FF3B30;filter:drop-shadow(0 0 7px #FF3B30)}
+.kitdraw .k-yellow{fill:#4A3E14}.kitdraw .k-yellow.on{fill:#FFC400;filter:drop-shadow(0 0 7px #FFC400)}
+.kitdraw .k-green{fill:#173A22}.kitdraw .k-green.on{fill:#2ECC71;filter:drop-shadow(0 0 7px #2ECC71)}
+.kitdraw .k-pix{fill:#3A3F4B;stroke:#111;stroke-width:1.5;transition:fill .12s}
+.kitdraw .k-pix.lit{filter:drop-shadow(0 0 5px currentColor)}
+.kitdraw .k-knob{fill:#C9CFD6;stroke:#55606B;stroke-width:3}
+.kitdraw .k-needle{stroke:#2B2F36;stroke-width:4;stroke-linecap:round}
+.kitdraw .k-servo{fill:#2B66C9;stroke:#173E7A;stroke-width:1.5}
+.kitdraw [data-servo]{transition:transform .35s var(--spring)}
+.kitdraw [data-servo].off{opacity:.4}
+.kitdraw .k-arm{stroke:#F5F1E6;stroke-width:6;stroke-linecap:round}
+.kitdraw .k-dot{fill:#3A3F4B}.kitdraw .k-dot.fwd{fill:#2ECC71}.kitdraw .k-dot.back{fill:#FF8A3D}
+
+/* the elephant flaps its ears while a program runs */
+.brand .ear{transform-box:fill-box}
+.brand .ear.l{transform-origin:right center}
+.brand .ear.r{transform-origin:left center}
+body.running .brand .ear{animation:flap .5s ease-in-out infinite alternate}
+.brand .trunk{transform-box:view-box;transform-origin:50px 56px}
+body.running .brand .trunk{animation:swing 1s ease-in-out infinite alternate}
+@keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.72)}}
+@keyframes swing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}

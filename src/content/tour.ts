@@ -7,6 +7,12 @@ export const STEPS = [
     p: 'Choose a category to see its blocks. Start with Basic, then try Input and LED.'
   },
   {
+    sel: '#extBtn',
+    view: 'code',
+    t: 'Extensions',
+    p: 'Got a robot car, a servo or a screen? Add its blocks here.'
+  },
+  {
     sel: '#codeView',
     view: 'code',
     t: 'Code area',
@@ -22,7 +28,7 @@ export const STEPS = [
     sel: '#boardSel',
     view: 'board',
     t: 'Choose your board',
-    p: 'Pick the board you will use, like a micro:bit or an ESP32.'
+    p: 'Pick the board you will use, like a micro:bit or an ESP32. The blocks change to match it.'
   },
   {
     sel: '#simHost',

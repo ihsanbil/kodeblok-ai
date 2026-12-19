@@ -7,6 +7,7 @@ import { boardById } from '../hardware/boards';
 import { extById, tx } from '../extensions/registry';
 import { board, bleDeliver, fireEvent, mqttDeliver } from '../runtime/engine';
 import { t } from '../i18n';
+import { kitDrawing } from './parts';
 
 let host: HTMLElement | null = null;
 let boardId = 'microbit';
@@ -121,26 +122,26 @@ function build(): void {
     const s = section(tx(m.name));
     s.style.setProperty('--mod', m.color);
     s.dataset.ext = id;
+    if (m.kit) s.append(kitDrawing(m.kit, id, tx(m.name)));
     const strip = X.strips[id];
-    if (strip) {
+    if (strip && !m.kit) {
       const dots = h('div', 'modstrip');
       dots.dataset.strip = id;
       strip.colors.forEach(() => dots.append(h('span', 'moddot')));
       s.append(dots);
     }
     const own = (o: Record<string, unknown>) =>
-      Object.keys(o)
-        .filter((k) => k.startsWith(id + ':'))
-        .map((k) => [k, k.slice(id.length + 1)] as const);
+      m.kit
+        ? []
+        : Object.keys(o)
+            .filter((k) => k.startsWith(id + ':'))
+            .map((k) => [k, k.slice(id.length + 1)] as const);
     for (const [k, name] of own(X.lights)) s.append(row(t('Light {name}', { name }), 'light:' + k));
     for (const [k, name] of own(X.motors)) s.append(row(t('Motor {name}', { name }), 'motor:' + k));
     for (const [k, name] of own(X.servos)) s.append(row(t('Servo {name}', { name }), 'servo:' + k));
     for (const key of X.read.filter((k) => k.startsWith(id + ':'))) s.append(sensorControl(m.id, key));
-    if (s.childElementCount > 1) parts.push(s);
-    else {
-      s.append(h('p', 'modhint', t('Use its blocks: what they do shows here.')));
-      parts.push(s);
-    }
+    if (s.childElementCount < 2) s.append(h('p', 'modhint', t('Use its blocks: what they do shows here.')));
+    parts.push(s);
   }
   host.replaceChildren(...parts);
   host.hidden = !parts.length;
@@ -222,6 +223,33 @@ function values(): void {
   for (const [k, v] of Object.entries(X.lights)) set('light:' + k, v ? t('on') : t('off'));
   for (const [k, v] of Object.entries(X.motors)) set('motor:' + k, String(v));
   for (const [k, v] of Object.entries(X.servos)) set('servo:' + k, `${v}°`);
+  /* the kits' drawings */
+  host
+    .querySelectorAll<SVGElement>('[data-light]')
+    .forEach((e) => e.classList.toggle('on', !!X.lights[e.dataset.light ?? '']));
+  host.querySelectorAll<SVGElement>('[data-wheel],[data-motor]').forEach((e) => {
+    const v = X.motors[e.dataset.wheel ?? e.dataset.motor ?? ''] ?? 0;
+    e.classList.toggle('fwd', v > 0);
+    e.classList.toggle('back', v < 0);
+    e.style.setProperty('--spd', `${Math.max(0.15, 1.2 - Math.abs(v) / 255)}s`);
+  });
+  host.querySelectorAll<SVGElement>('[data-servo]').forEach((e) => {
+    const a = X.servos[e.dataset.servo ?? ''];
+    e.classList.toggle('off', a === undefined);
+    e.style.transform = `rotate(${(a ?? 90) - 90}deg)`;
+  });
+  host.querySelectorAll<SVGElement>('[data-pix]').forEach((e) => {
+    const [ext, i] = (e.dataset.pix ?? '').split(':');
+    const st = X.strips[ext ?? ''];
+    const c = st?.colors[Number(i)] ?? '#000000';
+    e.style.fill = c === '#000000' ? '' : c;
+    e.classList.toggle('lit', c !== '#000000');
+  });
+  host.querySelectorAll<SVGElement>('[data-motors]').forEach((e) => {
+    const ext = e.dataset.motors ?? '';
+    const v = (ch: string) => X.motors[`${ext}:${ch}`] ?? 0;
+    e.textContent = `${v('M1')}  ${v('M2')}`;
+  });
   for (const [id, s] of Object.entries(X.strips)) {
     const dots = host.querySelectorAll<HTMLElement>(`[data-strip="${CSS.escape(id)}"] .moddot`);
     dots.forEach((d, i) => {

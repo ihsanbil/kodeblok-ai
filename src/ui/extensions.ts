@@ -13,6 +13,8 @@ import { scheduleSave } from '../app/project';
 import { t } from '../i18n';
 import { $, bindModal, toast } from './dom';
 import { setModules } from './modules';
+import { partIcon } from './parts';
+import { endTour } from './tour';
 
 /** a manifest file or link is at most this big */
 export const MAX_MANIFEST_BYTES = 64 * 1024;
@@ -63,33 +65,51 @@ function addCustom(raw: unknown, from: string): void {
   renderGallery();
 }
 
-function card(m: Manifest, on: boolean): HTMLElement {
+/** one row of the gallery: the part's drawing, its name and what it does, and a switch to add or remove it */
+function item(m: Manifest, on: boolean): HTMLElement {
   const c = document.createElement('article');
-  c.className = 'extcard' + (on ? ' on' : '');
-  c.style.setProperty('--ext', m.color);
+  c.className = 'extitem' + (on ? ' on' : '');
+  const text = document.createElement('div');
+  text.className = 'exttext';
   const title = document.createElement('h3');
   title.textContent = tx(m.name);
   const desc = document.createElement('p');
   desc.textContent = tx(m.description);
-  const meta = document.createElement('small');
-  meta.textContent =
-    (m.kit ? t('Kit') + ' · ' : '') +
-    (m.builtin ? '' : t('Added from a file or link') + ' · ') +
-    t('{n} blocks', { n: m.blocks.length });
+  text.append(title, desc);
+  if (!m.builtin) {
+    const from = document.createElement('small');
+    from.textContent = t('Added from a file or link');
+    text.append(from);
+  }
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'tbtn' + (on ? '' : ' run');
-  btn.textContent = on ? t('Remove') : t('Add');
+  btn.className = 'extadd';
   btn.setAttribute('aria-pressed', String(on));
+  btn.setAttribute('aria-label', (on ? t('Remove') : t('Add')) + ' ' + tx(m.name));
   btn.dataset.ext = m.id;
+  const ico = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', on ? '#i-check' : '#i-plus');
+  ico.append(use);
+  const lbl = document.createElement('span');
+  lbl.textContent = on ? t('Added') : t('Add');
+  btn.append(ico, lbl);
   btn.onclick = () => {
     setUsed(m.id, !on);
     if (on && ws.getAllBlocks(false).some((b) => b.type.startsWith(`x_${m.id.replace(/-/g, '_')}_`)))
       toast(t('Its blocks in your program stay. Add the extension again to see them in the palette.'));
     renderGallery();
   };
-  c.append(title, desc, meta, btn);
+  c.append(partIcon(m.id, m.color), text, btn);
   return c;
+}
+
+function group(title: string, list: Manifest[]): HTMLElement[] {
+  if (!list.length) return [];
+  const h = document.createElement('h3');
+  h.className = 'extgroup';
+  h.textContent = title;
+  return [h, ...list.map((m) => item(m, ext().includes(m.id)))];
 }
 
 function renderGallery(): void {
@@ -104,18 +124,34 @@ function renderGallery(): void {
         m.boards.includes(b.id) && (m.builtin || p.customExtensions.some((c) => (c as { id?: string }).id === m.id))
     )
     .filter((m) => !q || (tx(m.name) + ' ' + tx(m.description) + ' ' + m.id).toLowerCase().includes(q))
-    .sort((a, z) => Number(!!z.kit) - Number(!!a.kit) || tx(a.name).localeCompare(tx(z.name)));
-  const cards = list.map((m) => card(m, ext().includes(m.id)));
-  if (!cards.length) {
+    .sort((a, z) => tx(a.name).localeCompare(tx(z.name)));
+  const rows = [
+    ...group(
+      t('Robot and learning kits'),
+      list.filter((m) => m.kit)
+    ),
+    ...group(
+      t('Modules and sensors'),
+      list.filter((m) => !m.kit && m.builtin)
+    ),
+    ...group(
+      t('Added by you'),
+      list.filter((m) => !m.builtin)
+    )
+  ];
+  if (!rows.length) {
     const none = document.createElement('p');
-    none.className = 'sub';
-    none.textContent = t('No extension found.');
-    cards.push(none);
+    none.className = 'extnone';
+    none.textContent = q
+      ? t('Nothing matches “{q}”. Try another word, like servo or robot.', { q })
+      : t('No extension works with this board yet.');
+    rows.push(none);
   }
-  $('extList').replaceChildren(...cards);
+  $('extList').replaceChildren(...rows);
 }
 
 export function openGallery(): void {
+  endTour();
   renderGallery();
   $('extModal').classList.add('on');
   setTimeout(() => $('extSearch').focus(), 50);

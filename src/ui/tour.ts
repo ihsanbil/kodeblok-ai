@@ -66,4 +66,8 @@ export function initTour(): void {
   $('tipSkip').onclick = () => showStep(99);
   $('helpBtn').onclick = () => showStep(0);
 }
+/** stop the tour (e.g. when a window opens over it) */
+export const endTour = (): void => {
+  if (step >= 0) showStep(STEPS.length);
+};
 export const tourSeen = (): boolean => !!storage.get(KEY_SEEN);

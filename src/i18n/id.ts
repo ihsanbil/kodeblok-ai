@@ -634,5 +634,22 @@ export const ID: Readonly<Record<string, string>> = {
   '“{name}” was added from {from}, but it does not work with {board}.':
     '“{name}” ditambahkan dari {from}, tetapi tidak bisa dipakai dengan {board}.',
   '“{name}” was added from {from}.': '“{name}” ditambahkan dari {from}.',
-  'wait %1 ms': 'tunggu %1 md'
+  'wait %1 ms': 'tunggu %1 md',
+  'Got a robot car, a servo or a screen? Add its blocks here.':
+    'Punya mobil robot, servo, atau layar? Tambahkan bloknya di sini.',
+  'Pick the board you will use, like a micro:bit or an ESP32. The blocks change to match it.':
+    'Pilih papan yang kamu pakai, misalnya micro:bit atau ESP32. Bloknya ikut menyesuaikan.',
+  Added: 'Sudah ditambah',
+  'Robot and learning kits': 'Kit robot dan kit belajar',
+  'Modules and sensors': 'Modul dan sensor',
+  'Added by you': 'Tambahanmu',
+  'Nothing matches “{q}”. Try another word, like servo or robot.':
+    'Tidak ada yang cocok dengan “{q}”. Coba kata lain, misalnya servo atau robot.',
+  'No extension works with this board yet.': 'Belum ada ekstensi untuk papan ini.',
+  'Add an extension from a file or a link': 'Tambah ekstensi dari berkas atau tautan',
+  "It only adds blocks. It can't run its own code.":
+    'Ekstensi itu hanya menambah blok. Ekstensi itu tidak bisa menjalankan kodenya sendiri.',
+  'Load link': 'Muat tautan',
+  'Open file': 'Buka berkas',
+  'Search: servo, robot, screen…': 'Cari: servo, robot, layar…'
 };
