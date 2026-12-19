@@ -5,15 +5,16 @@
 
 ## 1. Current state (December 2026)
 
-After Phase 0 and 0B.1:
-- Vite + TypeScript (`strict`), entry point `src/main.ts`. Blockly 13.5.1 + `@blockly/field-colour` from npm. Assets
-  are self-hosted; PWA (vite-plugin-pwa/Workbox).
-- All code is strict TypeScript, split per §3: `assets`, `blocks`, `codegen`, `runtime`, `editor`, `project`,
-  `content`, `ai`, `storage`, `i18n`, `app`, `ui`. Module boundaries are checked by ESLint. The runtime doesn't know the
-  UI: effects outside the stage (block highlight, answer box, LEDs, status) go through the `RuntimeHost` interface.
-- In memory, each target's block code is still XML; in storage/files it is Blockly JSON (format v2, §7). Conversion is
-  done by `src/project/blockly-codec.ts`.
-- Block code is compiled to an `AsyncFunction` that calls an `api` object per sprite (see `makeApi`).
+After R0 of the board rebuild (ADR-0007, branch `rombak/hardware`):
+- Vite + TypeScript (`strict`), entry point `src/main.ts`. Blockly 13.5.1 from npm. Assets are self-hosted; PWA
+  (vite-plugin-pwa/Workbox).
+- Modules per §3: `assets` (fonts), `blocks`, `codegen`, `runtime`, `hardware` (board profiles), `editor`, `project`,
+  `content`, `storage`, `i18n`, `app`, `ui`. Module boundaries are checked by ESLint. The runtime doesn't know the
+  UI: effects (block highlight, Console lines, errors) go through the `RuntimeHost` interface.
+- One program per project, kept in the workspace and stored as Blockly JSON (format v3, §7).
+- Block code is compiled to an `AsyncFunction` that calls the `api` object (`src/runtime/engine.ts`); `print` writes to
+  the Console in the board panel. The micro:bit simulator (`src/ui/simulator.ts`) is drawn but not yet driven by
+  blocks (R1).
 - UI language: English (default) or Indonesian (§11).
 - Tests: Vitest (`tests/unit`) + @playwright/test (`tests/e2e`, against `vite preview`, desktop & phone), through
   `npm test` and GitHub Actions.
@@ -217,45 +218,37 @@ Indexes on every foreign key used in filters (`projects.owner_id`, `class_member
   "(conflict dd/mm hh:mm)" and tell the user. **Never silently overwrite.**
 - Every Nth upload or every 10 minutes creates a `project_versions` row.
 
-## 7. Project format v2
+## 7. Project format v3
 
-> The product was renamed from KodeBlok to **EduBlock** (owner, 2026-12-10). Stored identifiers keep the old name so
-> existing files and saved work still open: `app: "kodeblok"`, the `.kbk` extension, the `application/x-kodeblok` MIME
-> type, `kb3-*` localStorage keys and the firmware handshake word.
+> The product was renamed from KodeBlok to **EduBlock** (owner, 2026-12-10). Stored identifiers keep the old name:
+> `app: "kodeblok"`, the `.kbk` extension, the `application/x-kodeblok` MIME type, `kb3-*` localStorage keys and the
+> firmware handshake word.
 
-Implemented in Phase 0 (`src/project/format.ts`). The shape stored in `localStorage` (`kb3-project`) and inside `.kbk`:
+Decided in [ADR-0007](adr/0007-board-first.md) (`src/project/format.ts`). The shape stored in `localStorage`
+(`kb3-project`) and inside `.kbk`:
 
 ```jsonc
 {
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "app": "kodeblok",
   "name": "My project",
-  "extensions": ["pn", "sc"],
+  "board": "microbit",            // a board ID from src/hardware/boards.ts; unknown IDs become "microbit"
   "pristine": false,              // true = an unchanged example (missions don't count)
-  "current": 0,                   // the open target; -1 = stage
-  "stage": { "backdrop": "putih", "backdrops": ["putih"], "sounds": [], "blocks": { /* Blockly JSON */ } },
-  "sprites": [ { "name": "Blip", "costumes": ["blip"], "sounds": [], "home": { "x": 0, "y": 0, "dir": 90, "size": 100, "show": true, "costume": "blip" }, "blocks": null } ],
-  "assets": { "u1a2b": { "name": "photo", "type": "image/png", "data": "data:image/png;base64,..." } }
+  "extensions": [],               // board extensions (modules, kits) in later phases
+  "blocks": { /* Blockly JSON: blocks + variables */ }
 }
 ```
-- `blocks` = Blockly JSON serialization (all variables included, even ones not yet used by a block). If conversion
-  fails, the code is stored as-is as `{ "legacyXml": "..." }` so no work is lost.
-- `assets` holds the pictures a user painted or uploaded (`u…` IDs, PNG). They can be costumes (in a sprite's
-  `costumes`) or backdrops (in `stage.backdrops`; drawn stretched to 480×360). Only pictures used by a sprite or the
-  stage are saved. Painting on a built-in picture, or one another target uses, makes a new `u…` copy first.
-- Asset/backdrop/sound IDs (e.g. `putih`) are stored IDs: they stay the same in every UI language; only their display
-  names are translated.
-- Format v1 (no `schemaVersion`, XML code) is read and migrated automatically; the original v1 copy in `localStorage`
-  is kept once in `kb3-project-v1-backup`. Projects with a newer `schemaVersion` are rejected with a "reload to update"
-  message and are not overwritten (copied to `kb3-project-unreadable`).
-- One validation entry point: `readProject()` → v2 converted to the internal shape → `cleanDef()` (asset IDs, PNG data
-  URIs, backdrop/sound/extension catalogs, number & size limits, unique names).
-- A `.kbk` file = a ZIP (`fflate`) containing `project.json` (as above, but assets are `"file": "assets/<id>.png"`) +
-  `assets/<id>.png`. Limits: file ≤ 20 MB, each entry ≤ 10 MB, total entries ≤ 40 MB; only `project.json` and
-  `assets/u*.png` are read.
-- New optional fields (e.g. `hardware` in Phase 1) don't bump `schemaVersion`; incompatible changes bump it, with a
-  migration function and tests.
-- Mission progress is stored in `kb3-missions` as a list of mission IDs (old index numbers are migrated).
+- `blocks` = Blockly JSON serialization; only `blocks` and `variables` are kept, with a size limit.
+- One validation entry point: `readProject()` → `cleanProject()` (board and extension catalogs, name length, size).
+- Projects from the old stage-and-sprites EduBlock (format v1 with sprites, format v2, anything with `targets`) are
+  not converted. In `localStorage` the original is kept once in `kb3-project-scratch-backup` before anything is
+  saved (`holdSaves`), and File → Download old project saves it as JSON. A Scratch `.sb3` gets its own message.
+- Projects with a newer `schemaVersion` are rejected with a "reload to update" message and are copied to
+  `kb3-project-unreadable`, never overwritten.
+- A `.kbk` file = a ZIP (`fflate`) containing `project.json` only. A `.kbk` with `assets/` or `edublock/` entries is
+  an old project and is refused with a clear message. Limits: file ≤ 20 MB, each entry ≤ 10 MB.
+- New optional fields don't bump `schemaVersion`; incompatible changes bump it, with a migration and tests.
+- Mission progress is stored in `kb4-missions` as a list of mission IDs (the old missions were for the stage).
 
 ## 8. Security & privacy
 

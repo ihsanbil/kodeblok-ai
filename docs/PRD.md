@@ -1,7 +1,13 @@
 # PRD — EduBlock
 
 > Product Requirements Document. A living document: update it whenever a product decision is made.
-> Status: **Draft v0.3** · Product owner: Scratch & PictoBlox teacher (repo owner) · Last changed: 2026-12-10
+> Status: **Draft v0.4** · Product owner: coding teacher (repo owner) · Last changed: 2026-12-19
+>
+> **Change 2026-12-19 (owner):** EduBlock now focuses on boards (micro:bit, ESP32, other boards, IoT). The stage,
+> sprites and every Scratch feature were removed, including the AI Text extension ([ADR-0007](adr/0007-board-first.md)).
+> Requirements in §7 A (stage runtime), F (AI text), G (paint, sound, camera) and the `.sb3` items no longer apply;
+> B, C, E and I are now the core of the product, in the order of the [ROADMAP](ROADMAP.md) (R0–R6). The rest of
+> this document is kept until it is rewritten section by section.
 
 Related documents: [ROADMAP](ROADMAP.md) · [COMPETITIVE](COMPETITIVE.md) · [ARCHITECTURE](ARCHITECTURE.md) · [HARDWARE](HARDWARE.md) · [ADR](adr/) · [AGENTS.md](../AGENTS.md)
 

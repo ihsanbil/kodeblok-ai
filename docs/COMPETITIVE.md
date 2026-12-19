@@ -1,5 +1,9 @@
 # EduBlock vs Scratch & PictoBlox — gap analysis
 
+> **Outdated since 2026-12-19:** EduBlock no longer has a stage or sprites ([ADR-0007](adr/0007-board-first.md)).
+> The comparison that matters now is with block tools for boards (MakeCode, PictoBlox hardware mode, mBlock, BIPES,
+> Arduino block editors). This file is kept for history until it is rewritten for boards.
+
 > Goal from the product owner (2026-12-10): **EduBlock should be more complete than Scratch and PictoBlox.**
 > This document lists what those tools offer, where EduBlock stands today, and what EduBlock adds on top.
 > Competitor features are from public product knowledge (late 2026); re-check a row before building against it.

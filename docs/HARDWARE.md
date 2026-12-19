@@ -9,13 +9,13 @@
 | API | Chrome/Edge Windows | ChromeOS | Chrome Android | Firefox | Safari (Mac/iPad/iPhone) |
 | --- | --- | --- | --- | --- | --- |
 | WebUSB | ✅ | ✅ | ✅ (OTG cable) [spike] | ❌ | ❌ |
-| Web Serial | ✅ | ✅ | ⚠️ limited [spike] | ❌ | ❌ |
+| Web Serial | ✅ (Chrome/Edge 89+) | ✅ | ✅ Chrome 148+ [spike] | ✅ Firefox 151+ [spike] | ❌ |
 | Web Bluetooth | ✅ | ✅ | ✅ | ❌ | ❌ |
 
 Consequences:
 - Classroom devices (Windows, Chromebook, Android) are covered as long as they use **Chrome or Edge**.
 - Android tablets: rely on **Bluetooth** for micro:bit; USB is a bonus until proven.
-- Other browsers: the editor & stage still work; the Connect button shows an explanation + a "Download .hex" button
+- Other browsers: the editor, Console and simulator still work; the Connect button shows an explanation + a "Download .hex" button
   when the board supports it.
 - All these APIs only work over **HTTPS** or on `localhost`, and the device picker must be triggered by a user click.
 
@@ -23,11 +23,13 @@ Consequences:
 
 | Board | Phase | Live | Upload | Transport | Live firmware | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| micro:bit V2 | 1–2 | KSP | MicroPython | WebUSB (DAPLink), BLE | MicroPython + KSP `main.py` (USB); CODAL/MakeCode + BLE UART [spike] | Speaker, microphone, touch logo |
-| micro:bit V1 | 1–2 | KSP | MicroPython | WebUSB | same, memory-saving version | 16 KB RAM: firmware must be small |
-| ESP32 DevKit | 4 | KSP | MicroPython | Web Serial | MicroPython (installed via `esptool-js`) + KSP `main.py` | Windows may need CP210x/CH340 drivers |
-| Arduino Uno/Nano | 4 | Firmata | C++ (compile server) | Web Serial | StandardFirmata | CH340 clones need a driver; old Nano bootloader uses a different baud rate |
-| Raspberry Pi Pico/W | 4 (optional) | KSP | MicroPython | Web Serial | MicroPython (UF2 installed manually once) | UF2 can't be installed from the browser: download + drag |
+| micro:bit V2 | R1, R4 | KSP | MicroPython | WebUSB (DAPLink), BLE | MicroPython + KSP `main.py` (USB); CODAL/MakeCode + BLE UART [spike] | Speaker, microphone, touch logo |
+| micro:bit V1 | R1, R4 | KSP | MicroPython | WebUSB | same, memory-saving version | 16 KB RAM: firmware must be small |
+| ESP32 DevKit | R2 | KSP | MicroPython | Web Serial | MicroPython (installed via `esptool-js`) + KSP `main.py` | Windows may need CP210x/CH340 drivers |
+| Arduino Uno/Nano | R5 | Firmata | C++ (compile server) | Web Serial | StandardFirmata | CH340 clones need a driver; old Nano bootloader uses a different baud rate |
+| ESP32-S3 / ESP32-C3 | R2 | KSP | MicroPython | Web Serial | MicroPython via `esptool-js` | Native USB on S3/C3 (no driver) |
+| ESP8266 | R2 | KSP | MicroPython | Web Serial | MicroPython via `esptool-js` | MicroPython support is Tier 3: less memory, test carefully |
+| Raspberry Pi Pico/W | R5 | KSP | MicroPython | Web Serial | MicroPython (UF2 installed manually once) | UF2 can't be installed from the browser: download + drag |
 
 ## 3. micro:bit (first priority)
 
@@ -76,6 +78,10 @@ Use kit/brand names only to state compatibility ("compatible with …"), never a
 Follow the Micro:bit Educational Foundation brand guidelines when writing "micro:bit".
 
 ## 6. Manual hardware test checklist (required before a release that touches drivers/firmware)
+
+Real boards available for testing (owner, 2026-12-19): **one ESP32 and one micro:bit**. Every other board is tested
+in simulators (`avr8js`, `rp2040js`, the EduBlock micro:bit simulator) and is shown to students with the label
+"not yet tested on a real board" until someone runs this checklist on it.
 
 Run on: Windows 10/11 + Chrome, Windows + Edge, Chromebook, Android tablet (Bluetooth). Record the results in the PR.
 
