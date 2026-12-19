@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FFC400">
 <title>EduBlock – Block coding for micro:bit and ESP32</title>
-  <script type="module" crossorigin src="./assets/index-Dy9BQi79.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-U-XmsPb-.css">
+  <script type="module" crossorigin src="./assets/index-DqGmkcJA.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-ou7ZjHCX.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -131,6 +131,7 @@
    <p class="boardnote" id="boardNote"></p>
   </section>
   <section class="simhost" id="simHost" aria-label="Simulator"></section>
+  <section class="modhost" id="modHost" aria-label="Modules" hidden></section>
   <section class="consolebox" id="consoleBox" aria-labelledby="consLbl">
    <div class="conshead"><span id="consLbl">Console</span><button class="tbtn" id="clearConsole">Clear</button></div>
    <p class="consempty" id="consoleEmpty">Lines from the Serial blocks show up here.</p>
@@ -172,6 +173,21 @@
   <p class="sub" id="txtSub"></p>
   <textarea id="txtArea" spellcheck="false"></textarea>
   <div class="row"><button class="tbtn" id="txtCopy">Copy</button><button class="tbtn run" id="txtOk">Import</button></div>
+ </div>
+</div>
+<div class="modal" id="extModal" role="dialog" aria-modal="true" aria-labelledby="extTitle">
+ <div class="sheet wide">
+  <button class="ibtn x" id="extClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="extTitle">Extensions</h2>
+  <p class="sub" id="extSub"></p>
+  <input class="extsearch" id="extSearch" type="search" placeholder="Search extensions" aria-label="Search extensions">
+  <div class="extlist" id="extList"></div>
+  <div class="extmore">
+   <h3>Add another extension</h3>
+   <p class="sub">An extension from a file or a link only adds blocks. It can not run its own code.</p>
+   <div class="row"><button class="tbtn" id="extFileBtn" type="button">From a file</button><input type="file" id="extFile" accept=".json,application/json" hidden></div>
+   <form class="row" id="extLinkForm"><input class="extsearch" id="extLink" type="url" placeholder="https://…/extension.json" aria-label="Link to an extension"><button class="tbtn" type="submit">From a link</button></form>
+  </div>
  </div>
 </div>
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
