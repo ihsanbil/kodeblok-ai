@@ -63,7 +63,9 @@ function section(title: string): HTMLElement {
 }
 const row = (label: string, key: string) => {
   const r = h('div', 'modrow');
-  r.append(h('span', 'modlbl', label), Object.assign(h('b', 'modval'), { dataset: { k: key } }));
+  const v = h('b', 'modval');
+  v.dataset.k = key;
+  r.append(h('span', 'modlbl', label), v);
   return r;
 };
 
