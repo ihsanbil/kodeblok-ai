@@ -458,20 +458,24 @@ function makeApi(ctx: Ctx) {
     async digitalWrite(p: unknown, v: unknown) {
       chk();
       board.pinValues[String(p)] = num(v) ? 1 : 0;
+      host.modules();
     },
     digitalRead: (p: unknown) => (board.input.pins[String(p)] ? 1 : (board.pinValues[String(p)] ?? 0) ? 1 : 0),
     async analogWrite(p: unknown, v: unknown) {
       chk();
       board.pinValues[String(p)] = Math.max(0, Math.min(1023, Math.round(num(v))));
+      host.modules();
     },
     analogRead: (p: unknown) => (board.input.pins[String(p)] ? 1023 : (board.pinValues[String(p)] ?? 0)),
     async servoWrite(p: unknown, v: unknown) {
       chk();
       board.pinValues[String(p)] = Math.max(0, Math.min(180, Math.round(num(v))));
+      host.modules();
     },
     async builtinLed(on: unknown) {
       chk();
       board.pinValues.LED = num(on) ? 1 : 0;
+      host.modules();
     },
     /* the other boards' pins, PWM, touch, time */
     async digitalToggle(p: unknown) {
