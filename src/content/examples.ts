@@ -46,7 +46,7 @@ export const EXAMPLES: Record<string, () => Example> = {
     xml: xml(
       [],
       top('mb_onstart', 30, 30, chain(line(tb('Hello, World!')), blk('mb_showstr', val('T', tb('Hello!'))))),
-      top('mb_forever', 300, 30, chain(icon('Heart'), icon('SmallHeart')))
+      top('mb_forever', 420, 30, chain(icon('Heart'), icon('SmallHeart')))
     )
   }),
   count: () => {
