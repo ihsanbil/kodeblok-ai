@@ -59,6 +59,11 @@ const PICO_PINS = range(
   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 26, 27, 28]
 );
 const UNO_PINS = range('D', [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+const C3_PINS = range('GPIO', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 21]);
+const MEGA_PINS = range(
+  'D',
+  Array.from({ length: 52 }, (_, i) => i + 2)
+);
 
 export const BOARDS: readonly BoardProfile[] = [
   {
@@ -103,7 +108,7 @@ export const BOARDS: readonly BoardProfile[] = [
     id: 'esp32s3',
     volt: 3.3,
     chip: 'ESP32-S3',
-    name: 'ESP32-S3 / ESP32-C3',
+    name: 'ESP32-S3 DevKit',
     family: 'esp',
     upload: 'micropython',
     transports: ['webserial'],
@@ -118,10 +123,30 @@ export const BOARDS: readonly BoardProfile[] = [
     device: 'micropython'
   },
   {
+    id: 'esp32c3',
+    volt: 3.3,
+    chip: 'ESP32-C3',
+    name: 'ESP32-C3 SuperMini',
+    family: 'esp',
+    upload: 'micropython',
+    transports: ['webserial'],
+    status: 'planned',
+    phase: 'R2',
+    pins: C3_PINS,
+    analogPins: range('GPIO', [0, 1, 2, 3, 4]),
+    caps: ['wifi', 'ble', 'temp', 'led'],
+    touchPins: [],
+    analogMax: 4095,
+    /* GPIO9 is the BOOT button on the board itself */
+    buttonPins: range('GPIO', [9, 0, 1, 2, 3, 10]),
+    device: 'micropython'
+  },
+
+  {
     id: 'esp8266',
     volt: 3.3,
     chip: 'ESP8266',
-    name: 'ESP8266 (NodeMCU, Wemos D1 mini)',
+    name: 'ESP8266 NodeMCU',
     family: 'esp',
     upload: 'micropython',
     transports: ['webserial'],
@@ -134,10 +159,43 @@ export const BOARDS: readonly BoardProfile[] = [
     analogMax: 1023
   },
   {
+    id: 'd1mini',
+    volt: 3.3,
+    chip: 'ESP8266',
+    name: 'Wemos D1 mini',
+    family: 'esp',
+    upload: 'micropython',
+    transports: ['webserial'],
+    status: 'planned',
+    phase: 'R2',
+    pins: ESP8266_PINS,
+    analogPins: ['A0'],
+    caps: ['wifi', 'led'],
+    touchPins: [],
+    analogMax: 1023
+  },
+
+  {
     id: 'pico',
     volt: 3.3,
     chip: 'RP2040',
-    name: 'Raspberry Pi Pico / Pico W',
+    name: 'Raspberry Pi Pico',
+    family: 'rp2',
+    upload: 'micropython',
+    transports: ['webserial'],
+    status: 'planned',
+    phase: 'R5',
+    pins: PICO_PINS,
+    analogPins: range('GP', [26, 27, 28]),
+    caps: ['temp', 'led'],
+    touchPins: [],
+    analogMax: 1023
+  },
+  {
+    id: 'picow',
+    volt: 3.3,
+    chip: 'RP2040',
+    name: 'Raspberry Pi Pico W',
     family: 'rp2',
     upload: 'micropython',
     transports: ['webserial'],
@@ -149,11 +207,12 @@ export const BOARDS: readonly BoardProfile[] = [
     touchPins: [],
     analogMax: 1023
   },
+
   {
     id: 'uno',
     volt: 5,
     chip: 'ATmega328P',
-    name: 'Arduino Uno / Nano / Mega',
+    name: 'Arduino Uno',
     family: 'avr',
     upload: 'cpp',
     transports: ['webserial'],
@@ -165,6 +224,43 @@ export const BOARDS: readonly BoardProfile[] = [
     touchPins: [],
     analogMax: 1023,
     /* the LED marked L is wired to pin 13 */
+    ledPin: 'D13'
+  },
+  {
+    id: 'nano',
+    volt: 5,
+    chip: 'ATmega328P',
+    name: 'Arduino Nano',
+    family: 'avr',
+    upload: 'cpp',
+    transports: ['webserial'],
+    status: 'planned',
+    phase: 'R5',
+    pins: UNO_PINS,
+    analogPins: range('A', [0, 1, 2, 3, 4, 5, 6, 7]),
+    caps: ['led'],
+    touchPins: [],
+    analogMax: 1023,
+    ledPin: 'D13'
+  },
+  {
+    id: 'mega',
+    volt: 5,
+    chip: 'ATmega2560',
+    name: 'Arduino Mega 2560',
+    family: 'avr',
+    upload: 'cpp',
+    transports: ['webserial'],
+    status: 'planned',
+    phase: 'R5',
+    pins: MEGA_PINS,
+    analogPins: range(
+      'A',
+      Array.from({ length: 16 }, (_, i) => i)
+    ),
+    caps: ['led'],
+    touchPins: [],
+    analogMax: 1023,
     ledPin: 'D13'
   }
 ];

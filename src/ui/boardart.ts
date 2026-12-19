@@ -210,15 +210,20 @@ function esp8266(): SVGSVGElement {
 }
 
 /* ---------- Raspberry Pi Pico (40 pins, shown with the USB port on the left) ---------- */
-function pico(): SVGSVGElement {
-  const svg = frame('Raspberry Pi Pico', 400, 170);
+function pico(wireless = false): SVGSVGElement {
+  const svg = frame(wireless ? 'Raspberry Pi Pico W' : 'Raspberry Pi Pico', 400, 170);
   mk(svg, 'rect', { x: 10, y: 8, width: 384, height: 154, rx: 6, class: 'pcb pico' });
   mk(svg, 'rect', { x: 2, y: 70, width: 30, height: 30, rx: 3, class: 'usb' });
   button(svg, 70, 60, 'BOOTSEL');
   led(svg, 52, 116, 'LED', 'green', true);
   chip(svg, 176, 54, 62, 62, 'RP2040');
   chip(svg, 110, 74, 26, 22);
-  chip(svg, 280, 76, 20, 18);
+  if (wireless) {
+    /* the wireless chip under its metal can, and the antenna at the far end */
+    mk(svg, 'rect', { x: 268, y: 56, width: 64, height: 58, rx: 3, class: 'shield' });
+    mk(svg, 'text', { x: 300, y: 89, class: 'chiplbl small', 'text-anchor': 'middle' }, 'WiFi + BT');
+    mk(svg, 'path', { d: 'M352 56 h18 v12 h-18 v12 h18 v12 h-18 v12 h18', class: 'antenna' });
+  } else chip(svg, 280, 76, 20, 18);
   const top = [
     'VBUS',
     'VSYS',
@@ -313,7 +318,157 @@ function uno(): SVGSVGElement {
   return svg;
 }
 
-const ART: Record<string, () => SVGSVGElement> = { esp32, esp32s3, esp8266, pico, uno };
+/* ---------- ESP32-C3 SuperMini (16 pins, USB-C) ---------- */
+function esp32c3(): SVGSVGElement {
+  const svg = frame('ESP32-C3 SuperMini', 400, 200);
+  mk(svg, 'rect', { x: 50, y: 20, width: 300, height: 160, rx: 10, class: 'pcb esp' });
+  mk(svg, 'rect', { x: 36, y: 78, width: 34, height: 44, rx: 10, class: 'usb' });
+  chip(svg, 150, 70, 60, 60, 'ESP32-C3');
+  /* the ceramic antenna at the far end */
+  mk(svg, 'rect', { x: 286, y: 70, width: 26, height: 60, rx: 3, class: 'ceramic' });
+  mk(svg, 'text', { x: 299, y: 145, class: 'silk', 'text-anchor': 'middle' }, 'ANT');
+  button(svg, 104, 72, 'BOOT', false);
+  button(svg, 104, 128, 'RST');
+  led(svg, 236, 80, '8', 'blue', true);
+  led(svg, 236, 118, 'PWR', 'red power');
+  const top = ['5V', 'GND', '3V3', '4', '3', '2', '1', '0'];
+  const bottom = ['5', '6', '7', '8', '9', '10', '20', '21'];
+  header(svg, { x: 82, y: 34, pitch: 34, labels: top, id: num('GPIO'), above: false }, { font: 10 });
+  header(svg, { x: 82, y: 166, pitch: 34, labels: bottom, id: num('GPIO'), above: true }, { font: 10 });
+  return svg;
+}
+
+/* ---------- Wemos D1 mini (16 pins) ---------- */
+function d1mini(): SVGSVGElement {
+  const svg = frame('Wemos D1 mini', 400, 230);
+  mk(svg, 'rect', { x: 40, y: 12, width: 320, height: 206, rx: 10, class: 'pcb d1' });
+  mk(svg, 'rect', { x: 26, y: 92, width: 36, height: 46, rx: 4, class: 'usb' });
+  wifiModule(svg, 186, 52, 164, 126, 'ESP8266');
+  led(svg, 196, 44, 'D4', 'blue', true);
+  chip(svg, 84, 92, 40, 40, 'USB');
+  button(svg, 148, 176, 'RESET', false);
+  const top = ['TX', 'RX', 'D1', 'D2', 'D3', 'D4', 'GND', '5V'];
+  const bottom = ['RST', 'A0', 'D0', 'D5', 'D6', 'D7', 'D8', '3V3'];
+  const id = (l: string) => (/^(D\d|A0)$/.test(l) ? l : '');
+  header(svg, { x: 76, y: 24, pitch: 36, labels: top, id, above: false }, { font: 10 });
+  header(svg, { x: 76, y: 206, pitch: 36, labels: bottom, id, above: true }, { font: 10 });
+  return svg;
+}
+
+/* ---------- Arduino Nano (30 pins, shown with the USB port on the left) ---------- */
+function nano(): SVGSVGElement {
+  const svg = frame('Arduino Nano', 400, 170);
+  mk(svg, 'rect', { x: 14, y: 8, width: 378, height: 154, rx: 4, class: 'pcb uno' });
+  mk(svg, 'rect', { x: 2, y: 62, width: 40, height: 46, rx: 3, class: 'usb' });
+  mk(svg, 'rect', { x: 180, y: 58, width: 54, height: 54, rx: 3, class: 'ic', transform: 'rotate(45 207 85)' });
+  mk(svg, 'text', { x: 207, y: 88, class: 'iclbl', 'text-anchor': 'middle' }, 'ATmega328P');
+  chip(svg, 74, 70, 34, 30, 'USB');
+  button(svg, 140, 85, 'RESET');
+  led(svg, 270, 60, 'L', 'amber', true);
+  led(svg, 270, 76, 'TX', 'amber');
+  led(svg, 270, 92, 'RX', 'amber');
+  led(svg, 270, 108, 'PWR', 'green power');
+  for (let r = 0; r < 2; r++)
+    for (let c = 0; c < 3; c++)
+      mk(svg, 'rect', { x: 348 + r * 12, y: 66 + c * 12, width: 8, height: 8, class: 'hpad' });
+  const top = ['13', '3V3', 'REF', 'A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', '5V', 'RST', 'GND', 'VIN'];
+  const bottom = ['12', '11', '10', '9', '8', '7', '6', '5', '4', '3', '2', 'GND', 'RST', 'RX0', 'TX1'];
+  const id = (l: string) => (/^A\d$/.test(l) ? l : /^\d+$/.test(l) && +l >= 2 ? 'D' + l : '');
+  header(svg, { x: 48, y: 20, pitch: 23, labels: top, id, above: false });
+  header(svg, { x: 48, y: 150, pitch: 23, labels: bottom, id, above: true });
+  return svg;
+}
+
+/* ---------- Arduino Mega 2560 (5 V; digital 0–53, analog A0–A15) ---------- */
+function mega(): SVGSVGElement {
+  const svg = frame('Arduino Mega 2560', 600, 300);
+  mk(svg, 'path', { d: 'M12 8 H560 L590 38 V262 L560 292 H12 Z', class: 'pcb uno' });
+  mk(svg, 'rect', { x: 0, y: 40, width: 66, height: 62, rx: 3, class: 'usb' });
+  mk(svg, 'rect', { x: 0, y: 214, width: 58, height: 48, rx: 4, class: 'jack' });
+  button(svg, 92, 30, 'RESET', false);
+  led(svg, 150, 84, 'L (13)', 'amber', true);
+  led(svg, 150, 102, 'TX', 'amber');
+  led(svg, 150, 116, 'RX', 'amber');
+  led(svg, 150, 132, 'ON', 'green power');
+  mk(svg, 'ellipse', { cx: 132, cy: 170, rx: 16, ry: 7, class: 'xtal' });
+  mk(svg, 'rect', { x: 250, y: 125, width: 64, height: 64, rx: 3, class: 'ic', transform: 'rotate(45 282 157)' });
+  mk(svg, 'text', { x: 282, y: 160, class: 'iclbl', 'text-anchor': 'middle' }, 'ATmega2560');
+  mk(svg, 'text', { x: 250, y: 98, class: 'silk big', 'text-anchor': 'middle' }, 'DIGITAL (PWM ~)');
+  mk(svg, 'text', { x: 186, y: 236, class: 'silk big', 'text-anchor': 'middle' }, 'POWER');
+  mk(svg, 'text', { x: 370, y: 236, class: 'silk big', 'text-anchor': 'middle' }, 'ANALOG IN');
+  const did = (l: string) => {
+    const n = l.replace('~', '');
+    return /^\d+$/.test(n) && +n >= 2 ? 'D' + n : '';
+  };
+  const rot = { rotate: true, font: 7 };
+  const d1 = ['SCL', 'SDA', 'AREF', 'GND', '~13', '~12', '~11', '~10', '~9', '~8'];
+  header(svg, { x: 106, y: 22, pitch: 12, labels: d1, id: did, above: false }, rot);
+  header(
+    svg,
+    { x: 236, y: 22, pitch: 12, labels: ['~7', '~6', '~5', '~4', '~3', '~2', 'TX 1', 'RX 0'], id: did, above: false },
+    rot
+  );
+  header(
+    svg,
+    { x: 342, y: 22, pitch: 12, labels: ['14', '15', '16', '17', '18', '19', '20', '21'], id: did, above: false },
+    rot
+  );
+  /* the double header along the far end: 22–53 */
+  const even = Array.from({ length: 16 }, (_, i) => String(22 + i * 2));
+  const odd = Array.from({ length: 16 }, (_, i) => String(23 + i * 2));
+  for (let i = 0; i < 16; i++) {
+    const y = 62 + i * 12;
+    for (const [col, l] of [
+      [560, even[i]],
+      [574, odd[i]]
+    ] as const) {
+      const g = mk(svg, 'g', { class: 'hp io', 'data-pin': 'D' + l });
+      mk(g, 'rect', { x: col - 4.6, y: y - 4.6, width: 9.2, height: 9.2, rx: 1.5, class: 'hpad' });
+      mk(g, 'circle', { cx: col, cy: y, r: 2.2, class: 'hhole' });
+    }
+    mk(
+      svg,
+      'text',
+      { x: 551, y: y + 2.5, class: 'hlbl', 'font-size': 7, 'text-anchor': 'end' },
+      `${even[i]}·${odd[i]}`
+    );
+  }
+  mk(
+    svg,
+    'text',
+    { x: 512, y: 150, class: 'silk big', 'text-anchor': 'middle', transform: 'rotate(-90 512 150)' },
+    '22–53'
+  );
+  header(
+    svg,
+    {
+      x: 142,
+      y: 280,
+      pitch: 12,
+      labels: ['', 'IOREF', 'RESET', '3.3V', '5V', 'GND', 'GND', 'VIN'],
+      id: () => '',
+      above: true
+    },
+    rot
+  );
+  const an = Array.from({ length: 16 }, (_, i) => 'A' + i);
+  header(svg, { x: 274, y: 280, pitch: 12, labels: an.slice(0, 8), id: (l) => l, above: true }, rot);
+  header(svg, { x: 378, y: 280, pitch: 12, labels: an.slice(8), id: (l) => l, above: true }, rot);
+  return svg;
+}
+
+const ART: Record<string, () => SVGSVGElement> = {
+  esp32,
+  esp32s3,
+  esp32c3,
+  esp8266,
+  d1mini,
+  pico: () => pico(),
+  picow: () => pico(true),
+  uno,
+  nano,
+  mega
+};
 
 /** our drawing of a board other than the micro:bit */
 export function drawBoardArt(b: BoardProfile): SVGSVGElement {

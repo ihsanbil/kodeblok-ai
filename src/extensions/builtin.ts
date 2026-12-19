@@ -2,7 +2,7 @@
    Written for EduBlock as manifests (data); see src/extensions/manifest.ts. Module names say what hardware the
    blocks are for (AGENTS.md "Law & trademarks"). */
 
-const ALL = ['microbit', 'esp32', 'esp32s3', 'esp8266', 'pico', 'uno'];
+const ALL = ['microbit', 'esp32', 'esp32s3', 'esp32c3', 'esp8266', 'd1mini', 'pico', 'picow', 'uno', 'nano', 'mega'];
 
 export const BUILTIN: readonly unknown[] = [
   {
@@ -13,7 +13,7 @@ export const BUILTIN: readonly unknown[] = [
       id: 'Strip dan cincin LED warna (WS2812).'
     },
     color: '#2699BF',
-    boards: ['microbit', 'esp32', 'esp32s3', 'esp8266', 'pico'],
+    boards: ['microbit', 'esp32', 'esp32s3', 'esp32c3', 'esp8266', 'd1mini', 'pico', 'picow'],
     blocks: [
       {
         id: 'init',
@@ -99,7 +99,7 @@ export const BUILTIN: readonly unknown[] = [
       id: 'Baca sensor suhu dan kelembapan DHT11 atau DHT22.'
     },
     color: '#EF6C00',
-    boards: ['esp32', 'esp32s3', 'esp8266', 'pico', 'uno'],
+    boards: ['esp32', 'esp32s3', 'esp32c3', 'esp8266', 'd1mini', 'pico', 'picow', 'uno', 'nano', 'mega'],
     blocks: [
       {
         id: 'temp',

@@ -372,12 +372,16 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=board] .bnav butto
 .modtext{flex:1 1 120px;min-height:40px;padding:0 10px;border:2px solid var(--line);border-radius:8px;background:var(--panel)}
 .modsend{min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--brand);color:var(--brandInk);font-weight:800}
 .simgeneric{width:100%;max-width:400px}
+.simgeneric[data-board=mega]{max-width:560px}
 .simgeneric .pcb{stroke:#FFC400;stroke-width:3}
 .simgeneric .pcb.esp{fill:#1E2126}
 .simgeneric .pcb.s3{fill:#24262B}
 .simgeneric .pcb.nodemcu{fill:#22324A}
 .simgeneric .pcb.pico{fill:#2D6A3E}
 .simgeneric .pcb.uno{fill:#1E5A8C}
+.simgeneric .pcb.d1{fill:#2A3B55}
+.simgeneric .ceramic{fill:#E9E4D8;stroke:#8C939D}
+.simgeneric .chiplbl.small{font-size:11px}
 .simgeneric .modpcb{fill:#2C3A4A}
 .simgeneric .shield{fill:#C9CED6;stroke:#8C939D;stroke-width:1.5}
 .simgeneric .antenna{fill:none;stroke:#D9B44A;stroke-width:3;stroke-linejoin:round}

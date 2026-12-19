@@ -10,13 +10,13 @@ test('each board has its own drawing, name, facts and palette', async ({ page })
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await boot(page);
   const seen = new Set<string>();
-  for (const id of ['esp32', 'esp32s3', 'esp8266', 'pico', 'uno']) {
+  for (const id of ['esp32', 'esp32s3', 'esp32c3', 'esp8266', 'd1mini', 'pico', 'picow', 'uno', 'nano', 'mega']) {
     await page.selectOption('#boardSel', id);
     await expect(page.locator(`#simHost svg[data-board="${id}"]`)).toBeVisible();
     await expect(page.locator(`#simHost .boardcap[data-board="${id}"]`)).toBeVisible();
     seen.add(await page.locator('#simHost svg.simgeneric').innerHTML());
   }
-  expect(seen.size).toBe(5);
+  expect(seen.size).toBe(10);
 
   await page.selectOption('#boardSel', 'esp32');
   await expect(page.locator('#simHost .boardcap')).toContainText('ESP32 DevKit');
