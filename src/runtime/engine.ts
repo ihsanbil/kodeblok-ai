@@ -7,6 +7,8 @@ import { gen, helperDefinitions } from '../codegen/js-runtime';
 import { HAT_ARG, HAT_KINDS, type HatKind } from '../blocks/catalog';
 import { newStats, type Stats } from '../content/missions';
 import { ARROWS, ICONS, glyph } from '../hardware/microbit-data';
+import { extBlock, extById } from '../extensions/registry';
+import { COLOR_HEX } from './colors';
 
 export interface RuntimeHost {
   /** highlight the running block in the editor */
@@ -17,11 +19,21 @@ export interface RuntimeHost {
   display(leds: readonly number[]): void;
   /** play a tone in Hz on the speaker; 0 = silence */
   tone(hz: number): void;
+  /** the simulated modules (extensions), the network or the board's pins changed: redraw them */
+  modules(): void;
   /** a script started/finished: update buttons & status, check missions */
   changed(): void;
   error(e: unknown): void;
 }
-const noHost: RuntimeHost = { highlight() {}, print() {}, display() {}, tone() {}, changed() {}, error() {} };
+const noHost: RuntimeHost = {
+  highlight() {},
+  print() {},
+  display() {},
+  tone() {},
+  modules() {},
+  changed() {},
+  error() {}
+};
 let host: RuntimeHost = noHost;
 export const setHost = (h: RuntimeHost): void => {
   host = h;
@@ -44,7 +56,11 @@ export interface Script {
   code: string;
   fn: AsyncFn;
   ctx?: Ctx;
+  /** events that came while the script was still running: they run after it, like on the board */
+  queued?: number;
 }
+/** at most this many events wait for a busy event script */
+const MAX_QUEUED = 8;
 export type Api = ReturnType<typeof makeApi>;
 const STOP = { stop: true };
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -84,8 +100,73 @@ export const board = {
   },
   pinValues: {} as Record<string, number>,
   tempo: 120,
-  radioGroup: 1
+  radioGroup: 1,
+  /** simulated network of a board with WiFi or Bluetooth: nothing leaves the browser */
+  net: newNet(),
+  /** simulated modules of the project's extensions */
+  ext: newExt()
 };
+function newNet() {
+  return {
+    wifi: false,
+    ssid: '',
+    hotspot: '',
+    mqtt: '',
+    subs: [] as string[],
+    topic: '',
+    message: '',
+    ble: '',
+    bleMessage: '',
+    bleConnected: false,
+    /** set from the board panel */
+    temperature: 27,
+    touched: {} as Record<string, boolean>
+  };
+}
+export interface Strip {
+  colors: string[];
+  brightness: number;
+}
+function newExt() {
+  return {
+    strips: {} as Record<string, Strip>,
+    servos: {} as Record<string, number>,
+    motors: {} as Record<string, number>,
+    lights: {} as Record<string, boolean>,
+    /** simulated sensor values, set from the panel; key = extension:sensor[:value] */
+    sensors: {} as Record<string, number>,
+    /** sensors a program has read (the panel shows a control for each) */
+    read: [] as string[]
+  };
+}
+/** MQTT topic filter (+ = one level, # = the rest) */
+export const topicMatches = (filter: string, topic: string): boolean => {
+  const f = filter.split('/'),
+    tp = topic.split('/');
+  for (let i = 0; i < f.length; i++) {
+    if (f[i] === '#') return true;
+    if (f[i] !== '+' && f[i] !== tp[i]) return false;
+  }
+  return f.length === tp.length;
+};
+/** a message on the simulated MQTT broker: programs that subscribed to the topic get it */
+export function mqttDeliver(topic: string, message: string): boolean {
+  if (!board.net.mqtt || !board.net.subs.some((f) => topicMatches(f, topic))) return false;
+  board.net.topic = topic;
+  board.net.message = message;
+  host.modules();
+  fireEvent('mqtt', null);
+  return true;
+}
+/** text sent to the board over simulated Bluetooth */
+export function bleDeliver(text: string): boolean {
+  if (!board.net.ble) return false;
+  board.net.bleConnected = true;
+  board.net.bleMessage = text;
+  host.modules();
+  fireEvent('ble', null);
+  return true;
+}
 const showLeds = () => host.display(board.leds.map((v) => Math.round((v * board.brightness) / 255)));
 function setPicture(bits: string) {
   for (let i = 0; i < 25; i++) board.leds[i] = bits[i] === '1' ? 255 : 0;
@@ -392,6 +473,124 @@ function makeApi(ctx: Ctx) {
       chk();
       board.pinValues.LED = num(on) ? 1 : 0;
     },
+    /* the other boards' pins, PWM, touch, time */
+    async digitalToggle(p: unknown) {
+      chk();
+      const k = String(p);
+      board.pinValues[k] = board.pinValues[k] ? 0 : 1;
+      host.modules();
+    },
+    async pinPull() {
+      chk();
+    },
+    analogVolts: (p: unknown) => Math.round(((board.pinValues[String(p)] ?? 0) / 1023) * 3.3 * 100) / 100,
+    async pwmWrite(p: unknown, v: unknown) {
+      chk();
+      board.pinValues[String(p)] = Math.max(0, Math.min(1023, Math.round(num(v))));
+      host.modules();
+    },
+    async pwmFreq() {
+      chk();
+    },
+    async pinTone(_p: unknown, hz: unknown, ms: unknown) {
+      chk();
+      host.tone(num(hz));
+      await slp(Math.max(0, num(ms)));
+      host.tone(0);
+    },
+    touchRead: (p: unknown) => (board.net.touched[String(p)] ? 20 : 400),
+    touchIs: (p: unknown) => !!board.net.touched[String(p)],
+    seconds: () => Math.floor((Date.now() - startT0) / 1000),
+    boardTemp: () => board.net.temperature,
+    /* WiFi, web, MQTT and Bluetooth are simulated in the browser: nothing is sent anywhere */
+    async wifiConnect(ssid: unknown) {
+      chk();
+      const name = String(ssid ?? '').trim();
+      serial(name ? `WiFi: connecting to ${name}…` : 'WiFi: no network name');
+      await slp(600);
+      board.net.wifi = !!name;
+      board.net.ssid = name;
+      if (name) serial('WiFi: connected (simulated)');
+      host.modules();
+    },
+    wifiConnected: () => board.net.wifi,
+    wifiIp: () => (board.net.wifi ? '192.168.1.42' : board.net.hotspot ? '192.168.4.1' : '0.0.0.0'),
+    async wifiHotspot(ssid: unknown) {
+      chk();
+      board.net.hotspot = String(ssid ?? '').slice(0, 32);
+      serial(`WiFi: hotspot ${board.net.hotspot} started (simulated)`);
+      host.modules();
+    },
+    async wifiDisconnect() {
+      chk();
+      board.net.wifi = false;
+      board.net.mqtt = '';
+      host.modules();
+    },
+    httpGet(url: unknown) {
+      if (!board.net.wifi) {
+        serial('Web: WiFi is not connected');
+        return '';
+      }
+      serial(`Web: get ${String(url ?? '')} (simulated, nothing is sent)`);
+      return 'OK';
+    },
+    async httpPost(data: unknown, url: unknown) {
+      chk();
+      serial(
+        board.net.wifi
+          ? `Web: send "${String(data ?? '')}" to ${String(url ?? '')} (simulated, nothing is sent)`
+          : 'Web: WiFi is not connected'
+      );
+    },
+    async mqttConnect(host_: unknown) {
+      chk();
+      if (!board.net.wifi) {
+        serial('MQTT: WiFi is not connected');
+        return;
+      }
+      board.net.mqtt = String(host_ ?? '').slice(0, 80) || 'broker';
+      serial(`MQTT: connected to ${board.net.mqtt} (simulated)`);
+      host.modules();
+    },
+    async mqttSubscribe(topic: unknown) {
+      chk();
+      const tp = String(topic ?? '').slice(0, 80);
+      if (!board.net.mqtt) serial('MQTT: not connected');
+      else if (tp && !board.net.subs.includes(tp) && board.net.subs.length < 20) board.net.subs.push(tp);
+      host.modules();
+    },
+    async mqttPublish(msg: unknown, topic: unknown) {
+      chk();
+      if (!board.net.mqtt) {
+        serial('MQTT: not connected');
+        return;
+      }
+      const tp = String(topic ?? '').slice(0, 80),
+        m = String(msg ?? '').slice(0, 200);
+      serial(`MQTT ▶ ${tp}: ${m}`);
+      await slp(20);
+      /* the simulated broker sends it back to a program that subscribed to the topic */
+      mqttDeliver(tp, m);
+    },
+    mqttMessage: () => board.net.message,
+    mqttTopic: () => board.net.topic,
+    async bleStart(name: unknown) {
+      chk();
+      board.net.ble = String(name ?? '').slice(0, 30) || 'EduBlock';
+      serial(`Bluetooth: ${board.net.ble} is ready (simulated)`);
+      host.modules();
+    },
+    async bleSend(text: unknown) {
+      chk();
+      serial(board.net.ble ? `Bluetooth ▶ ${String(text ?? '')}` : 'Bluetooth: not started');
+    },
+    bleConnected: () => board.net.bleConnected,
+    bleMessage: () => board.net.bleMessage,
+    /** a block of an extension: its simulator action, from a fixed list (no code from the extension runs) */
+    ext(extId: unknown, blockId: unknown, vals: unknown[]) {
+      return extAction(String(extId), String(blockId), Array.isArray(vals) ? vals : [], serial);
+    },
     /* Serial */
     async writeLine(t: unknown) {
       chk();
@@ -514,6 +713,12 @@ export function startScript(sc: Script): Promise<void> {
     })
     .finally(() => {
       ctx.done = true;
+      if (ctx.alive && sc.queued && run.armed) {
+        sc.queued--;
+        void startScript(sc);
+        return;
+      }
+      sc.queued = 0;
       if (!isActive() && !listens()) run.armed = false;
       host.changed();
     });
@@ -528,15 +733,15 @@ export function stopAll(): void {
   host.changed();
 }
 
-/** An event from the simulator (button A pressed, shake…): start the scripts that wait for it. A script that is
- *  still running from the last time is not started again, like on the board. */
-export function fireEvent(kind: HatKind, arg: string): void {
+/** An event from the simulator (button A pressed, shake…): start the scripts that wait for it. If a script is
+ *  still running from the last time, the event waits and runs after it, like on the board. */
+export function fireEvent(kind: HatKind, arg: string | null): void {
   if (!run.armed) return;
   for (const s of run.scripts) {
     if (s.kind !== kind || s.arg !== arg) continue;
-    if (s.ctx && s.ctx.alive && !s.ctx.done) continue;
     run.stats.events++;
-    void startScript(s);
+    if (s.ctx && s.ctx.alive && !s.ctx.done) s.queued = Math.min(MAX_QUEUED, (s.queued ?? 0) + 1);
+    else void startScript(s);
   }
 }
 
@@ -554,7 +759,13 @@ export function start(compiled: Script[]): void {
   board.brightness = 255;
   board.tempo = 120;
   board.pinValues = {};
+  const temperature = board.net.temperature,
+    touched = board.net.touched,
+    sensors = board.ext.sensors;
+  board.net = Object.assign(newNet(), { temperature, touched });
+  board.ext = Object.assign(newExt(), { sensors });
   showLeds();
+  host.modules();
   startT0 = Date.now();
   run.lastJs = compiled.map((s) => `// ${describe(s)}\n` + s.code).join('\n');
   run.armed = true;
@@ -567,4 +778,117 @@ export function start(compiled: Script[]): void {
   if (first.length) void Promise.all(first).then(loops);
   else loops();
   host.changed();
+}
+
+/* ---------- extension blocks in the simulator ---------- */
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const RAINBOW = ['#FF0000', '#FF8000', '#FFD000', '#00C000', '#0050FF', '#4B0082', '#9000FF'];
+/** the channels of a dropdown, without "all" (for blocks like "brake motor all") */
+function channels(ext: string, block: string, arg: number): string[] {
+  const a = extBlock(ext, block)?.args[arg];
+  return (a?.options ?? []).map(([, v]) => v).filter((v) => v !== 'all' && v !== 'none');
+}
+function extAction(extId: string, blockId: string, vals: unknown[], serial: (t: string) => void): unknown {
+  const m = extById(extId),
+    b = extBlock(extId, blockId);
+  if (!m || !b) return 0;
+  const sim = b.sim;
+  /* the values the action uses, in its order */
+  const order = sim.args ?? vals.map((_, i) => i);
+  const v = order.map((i) => vals[i]);
+  const argOf = (k: number) => (sim.args ?? vals.map((_, i) => i))[k] ?? k;
+  const X = board.ext;
+  const strip = (): Strip => {
+    const n = clamp(Math.round(sim.value ?? 8), 1, 64);
+    let s = X.strips[extId];
+    if (!s) s = X.strips[extId] = { colors: new Array<string>(n).fill('#000000'), brightness: 255 };
+    return s;
+  };
+  const hex = (c: unknown) => COLOR_HEX(String(c ?? ''));
+  /* channels are kept per extension: "zoombit:left" */
+  const all = (ch: unknown, k: number) =>
+    (String(ch) === 'all' ? channels(extId, blockId, argOf(k)) : [String(ch ?? '')].filter(Boolean)).map(
+      (c) => `${extId}:${c}`
+    );
+  let out: unknown = undefined;
+  switch (sim.action) {
+    case 'print': {
+      const line = (sim.format ?? '%1').replace(/%(\d)/g, (_, d: string) => String(vals[Number(d) - 1] ?? ''));
+      serial(line);
+      break;
+    }
+    case 'sensor': {
+      const key = [extId, sim.sensor, ...v.map(String)].join(':');
+      if (!X.read.includes(key) && X.read.length < 30) X.read.push(key);
+      const val = X.sensors[key] ?? sim.value ?? 0;
+      out = b.kind === 'boolean' ? !!val : val;
+      break;
+    }
+    case 'pinWrite':
+      board.pinValues[String(v[0])] = num(v[1]);
+      break;
+    case 'pinRead':
+      out = board.pinValues[String(v[0])] ?? 0;
+      break;
+    case 'servo':
+      for (const ch of all(v[0], 0)) {
+        if (v.length > 1) X.servos[ch] = clamp(Math.round(num(v[1])), 0, 180);
+        else Reflect.deleteProperty(X.servos, ch);
+      }
+      break;
+    case 'stripInit': {
+      const n = clamp(Math.round(num(v[v.length - 1] ?? 8)), 1, 64);
+      X.strips[extId] = { colors: new Array<string>(n).fill('#000000'), brightness: 255 };
+      break;
+    }
+    case 'stripPixel': {
+      const s = strip(),
+        i = Math.floor(num(v[0]));
+      if (i >= 0 && i < s.colors.length) s.colors[i] = hex(v[1]);
+      break;
+    }
+    case 'stripFill':
+      strip().colors.fill(hex(v[0]));
+      break;
+    case 'stripClear':
+      strip().colors.fill('#000000');
+      break;
+    case 'stripRainbow': {
+      const s = strip();
+      s.colors = s.colors.map((_, i) => RAINBOW[i % RAINBOW.length] ?? '#FFFFFF');
+      break;
+    }
+    case 'stripBrightness':
+      strip().brightness = clamp(Math.round(num(v[0])), 0, 255);
+      break;
+    case 'motor': {
+      const speed = v.length > 1 ? clamp(Math.round(num(v[1])), 0, 255) : (sim.value ?? 0);
+      const sign = String(v[2] ?? 'forward') === 'backward' ? -1 : 1;
+      for (const ch of all(v[0], 0)) X.motors[ch] = sign * speed;
+      break;
+    }
+    case 'drive': {
+      let l = 0,
+        r = 0;
+      if (v.length >= 2 && b.args[order[0] ?? 0]?.type === 'number') {
+        l = clamp(num(v[0]), -255, 255);
+        r = clamp(num(v[1]), -255, 255);
+      } else if (v.length >= 2) {
+        const s = clamp(num(v[1]), 0, 255),
+          d = String(v[0]);
+        [l, r] = d === 'backward' ? [-s, -s] : d === 'left' ? [-s, s] : d === 'right' ? [s, -s] : [s, s];
+      }
+      X.motors[`${extId}:left`] = Math.round(l);
+      X.motors[`${extId}:right`] = Math.round(r);
+      break;
+    }
+    case 'light':
+      for (const ch of all(v[0], 0)) X.lights[ch] = v.length > 1 ? String(v[1]) === 'on' : !X.lights[ch];
+      break;
+    case 'none':
+      break;
+  }
+  if (sim.action !== 'sensor' && sim.action !== 'pinRead' && sim.action !== 'print') host.modules();
+  if (out === undefined) return b.kind === 'statement' ? undefined : 0;
+  return out;
 }

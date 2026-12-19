@@ -3,7 +3,8 @@ import * as Blockly from 'blockly/core';
 import { closePalette, NARROW_EDITOR, registerPalette } from './palette';
 import { registerRenderer } from './renderer';
 import { themeDark, themeLight } from './theme';
-import { blockXml, buildToolbox } from './toolbox';
+import { blockXml, buildToolbox, paletteBoard } from './toolbox';
+import { markUnsupported } from '../blocks/support';
 import { t } from '../i18n';
 import '../codegen/js-runtime';
 import { callXml, openMyBlockEditor, partsOf, proccodeOf, watchDefines } from '../blocks/myblocks';
@@ -288,6 +289,8 @@ export function loadJson(json: object | null): boolean {
         unreadable();
       }
     }
+    /* blocks the board can't run are switched off and marked; they come back on another board */
+    markUnsupported(ws, paletteBoard());
   } finally {
     Blockly.Events.enable();
   }

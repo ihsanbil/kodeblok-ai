@@ -1,4 +1,5 @@
 /* EduBlock entry point: wire up the modules, then load the project. */
+import { initExtensions, openGallery } from './ui/extensions';
 import './assets/fonts/fonts.css';
 import './styles/app.css';
 import * as Blockly from 'blockly/core';
@@ -65,6 +66,7 @@ function boot() {
   });
   initControls();
   initBoard();
+  initExtensions();
   initMissions();
   initFileMenu();
   initMakeBlock();
@@ -125,6 +127,7 @@ Object.assign(window, {
       run: () => runProject(),
       board,
       fireEvent,
+      openGallery,
       stopAll,
       serialize,
       sim,

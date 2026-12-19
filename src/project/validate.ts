@@ -9,14 +9,17 @@ export interface ProjectDef {
   board: string;
   /** an unchanged example: missions don't count */
   pristine: boolean;
-  /** block extensions (sensor modules, kits) the project uses; none exist yet */
+  /** block extensions (sensor modules, kits) the project uses, by id */
   extensions: string[];
+  /** extensions the project brought along (loaded from a file or a link): checked manifests, data only */
+  customExtensions: object[];
   /** the program: Blockly's JSON serialization, or null when empty */
   blocks: object | null;
 }
 
 export const MAX_CODE = 2_000_000;
 export const MAX_NAME = 40;
+export const MAX_EXTENSIONS = 20;
 
 type Obj = Record<string, unknown>;
 export const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -61,7 +64,8 @@ export function cleanProject(
       name: str(d.name, MAX_NAME, '').trim() || t('Untitled project'),
       board,
       pristine: d.pristine === true,
-      extensions: [...new Set(strings(d.extensions).filter((e) => extensions.includes(e)))],
+      extensions: [...new Set(strings(d.extensions).filter((e) => extensions.includes(e)))].slice(0, MAX_EXTENSIONS),
+      customExtensions: [],
       blocks: code.blocks
     },
     problems

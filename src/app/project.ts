@@ -4,7 +4,8 @@ import { isOldProject, readProject, toV3 } from '../project/format';
 import type { ProjectDef } from '../project/validate';
 import { storage } from '../storage/local';
 import { resetStats, stopAll } from '../runtime/engine';
-import { isEmpty, loadJson, refreshPalette, saveJson } from '../editor/workspace';
+import { isEmpty, loadJson, refreshPalette, saveJson, setToolbox } from '../editor/workspace';
+import { setPaletteExtensions } from '../editor/toolbox';
 import { $, $in, toast } from '../ui/dom';
 import { t as tr } from '../i18n';
 import { app, project } from './state';
@@ -76,7 +77,8 @@ export function loadDef(raw: unknown): void {
   app.proj = res.def;
   $in('pname').value = res.def.name;
   /* the board's palette and pin names first, so the program's pins are read correctly */
-  applyBoard(res.def.board);
+  setPaletteExtensions(res.def.extensions);
+  if (!applyBoard(res.def.board)) setToolbox(); /* the extensions' categories */
   const ok = loadJson(res.def.blocks);
   if (!ok) storage.set(KEY_UNREADABLE, JSON.stringify(raw)); /* keep a copy of what could not be read */
   if (res.problems.length && ok) setTimeout(() => toast(tr('Some code could not be read and was skipped.')), 50);

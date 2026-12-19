@@ -2,6 +2,8 @@
    needs a profile here. Drivers, firmware and board blocks come in later phases (docs/ROADMAP.md, R1–R5).
    Names of boards are only used to say what EduBlock works with (AGENTS.md "Law & trademarks"). */
 
+import type { BoardCap } from '../blocks/catalog';
+
 export type BoardFamily = 'microbit' | 'esp' | 'rp2' | 'avr';
 export type Transport = 'webusb' | 'webserial' | 'webbluetooth';
 /** planned = chosen for EduBlock but not built yet; tested = passed the real-board checklist (HARDWARE.md §6) */
@@ -22,6 +24,10 @@ export interface BoardProfile {
   pins: readonly string[];
   /** pins that can read an analog value */
   analogPins: readonly string[];
+  /** what the board can do beyond pins: its palette is built from this (catalog.ts boardCats) */
+  caps: readonly BoardCap[];
+  /** pins that sense a finger */
+  touchPins: readonly string[];
 }
 const range = (prefix: string, nums: number[]) => nums.map((n) => prefix + n);
 const MICROBIT_PINS = range('P', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20]);
@@ -45,7 +51,9 @@ export const BOARDS: readonly BoardProfile[] = [
     status: 'planned',
     phase: 'R1',
     pins: MICROBIT_PINS,
-    analogPins: range('P', [0, 1, 2, 3, 4, 10])
+    analogPins: range('P', [0, 1, 2, 3, 4, 10]),
+    caps: [],
+    touchPins: []
   },
   {
     id: 'esp32',
@@ -56,7 +64,9 @@ export const BOARDS: readonly BoardProfile[] = [
     status: 'planned',
     phase: 'R2',
     pins: ESP32_PINS,
-    analogPins: ESP32_ADC
+    analogPins: ESP32_ADC,
+    caps: ['wifi', 'ble', 'touch', 'temp', 'led'],
+    touchPins: range('GPIO', [4, 2, 15, 13, 12, 14, 27, 33, 32])
   },
   {
     id: 'esp32s3',
@@ -67,7 +77,9 @@ export const BOARDS: readonly BoardProfile[] = [
     status: 'planned',
     phase: 'R2',
     pins: S3_PINS,
-    analogPins: range('GPIO', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+    analogPins: range('GPIO', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+    caps: ['wifi', 'ble', 'touch', 'temp', 'led'],
+    touchPins: range('GPIO', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
   },
   {
     id: 'esp8266',
@@ -78,7 +90,9 @@ export const BOARDS: readonly BoardProfile[] = [
     status: 'planned',
     phase: 'R2',
     pins: ESP8266_PINS,
-    analogPins: ['A0']
+    analogPins: ['A0'],
+    caps: ['wifi', 'led'],
+    touchPins: []
   },
   {
     id: 'pico',
@@ -89,7 +103,9 @@ export const BOARDS: readonly BoardProfile[] = [
     status: 'planned',
     phase: 'R5',
     pins: PICO_PINS,
-    analogPins: range('GP', [26, 27, 28])
+    analogPins: range('GP', [26, 27, 28]),
+    caps: ['wifi', 'ble', 'temp', 'led'],
+    touchPins: []
   },
   {
     id: 'uno',
@@ -100,7 +116,9 @@ export const BOARDS: readonly BoardProfile[] = [
     status: 'planned',
     phase: 'R5',
     pins: UNO_PINS,
-    analogPins: range('A', [0, 1, 2, 3, 4, 5])
+    analogPins: range('A', [0, 1, 2, 3, 4, 5]),
+    caps: ['led'],
+    touchPins: []
   }
 ];
 export const DEFAULT_BOARD = 'microbit';

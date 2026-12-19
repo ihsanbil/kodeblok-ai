@@ -2,14 +2,15 @@
    what the "print" block writes. Connecting a real board comes in phase R1 (micro:bit) and R2 (ESP32). */
 import { BOARDS, boardById } from '../hardware/boards';
 import { dynamicOptions } from '../blocks/catalog';
-import { loadJson, saveJson, setToolbox } from '../editor/workspace';
-import { paletteFamily, setPaletteFamily } from '../editor/toolbox';
+import { loadJson, saveJson, setToolbox, ws } from '../editor/workspace';
+import { paletteBoard, setPaletteBoard } from '../editor/toolbox';
 import { MAX_PRINT } from '../runtime/engine';
 import { t } from '../i18n';
-import { $ } from './dom';
+import { $, toast } from './dom';
 import { app } from '../app/state';
 import { scheduleSave } from '../app/project';
 import { drawMicrobit } from './simulator';
+import { drawGenericBoard, setModules } from './modules';
 
 let lines = 0;
 /** add a line to the Console; the oldest lines go when there are too many */
@@ -54,9 +55,9 @@ export function applyBoard(id: string): boolean {
   const b = boardById(id);
   dynamicOptions.pins = () => [...b.pins];
   dynamicOptions.analogPins = () => [...b.analogPins];
-  const fam = b.family === 'microbit' ? 'microbit' : 'generic';
-  if (fam === paletteFamily()) return false;
-  setPaletteFamily(fam);
+  dynamicOptions.touchPins = () => [...b.touchPins];
+  if (b.id === paletteBoard()) return false;
+  setPaletteBoard(b.id);
   setToolbox();
   return true;
 }
@@ -67,17 +68,10 @@ export function renderBoard(): void {
   const sel = $<HTMLSelectElement>('boardSel');
   sel.value = b.id;
   const sim = $('simHost');
+  /* the simulated modules and network under the simulator follow the board and the project's extensions */
+  setModules($('modHost'), b.id, app.proj?.extensions ?? []);
   if (b.family === 'microbit') drawMicrobit(sim);
-  else {
-    const card = document.createElement('div');
-    card.className = 'simsoon';
-    const name = document.createElement('b');
-    name.textContent = b.name;
-    const p = document.createElement('p');
-    p.textContent = t('A simulator for this board is coming in a later update.');
-    card.append(name, p);
-    sim.replaceChildren(card);
-  }
+  else drawGenericBoard(sim);
   $('boardNote').textContent = t('Connecting a real board comes in the next update. For now, try your program here.');
 }
 
@@ -97,7 +91,17 @@ export function initBoard(): void {
     const json = saveJson();
     app.proj.board = boardById(sel.value).id;
     /* another board family has other blocks: reload the program so its pin names follow the new board */
-    if (applyBoard(app.proj.board)) loadJson(json);
+    if (applyBoard(app.proj.board)) {
+      loadJson(json);
+      const off = ws.getAllBlocks(false).filter((b) => b.hasDisabledReason('kb-unsupported')).length;
+      if (off)
+        toast(
+          t('{n} blocks do not work on {board}. They are switched off and come back when you choose another board.', {
+            n: off,
+            board: boardById(app.proj.board).name
+          })
+        );
+    }
     renderBoard();
     scheduleSave();
   };

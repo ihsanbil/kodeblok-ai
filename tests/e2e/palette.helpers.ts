@@ -102,3 +102,15 @@ export async function dragIntoMouth(page: Page, type: string, into: string): Pro
   await page.mouse.up();
   await page.waitForTimeout(300);
 }
+
+/** where a field of the first block of a type in the code area is on the screen (its middle) */
+export const fieldCenter = (page: Page, type: string, field: string) =>
+  page.evaluate(
+    ([type, field]) => {
+      const B = (window as unknown as { KB: { Blockly: Record<string, any> } }).KB.Blockly; // eslint-disable-line @typescript-eslint/no-explicit-any
+      const b = B.getMainWorkspace().getBlocksByType(type, false)[0];
+      const r = b?.getField(field)?.getSvgRoot()?.getBoundingClientRect();
+      return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width } : null;
+    },
+    [type, field]
+  );

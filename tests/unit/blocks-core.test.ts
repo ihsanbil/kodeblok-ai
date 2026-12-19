@@ -44,6 +44,7 @@ const host: RuntimeHost = {
   print: (t) => lines.push(t),
   display: (l) => (screen = [...l]),
   tone: (hz) => tones.push(hz),
+  modules: () => {},
   changed: () => {},
   error: vi.fn()
 };
@@ -138,7 +139,7 @@ describe('blocks & runtime', () => {
     expect(run.stats.shown).toBe(1);
   });
 
-  it('button events run when the program listens; A+B is its own event; a running handler is not started twice', async () => {
+  it('button events run when the program listens; A+B is its own event; quick presses wait their turn', async () => {
     await runAll(
       xml(
         top('mb_onbutton', chain(line(txt('A')), blk('mb_pause', val('MS', num(100)))), fld('B', 'A')),
@@ -151,11 +152,13 @@ describe('blocks & runtime', () => {
     fireEvent('button', 'AB');
     await wait(20);
     expect(lines).toEqual(['A', 'AB']);
-    expect(run.stats.events).toBe(2);
+    await wait(150);
+    expect(lines).toEqual(['A', 'AB', 'A']);
+    expect(run.stats.events).toBe(3);
     stopAll();
     fireEvent('button', 'A');
     await wait(20);
-    expect(lines).toEqual(['A', 'AB']);
+    expect(lines).toEqual(['A', 'AB', 'A']);
   });
 
   it('inputs read the simulator: buttons, logo, temperature', async () => {

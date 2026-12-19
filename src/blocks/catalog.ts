@@ -42,10 +42,13 @@ export const dynamicOptions = {
   /** digital pins of the chosen board, e.g. P0 (micro:bit) or GPIO2 (ESP32) */
   pins: (): string[] => ['P0', 'P1', 'P2'],
   /** pins that can read an analog value */
-  analogPins: (): string[] => ['P0', 'P1', 'P2']
+  analogPins: (): string[] => ['P0', 'P1', 'P2'],
+  /** pins that sense a finger (ESP32 touch pins) */
+  touchPins: (): string[] => ['GPIO4']
 };
 const pinOpts = (): DropdownOptions => dynamicOptions.pins().map((p) => [p, p]);
 const analogOpts = (): DropdownOptions => dynamicOptions.analogPins().map((p) => [p, p]);
+export const touchOpts = (): DropdownOptions => dynamicOptions.touchPins().map((p) => [p, p]);
 
 /* ---------- music: notes and beats ---------- */
 const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
@@ -269,6 +272,64 @@ export const ROWS: Row[] = [
     'builtinLed',
     's'
   ],
+  /* ---------- blocks of the other boards (ESP32, ESP8266, Pico, Arduino): what each board can do ---------- */
+  ['bd_toggle', 'toggle pin %1', [DD('P', pinOpts)], 'pins', 'digitalToggle', 's'],
+  [
+    'bd_pull',
+    'set pull %1 on pin %2',
+    [
+      DD('U', [
+        ['up', 'up'],
+        ['down', 'down'],
+        ['none', 'none']
+      ]),
+      DD('P', pinOpts)
+    ],
+    'pins',
+    'pinPull',
+    's'
+  ],
+  ['ad_volts', 'voltage (V) of pin %1', [DD('P', analogOpts)], 'pins', 'analogVolts', 'r', 'Number'],
+  ['pw_write', 'PWM write pin %1 duty %2', [DD('P', pinOpts), N('V', 512)], 'pwm', 'pwmWrite', 's'],
+  ['pw_freq', 'PWM frequency of pin %1 to %2 Hz', [DD('P', pinOpts), N('F', 1000)], 'pwm', 'pwmFreq', 's'],
+  [
+    'pw_tone',
+    'play tone on pin %1 at %2 Hz for %3 ms',
+    [DD('P', pinOpts), N('F', 440), N('MS', 500)],
+    'pwm',
+    'pinTone',
+    's'
+  ],
+  ['pw_servo', 'servo write pin %1 to %2', [DD('P', pinOpts), N('V', 90)], 'pwm', 'servoWrite', 's'],
+  ['bd_pause', 'wait %1 ms', [N('MS', 100)], 'time', 'pause', 's'],
+  ['bd_ms', 'milliseconds since start', [], 'time', 'runningTime', 'r', 'Number'],
+  ['tc_read', 'touch value of pin %1', [DD('P', touchOpts)], 'touch', 'touchRead', 'r', 'Number'],
+  ['tc_is', 'pin %1 is touched', [DD('P', touchOpts)], 'touch', 'touchIs', 'b', 'Boolean'],
+  ['bd_sec', 'seconds since start', [], 'time', 'seconds', 'r', 'Number'],
+  ['dv_temp', 'board temperature (°C)', [], 'input', 'boardTemp', 'r', 'Number'],
+  ['wf_connect', 'connect to WiFi %1 password %2', [T('S', 'my-wifi'), T('K', '')], 'wifi', 'wifiConnect', 's'],
+  ['wf_ok', 'WiFi is connected', [], 'wifi', 'wifiConnected', 'b', 'Boolean'],
+  ['wf_ip', 'IP address', [], 'wifi', 'wifiIp', 'r', 'String'],
+  ['wf_ap', 'start hotspot %1 password %2', [T('S', 'EduBlock'), T('K', '12345678')], 'wifi', 'wifiHotspot', 's'],
+  ['wf_off', 'disconnect WiFi', [], 'wifi', 'wifiDisconnect', 's'],
+  ['ht_get', 'web get %1', [T('U', 'http://example.com/data')], 'web', 'httpGet', 'r', 'String'],
+  ['ht_post', 'web send %1 to %2', [T('D', 'hello'), T('U', 'http://example.com/data')], 'web', 'httpPost', 's'],
+  [
+    'mq_connect',
+    'MQTT connect to %1 port %2',
+    [T('H', 'broker.school.example'), N('P', 1883)],
+    'mqtt',
+    'mqttConnect',
+    's'
+  ],
+  ['mq_pub', 'MQTT publish %1 to topic %2', [T('M', '25'), T('T', 'class/temp')], 'mqtt', 'mqttPublish', 's'],
+  ['mq_sub', 'MQTT subscribe to topic %1', [T('T', 'class/lamp')], 'mqtt', 'mqttSubscribe', 's'],
+  ['mq_msg', 'MQTT message', [], 'mqtt', 'mqttMessage', 'r', 'String'],
+  ['mq_topic', 'MQTT topic', [], 'mqtt', 'mqttTopic', 'r', 'String'],
+  ['bt_start', 'Bluetooth start with name %1', [T('N', 'EduBlock')], 'ble', 'bleStart', 's'],
+  ['bt_send', 'Bluetooth send %1', [T('T', 'hi')], 'ble', 'bleSend', 's'],
+  ['bt_ok', 'Bluetooth is connected', [], 'ble', 'bleConnected', 'b', 'Boolean'],
+  ['bt_msg', 'Bluetooth received text', [], 'ble', 'bleMessage', 'r', 'String'],
   /* Serial: the board's USB serial port; in the browser it is the Console in the board panel */
   ['sr_line', 'serial write line %1', [T('T', '')], 'serial', 'writeLine', 's'],
   ['sr_num', 'serial write number %1', [N('N', 0)], 'serial', 'writeNumber', 's'],
@@ -278,7 +339,19 @@ export const ROWS: Row[] = [
 export const ROW_BY_TYPE: Readonly<Record<string, Row>> = Object.fromEntries(ROWS.map((r) => [r[0], r]));
 
 /** Top-level blocks with a mouth (like "on start" and "forever"): what starts them. */
-export type HatKind = 'start' | 'forever' | 'button' | 'gesture' | 'pin' | 'logo' | 'radionum' | 'radiostr' | 'every';
+export type HatKind =
+  | 'start'
+  | 'forever'
+  | 'button'
+  | 'gesture'
+  | 'pin'
+  | 'logo'
+  | 'radionum'
+  | 'radiostr'
+  | 'every'
+  | 'touch'
+  | 'mqtt'
+  | 'ble';
 export const HAT_KINDS: Readonly<Record<string, HatKind>> = {
   mb_onstart: 'start',
   mb_forever: 'forever',
@@ -288,14 +361,18 @@ export const HAT_KINDS: Readonly<Record<string, HatKind>> = {
   mb_onlogo: 'logo',
   rd_onnum: 'radionum',
   rd_onstr: 'radiostr',
-  lp_every: 'every'
+  lp_every: 'every',
+  bd_ontouch: 'touch',
+  mq_onmsg: 'mqtt',
+  bt_onrecv: 'ble'
 };
 /** the field that says which event a top-level block listens to */
 export const HAT_ARG: Readonly<Record<string, string>> = {
   mb_onbutton: 'B',
   mb_ongesture: 'G',
   mb_onpin: 'P',
-  mb_onlogo: 'E'
+  mb_onlogo: 'E',
+  bd_ontouch: 'P'
 };
 
 /** Category colours of the micro:bit block editor students know (values from pxt-microbit, MIT License,
@@ -315,6 +392,13 @@ export const COLORS: Readonly<Record<string, string>> = {
   text: '#B8860B',
   pins: '#B22222',
   serial: '#002050',
+  time: '#4A6FA5',
+  pwm: '#A93226',
+  touch: '#8E44AD',
+  wifi: '#0E7C86',
+  web: '#2E86C1',
+  mqtt: '#6C3483',
+  ble: '#1F3A93',
   advanced: '#00272B'
 };
 /** white text on every block */
@@ -505,24 +589,70 @@ const MICROBIT: Category[] = [
   pins(false),
   SERIAL
 ];
-/** other boards (ESP32, ESP8266, Pico, Arduino): the same pattern without the micro:bit's screen, buttons and radio */
-const GENERIC: Category[] = [
-  { id: 'basic', name: 'Basic', c: col('basic'), items: ['mb_forever', 'mb_pause', 'mb_onstart'] },
-  { id: 'input', name: 'Input', c: col('input'), items: ['mb_runtime'] },
-  LOOPS,
-  LOGIC,
-  VARIABLES,
-  MATH,
-  FUNCTIONS,
-  ARRAYS,
-  TEXT,
-  pins(true),
-  SERIAL
-];
-/** the palette categories for a board family */
-export const catsFor = (family: string): Category[] => (family === 'microbit' ? MICROBIT : GENERIC);
+/** What a board other than the micro:bit can do; its palette is built from this (owner 2026-12-19: "Ketika saya
+ *  pilih board esp32 ya otomatis menyesuaikan code codenya", "Berlaku untuk board lainnya"). */
+export type BoardCap = 'wifi' | 'ble' | 'touch' | 'temp' | 'led';
+/** the palette categories of a board other than the micro:bit */
+export function boardCats(caps: readonly BoardCap[]): Category[] {
+  const has = (c: BoardCap) => caps.includes(c);
+  const cats: Category[] = [
+    { id: 'basic', name: 'Basic', c: col('basic'), items: ['mb_onstart', 'mb_forever', 'mb_pause'] },
+    { id: 'input', name: 'Input', c: col('input'), items: [...(has('temp') ? ['dv_temp'] : []), 'mb_runtime'] },
+    {
+      id: 'pins',
+      name: 'Pins',
+      c: col('pins'),
+      items: [
+        ...(has('led') ? ['pn_led'] : []),
+        'pn_dwrite',
+        'pn_dread',
+        'bd_toggle',
+        'bd_pull',
+        'pn_aread',
+        'ad_volts'
+      ]
+    },
+    { id: 'pwm', name: 'PWM', c: col('pwm'), items: ['pw_write', 'pw_freq', 'pw_servo', 'pw_tone'] }
+  ];
+  if (has('touch'))
+    cats.push({ id: 'touch', name: 'Touch', c: col('touch'), items: ['bd_ontouch', 'tc_read', 'tc_is'] });
+  if (has('wifi'))
+    cats.push(
+      { id: 'wifi', name: 'WiFi', c: col('wifi'), items: ['wf_connect', 'wf_ok', 'wf_ip', 'wf_ap', 'wf_off'] },
+      { id: 'web', name: 'Web', c: col('web'), items: ['ht_get', 'ht_post'] },
+      {
+        id: 'mqtt',
+        name: 'MQTT',
+        c: col('mqtt'),
+        items: ['mq_connect', 'mq_sub', 'mq_pub', 'mq_onmsg', 'mq_msg', 'mq_topic']
+      }
+    );
+  if (has('ble'))
+    cats.push({
+      id: 'ble',
+      name: 'Bluetooth',
+      c: col('ble'),
+      items: ['bt_start', 'bt_send', 'bt_onrecv', 'bt_msg', 'bt_ok']
+    });
+  cats.push(
+    { id: 'time', name: 'Time', c: col('time'), items: ['bd_pause', 'bd_ms', 'bd_sec'] },
+    LOOPS,
+    LOGIC,
+    VARIABLES,
+    MATH,
+    FUNCTIONS,
+    ARRAYS,
+    TEXT,
+    SERIAL
+  );
+  return cats;
+}
+/** the palette categories for a board family ('microbit', or the capabilities of another board) */
+export const catsFor = (family: string, caps: readonly BoardCap[] = ['led']): Category[] =>
+  family === 'microbit' ? MICROBIT : boardCats(caps);
+const ALL_BOARD = boardCats(['wifi', 'ble', 'touch', 'temp', 'led']);
 /** every category of every board, by id (for tests and checks) */
 export const ALL_CATS: Category[] = [
   ...MICROBIT,
-  ...GENERIC.filter((c) => !MICROBIT.some((m) => m.id === c.id && m.items.join() === c.items.join()))
+  ...ALL_BOARD.filter((c) => !MICROBIT.some((m) => m.id === c.id && m.items.join() === c.items.join()))
 ];

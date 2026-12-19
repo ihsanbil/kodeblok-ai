@@ -4,10 +4,11 @@
 import { t } from '../i18n';
 import { BOARD_IDS, DEFAULT_BOARD } from '../hardware/boards';
 import { cleanProject, isObj, type CleanResult, type ProjectDef } from './validate';
+import { addManifest, allExtensions, extById } from '../extensions/registry';
 
 export const SCHEMA_VERSION = 3;
-/** block extensions that can be added to a project (none yet; sensor modules come in phase R2) */
-export const EXTENSIONS: readonly string[] = [];
+/** a project brings at most this many extensions of its own (loaded from a file or a link) */
+export const MAX_CUSTOM = 10;
 
 export interface ProjectV3 {
   schemaVersion: 3;
@@ -15,6 +16,7 @@ export interface ProjectV3 {
   name: string;
   board: string;
   extensions: string[];
+  customExtensions?: object[];
   pristine: boolean;
   blocks: object | null;
 }
@@ -29,6 +31,7 @@ export const toV3 = (def: ProjectDef): ProjectV3 => ({
   name: def.name,
   board: def.board,
   extensions: [...def.extensions],
+  ...(def.customExtensions.length ? { customExtensions: def.customExtensions.map((m) => structuredClone(m)) } : {}),
   pristine: def.pristine,
   blocks: def.blocks
 });
@@ -56,7 +59,26 @@ export function readProject(raw: unknown): CleanResult {
   if (v > SCHEMA_VERSION)
     throw new ProjectError(t('This project was made with a newer version of EduBlock. Reload the page to update.'));
   try {
-    return cleanProject(raw, BOARD_IDS, EXTENSIONS, DEFAULT_BOARD);
+    /* the project's own extensions: each is checked like any manifest; a bad one is skipped */
+    const custom: object[] = [];
+    const problems: string[] = [];
+    for (const m of Array.isArray(raw.customExtensions) ? raw.customExtensions.slice(0, MAX_CUSTOM) : []) {
+      try {
+        const ok = addManifest(m);
+        custom.push(ok);
+      } catch {
+        problems.push('extension');
+      }
+    }
+    const res = cleanProject(
+      raw,
+      BOARD_IDS,
+      allExtensions().map((m) => m.id),
+      DEFAULT_BOARD
+    );
+    res.def.customExtensions = custom.filter((m) => !extById((m as { id: string }).id)?.builtin);
+    res.problems.push(...problems);
+    return res;
   } catch {
     throw new ProjectError(t('The project is not valid'));
   }

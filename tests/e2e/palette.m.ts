@@ -1,6 +1,6 @@
 /* On a phone: the palette opens when a category is tapped and closes after a block is dragged out. */
 import { test, expect } from '@playwright/test';
-import { boot, dragFromPalette, dragIntoMouth, palette, tapCategory } from './palette.helpers';
+import { boot, dragFromPalette, dragIntoMouth, fieldCenter, palette, tapCategory } from './palette.helpers';
 
 test('phone: the palette opens on a category tap and closes after dragging a block out', async ({ page }) => {
   const errors = await boot(page);
@@ -92,6 +92,46 @@ test('phone: a block dragged into "on start" runs; the board view shows it on th
   await dragIntoMouth(page, 'mb_showicon', 'mb_onstart');
   await page.locator('.mobile-run .flagBtn').click();
   await expect(page.locator('#simHost svg')).toBeVisible();
-  await expect(page.locator('#simLeds .led.on')).toHaveCount(12);
+  await expect(page.locator('#simLeds .led.on')).toHaveCount(16);
+  expect(errors).toEqual([]);
+});
+
+test('phone: tapping the LEDs of "show leds" turns them on and off, and Run shows them on the simulator', async ({
+  page
+}) => {
+  const errors = await boot(page);
+  await page.click('#fileBtn');
+  await page.click('[data-ex=blank]');
+  await page.waitForTimeout(300);
+  await tapCategory(page, 'Basic');
+  await dragIntoMouth(page, 'mb_showleds', 'mb_onstart');
+  const middle = await fieldCenter(page, 'mb_showleds', 'L22');
+  if (!middle) throw new Error('no LED');
+  /* big enough for a finger */
+  expect(middle.w).toBeGreaterThanOrEqual(24);
+  const value = () =>
+    page.evaluate(() =>
+      (
+        window as unknown as {
+          KB: {
+            Blockly: {
+              getMainWorkspace(): { getBlocksByType(t: string, o: boolean): { getFieldValue(f: string): unknown }[] };
+            };
+          };
+        }
+      ).KB.Blockly.getMainWorkspace()
+        .getBlocksByType('mb_showleds', false)[0]
+        ?.getFieldValue('L22')
+    );
+  await page.touchscreen.tap(middle.x, middle.y);
+  await expect.poll(value).toBe(true);
+  const corner = await fieldCenter(page, 'mb_showleds', 'L00');
+  if (!corner) throw new Error('no LED');
+  await page.touchscreen.tap(corner.x, corner.y);
+  await page.touchscreen.tap(middle.x, middle.y);
+  await expect.poll(value).toBe(false);
+  await page.locator('.mobile-run .flagBtn').click();
+  await expect(page.locator('#simLeds .led.on')).toHaveCount(1);
+  await expect(page.locator('#simLeds [data-i="0"]')).toHaveClass(/on/);
   expect(errors).toEqual([]);
 });

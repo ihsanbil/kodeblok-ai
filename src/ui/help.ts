@@ -18,6 +18,7 @@ export const SHORTCUTS: readonly (readonly [string, string])[] = [
 export const CREDITS: readonly (readonly [string, string])[] = [
   ['Blockly', 'Apache-2.0'],
   ['pxt-microbit © Microsoft (micro:bit font, icons, category colours)', 'MIT'],
+  ['pxt-rekabit, pxt-zoombit, pxt-edubit © Cytron Technologies (kit block words and pins)', 'MIT'],
   ['fflate', 'MIT'],
   ['Bricolage Grotesque, DM Sans, JetBrains Mono', 'SIL OFL 1.1']
 ];

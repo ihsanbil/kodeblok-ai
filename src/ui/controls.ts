@@ -1,4 +1,5 @@
 /* Main controls: Run/Stop, status, theme, block size, Turbo, phone layout. */
+import { boardLed, modulesChanged } from './modules';
 import { compile, isActive, run, setHost, start, stopAll, type RuntimeHost } from '../runtime/engine';
 import { highlight, resize, saveJson, setLargeBlocks, setTheme, zoom, zoomReset } from '../editor/workspace';
 import { storage } from '../storage/local';
@@ -72,6 +73,10 @@ const host: RuntimeHost = {
   print,
   display: showLeds,
   tone,
+  modules() {
+    modulesChanged();
+    boardLed();
+  },
   changed() {
     status();
     evalMissions();

@@ -278,3 +278,52 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=board] .bnav butto
 .csel{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;padding:16px 4px 5px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
 .csel:hover{border-color:var(--blue2)}
 .csel[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue2) 14%,var(--panel))}
+
+/* ===== Extensions: button under the palette, gallery ===== */
+.blocklyToolbox{display:flex!important;flex-direction:column}
+.blocklyToolbox .blocklyToolboxCategoryGroup{flex:1 0 auto}
+.extbtn{position:sticky;bottom:0;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:6px;padding:8px 10px;border:0;border-top:1px solid var(--line);background:var(--brand);color:var(--brandInk);font-weight:800;font-size:14px}
+.extbtn svg{width:18px;height:18px}
+.extbtn:hover{background:var(--blue2)}
+.extsearch{width:100%;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--panel);margin:6px 0 12px}
+.extlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;max-height:46vh;overflow:auto;padding:2px}
+.extcard{display:flex;flex-direction:column;gap:6px;padding:14px;border:2px solid var(--line);border-left:8px solid var(--ext);border-radius:12px;background:var(--panel)}
+.extcard.on{background:var(--panel2)}
+.extcard h3{margin:0;font-family:var(--fd);font-size:16px}
+.extcard p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.4;flex:1}
+.extcard small{color:var(--mut)}
+.extcard .tbtn{align-self:flex-start;min-height:40px}
+.extmore{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.extmore h3{margin:0 0 4px;font-size:15px}
+.extmore .row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.extmore .row .extsearch{margin:0;flex:1}
+
+/* ===== Board panel: modules, network, other boards ===== */
+.modhost{display:flex;flex-wrap:wrap;gap:10px;padding:10px 12px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.modhost[hidden]{display:none}
+.modcard{flex:1 1 220px;padding:10px 12px;border:2px solid var(--line);border-left:6px solid var(--mod,var(--brand));border-radius:12px;background:var(--panel)}
+.modtitle{margin:0 0 6px;font-size:14px;font-family:var(--fd)}
+.modrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;font-size:13.5px}
+.modlbl{color:var(--mut)}
+.modval{font-variant-numeric:tabular-nums;text-align:right;word-break:break-word}
+.modnum{width:90px;min-height:36px;padding:0 8px;border:2px solid var(--line);border-radius:8px;background:var(--panel)}
+.modnum[type=checkbox]{width:24px;min-height:24px}
+.modhint{margin:6px 0;color:var(--mut);font-size:12.5px}
+.modpads{display:flex;flex-wrap:wrap;gap:6px}
+.modpad{min-width:72px;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700;touch-action:none}
+.modpad.down{background:var(--brand);border-color:var(--blue2)}
+.modstrip{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.moddot{width:20px;height:20px;border-radius:50%;background:#3a3f4b;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.modform{display:flex;flex-wrap:wrap;gap:6px}
+.modtext{flex:1 1 120px;min-height:40px;padding:0 10px;border:2px solid var(--line);border-radius:8px;background:var(--panel)}
+.modsend{min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--brand);color:var(--brandInk);font-weight:800}
+.simgeneric{width:100%;max-width:380px}
+.simgeneric .gpcb{fill:#1B3A5C;stroke:#FFC400;stroke-width:4}
+.simgeneric .ghole{fill:#D9B44A;stroke:#7A5600;stroke-width:1.5}
+.simgeneric .gchip{fill:#2B2F36;stroke:#9AA3AE;stroke-width:2}
+.simgeneric .gusb{fill:#BFC6CE}
+.simgeneric .gname{fill:#F5F1E6;font-size:15px;font-weight:700;font-family:var(--fb)}
+.simgeneric .gsmall{fill:#F5F1E6;font-size:11px;font-family:var(--fb)}
+.simgeneric .gled{fill:#4A2A2A;stroke:#000;stroke-width:1}
+.simgeneric .gled.on{fill:#FF3B30;filter:drop-shadow(0 0 6px #FF3B30)}
+@media (max-width:900px){.extbtn{flex-direction:column;gap:2px;font-size:10px;padding:6px 2px;min-height:52px}}

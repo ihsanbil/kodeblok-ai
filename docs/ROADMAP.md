@@ -44,6 +44,8 @@ board" until someone tests them (HARDWARE.md §6).
 | R0.8 | New missions and example projects for the Console; unit and e2e tests rewritten | ✅ |
 | R0.9 | Docs: README, AGENTS.md, ROADMAP, ADR-0007 | ✅ |
 | R0.10 | Blocks in the pattern of the micro:bit block editor (owner's request after the first preview, ADR-0008): Basic, Input, Music, LED, Radio, Loops, Logic, Variables, Math, Advanced; "on start" and "forever"; LED, buttons, logo, pins and music drive the simulator; ESP32 and other boards get Pins and Serial | ✅ |
+| R0.12 | Extensions (owner: "fitur wajib"): data-only manifests, gallery under the palette, load from a file or an https link with safety limits; built in: NeoPixel, servo, ultrasonic, DHT, LCD, OLED, motors, Cytron REKA:BIT, ZOOM:BIT, EDU:BIT (ADR-0009, docs/KITS.md) | ✅ |
+| R0.13 | A palette per board (ESP32: GPIO, ADC, PWM, touch, WiFi, web, MQTT, Bluetooth, time; the same for ESP32-S3, ESP8266, Pico, Uno by what each can do); blocks a board can't run are switched off, not deleted; simulated network | ✅ |
 | R0.11 | Owner tries the preview and approves the merge to `main` | ⬜ |
 
 **Exit criteria:** `npm test` passes in CI; the preview opens offline; the owner approves the merge.
@@ -69,7 +71,7 @@ board" until someone tests them (HARDWARE.md §6).
 | --- | --- | --- |
 | R2.1 | Install MicroPython with `esptool-js` (Web Serial) from a self-hosted firmware file | ⬜ |
 | R2.2 | Raw REPL: upload `main.py`, run, stop, read serial into the Console | ⬜ |
-| R2.3 | ESP32 blocks: GPIO, PWM/servo, ADC, touch, built-in LED, NeoPixel | ⬜ |
+| R2.3 | ESP32 blocks: GPIO, PWM/servo, ADC, touch, built-in LED, NeoPixel | ✅ blocks and simulator (R0.13); upload in R2.2 |
 | R2.4 | ESP32-S3/C3 and ESP8266 profiles (pins, firmware address) | ⬜ |
 | R2.5 | Physical test on the owner's ESP32 | ⬜ |
 
@@ -77,7 +79,7 @@ board" until someone tests them (HARDWARE.md §6).
 
 | # | Work | Status |
 | --- | --- | --- |
-| R3.1 | Wi-Fi blocks (connect, status) for ESP32/ESP8266/Pico W | ⬜ |
+| R3.1 | Wi-Fi blocks (connect, status) for ESP32/ESP8266/Pico W | 🟡 blocks and simulated network (R0.13); real connection with R2 |
 | R3.2 | MQTT blocks on the board (`umqtt`) and in the browser (`mqtt` over WebSocket) | ⬜ |
 | R3.3 | Broker settings entered by the teacher; no public broker for students (K3) | ⬜ |
 | R3.4 | A small dashboard: show values, buttons that send messages | ⬜ |
@@ -102,8 +104,8 @@ board" until someone tests them (HARDWARE.md §6).
 
 | # | Work | Status |
 | --- | --- | --- |
-| R6.1 | Common modules: ultrasonic, servo, DHT, I2C LCD/OLED, buzzer, relay | ⬜ |
-| R6.2 | Robot kits the class owns, as a layer on top of the board drivers | ⬜ |
+| R6.1 | Common modules: ultrasonic, servo, DHT, I2C LCD/OLED, buzzer, relay | 🟡 as extensions in the simulator (R0.12) |
+| R6.2 | Robot kits the class owns, as a layer on top of the board drivers | 🟡 Cytron kits in the simulator (R0.12); more kits by priority in docs/KITS.md; event blocks in extensions next |
 | R6.3 | micro:bit Bluetooth (UART service) for tablets | ⬜ |
 | R6.4 | Lesson packs and interactive tutorials for boards | ⬜ |
 

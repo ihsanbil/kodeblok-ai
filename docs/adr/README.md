@@ -18,6 +18,7 @@ Write a new ADR when a change is hard to reverse or affects many modules
 | [0006](0006-sb3-file-format.md) | Projects are saved as Scratch `.sb3` files | Superseded by ADR-0007 |
 | [0007](0007-board-first.md) | Boards first: remove the stage and sprites, project format v3 | Accepted |
 | [0008](0008-makecode-style-blocks.md) | Blocks in the pattern of the micro:bit block editor (MakeCode) | Accepted |
+| [0009](0009-extensions-and-board-palettes.md) | Extensions as data-only manifests; a palette per board | Accepted |
 
 Template:
 

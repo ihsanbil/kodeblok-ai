@@ -5,7 +5,7 @@ import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
 import * as Id from 'blockly/msg/id';
-import { GESTURES, ROWS, TOUCH_PINS, type Arg, type DropdownOptions } from './catalog';
+import { GESTURES, ROWS, TOUCH_PINS, touchOpts, type Arg, type DropdownOptions } from './catalog';
 import { ICONS } from '../hardware/microbit-data';
 import { lang, t } from '../i18n';
 import './myblocks';
@@ -102,7 +102,9 @@ Blockly.Blocks['text'] = {
   }
 };
 
-/* ---------- "show leds": a 5x5 grid of LEDs to click ---------- */
+/* ---------- "show leds": a 5x5 grid of LEDs to click or tap ---------- */
+/** size of one LED in block units: big enough for a finger (about 28 px at the phone zoom) */
+const LED_SIZE = 30;
 /** one LED of the grid: a square that turns on and off when clicked */
 export class FieldLed extends Blockly.Field<boolean> {
   override SERIALIZABLE = true;
@@ -113,7 +115,7 @@ export class FieldLed extends Blockly.Field<boolean> {
   }
   constructor(on = false) {
     super(on);
-    this.size_ = new Blockly.utils.Size(20, 20);
+    this.size_ = new Blockly.utils.Size(LED_SIZE, LED_SIZE);
   }
   protected override doClassValidation_(v?: unknown): boolean | null {
     if (v === true || v === 'TRUE' || v === 'true') return true;
@@ -123,12 +125,12 @@ export class FieldLed extends Blockly.Field<boolean> {
   protected override initView(): void {
     this.led = Blockly.utils.dom.createSvgElement(
       Blockly.utils.Svg.RECT,
-      { x: 2, y: 2, width: 16, height: 16, rx: 3, class: 'kbLed' },
+      { x: 2, y: 2, width: LED_SIZE - 4, height: LED_SIZE - 4, rx: 4, class: 'kbLed' },
       this.fieldGroup_
     );
   }
   protected override render_(): void {
-    this.size_ = new Blockly.utils.Size(20, 20);
+    this.size_ = new Blockly.utils.Size(LED_SIZE, LED_SIZE);
     this.led?.classList.toggle('on', !!this.value_);
   }
   protected override showEditor_(): void {
@@ -253,6 +255,9 @@ blocks.push(
   ),
   mouth('rd_onnum', t('on radio received number'), [], 'radio'),
   mouth('rd_onstr', t('on radio received string'), [], 'radio'),
+  mouth('bd_ontouch', t('on touch pin %1'), [{ type: 'field_dropdown', name: 'P', options: touchOpts }], 'touch'),
+  mouth('mq_onmsg', t('on MQTT message received'), [], 'mqtt'),
+  mouth('bt_onrecv', t('on Bluetooth received'), [], 'ble'),
   mouth('lp_every', t('every %1 ms'), [{ type: 'input_value', name: 'MS', check: 'Number' }], 'loops'),
   {
     type: 'lp_while',

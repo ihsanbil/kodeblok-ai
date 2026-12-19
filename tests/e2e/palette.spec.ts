@@ -173,13 +173,15 @@ test('a block dragged from the palette into "on start" runs and shows on the sim
     })
   ).toBe('mb_onstart');
   await page.click('#flagBtn');
-  /* the heart (the first icon) lights up 12 of the 25 LEDs */
-  await expect.poll(() => page.evaluate(() => KB.__test.sim.leds.filter((v) => v > 0).length)).toBe(12);
-  await expect(page.locator('#simLeds .led.on')).toHaveCount(12);
+  /* the heart (the first icon) lights up 16 of the 25 LEDs */
+  await expect.poll(() => page.evaluate(() => KB.__test.sim.leds.filter((v) => v > 0).length)).toBe(16);
+  await expect(page.locator('#simLeds .led.on')).toHaveCount(16);
   expect(errors).toEqual([]);
 });
 
-test('pressing button A on the simulator runs "on button A pressed" (Counting example)', async ({ page }) => {
+test('pressing button A on the simulator runs "on button A pressed"; quick presses are not lost (Counting example)', async ({
+  page
+}) => {
   const errors = await boot(page);
   await page.click('#fileBtn');
   await page.click('[data-ex=count]');

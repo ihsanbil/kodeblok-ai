@@ -105,6 +105,9 @@ npm run format                     # format the code (Prettier)
   names, order and colours, block words and shapes. Data taken from pxt-microbit (MIT) keeps its notice and a line in
   Help → About. Never use the MakeCode name, logo, icons or artwork (Microsoft trademarks); write our own definitions.
 - Third-party names (micro:bit, Arduino, robot kit names) only to state compatibility, never as feature names.
+- Extensions are data-only manifests (ADR-0009): never add a way for an extension to run its own code, and never
+  send anything over a real network from the simulator. A kit's blocks may follow its maker's MakeCode extension
+  only when its licence allows it (see docs/KITS.md); credit it in Help → About.
 - New dependencies: check the license (allowed: MIT, Apache-2.0, BSD, ISC, OFL for fonts, CC0 for pictures and
   sounds — approved by the owner 2026-12-10). GPL/AGPL needs the
   owner's approval. Include the license file when vendoring.
