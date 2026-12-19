@@ -91,6 +91,8 @@ test('block shapes: rounded inputs, readable bold white text, "forever" has a mo
   /* show leds: 25 LEDs; a click turns one on */
   const leds = page.locator('.blocklyFlyout g.mb_showleds .kbLed');
   await expect(leds).toHaveCount(25);
+  /* an unlit cell is dark in the block, not white (regression: the renderer painted every cell white) */
+  expect(await leds.first().evaluate((e) => getComputedStyle(e).fill)).not.toBe('rgb(255, 255, 255)');
   await tapCategory(page, 'Logic');
   await page.waitForTimeout(400);
   await expect(page.locator('.blocklyFlyout g.controls_if .blocklyIconGroup')).toHaveCount(0);

@@ -123,8 +123,21 @@ test('phone: tapping the LEDs of "show leds" turns them on and off, and Run show
         .getBlocksByType('mb_showleds', false)[0]
         ?.getFieldValue('L22')
     );
+  /* what the student sees in the block: a lit cell is red, an unlit one is dark (not white) */
+  const fillAt = (x: number, y: number) =>
+    page.evaluate(
+      ([x, y]) => {
+        const el = document.elementFromPoint(x as number, y as number);
+        return el ? getComputedStyle(el).fill : '';
+      },
+      [x, y]
+    );
+  const off = await fillAt(middle.x, middle.y);
+  expect(off).not.toBe('rgb(255, 255, 255)');
+  expect(off).not.toBe('rgb(255, 59, 48)');
   await page.touchscreen.tap(middle.x, middle.y);
   await expect.poll(value).toBe(true);
+  await expect.poll(() => fillAt(middle.x, middle.y)).toBe('rgb(255, 59, 48)');
   const corner = await fieldCenter(page, 'mb_showleds', 'L00');
   if (!corner) throw new Error('no LED');
   await page.touchscreen.tap(corner.x, corner.y);

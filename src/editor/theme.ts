@@ -19,7 +19,7 @@ Object.assign(bs, {
 
 /* the LEDs of "show leds" */
 Blockly.Css.register(
-  `.kbLed{fill:rgba(0,0,0,.38);stroke:rgba(255,255,255,.35);stroke-width:1px;cursor:pointer}.kbLed.on{fill:#FF3B30;stroke:#FFFFFF}`
+  `.kbLedCell .kbLed{fill:rgba(0,0,0,.38)!important;stroke:rgba(255,255,255,.35)!important;stroke-width:1px!important;cursor:pointer}.kbLedCell .kbLed.on{fill:#FF3B30!important;stroke:#FFFFFF!important}`
 );
 const fontStyle = { family: 'DM Sans, system-ui, sans-serif', weight: '700', size: 12 };
 const blockStyles = bs as Record<string, Blockly.Theme.BlockStyle>;

@@ -123,10 +123,12 @@ export class FieldLed extends Blockly.Field<boolean> {
     return null;
   }
   protected override initView(): void {
+    /* inside a group of its own: the renderer paints every rect directly in a field group white */
+    const g = Blockly.utils.dom.createSvgElement(Blockly.utils.Svg.G, { class: 'kbLedCell' }, this.fieldGroup_);
     this.led = Blockly.utils.dom.createSvgElement(
       Blockly.utils.Svg.RECT,
       { x: 2, y: 2, width: LED_SIZE - 4, height: LED_SIZE - 4, rx: 4, class: 'kbLed' },
-      this.fieldGroup_
+      g
     );
   }
   protected override render_(): void {
