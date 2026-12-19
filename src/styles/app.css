@@ -371,15 +371,46 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=board] .bnav butto
 .modform{display:flex;flex-wrap:wrap;gap:6px}
 .modtext{flex:1 1 120px;min-height:40px;padding:0 10px;border:2px solid var(--line);border-radius:8px;background:var(--panel)}
 .modsend{min-height:40px;padding:0 16px;border:0;border-radius:8px;background:var(--brand);color:var(--brandInk);font-weight:800}
-.simgeneric{width:100%;max-width:380px}
-.simgeneric .gpcb{fill:#1B3A5C;stroke:#FFC400;stroke-width:4}
-.simgeneric .ghole{fill:#D9B44A;stroke:#7A5600;stroke-width:1.5}
-.simgeneric .gchip{fill:#2B2F36;stroke:#9AA3AE;stroke-width:2}
-.simgeneric .gusb{fill:#BFC6CE}
-.simgeneric .gname{fill:#F5F1E6;font-size:15px;font-weight:700;font-family:var(--fb)}
-.simgeneric .gsmall{fill:#F5F1E6;font-size:11px;font-family:var(--fb)}
-.simgeneric .gled{fill:#4A2A2A;stroke:#000;stroke-width:1}
-.simgeneric .gled.on{fill:#FF3B30;filter:drop-shadow(0 0 6px #FF3B30)}
+.simgeneric{width:100%;max-width:400px}
+.simgeneric .pcb{stroke:#FFC400;stroke-width:3}
+.simgeneric .pcb.esp{fill:#1E2126}
+.simgeneric .pcb.s3{fill:#24262B}
+.simgeneric .pcb.nodemcu{fill:#22324A}
+.simgeneric .pcb.pico{fill:#2D6A3E}
+.simgeneric .pcb.uno{fill:#1E5A8C}
+.simgeneric .modpcb{fill:#2C3A4A}
+.simgeneric .shield{fill:#C9CED6;stroke:#8C939D;stroke-width:1.5}
+.simgeneric .antenna{fill:none;stroke:#D9B44A;stroke-width:3;stroke-linejoin:round}
+.simgeneric .chiplbl{fill:#3A3F47;font:800 15px var(--fb);letter-spacing:.04em}
+.simgeneric .ic{fill:#15171B;stroke:#4A4F58;stroke-width:1}
+.simgeneric .iclbl{fill:#B9BEC6;font:700 9px var(--fb)}
+.simgeneric .icleg{fill:#BFC6CE}
+.simgeneric .usb{fill:#BFC6CE;stroke:#7D848D;stroke-width:1.5}
+.simgeneric .jack{fill:#121316}
+.simgeneric .xtal{fill:#D6DAE0;stroke:#8C939D}
+.simgeneric .cap{fill:#3C4048;stroke:#9AA3AE}
+.simgeneric .btnbody{fill:#BFC6CE;stroke:#7D848D}
+.simgeneric .btntop{fill:#2B2F36}
+.simgeneric .silk{fill:#F5F1E6;font:700 8px var(--fb)}
+.simgeneric .silk.big{font-size:10px;letter-spacing:.06em}
+.simgeneric .hpad{fill:#D9B44A;stroke:#7A5600;stroke-width:1}
+.simgeneric .hhole{fill:#1F2328}
+.simgeneric .hlbl{fill:#F5F1E6;font-family:var(--fb);font-weight:700}
+.simgeneric .hp.pwr .hlbl{fill:#B7BDC6;font-weight:600}
+.simgeneric .hp.pwr .hpad{fill:#A8A08A}
+.simgeneric .hp.hi .hpad{fill:#FFC400;filter:drop-shadow(0 0 4px #FFC400)}
+.simgeneric .hp.hi .hlbl{fill:#FFE27A}
+.simgeneric .smd{fill:#4A4F58;stroke:#15171B;stroke-width:.8;transition:fill .05s}
+.simgeneric .smd.red.power{fill:#FF3B30;filter:drop-shadow(0 0 3px #FF3B30)}
+.simgeneric .smd.green.power{fill:#34C759;filter:drop-shadow(0 0 3px #34C759)}
+.simgeneric .smd.blue.on{fill:#3D8BFF;filter:drop-shadow(0 0 6px #3D8BFF)}
+.simgeneric .smd.green.on{fill:#34C759;filter:drop-shadow(0 0 6px #34C759)}
+.simgeneric .smd.amber.on{fill:#FFB020;filter:drop-shadow(0 0 6px #FFB020)}
+.simgeneric .smd.rgb{fill:#E8E8E8}
+.simgeneric .smd.rgb.on{fill:#FF4DA6;filter:drop-shadow(0 0 6px #FF4DA6)}
+.boardcap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 8px;margin:0 0 6px;text-align:center;color:var(--ink)}
+.boardcap b{font:800 15px var(--fb)}
+.boardcap span{font-size:12px;color:var(--mut)}
 @media (max-width:900px){.extbtn{flex-direction:column;gap:2px;font-size:10px;padding:6px 2px;min-height:52px}}
 
 /* the kits in the board panel: they move when the program drives them */

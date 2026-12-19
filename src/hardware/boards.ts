@@ -36,6 +36,10 @@ export interface BoardProfile {
   analogMax: number;
   /** the pin of the built-in LED, when the board has a plain one */
   ledPin?: string;
+  /** the voltage of its pins: 3.3 or 5 */
+  volt: 3.3 | 5;
+  /** the main chip, as printed on it */
+  chip: string;
   /** a real board of this kind can run the program over a USB cable, as MicroPython (docs/adr/0010) */
   device?: 'micropython';
 }
@@ -59,6 +63,8 @@ const UNO_PINS = range('D', [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
 export const BOARDS: readonly BoardProfile[] = [
   {
     id: 'microbit',
+    volt: 3.3,
+    chip: 'nRF52833',
     name: 'micro:bit (V1 / V2)',
     family: 'microbit',
     upload: 'micropython',
@@ -73,6 +79,8 @@ export const BOARDS: readonly BoardProfile[] = [
   },
   {
     id: 'esp32',
+    volt: 3.3,
+    chip: 'ESP32',
     name: 'ESP32 DevKit',
     family: 'esp',
     upload: 'micropython',
@@ -93,6 +101,8 @@ export const BOARDS: readonly BoardProfile[] = [
   },
   {
     id: 'esp32s3',
+    volt: 3.3,
+    chip: 'ESP32-S3',
     name: 'ESP32-S3 / ESP32-C3',
     family: 'esp',
     upload: 'micropython',
@@ -109,6 +119,8 @@ export const BOARDS: readonly BoardProfile[] = [
   },
   {
     id: 'esp8266',
+    volt: 3.3,
+    chip: 'ESP8266',
     name: 'ESP8266 (NodeMCU, Wemos D1 mini)',
     family: 'esp',
     upload: 'micropython',
@@ -123,6 +135,8 @@ export const BOARDS: readonly BoardProfile[] = [
   },
   {
     id: 'pico',
+    volt: 3.3,
+    chip: 'RP2040',
     name: 'Raspberry Pi Pico / Pico W',
     family: 'rp2',
     upload: 'micropython',
@@ -137,6 +151,8 @@ export const BOARDS: readonly BoardProfile[] = [
   },
   {
     id: 'uno',
+    volt: 5,
+    chip: 'ATmega328P',
     name: 'Arduino Uno / Nano / Mega',
     family: 'avr',
     upload: 'cpp',
@@ -147,7 +163,9 @@ export const BOARDS: readonly BoardProfile[] = [
     analogPins: range('A', [0, 1, 2, 3, 4, 5]),
     caps: ['led'],
     touchPins: [],
-    analogMax: 1023
+    analogMax: 1023,
+    /* the LED marked L is wired to pin 13 */
+    ledPin: 'D13'
   }
 ];
 export const DEFAULT_BOARD = 'microbit';

@@ -13,6 +13,7 @@ import { drawMicrobit } from './simulator';
 import { drawGenericBoard, setModules } from './modules';
 import { render as renderDevice } from './device';
 import { boardChanged, consoleWrote } from './dock';
+import { boardFacts } from './boardart';
 
 let lines = 0;
 /** add a line to the Console; the oldest lines go when there are too many */
@@ -82,6 +83,16 @@ export function renderBoard(): void {
   setModules($('modHost'), b.id, app.proj?.extensions ?? []);
   if (b.family === 'microbit') drawMicrobit(sim);
   else drawGenericBoard(sim);
+  /* the board's name and what sets it apart, above the drawing, so no two boards look alike */
+  const cap = document.createElement('div');
+  cap.className = 'boardcap';
+  cap.dataset.board = b.id;
+  const name = document.createElement('b');
+  name.textContent = b.name;
+  const facts = document.createElement('span');
+  facts.textContent = boardFacts(b).join(' · ');
+  cap.append(name, facts);
+  sim.prepend(cap);
   renderDevice();
   boardChanged();
 }

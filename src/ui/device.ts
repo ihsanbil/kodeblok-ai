@@ -199,7 +199,14 @@ export function render(): void {
   document.body.classList.toggle('ondevice', on);
   listener();
   if (!dev) {
-    note(t('Connecting this board comes in a later update. For now, try your program here.'));
+    if (board().upload === 'cpp')
+      note(
+        t(
+          '{board} does not run MicroPython: its program has to be compiled to C++ first. Uploading to it waits for a compile server that EduBlock does not have yet. For now, try your program here.',
+          { board: board().name }
+        )
+      );
+    else note(t('Connecting this board comes in a later update. For now, try your program here.'));
     return;
   }
   const s = serialSupport();

@@ -8,6 +8,7 @@ import { extById, tx } from '../extensions/registry';
 import { board, bleDeliver, fireEvent, mqttDeliver } from '../runtime/engine';
 import { t } from '../i18n';
 import { kitDrawing } from './parts';
+import { drawBoardArt, paintBoardArt } from './boardart';
 import { setPaneAvailable } from './dock';
 
 let host: HTMLElement | null = null;
@@ -312,38 +313,10 @@ export function drawModules(): void {
 
 /** our own drawing of a board other than the micro:bit: a board, its chip, its name and its built-in LED */
 export function drawGenericBoard(el: HTMLElement): void {
-  const b = boardById(boardId);
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 400 170');
-  svg.setAttribute('class', 'simboard simgeneric');
-  svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', t('{name} simulator', { name: b.name }));
-  const add = (tag: string, a: Record<string, string | number>, text?: string) => {
-    const e = document.createElementNS(NS, tag);
-    for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v));
-    if (text) e.textContent = text;
-    svg.append(e);
-    return e;
-  };
-  add('rect', { x: 6, y: 6, width: 388, height: 158, rx: 14, class: 'gpcb' });
-  for (let i = 0; i < 19; i++) {
-    add('circle', { cx: 26 + i * 19.5, cy: 22, r: 4.5, class: 'ghole' });
-    add('circle', { cx: 26 + i * 19.5, cy: 148, r: 4.5, class: 'ghole' });
-  }
-  add('rect', { x: 150, y: 48, width: 100, height: 74, rx: 6, class: 'gchip' });
-  add(
-    'text',
-    { x: 200, y: 92, class: 'gname', 'text-anchor': 'middle' },
-    b.name.split(' (')[0]?.split(' /')[0] ?? b.name
-  );
-  add('rect', { x: 40, y: 64, width: 46, height: 38, rx: 6, class: 'gusb' });
-  add('circle', { cx: 320, cy: 70, r: 9, class: 'gled', id: 'simBoardLed' });
-  add('text', { x: 320, y: 98, class: 'gsmall', 'text-anchor': 'middle' }, 'LED');
-  el.replaceChildren(svg);
+  el.replaceChildren(drawBoardArt(boardById(boardId)));
   boardLed();
 }
-/** the drawn board's built-in LED follows the program */
+/** the drawn board's built-in LED and pins follow the program */
 export function boardLed(): void {
-  document.getElementById('simBoardLed')?.classList.toggle('on', !!board.pinValues.LED);
+  paintBoardArt(boardById(boardId));
 }
