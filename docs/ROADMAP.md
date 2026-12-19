@@ -70,8 +70,8 @@ board" until someone tests them (HARDWARE.md §6).
 | # | Work | Status |
 | --- | --- | --- |
 | R2.1 | Install MicroPython with `esptool-js` (Web Serial) from a self-hosted firmware file | ⬜ |
-| R2.2 | Raw REPL: upload `main.py`, run, stop, read serial into the Console | ⬜ |
-| R2.3 | ESP32 blocks: GPIO, PWM/servo, ADC, touch, built-in LED, NeoPixel | ✅ blocks and simulator (R0.13); upload in R2.2 |
+| R2.2 | Raw REPL: upload `main.py`, run, stop, read serial into the Console | 🟡 built for ESP32 and ESP32-S3/C3 (ADR-0010): Run, Stop, Save to board, Serial Monitor, MicroPython tab; waits for R2.5 |
+| R2.3 | ESP32 blocks: GPIO, PWM/servo, ADC, touch, built-in LED, NeoPixel | ✅ blocks, simulator and MicroPython (safe output pins, buttons with pull-up, ADC1 0–4095, servo at 50 Hz); NeoPixel extension code next |
 | R2.4 | ESP32-S3/C3 and ESP8266 profiles (pins, firmware address) | ⬜ |
 | R2.5 | Physical test on the owner's ESP32 | ⬜ |
 

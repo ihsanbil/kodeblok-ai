@@ -20,6 +20,7 @@ import { markChoice } from './menubar';
 import { clearConsole, print } from './board';
 import { showLeds } from './simulator';
 import { isMuted, setMuted, tone } from './audio';
+import { codeEdited, deviceRunning, onDevice, runOnDevice, setDeviceListener, stopDevice } from './device';
 
 const KEY_THEME = 'kb3-theme';
 const stored = storage.get(KEY_THEME);
@@ -59,6 +60,14 @@ export function setTurbo(on: boolean): void {
 }
 
 export function status(): void {
+  if (onDevice()) {
+    const r = deviceRunning();
+    document.body.classList.toggle('running', r);
+    document.querySelectorAll<HTMLButtonElement>('.stopBtn').forEach((b) => (b.disabled = false));
+    $('chip').className = 'chip' + (r ? ' run' : '');
+    $('chipT').textContent = r ? t('Running on the board') : t('Board connected');
+    return;
+  }
   const running = isActive();
   document.body.classList.toggle('running', running);
   document.querySelectorAll<HTMLButtonElement>('.stopBtn').forEach((b) => (b.disabled = !(run.armed || running)));
@@ -96,6 +105,15 @@ const host: RuntimeHost = {
 /** quiet = started again by itself after a change (no messages, no switch to the board view) */
 export function runProject(quiet = false): void {
   stopAll();
+  if (onDevice()) {
+    /* a real board is connected: the program runs there (the simulator stays still) */
+    if (!quiet)
+      void runOnDevice().then(() => {
+        status();
+        if (innerWidth <= 900) setView('board');
+      });
+    return;
+  }
   const { scripts, loose } = compile(saveJson());
   if (!scripts.length) {
     if (!quiet)
@@ -116,6 +134,7 @@ export function runProject(quiet = false): void {
 let restartT: ReturnType<typeof setTimeout> | undefined;
 /** The code changed: like the board after a new upload, a running simulator starts the new program by itself. */
 export function codeChanged(): void {
+  codeEdited();
   if (!run.armed && !isActive()) return;
   clearTimeout(restartT);
   restartT = setTimeout(() => {
@@ -125,8 +144,15 @@ export function codeChanged(): void {
 
 export function initControls(): void {
   setHost(host);
+  setDeviceListener(status);
   document.querySelectorAll<HTMLElement>('.flagBtn').forEach((b) => (b.onclick = () => runProject()));
-  document.querySelectorAll<HTMLElement>('.stopBtn').forEach((b) => (b.onclick = stopAll));
+  document.querySelectorAll<HTMLElement>('.stopBtn').forEach(
+    (b) =>
+      (b.onclick = () => {
+        stopAll();
+        void stopDevice().then(status);
+      })
+  );
   $('undoBtn').onclick = () => editAction('undo');
   $('redoBtn').onclick = () => editAction('redo');
   $('restartBtn').onclick = () => runProject();

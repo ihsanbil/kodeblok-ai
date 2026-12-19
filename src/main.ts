@@ -28,6 +28,7 @@ import { initMakeBlock } from './ui/makeblock';
 import { editAction } from './editor/workspace';
 import { initTour, showStep, tourSeen } from './ui/tour';
 import { initBoard } from './ui/board';
+import { initDevice } from './ui/device';
 import { sim } from './ui/simulator';
 import { checkEmpty, loadExample, loadSaved, saveNow, scheduleSave, serialize } from './app/project';
 import { app } from './app/state';
@@ -66,6 +67,7 @@ function boot() {
   });
   initControls();
   initBoard();
+  initDevice();
   initExtensions();
   initMissions();
   initFileMenu();

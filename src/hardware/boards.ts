@@ -28,11 +28,26 @@ export interface BoardProfile {
   caps: readonly BoardCap[];
   /** pins that sense a finger */
   touchPins: readonly string[];
+  /** pins a program may switch on and off (default: every pin). ESP32: only pins that are safe to drive. */
+  outPins?: readonly string[];
+  /** pins for a push button wired to ground, read with the chip's own pull-up resistor (default: every pin) */
+  buttonPins?: readonly string[];
+  /** the highest value "analog read" gives: 1023 (10-bit) or 4095 (the ESP32's 12-bit ADC) */
+  analogMax: number;
+  /** the pin of the built-in LED, when the board has a plain one */
+  ledPin?: string;
+  /** a real board of this kind can run the program over a USB cable, as MicroPython (docs/adr/0010) */
+  device?: 'micropython';
 }
+/** pins a program may switch on and off */
+export const outPinsOf = (b: BoardProfile): readonly string[] => b.outPins ?? b.pins;
+/** pins for a push button */
+export const buttonPinsOf = (b: BoardProfile): readonly string[] => b.buttonPins ?? b.pins;
 const range = (prefix: string, nums: number[]) => nums.map((n) => prefix + n);
 const MICROBIT_PINS = range('P', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20]);
 const ESP32_PINS = range('GPIO', [2, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33]);
-const ESP32_ADC = range('GPIO', [32, 33, 34, 35, 36, 39]);
+/* ADC1 only: ADC2 stops working while WiFi is on */
+const ESP32_ADC = range('GPIO', [32, 33, 34, 35]);
 const S3_PINS = range('GPIO', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 38, 47, 48]);
 const ESP8266_PINS = ['D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'];
 const PICO_PINS = range(
@@ -53,7 +68,8 @@ export const BOARDS: readonly BoardProfile[] = [
     pins: MICROBIT_PINS,
     analogPins: range('P', [0, 1, 2, 3, 4, 10]),
     caps: [],
-    touchPins: []
+    touchPins: [],
+    analogMax: 1023
   },
   {
     id: 'esp32',
@@ -66,7 +82,14 @@ export const BOARDS: readonly BoardProfile[] = [
     pins: ESP32_PINS,
     analogPins: ESP32_ADC,
     caps: ['wifi', 'ble', 'touch', 'temp', 'led'],
-    touchPins: range('GPIO', [4, 2, 15, 13, 12, 14, 27, 33, 32])
+    touchPins: range('GPIO', [4, 2, 15, 13, 12, 14, 27, 33, 32]),
+    /* pins that are safe to drive on a DevKit: no boot-strapping, flash or input-only pins */
+    outPins: range('GPIO', [2, 4, 5, 18, 19, 21, 22, 23]),
+    /* GPIO0 is the BOOT button on the board itself */
+    buttonPins: range('GPIO', [0, 13, 14, 27]),
+    analogMax: 4095,
+    ledPin: 'GPIO2',
+    device: 'micropython'
   },
   {
     id: 'esp32s3',
@@ -79,7 +102,10 @@ export const BOARDS: readonly BoardProfile[] = [
     pins: S3_PINS,
     analogPins: range('GPIO', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
     caps: ['wifi', 'ble', 'touch', 'temp', 'led'],
-    touchPins: range('GPIO', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14])
+    touchPins: range('GPIO', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]),
+    buttonPins: range('GPIO', [0, 4, 5, 6, 7]),
+    analogMax: 4095,
+    device: 'micropython'
   },
   {
     id: 'esp8266',
@@ -92,7 +118,8 @@ export const BOARDS: readonly BoardProfile[] = [
     pins: ESP8266_PINS,
     analogPins: ['A0'],
     caps: ['wifi', 'led'],
-    touchPins: []
+    touchPins: [],
+    analogMax: 1023
   },
   {
     id: 'pico',
@@ -105,7 +132,8 @@ export const BOARDS: readonly BoardProfile[] = [
     pins: PICO_PINS,
     analogPins: range('GP', [26, 27, 28]),
     caps: ['wifi', 'ble', 'temp', 'led'],
-    touchPins: []
+    touchPins: [],
+    analogMax: 1023
   },
   {
     id: 'uno',
@@ -118,7 +146,8 @@ export const BOARDS: readonly BoardProfile[] = [
     pins: UNO_PINS,
     analogPins: range('A', [0, 1, 2, 3, 4, 5]),
     caps: ['led'],
-    touchPins: []
+    touchPins: [],
+    analogMax: 1023
   }
 ];
 export const DEFAULT_BOARD = 'microbit';

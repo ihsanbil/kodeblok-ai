@@ -659,5 +659,57 @@ export const ID: Readonly<Record<string, string>> = {
   'Bigger simulator': 'Perbesar simulator',
   'Smaller simulator': 'Perkecil simulator',
   'Start again': 'Mulai lagi',
-  'Simulator controls': 'Kendali simulator'
+  'Simulator controls': 'Kendali simulator',
+  'Analog value of pin {name}': 'Nilai analog pin {name}',
+  'Board connected': 'Papan tersambung',
+  'Button on pin {name}': 'Tombol di pin {name}',
+  Buttons: 'Tombol',
+  'Chrome on Android cannot open a board over a USB cable on this device yet (Google is adding it from Chrome 148 on Android 17, on devices that support it). Try your program in the simulator for now, or connect the board from Chrome or Edge on a laptop.':
+    'Chrome di Android belum bisa membuka papan lewat kabel USB di perangkat ini (Google menambahkannya mulai Chrome 148 di Android 17, untuk perangkat yang mendukung). Untuk sekarang, coba programmu di simulator, atau sambungkan papan dari Chrome atau Edge di laptop.',
+  'Code copied.': 'Kode disalin.',
+  'Connect an {board} with MicroPython over a USB cable to run your program on the real board.':
+    'Sambungkan {board} yang berisi MicroPython lewat kabel USB untuk menjalankan programmu di papan asli.',
+  'Connected to {board}. Run now runs your program on the board.':
+    'Tersambung ke {board}. Tombol Jalankan sekarang menjalankan programmu di papan.',
+  'Connecting a board only works when EduBlock is opened from an https address.':
+    'Menyambungkan papan hanya bisa kalau EduBlock dibuka dari alamat https.',
+  'Connecting this board comes in a later update. For now, try your program here.':
+    'Menyambungkan papan ini hadir di pembaruan berikutnya. Untuk sekarang, coba programmu di sini.',
+  'Could not copy the code.': 'Kode tidak bisa disalin.',
+  'Could not reach the board. Connect it again.': 'Papan tidak bisa dihubungi. Sambungkan lagi.',
+  Disconnect: 'Putuskan',
+  'EduBlock program for {board} (MicroPython)': 'Program EduBlock untuk {board} (MicroPython)',
+  HIGH: 'HIGH',
+  LOW: 'LOW',
+  'MicroPython code (read only)': 'Kode MicroPython (hanya dibaca)',
+  MicroPython: 'MicroPython',
+  Output: 'Keluaran',
+  'Running on the board': 'Berjalan di papan',
+  'Running on {board}…': 'Menjalankan di {board}…',
+  'Save to board': 'Simpan ke papan',
+  'Saved. The board restarts and runs your program by itself, even without the computer.':
+    'Tersimpan. Papan memulai ulang dan menjalankan programmu sendiri, walau tanpa komputer.',
+  'Saving your program to the board as main.py…': 'Menyimpan programmu ke papan sebagai main.py…',
+  'Serial Monitor': 'Serial Monitor',
+  'Some blocks do not run on the real board yet and are skipped. See the MicroPython tab.':
+    'Beberapa blok belum bisa jalan di papan asli dan dilewati. Lihat tab MicroPython.',
+  'Some blocks do not run on the real board yet and are skipped: {names}':
+    'Blok ini belum bisa jalan di papan asli dan dilewati: {names}',
+  'The board did not answer. Check that it has MicroPython on it, press its EN (reset) button, then try again.':
+    'Papan tidak menjawab. Pastikan papan sudah berisi MicroPython, tekan tombol EN (reset) di papan, lalu coba lagi.',
+  'The board is in use by another app (for example Thonny or Arduino IDE). Close that app, then try again.':
+    'Papan sedang dipakai aplikasi lain (misalnya Thonny atau Arduino IDE). Tutup aplikasi itu, lalu coba lagi.',
+  'The board restarted with your program. Connect again to see what it prints.':
+    'Papan memulai ulang dengan programmu. Sambungkan lagi untuk melihat yang dicetaknya.',
+  'The board was disconnected. Check the USB cable, then connect again.':
+    'Papan terputus. Periksa kabel USB, lalu sambungkan lagi.',
+  'The browser did not allow access to the USB port.': 'Browser tidak mengizinkan akses ke port USB.',
+  'The program on the board was stopped.': 'Program di papan dihentikan.',
+  'This browser cannot connect to a board over a cable. Use the newest Chrome or Edge on a laptop or computer.':
+    'Browser ini belum bisa tersambung ke papan lewat kabel. Pakai Chrome atau Edge terbaru di laptop atau komputer.',
+  'button on pin %1 is pressed': 'tombol di pin %1 ditekan',
+  'iPhone and iPad cannot connect to a board over a cable. Use Chrome or Edge on a laptop or computer.':
+    'iPhone dan iPad belum bisa tersambung ke papan lewat kabel. Pakai Chrome atau Edge di laptop atau komputer.',
+  '{board} is connected. Run runs your program on the board; Stop stops it.':
+    '{board} tersambung. Jalankan menjalankan programmu di papan; Berhenti menghentikannya.'
 };

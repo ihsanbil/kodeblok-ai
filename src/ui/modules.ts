@@ -3,7 +3,7 @@
    simulated network (WiFi, MQTT, Bluetooth). For the project's extensions: their LEDs, lights, motors, servos and
    the sensors a program read, with controls to change the sensor values. Nothing here is a copy of any maker's
    artwork; nothing is sent over a real network. */
-import { boardById } from '../hardware/boards';
+import { boardById, buttonPinsOf } from '../hardware/boards';
 import { extById, tx } from '../extensions/registry';
 import { board, bleDeliver, fireEvent, mqttDeliver } from '../runtime/engine';
 import { t } from '../i18n';
@@ -98,6 +98,43 @@ function build(): void {
         pads.append(btn);
       }
       s.append(h('p', 'modhint', t('Touch pins')), pads);
+    }
+    /* push buttons on pins: pressed while the finger is down */
+    const btns = h('div', 'modpads');
+    for (const p of buttonPinsOf(b).slice(0, 6)) {
+      const btn = h('button', 'modpad', p);
+      btn.type = 'button';
+      btn.dataset.button = p;
+      btn.setAttribute('aria-label', t('Button on pin {name}', { name: p }));
+      const set = (down: boolean) => {
+        board.input.pins[p] = down;
+        btn.classList.toggle('down', down);
+      };
+      btn.onpointerdown = (e) => {
+        btn.setPointerCapture(e.pointerId);
+        set(true);
+      };
+      btn.onpointerup = btn.onpointercancel = () => set(false);
+      btns.append(btn);
+    }
+    s.append(h('p', 'modhint', t('Buttons')), btns);
+    /* analog sensors: a slider per analog pin, from 0 to the board's highest value */
+    for (const p of b.analogPins.slice(0, 4)) {
+      const r = h('label', 'modrow modslide');
+      const inp = h('input', 'modrange');
+      inp.type = 'range';
+      inp.min = '0';
+      inp.max = String(b.analogMax);
+      inp.value = String(board.input.analog[p] ?? 0);
+      inp.dataset.analog = p;
+      const out = h('b', 'modval', inp.value);
+      inp.oninput = () => {
+        board.input.analog[p] = Number(inp.value) || 0;
+        out.textContent = inp.value;
+      };
+      inp.setAttribute('aria-label', t('Analog value of pin {name}', { name: p }));
+      r.append(h('span', 'modlbl', p), inp, out);
+      s.append(r);
     }
     if (b.caps.includes('temp')) {
       const r = h('label', 'modrow');

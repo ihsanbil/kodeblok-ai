@@ -22,6 +22,7 @@
  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></symbol>
  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
  <symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 3v14M12 3l-3 4h6zM12 17a2.5 2.5 0 110 5 2.5 2.5 0 010-5zM12 13l-5-3V7M12 11l5-3V5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 16v3h14v-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4.5h-4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
@@ -127,7 +128,8 @@
    <label id="boardLbl" for="boardSel">Board</label>
    <div class="row">
     <select id="boardSel"></select>
-    <button class="tbtn" id="connectBtn" disabled><svg><use href="#i-usb"/></svg>Connect</button>
+    <button class="tbtn" id="connectBtn" disabled><svg><use href="#i-usb"/></svg><span id="connectLbl">Connect</span></button>
+    <button class="tbtn devsave" id="saveDevBtn" hidden><svg><use href="#i-save"/></svg>Save to board</button>
    </div>
    <p class="boardnote" id="boardNote"></p>
   </section>
@@ -146,9 +148,21 @@
   </section>
   <section class="modhost" id="modHost" aria-label="Modules" hidden></section>
   <section class="consolebox" id="consoleBox" aria-labelledby="consLbl">
-   <div class="conshead"><span id="consLbl">Console</span><button class="tbtn" id="clearConsole">Clear</button></div>
-   <p class="consempty" id="consoleEmpty">Lines from the Serial blocks show up here.</p>
-   <div class="console" id="console" role="log" aria-live="polite"></div>
+   <div class="conshead">
+    <div class="constabs" role="tablist" aria-label="Output">
+     <button role="tab" class="constab on" id="consTab" aria-selected="true" aria-controls="consPane"><span id="consLbl">Console</span></button>
+     <button role="tab" class="constab" id="pyTab" aria-selected="false" aria-controls="pyPane" hidden>MicroPython</button>
+    </div>
+    <button class="tbtn" id="clearConsole">Clear</button>
+    <button class="tbtn" id="copyPy" hidden>Copy</button>
+   </div>
+   <div class="conspane" id="consPane" role="tabpanel" aria-labelledby="consTab">
+    <p class="consempty" id="consoleEmpty">Lines from the Serial blocks show up here.</p>
+    <div class="console" id="console" role="log" aria-live="polite"></div>
+   </div>
+   <div class="conspane" id="pyPane" role="tabpanel" aria-labelledby="pyTab" hidden>
+    <pre class="pycode" id="pyCode" tabindex="0" aria-label="MicroPython code (read only)"></pre>
+   </div>
   </section>
  </aside>
 </main>

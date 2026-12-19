@@ -155,6 +155,19 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .cline{white-space:pre-wrap;word-break:break-word;border-bottom:1px dashed var(--line)}
 .consempty{margin:10px 14px;color:var(--mut);font-size:13px}
 .consempty[hidden]{display:none}
+/* Serial Monitor and the MicroPython code of a real board */
+.constabs{display:flex;gap:4px;margin-right:auto}
+.constab{min-height:36px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-weight:700}
+.constab.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 -3px 0 var(--brand)}
+.constab[hidden],.conshead .tbtn[hidden]{display:none}
+.conspane{display:flex;flex-direction:column;flex:1;min-height:0}
+.conspane[hidden]{display:none}
+.pycode{flex:1;min-height:120px;margin:0;overflow:auto;padding:10px 14px;font-family:var(--fm);font-size:12.5px;line-height:1.55;white-space:pre;tab-size:4;background:var(--panel2);color:var(--ink)}
+.cline.err{color:var(--bad);font-weight:600}
+.cline.info{color:var(--mut);font-style:italic;border-bottom-style:solid}
+.boardnote.warn{color:var(--ink);background:var(--panel2);border-left:4px solid var(--brand);padding:6px 10px;border-radius:8px}
+#connectBtn.on{background:var(--brand);color:var(--brandInk);border-color:var(--blue2)}
+.devsave[hidden]{display:none}
 .oldnote p{margin:0 0 10px;line-height:1.5}
 
 /* ===== modal ===== */
@@ -344,6 +357,9 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=board] .bnav butto
 .modpads{display:flex;flex-wrap:wrap;gap:6px}
 .modpad{min-width:72px;min-height:40px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700;touch-action:none}
 .modpad.down{background:var(--brand);border-color:var(--blue2)}
+.modslide .modlbl{min-width:64px}
+.modrange{flex:1;min-height:36px;accent-color:var(--blue2)}
+.modslide .modval{min-width:44px;text-align:right}
 .modstrip{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .moddot{width:20px;height:20px;border-radius:50%;background:#3a3f4b;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
 .modform{display:flex;flex-wrap:wrap;gap:6px}

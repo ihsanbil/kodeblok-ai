@@ -1,28 +1,29 @@
 /* Board panel (right side, where the stage used to be): choose a board, the simulator, and the Console that shows
    what the "print" block writes. Connecting a real board comes in phase R1 (micro:bit) and R2 (ESP32). */
-import { BOARDS, boardById } from '../hardware/boards';
+import { BOARDS, boardById, buttonPinsOf, outPinsOf } from '../hardware/boards';
 import { dynamicOptions } from '../blocks/catalog';
 import { loadJson, saveJson, setToolbox, ws } from '../editor/workspace';
 import { paletteBoard, setPaletteBoard } from '../editor/toolbox';
-import { MAX_PRINT } from '../runtime/engine';
+import { MAX_PRINT, board as simBoard } from '../runtime/engine';
 import { t } from '../i18n';
 import { $, toast } from './dom';
 import { app } from '../app/state';
 import { scheduleSave } from '../app/project';
 import { drawMicrobit } from './simulator';
 import { drawGenericBoard, setModules } from './modules';
+import { render as renderDevice } from './device';
 
 let lines = 0;
 /** add a line to the Console; the oldest lines go when there are too many */
 /* lines waiting to be shown: a fast loop prints many lines, the page draws them together */
-let pending: string[] = [];
+let pending: { text: string; kind: string }[] = [];
 let flushing = 0;
 function flush(): void {
   flushing = 0;
   const out = $('console');
-  const rows = pending.map((text) => {
+  const rows = pending.map(({ text, kind }) => {
     const row = document.createElement('div');
-    row.className = 'cline';
+    row.className = kind === 'out' ? 'cline' : `cline ${kind}`;
     row.textContent = text;
     return row;
   });
@@ -37,7 +38,11 @@ function flush(): void {
   out.scrollTop = out.scrollHeight;
 }
 export function print(text: string): void {
-  pending.push(text);
+  printLine(text, 'out');
+}
+/** a line in the Console / Serial Monitor: the program's own ('out'), an error from the board, or a note from EduBlock */
+export function printLine(text: string, kind: 'out' | 'err' | 'info'): void {
+  pending.push({ text, kind });
   if (pending.length > MAX_PRINT) pending.shift();
   if (!flushing) flushing = window.setTimeout(flush, 30);
 }
@@ -56,6 +61,9 @@ export function applyBoard(id: string): boolean {
   dynamicOptions.pins = () => [...b.pins];
   dynamicOptions.analogPins = () => [...b.analogPins];
   dynamicOptions.touchPins = () => [...b.touchPins];
+  dynamicOptions.outPins = () => [...outPinsOf(b)];
+  dynamicOptions.buttonPins = () => [...buttonPinsOf(b)];
+  simBoard.analogMax = b.analogMax;
   if (b.id === paletteBoard()) return false;
   setPaletteBoard(b.id);
   setToolbox();
@@ -72,7 +80,7 @@ export function renderBoard(): void {
   setModules($('modHost'), b.id, app.proj?.extensions ?? []);
   if (b.family === 'microbit') drawMicrobit(sim);
   else drawGenericBoard(sim);
-  $('boardNote').textContent = t('Connecting a real board comes in the next update. For now, try your program here.');
+  renderDevice();
 }
 
 export function initBoard(): void {

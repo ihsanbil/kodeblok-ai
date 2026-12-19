@@ -96,8 +96,12 @@ export const board = {
     temperature: 21,
     light: 128,
     compass: 90,
-    accel: { x: 0, y: 0, z: -1023 } as Record<string, number>
+    accel: { x: 0, y: 0, z: -1023 } as Record<string, number>,
+    /** analog values set from the board panel (0 to analogMax) */
+    analog: {} as Record<string, number>
   },
+  /** the highest analog value of the chosen board: 1023, or 4095 on an ESP32 (set by the app) */
+  analogMax: 1023,
   pinValues: {} as Record<string, number>,
   tempo: 120,
   radioGroup: 1,
@@ -466,7 +470,15 @@ function makeApi(ctx: Ctx) {
       board.pinValues[String(p)] = Math.max(0, Math.min(1023, Math.round(num(v))));
       host.modules();
     },
-    analogRead: (p: unknown) => (board.input.pins[String(p)] ? 1023 : (board.pinValues[String(p)] ?? 0)),
+    analogRead: (p: unknown) => {
+      const k = String(p);
+      if (board.input.pins[k]) return board.analogMax;
+      return board.input.analog[k] ?? Math.min(board.analogMax, board.pinValues[k] ?? 0);
+    },
+    /** HIGH = 1, LOW = 0 */
+    level: (l: unknown) => (num(l) ? 1 : 0),
+    /** a push button wired to ground, read with the pull-up resistor: pressed reads 0 on the pin */
+    pinButton: (p: unknown) => !!board.input.pins[String(p)],
     async servoWrite(p: unknown, v: unknown) {
       chk();
       board.pinValues[String(p)] = Math.max(0, Math.min(180, Math.round(num(v))));
@@ -487,7 +499,11 @@ function makeApi(ctx: Ctx) {
     async pinPull() {
       chk();
     },
-    analogVolts: (p: unknown) => Math.round(((board.pinValues[String(p)] ?? 0) / 1023) * 3.3 * 100) / 100,
+    analogVolts: (p: unknown) => {
+      const k = String(p);
+      const raw = board.input.analog[k] ?? Math.min(board.analogMax, board.pinValues[k] ?? 0);
+      return Math.round((raw / board.analogMax) * 3.3 * 100) / 100;
+    },
     async pwmWrite(p: unknown, v: unknown) {
       chk();
       board.pinValues[String(p)] = Math.max(0, Math.min(1023, Math.round(num(v))));

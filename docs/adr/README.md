@@ -19,6 +19,7 @@ Write a new ADR when a change is hard to reverse or affects many modules
 | [0007](0007-board-first.md) | Boards first: remove the stage and sprites, project format v3 | Accepted |
 | [0008](0008-makecode-style-blocks.md) | Blocks in the pattern of the micro:bit block editor (MakeCode) | Accepted |
 | [0009](0009-extensions-and-board-palettes.md) | Extensions as data-only manifests; a palette per board | Accepted |
+| [0010](0010-esp32-micropython.md) | Run block programs on a real ESP32 as MicroPython over Web Serial | Proposed |
 
 Template:
 

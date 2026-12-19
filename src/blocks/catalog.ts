@@ -44,11 +44,17 @@ export const dynamicOptions = {
   /** pins that can read an analog value */
   analogPins: (): string[] => ['P0', 'P1', 'P2'],
   /** pins that sense a finger (ESP32 touch pins) */
-  touchPins: (): string[] => ['GPIO4']
+  touchPins: (): string[] => ['GPIO4'],
+  /** pins a program may switch on and off (ESP32: only the pins that are safe to drive) */
+  outPins: (): string[] => ['P0', 'P1', 'P2'],
+  /** pins for a push button wired to ground */
+  buttonPins: (): string[] => ['P0', 'P1', 'P2']
 };
 const pinOpts = (): DropdownOptions => dynamicOptions.pins().map((p) => [p, p]);
 const analogOpts = (): DropdownOptions => dynamicOptions.analogPins().map((p) => [p, p]);
 export const touchOpts = (): DropdownOptions => dynamicOptions.touchPins().map((p) => [p, p]);
+const outOpts = (): DropdownOptions => dynamicOptions.outPins().map((p) => [p, p]);
+const buttonOpts = (): DropdownOptions => dynamicOptions.buttonPins().map((p) => [p, p]);
 
 /* ---------- music: notes and beats ---------- */
 const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
@@ -254,7 +260,7 @@ export const ROWS: Row[] = [
   ['ls_len', 'length of array %1', [LV()], 'arrays', 'listLength', 'r', 'Number'],
   ['ls_has', '%1 contains %2', [LV(), T('T', '')], 'arrays', 'listContains', 'b', 'Boolean'],
   /* Pins (every board; the pin list follows the board) */
-  ['pn_dwrite', 'digital write pin %1 to %2', [DD('P', pinOpts), N('V', 0)], 'pins', 'digitalWrite', 's'],
+  ['pn_dwrite', 'digital write pin %1 to %2', [DD('P', outOpts), N('V', 0)], 'pins', 'digitalWrite', 's'],
   ['pn_dread', 'digital read pin %1', [DD('P', pinOpts)], 'pins', 'digitalRead', 'r', 'Number'],
   ['pn_awrite', 'analog write pin %1 to %2', [DD('P', pinOpts), N('V', 1023)], 'pins', 'analogWrite', 's'],
   ['pn_aread', 'analog read pin %1', [DD('P', analogOpts)], 'pins', 'analogRead', 'r', 'Number'],
@@ -273,7 +279,7 @@ export const ROWS: Row[] = [
     's'
   ],
   /* ---------- blocks of the other boards (ESP32, ESP8266, Pico, Arduino): what each board can do ---------- */
-  ['bd_toggle', 'toggle pin %1', [DD('P', pinOpts)], 'pins', 'digitalToggle', 's'],
+  ['bd_toggle', 'toggle pin %1', [DD('P', outOpts)], 'pins', 'digitalToggle', 's'],
   [
     'bd_pull',
     'set pull %1 on pin %2',
@@ -290,17 +296,32 @@ export const ROWS: Row[] = [
     's'
   ],
   ['ad_volts', 'voltage (V) of pin %1', [DD('P', analogOpts)], 'pins', 'analogVolts', 'r', 'Number'],
-  ['pw_write', 'PWM write pin %1 duty %2', [DD('P', pinOpts), N('V', 512)], 'pwm', 'pwmWrite', 's'],
-  ['pw_freq', 'PWM frequency of pin %1 to %2 Hz', [DD('P', pinOpts), N('F', 1000)], 'pwm', 'pwmFreq', 's'],
+  ['pw_write', 'PWM write pin %1 duty %2', [DD('P', outOpts), N('V', 512)], 'pwm', 'pwmWrite', 's'],
+  ['pw_freq', 'PWM frequency of pin %1 to %2 Hz', [DD('P', outOpts), N('F', 1000)], 'pwm', 'pwmFreq', 's'],
   [
     'pw_tone',
     'play tone on pin %1 at %2 Hz for %3 ms',
-    [DD('P', pinOpts), N('F', 440), N('MS', 500)],
+    [DD('P', outOpts), N('F', 440), N('MS', 500)],
     'pwm',
     'pinTone',
     's'
   ],
-  ['pw_servo', 'servo write pin %1 to %2', [DD('P', pinOpts), N('V', 90)], 'pwm', 'servoWrite', 's'],
+  ['pw_servo', 'servo write pin %1 to %2', [DD('P', outOpts), N('V', 90)], 'pwm', 'servoWrite', 's'],
+  [
+    'bd_level',
+    '%1',
+    [
+      DD('L', [
+        ['HIGH', '1'],
+        ['LOW', '0']
+      ])
+    ],
+    'pins',
+    'level',
+    'r',
+    'Number'
+  ],
+  ['bd_button', 'button on pin %1 is pressed', [DD('P', buttonOpts)], 'input', 'pinButton', 'b', 'Boolean'],
   ['bd_pause', 'wait %1 ms', [N('MS', 100)], 'time', 'pause', 's'],
   ['bd_ms', 'milliseconds since start', [], 'time', 'runningTime', 'r', 'Number'],
   ['tc_read', 'touch value of pin %1', [DD('P', touchOpts)], 'touch', 'touchRead', 'r', 'Number'],
@@ -597,14 +618,19 @@ export function boardCats(caps: readonly BoardCap[]): Category[] {
   const has = (c: BoardCap) => caps.includes(c);
   const cats: Category[] = [
     { id: 'basic', name: 'Basic', c: col('basic'), items: ['mb_onstart', 'mb_forever', 'mb_pause'] },
-    { id: 'input', name: 'Input', c: col('input'), items: [...(has('temp') ? ['dv_temp'] : []), 'mb_runtime'] },
+    {
+      id: 'input',
+      name: 'Input',
+      c: col('input'),
+      items: ['bd_button', ...(has('temp') ? ['dv_temp'] : []), 'mb_runtime']
+    },
     {
       id: 'pins',
       name: 'Pins',
       c: col('pins'),
       items: [
         ...(has('led') ? ['pn_led'] : []),
-        'pn_dwrite',
+        '<block type="pn_dwrite"><value name="V"><shadow type="bd_level"><field name="L">1</field></shadow></value></block>',
         'pn_dread',
         'bd_toggle',
         'bd_pull',

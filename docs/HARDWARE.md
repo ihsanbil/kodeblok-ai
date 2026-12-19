@@ -9,7 +9,7 @@
 | API | Chrome/Edge Windows | ChromeOS | Chrome Android | Firefox | Safari (Mac/iPad/iPhone) |
 | --- | --- | --- | --- | --- | --- |
 | WebUSB | ✅ | ✅ | ✅ (OTG cable) [spike] | ❌ | ❌ |
-| Web Serial | ✅ (Chrome/Edge 89+) | ✅ | ✅ Chrome 148+ [spike] | ✅ Firefox 151+ [spike] | ❌ |
+| Web Serial | ✅ (Chrome/Edge 89+) | ✅ | 🟡 Chrome 148+ on Android 17, only devices that expose wired serial ports (Chromium intent to ship, checked 2026-12-19) | ✅ Firefox 151+ [spike] | ❌ |
 | Web Bluetooth | ✅ | ✅ | ✅ | ❌ | ❌ |
 
 Consequences:
