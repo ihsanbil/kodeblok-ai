@@ -192,7 +192,6 @@ function makeApi(ctx: Ctx) {
       chk();
       stats.printed++;
       host.print(String(t ?? ''));
-      ctx.ly -= 4; /* printing is slow for the page: pause a little sooner in fast loops */
     },
     /* time */
     timer: () => Math.round((Date.now() - timerT0) / 100) / 10,

@@ -6,44 +6,46 @@ and propose an update to this file.
 
 ## 1. The product in 30 seconds
 
-EduBlock is a block coding studio for kids' and teens' coding classes: stage + sprites (Scratch-style), extensions,
-missions, and — per the roadmap — micro:bit/ESP32/Arduino/robot kits, teacher & student accounts, classes and
-assignments. Main users: **children aged 8–17** and **teachers**. The app is in **English** by default with
+EduBlock is a block coding studio for programming boards in kids' and teens' coding classes: micro:bit first, then
+ESP32 and its variants, ESP8266, Raspberry Pi Pico and Arduino, plus IoT (MQTT). Students build one program per
+project, run it in the browser (Console + on-screen micro:bit simulator) and, phase by phase, upload it to the board
+or run it live over USB/Bluetooth. The stage and sprites were removed on 2026-12-19 (ADR-0007).
+Main users: **children aged 8–17** and **teachers**. The app is in **English** by default with
 **Bahasa Indonesia** as a built-in second language.
 
 Read before working on a feature:
 - [`docs/PRD.md`](docs/PRD.md) — what & why (requirement IDs such as `B3`, `D4`)
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — the active phase & order of work
-- [`docs/COMPETITIVE.md`](docs/COMPETITIVE.md) — what Scratch & PictoBlox offer and where EduBlock goes further
+- [`docs/COMPETITIVE.md`](docs/COMPETITIVE.md) — other block tools for boards and where EduBlock goes further
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — structure, interfaces, data model
 - [`docs/HARDWARE.md`](docs/HARDWARE.md) — boards, protocols, test checklist
 - [`docs/adr/`](docs/adr/) — decisions already taken
 
 ## 2. Current state of the code
 
-Vite + TypeScript `strict` (Phase 0, ADR-0004). Blockly 13.5.1 & `@blockly/field-colour` from npm — do not copy them
-into the repo.
+Vite + TypeScript `strict` (ADR-0004). Blockly 13.5.1 from npm — do not copy it into the repo. Work on the board
+rebuild happens on the branch `rombak/hardware` (ROADMAP R0–R6).
 
 | Folder | Contents |
 | --- | --- |
 | `index.html` | Page skeleton (English text), SVG icons; loads `src/main.ts` (wires all modules) |
 | `src/i18n/` | `t()` (English source text → current language) and `id.ts`, the Indonesian dictionary |
-| `src/assets/` | Sprite SVGs, backdrops (canvas), synthesized sounds, fonts (OFL), polyfill; `library.ts` lists the Kenney pictures |
-| `public/library/` | Sprite & backdrop PNGs from Kenney's CC0 packs (+ license), made by `tools/import-kenney.py` |
-| `src/blocks/` | `catalog.ts` (block table `ROWS`, categories `CATS`, extensions `EXTS`), `register.ts` (registers with Blockly), `myblocks.ts` (My Blocks made with "Make a Block") |
+| `src/assets/` | Fonts (OFL) |
+| `src/blocks/` | `catalog.ts` (block table `ROWS`, categories `CATS`), `register.ts` (registers with Blockly), `myblocks.ts` (My Blocks made with "Make a Block") |
 | `src/codegen/js-runtime.ts` | Block → JavaScript generator that calls `api` |
-| `src/runtime/` | `engine.ts` (compile, scheduler, `makeApi`), `stage.ts` (stage drawing), `model.ts`, `state.ts` |
-| `src/editor/` | Blockly workspace, theme, palette contents (`toolbox.ts`) and always-open palette (`palette.ts`), save/load code per target |
-| `src/project/` | `cleanDef` validation, format v2 + v1 migration, `.kbk` files, XML↔JSON codec, message names |
+| `src/runtime/` | `engine.ts` (compile, scheduler, `api`): the browser runtime; `print` goes to the Console |
+| `src/hardware/` | `boards.ts` (board profiles: transports, upload method, phase); later transports, drivers, generators |
+| `src/editor/` | Blockly workspace, theme, palette contents (`toolbox.ts`) and always-open palette (`palette.ts`), save/load the program as Blockly JSON |
+| `src/project/` | `cleanProject` validation, format v3, old-project detection, `.kbk` files |
 | `src/content/` + `content/missions/` | Missions (JSON data), example projects, tour steps |
-| `src/ai/`, `src/storage/` | Offline text AI; `localStorage` that never throws |
-| `src/app/` | The open project: load, autosave, select target (`project.ts`, `state.ts`) |
-| `src/ui/` | Menu bar (Settings, File, Edit), panels, library, tabs, extensions, missions, tour, language switch, Run/Stop controls |
+| `src/storage/` | `localStorage` that never throws |
+| `src/app/` | The open project: load, autosave, keep the old project's backup (`project.ts`, `state.ts`) |
+| `src/ui/` | Menu bar, board panel (`board.ts`: picker + Console), micro:bit simulator (`simulator.ts`), missions, tour, language switch, Run/Stop controls |
 | `tests/unit/` | Vitest (jsdom, canvas mock in `setup.ts`) |
 | `tests/e2e/` | @playwright/test against `vite preview`; `*.spec.*` = desktop, `*.m.ts` = phone (iPhone 13) |
 
-Module boundaries (ARCHITECTURE §3) are enforced by ESLint (`no-restricted-imports`): `runtime`/`codegen`/`blocks`
-must not import `editor`/`ui`/`app`; data modules (`project`, `content`, `ai`, `storage`, `assets`, `i18n`) must not
+Module boundaries (ARCHITECTURE §3) are enforced by ESLint (`no-restricted-imports`): `runtime`/`codegen`/`blocks`/`hardware`
+must not import `editor`/`ui`/`app`; data modules (`project`, `content`, `storage`, `assets`, `i18n`) must not
 import `runtime` either. The runtime talks to the UI only through the `RuntimeHost` interface
 (`src/runtime/engine.ts`).
 
@@ -60,7 +62,7 @@ npm run format                     # format the code (Prettier)
 
 ### Security & privacy (the users are children)
 - All project data (import, file, localStorage, cloud) is **untrusted input**: validate it first through
-  `readProject()` in `src/project/format.ts` (one entry point for v1 & v2).
+  `readProject()` in `src/project/format.ts` (the one entry point; it also detects old v1/v2 projects).
 - Never put user data into `innerHTML` without `esc()`. Prefer `textContent`.
 - Code that runs comes only from the **block generator**, never from text inside a project.
 - No secrets (service-role keys, tokens) in client code or in the repo. Use environment variables / secrets.
@@ -82,7 +84,7 @@ npm run format                     # format the code (Prettier)
   translation in `src/i18n/id.ts`; `tests/unit/i18n.test.ts` fails when one is missing. Use `{name}` placeholders,
   never string concatenation, so the translation can reorder words.
 - Never translate stored values (dropdown values, IDs, message names): only the labels the user sees.
-- Don't translate the user's own data (sprite names, uploaded image names, project names).
+- Don't translate the user's own data (project names, variable names, message names).
 
 ### Hardware
 - Never write code that can make a board unusable (e.g. overwriting the bootloader/DAPLink).
@@ -136,8 +138,7 @@ npm run format                     # format the code (Prettier)
 
 - Blockly generators need **helper functions** (`gen.definitions_`, e.g. `mathRandomInt`) — include them when
   compiling.
-- Blockly only saves variables used by blocks; `saveCur()` deliberately saves all variables (with their type, so
-  lists stay lists).
+- Blockly's JSON serialization keeps all variables with their type, so lists stay lists; keep using it for saving.
 - Loading a workspace must disable events (`Blockly.Events.disable()`) so it doesn't enter undo or mark the project as
   changed.
 - Blockly toolbox CSS class names change between major versions; check the palette after an upgrade.
@@ -145,3 +146,5 @@ npm run format                     # format the code (Prettier)
 - `localStorage` can be full/blocked: always handle a failed save and tell the user.
 - Reporter blocks in `catalog.ts` without an output type still need an output connection (`output: null`).
 - Blockly's language is fixed when blocks are registered: switching language reloads the page.
+- An old project must never be overwritten before its backup copy is saved (`holdSaves` in `src/app/project.ts`).
+- The micro:bit simulator is our own drawing; never copy the official micro:bit artwork or MakeCode's simulator.

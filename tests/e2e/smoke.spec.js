@@ -55,6 +55,16 @@ test('smoke: app, examples, board panel, security and audit regressions', async 
   await page.click('#clearConsole');
   ok((await lines(page)).length === 0, 'Clear empties the Console');
 
+  /* 2b. missions: an unchanged example gives no stars (before any imported project earns one) */
+  await page.evaluate(() => KB.__test.loadExample('hello'));
+  const doneBefore = (await page.evaluate(() => KB.__test.done)).length; await runFor(page, 800);
+  ok((await page.evaluate(() => KB.__test.done)).length === doneBefore, 'unchanged example gives no free missions');
+  await page.evaluate(() => { const ws = KB.Blockly.getMainWorkspace(); const b = ws.newBlock('tm_reset'); b.initSvg(); b.render(); });
+  await page.waitForTimeout(200);
+  await runFor(page, 800);
+  ok((await page.evaluate(() => KB.__test.done)).length > doneBefore, 'after the code changes, missions count');
+  await page.evaluate(() => KB.__test.stopAll());
+
   /* 3. every example runs without errors */
   for (const ex of ['blank', 'hello', 'count', 'blink', 'dice', 'ping']) {
     await page.evaluate(k => KB.__test.loadExample(k), ex); await runFor(page, 1200);
@@ -80,16 +90,6 @@ test('smoke: app, examples, board panel, security and audit regressions', async 
   await page.waitForFunction(() => KB.__test.stats.printed === 1000, null, { timeout: 5000 }).catch(() => {});
   ok(await page.evaluate(() => KB.__test.stats.printed) === 1000 && Date.now() - t0 < 2500, 'repeat 1000x finishes in < 2.5 seconds', Date.now() - t0);
   ok((await lines(page)).length <= 500, 'the Console keeps at most 500 lines', (await lines(page)).length);
-
-  /* 6. missions: an unchanged example gives no stars */
-  await page.evaluate(() => KB.__test.loadExample('hello'));
-  const doneBefore = (await page.evaluate(() => KB.__test.done)).length; await runFor(page, 800);
-  ok((await page.evaluate(() => KB.__test.done)).length === doneBefore, 'unchanged example gives no free missions');
-  await page.evaluate(() => { const ws = KB.Blockly.getMainWorkspace(); const b = ws.newBlock('tm_reset'); b.initSvg(); b.render(); });
-  await page.waitForTimeout(200);
-  await runFor(page, 800);
-  ok((await page.evaluate(() => KB.__test.done)).length > doneBefore, 'after the code changes, missions count');
-  await page.evaluate(() => KB.__test.stopAll());
 
   /* 7. script through import or print runs nowhere, also after a reload */
   const bad = '<img src=x onerror=alert(1)>';

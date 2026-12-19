@@ -10,20 +10,37 @@ import { drawMicrobit } from './simulator';
 
 let lines = 0;
 /** add a line to the Console; the oldest lines go when there are too many */
-export function print(text: string): void {
+/* lines waiting to be shown: a fast loop prints many lines, the page draws them together */
+let pending: string[] = [];
+let flushing = 0;
+function flush(): void {
+  flushing = 0;
   const out = $('console');
-  const row = document.createElement('div');
-  row.className = 'cline';
-  row.textContent = text;
-  out.append(row);
-  if (++lines > MAX_PRINT) {
-    out.firstElementChild?.remove();
+  const rows = pending.map((text) => {
+    const row = document.createElement('div');
+    row.className = 'cline';
+    row.textContent = text;
+    return row;
+  });
+  pending = [];
+  out.append(...rows);
+  lines += rows.length;
+  while (lines > MAX_PRINT && out.firstElementChild) {
+    out.firstElementChild.remove();
     lines--;
   }
-  $('consoleEmpty').hidden = true;
+  $('consoleEmpty').hidden = lines > 0;
   out.scrollTop = out.scrollHeight;
 }
+export function print(text: string): void {
+  pending.push(text);
+  if (pending.length > MAX_PRINT) pending.shift();
+  if (!flushing) flushing = window.setTimeout(flush, 30);
+}
 export function clearConsole(): void {
+  pending = [];
+  if (flushing) clearTimeout(flushing);
+  flushing = 0;
   $('console').replaceChildren();
   lines = 0;
   $('consoleEmpty').hidden = false;

@@ -1,6 +1,6 @@
 # ADR-0006: Projects are saved as Scratch `.sb3` files
 
-- Status: Accepted (decided by the product owner 2026-12-10)
+- Status: Superseded by [ADR-0007](0007-board-first.md) (2026-12-19)
 - Date: 2026-12-10
 - Supersedes: the "`.sb3` compatibility: no, except partial import" line of ADR-0001 and the `.kbk` file of
   ARCHITECTURE §7. The rest of ADR-0001 (our own engine on Blockly, no Scratch code or assets) still holds.

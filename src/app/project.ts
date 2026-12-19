@@ -5,7 +5,7 @@ import { isOldProject, readProject, toV3 } from '../project/format';
 import type { ProjectDef } from '../project/validate';
 import { storage } from '../storage/local';
 import { resetStats, stopAll } from '../runtime/engine';
-import { isEmpty, loadJson, messagesInEditor, saveJson } from '../editor/workspace';
+import { isEmpty, loadJson, messagesInEditor, refreshPalette, saveJson } from '../editor/workspace';
 import { $, $in, toast } from '../ui/dom';
 import { t as tr } from '../i18n';
 import { app, project } from './state';
@@ -81,6 +81,7 @@ export function loadDef(raw: unknown): void {
   const ok = loadJson(res.def.blocks);
   if (res.problems.length && ok) setTimeout(() => toast(tr('Some code could not be read and was skipped.')), 50);
   checkEmpty();
+  refreshPalette(); /* the palette's message menus follow the project */
   resetStats();
   resetMissionHint();
   renderBoard();
