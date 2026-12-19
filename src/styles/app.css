@@ -148,7 +148,7 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .simsoon{max-width:320px;padding:22px;border:2px dashed var(--line);border-radius:16px;background:var(--panel);text-align:center}
 .simsoon b{display:block;font-family:var(--fd);font-size:18px;margin-bottom:6px}
 .simsoon p{margin:0;color:var(--mut);line-height:1.45}
-.consolebox{display:flex;flex-direction:column;flex:1 0 220px;min-height:220px;margin:0 10px 10px;border:2px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+.consolebox{display:flex;flex-direction:column;flex:1 0 190px;min-height:190px;margin:0 10px 10px;border:2px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
 .conshead{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--panel2);font-weight:700}
 .conshead .tbtn{min-height:34px;padding:0 10px;font-size:13px}
 .console{flex:1;min-height:0;overflow:auto;padding:8px 14px;font-family:var(--fm);font-size:13px;line-height:1.5;background:var(--panel)}
@@ -427,13 +427,7 @@ body.running .brand .trunk{animation:swing 1s ease-in-out infinite alternate}
 
 /* palette: search on top, names in their category colour */
 @media (min-width:901px){.blocklyToolbox{min-width:184px!important}}
-@media (min-width:901px) and (max-height:860px){
- .blocklyTreeRowContentContainer{padding:8px 12px!important}
- .blocklyToolboxCategoryLabel{font-size:15px!important}
- .blocksearch{padding:8px 8px 6px}
- .blocksearch input{min-height:38px}
- .extbtn{min-height:44px;padding:6px 12px}
-}
+
 .blocksearch{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0;padding:10px 10px 8px;background:var(--panel)}
 .blocksearch svg{position:absolute;left:22px;width:18px;height:18px;color:var(--mut);pointer-events:none}
 .blocksearch input{width:100%;min-height:42px;padding:0 10px 0 36px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);font-weight:600}
@@ -481,10 +475,15 @@ body.running .bench .simboard{transform:translateY(-3px);filter:drop-shadow(0 16
 .simtool[aria-pressed=true]{background:var(--brand);border-color:var(--blue2);color:var(--brandInk)}
 .simbar{flex-wrap:nowrap;gap:8px}
 .bench{container-type:inline-size}
-@container (max-width:330px){
+@container (max-width:370px){
+ .simbar{gap:6px}
+ .simbar .tbtn.run{padding:0 18px 0 14px}
+ .simbar .tbtn.stopb{width:46px;min-height:46px}
+ .simtool{width:42px;height:42px}
+}
+@container (max-width:290px){
  .simbar .runlbl{display:none}
  .simbar .tbtn.run{width:50px;padding:0;border-radius:50%}
- .simtool{width:42px;height:42px}
 }
 [data-theme=dark] .simbar .tbtn.run{background:#FFD54A;color:#14161C;box-shadow:0 3px 0 #9A7A10}
 
@@ -505,3 +504,17 @@ body.running .bench .simboard{transform:translateY(-3px);filter:drop-shadow(0 16
  .extbtn svg{width:20px;height:20px}
  .zoombar{right:12px;bottom:14px}
 }
+
+/* ===== 2026-12-19 UI audit: short screens (tablets in landscape) and the panel under the bench ===== */
+@media (min-width:901px) and (max-height:860px){
+ .blocklyTreeRowContentContainer{padding:7px 12px!important;gap:10px!important}
+ .blocklyToolboxCategoryLabel{font-size:15px!important}
+ .blocksearch{padding:8px 8px 6px}
+ .blocksearch input{min-height:38px}
+ .extbtn{min-height:44px;padding:6px 12px}
+ .bench{padding:18px 14px 12px;gap:10px}
+}
+/* parts inside the panel: one list, no box in a box */
+.conspane .modhost{gap:0;padding:4px 12px 10px}
+.conspane .modcard{flex-basis:100%;padding:8px 0;border:0;border-radius:0;background:transparent}
+.conspane .modcard + .modcard{border-top:1px dashed var(--line)}

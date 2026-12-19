@@ -77,7 +77,7 @@ function build(): void {
   const parts: HTMLElement[] = [];
   const n = board.net;
   if (b.family !== 'microbit') {
-    const s = section(t('Board'));
+    const s = section(b.name);
     s.append(row(t('Built-in LED'), 'led'), row(t('Pins'), 'pins'));
     if (b.touchPins.length) {
       const pads = h('div', 'modpads');
