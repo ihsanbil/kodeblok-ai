@@ -1,4 +1,5 @@
-/* The "js-runtime" target generator: blocks -> JavaScript that calls the per-sprite `api` object and the shared variables `V`.
+/* The "js-runtime" target generator: blocks -> JavaScript that calls the `api` object and the shared variables `V`.
+   It runs the program in the browser (Live mode; boards act as sensors and actuators in later phases).
    Code that runs comes ONLY from this generator, never from text inside a project. */
 import type * as Blockly from 'blockly/core';
 import { javascriptGenerator as gen, Order } from 'blockly/javascript';
@@ -10,8 +11,7 @@ type Gen = typeof gen;
 type B = Blockly.Block;
 const v = (b: B, g: Gen, name: string, dflt: string) => g.valueToCode(b, name, Order.NONE) || dflt;
 
-for (const t of ['ev_start', 'ev_key', 'ev_click', 'ev_stage', 'ev_recv', 'ev_bdswitch', 'ev_clone'])
-  gen.forBlock[t] = () => '';
+for (const t of ['ev_start', 'ev_recv']) gen.forBlock[t] = () => '';
 for (const [type, , args, , fn, kind] of ROWS) {
   gen.forBlock[type] = (b: B, g: Gen) => {
     const vals = args.map((a) =>
@@ -28,7 +28,6 @@ for (const [type, , args, , fn, kind] of ROWS) {
 gen.forBlock['ct_forever'] = (b: B, g: Gen) => `while(true){\nawait api.tick();\n${g.statementToCode(b, 'DO')}}\n`;
 gen.forBlock['ct_waituntil'] = (b: B, g: Gen) => `while(!(${v(b, g, 'C', 'false')})){await api.tick();}\n`;
 gen.forBlock['ct_stop'] = (b: B) => (b.getFieldValue('S') === 'this' ? 'api.stopThis();\n' : 'api.halt();\n');
-gen.forBlock['ct_delclone'] = () => 'api.deleteClone();\n';
 /* Scratch-style arithmetic: number text (e.g. the answer "5") is added as a number, not joined */
 const ARITH: Record<string, string> = { ADD: '+', MINUS: '-', MULTIPLY: '*', DIVIDE: '/', POWER: '**' };
 gen.forBlock['math_arithmetic'] = (b: B, g: Gen) => {
@@ -37,14 +36,7 @@ gen.forBlock['math_arithmetic'] = (b: B, g: Gen) => {
 };
 gen.forBlock['ev_msgmenu'] = (b: B) => [JSON.stringify(String(b.getFieldValue('M') ?? '')), Order.ATOMIC];
 gen.forBlock['ct_send'] = (b: B, g: Gen) => `await api.send(${v(b, g, 'T', "''")});\n`;
-/* say/think with a duration: the second argument only exists in the "for … seconds" variant */
-const sayLike = (fn: string) => (b: B, g: Gen) =>
-  `await api.${fn}(${v(b, g, 'T', "''")}${b.getInput('S') ? ',' + v(b, g, 'S', '2') : ''});\n`;
-gen.forBlock['lk_say'] = sayLike('say');
-gen.forBlock['lk_sayfor'] = sayLike('say');
-gen.forBlock['lk_think'] = sayLike('think');
-gen.forBlock['lk_thinkfor'] = sayLike('think');
-/* variables are shared by every sprite */
+/* variables are shared by every script */
 const vn = (b: B) => JSON.stringify(b.getField('VAR')?.getText() ?? '');
 /* inside My Blocks, parameter names are read from __p (local), otherwise from V (shared) */
 gen.forBlock['variables_get'] = (b: B) => [
@@ -53,7 +45,7 @@ gen.forBlock['variables_get'] = (b: B) => [
 ];
 gen.forBlock['variables_set'] = (b: B, g: Gen) => `V[${vn(b)}]=${v(b, g, 'VALUE', '0')};\n`;
 gen.forBlock['math_change'] = (b: B, g: Gen) => `V[${vn(b)}]=(Number(V[${vn(b)}])||0)+(${v(b, g, 'DELTA', '1')});\n`;
-/* ---------- My Blocks (procedures): async functions owned by that target ---------- */
+/* ---------- My Blocks (procedures): async functions of the program ---------- */
 const procName = (name: string) =>
   'p_' + Array.from(name, (c) => (/[A-Za-z0-9_]/.test(c) ? c : '_' + c.charCodeAt(0).toString(36))).join('');
 const procDef = (ret: boolean) => (b: B, g: Gen) => {
@@ -88,7 +80,7 @@ const myName = (b: B) => 'm' + procName(proccodeOf(partsOf(b)));
 gen.forBlock['my_define'] = (b: B, g: Gen) => {
   const next = b.getNextBlock();
   const body = next ? String(g.blockToCode(next)) : '';
-  /* "Run without screen refresh": the body doesn't wait for the next frame in loops (the engine caps it) */
+  /* "Run without pauses": the body doesn't wait for the next frame in loops (the engine caps it) */
   const code = isWarp(b) ? `api.warpIn();\ntry{\n${body}}finally{api.warpOut();}\n` : body;
   (g as unknown as { definitions_: Record<string, string> }).definitions_['%' + myName(b)] =
     `async function ${myName(b)}(__p){\n${code}}`;

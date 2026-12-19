@@ -1,0 +1,81 @@
+/* Board profiles: data only (no driver code yet). A board that uses a chip family that already has a driver only
+   needs a profile here. Drivers, firmware and board blocks come in later phases (docs/ROADMAP.md, R1–R5).
+   Names of boards are only used to say what EduBlock works with (AGENTS.md "Law & trademarks"). */
+
+export type BoardFamily = 'microbit' | 'esp' | 'rp2' | 'avr';
+export type Transport = 'webusb' | 'webserial' | 'webbluetooth';
+/** planned = chosen for EduBlock but not built yet; tested = passed the real-board checklist (HARDWARE.md §6) */
+export type BoardStatus = 'planned' | 'tested';
+
+export interface BoardProfile {
+  /** stored in project files: never translated, never renamed */
+  id: string;
+  name: string;
+  family: BoardFamily;
+  /** the language the program is turned into when it is uploaded */
+  upload: 'micropython' | 'cpp';
+  transports: readonly Transport[];
+  status: BoardStatus;
+  /** roadmap phase in which the board gets its driver */
+  phase: string;
+}
+
+export const BOARDS: readonly BoardProfile[] = [
+  {
+    id: 'microbit',
+    name: 'micro:bit (V1 / V2)',
+    family: 'microbit',
+    upload: 'micropython',
+    transports: ['webusb', 'webbluetooth'],
+    status: 'planned',
+    phase: 'R1'
+  },
+  {
+    id: 'esp32',
+    name: 'ESP32 DevKit',
+    family: 'esp',
+    upload: 'micropython',
+    transports: ['webserial'],
+    status: 'planned',
+    phase: 'R2'
+  },
+  {
+    id: 'esp32s3',
+    name: 'ESP32-S3 / ESP32-C3',
+    family: 'esp',
+    upload: 'micropython',
+    transports: ['webserial'],
+    status: 'planned',
+    phase: 'R2'
+  },
+  {
+    id: 'esp8266',
+    name: 'ESP8266 (NodeMCU, Wemos D1 mini)',
+    family: 'esp',
+    upload: 'micropython',
+    transports: ['webserial'],
+    status: 'planned',
+    phase: 'R2'
+  },
+  {
+    id: 'pico',
+    name: 'Raspberry Pi Pico / Pico W',
+    family: 'rp2',
+    upload: 'micropython',
+    transports: ['webserial'],
+    status: 'planned',
+    phase: 'R5'
+  },
+  {
+    id: 'uno',
+    name: 'Arduino Uno / Nano / Mega',
+    family: 'avr',
+    upload: 'cpp',
+    transports: ['webserial'],
+    status: 'planned',
+    phase: 'R5'
+  }
+];
+export const DEFAULT_BOARD = 'microbit';
+export const BOARD_IDS: readonly string[] = BOARDS.map((b) => b.id);
+export const boardById = (id: string): BoardProfile => BOARDS.find((b) => b.id === id) ?? (BOARDS[0] as BoardProfile);

@@ -60,7 +60,7 @@ interface State {
   proccode?: unknown;
   argids?: unknown;
   argnames?: unknown;
-  /** "Run without screen refresh" (define blocks only) */
+  /** "Run without pauses" (define blocks only) */
   warp?: unknown;
 }
 export function partsFromState(s: State): Part[] {
@@ -98,7 +98,7 @@ type MyBlock = Blockly.Block & { parts_: Part[]; warp_?: boolean; updateShape_()
 const isMy = (b: Blockly.Block | null | undefined): b is MyBlock => !!b && Array.isArray((b as MyBlock).parts_);
 /** the parts of a my_define / my_call block (empty for any other block) */
 export const partsOf = (b: Blockly.Block | null | undefined): Part[] => (isMy(b) ? b.parts_ : []);
-/** a define block set to "Run without screen refresh" */
+/** a define block set to "Run without pauses" */
 export const isWarp = (b: Blockly.Block | null | undefined): boolean => isMy(b) && b.warp_ === true;
 
 /* ---------- opening the "Make a Block" dialog (set by the app UI; the blocks don't know the UI) ---------- */

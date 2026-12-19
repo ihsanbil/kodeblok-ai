@@ -1,41 +1,27 @@
-/* Phase 0: format v2, old project migration, .kbk files, offline PWA. */
+/* Project files: format v3, the old stage-and-sprites project kept as a copy, .kbk files, offline PWA. */
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { zipSync, strToU8 } from 'fflate';
 
 declare const KB: {
   __test: {
-    proj: { sprites: { name: string; xml: string; costumes: string[] }[] };
+    proj: { name: string; board: string };
     serialize(): string;
-    openFile(f: File): Promise<void>;
+    loadExample(k: string): void;
   };
-  custom: Record<string, { name: string; uri: string }>;
 };
 
-const PNG =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-const V1 = {
+/* a project saved by EduBlock v0.2 (stage and sprites) */
+const OLD = {
+  schemaVersion: 2,
+  app: 'kodeblok',
   name: 'Proyek lama',
-  backdrop: 'pantai',
-  ext: ['pn', 'sc'],
-  custom: { ua1: { name: 'gambarku', uri: PNG } },
-  stage: { xml: '', bds: ['pantai', 'putih'], sounds: [] },
-  sprites: [
-    {
-      name: 'Kucingku',
-      xml: '<xml><variables><variable id="v1">poin</variable></variables><block type="ev_start" x="20" y="20"><next><block type="lk_say"><value name="T"><block type="text"><field name="TEXT">halo lama</field></block></value></block></next></block></xml>',
-      home: { x: 50, y: -30, dir: 90, size: 120, show: true, costume: 'ua1' },
-      costumes: ['ua1', 'blip'],
-      sounds: []
-    },
-    {
-      name: 'Teman',
-      xml: '',
-      home: { x: 0, y: 0, dir: 90, size: 100, show: true, costume: 'mimi' },
-      costumes: ['mimi'],
-      sounds: []
-    }
-  ],
-  cur: 0
+  ext: ['pn'],
+  assets: {},
+  targets: [
+    { isStage: true, name: 'Stage', blocks: null, costumes: [], sounds: [] },
+    { isStage: false, name: 'Kucingku', blocks: null, costumes: [], sounds: [] }
+  ]
 };
 
 async function boot(page: Page) {
@@ -53,42 +39,42 @@ async function boot(page: Page) {
   return errors;
 }
 
-test('an old-format project in localStorage opens intact and a backup copy is kept', async ({ page }) => {
-  await page.addInitScript((v1) => {
+test('an old stage-and-sprites project is kept as a copy and can be downloaded', async ({ page }) => {
+  const text = JSON.stringify(OLD);
+  await page.addInitScript((v) => {
     if (!sessionStorage.getItem('seeded')) {
-      localStorage.setItem('kb3-project', v1);
-      localStorage.setItem('kb3-missions', '[0,2]');
+      localStorage.setItem('kb3-project', v);
       localStorage.setItem('kb3-seen', '1');
       sessionStorage.setItem('seeded', '1');
     }
-  }, JSON.stringify(V1));
+  }, text);
   const errors = await boot(page);
-  await expect(page.locator('#pname')).toHaveValue('Proyek lama');
-  const p = await page.evaluate(() =>
-    KB.__test.proj.sprites.map((s) => ({ name: s.name, xml: s.xml, costumes: s.costumes }))
-  );
-  expect(p.map((s) => s.name)).toEqual(['Kucingku', 'Teman']);
-  expect(p[0]?.xml).toContain('halo lama');
-  expect(p[0]?.xml).toContain('poin');
-  expect(p[0]?.costumes).toEqual(['ua1', 'blip']);
-  expect(await page.textContent('#mBadge')).toBe('2/8');
-  expect(await page.evaluate(() => localStorage.getItem('kb3-project-v1-backup'))).toBe(JSON.stringify(V1));
-  /* after saving again it is format v2 and opens exactly the same after a reload */
+  await expect(page.locator('#oldModal')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('kb3-project-scratch-backup'))).toBe(text);
+  /* the new project starts from the first example */
+  expect(await page.evaluate(() => KB.__test.proj.board)).toBe('microbit');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#oldGet')]);
+  expect(dl.suggestedFilename()).toBe('Proyek lama (old EduBlock).json');
+  expect(readFileSync(await dl.path()).toString()).toBe(text);
+  await expect(page.locator('#oldModal')).toBeHidden();
+  /* the copy stays after saving the new project, and the menu can still download it */
   await page.waitForTimeout(1000);
   const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('kb3-project'))) ?? '{}');
-  expect(stored.schemaVersion).toBe(2);
-  expect(stored.assets.ua1.data).toBe(PNG);
+  expect(stored.schemaVersion).toBe(3);
+  expect(await page.evaluate(() => localStorage.getItem('kb3-project-scratch-backup'))).toBe(text);
+  await page.click('#fileBtn');
+  const [dl2] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=old]')]);
+  expect(readFileSync(await dl2.path()).toString()).toBe(text);
+  /* after a reload the notice doesn't come back */
   await page.reload();
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
-  await expect(page.locator('#pname')).toHaveValue('Proyek lama');
-  const reloaded = await page.evaluate(() => KB.__test.proj.sprites[0]?.xml);
-  expect(reloaded).toContain('halo lama');
-  expect(reloaded).toContain('poin');
+  await page.waitForTimeout(500);
+  await expect(page.locator('#oldModal')).toBeHidden();
   expect(errors).toEqual([]);
 });
 
 test('a project from a newer version is not overwritten', async ({ page }) => {
-  const newer = JSON.stringify({ schemaVersion: 99, sprites: [] });
+  const newer = JSON.stringify({ schemaVersion: 99, app: 'kodeblok', name: 'x', board: 'microbit', blocks: null });
   await page.addInitScript((t) => {
     if (!sessionStorage.getItem('seeded')) {
       localStorage.setItem('kb3-project', t);
@@ -101,33 +87,43 @@ test('a project from a newer version is not overwritten', async ({ page }) => {
 
 test('saving to a .kbk file and opening it again gives the same project (undoable)', async ({ page }) => {
   const errors = await boot(page);
-  await page.evaluate((png) => {
-    KB.custom.ub1 = { name: 'foto', uri: png };
-    KB.__test.proj.sprites[0]?.costumes.push('ub1');
-  }, PNG);
   await page.fill('#pname', 'Proyek: berkas/1');
+  await page.selectOption('#boardSel', 'esp32');
   const before = JSON.parse(await page.evaluate(() => KB.__test.serialize()));
+  expect(before.board).toBe('esp32');
   await page.click('#fileBtn');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=save]')]);
   expect(dl.suggestedFilename()).toBe('Proyek berkas 1.kbk');
-  const path = await dl.path();
-  const bytes = readFileSync(path);
+  const bytes = readFileSync(await dl.path());
   expect(bytes.subarray(0, 2).toString()).toBe('PK');
 
-  await page.evaluate(() => (KB as unknown as { __test: { loadExample(k: string): void } }).__test.loadExample('duet'));
+  await page.evaluate(() => KB.__test.loadExample('dice'));
   await page.setInputFiles('#fileIn', { name: 'x.kbk', mimeType: 'application/octet-stream', buffer: bytes });
   await expect(page.locator('#toast')).toContainText('Project opened');
   const after = JSON.parse(await page.evaluate(() => KB.__test.serialize()));
   expect(after).toEqual(before);
+  await expect(page.locator('#boardSel')).toHaveValue('esp32');
 
   /* Undo brings back the project from before the file was opened */
   await page.click('#toast button');
-  await expect(page.locator('#pname')).toHaveValue('Two sprites chatting');
+  await expect(page.locator('#pname')).toHaveValue('Roll a dice');
 
   /* a file that isn't a .kbk is refused with a clear message */
   await page.setInputFiles('#fileIn', { name: 'foto.kbk', mimeType: 'image/png', buffer: Buffer.from('bukan zip') });
   await expect(page.locator('#toast')).toContainText('not an EduBlock project file');
-  await expect(page.locator('#pname')).toHaveValue('Two sprites chatting');
+  await expect(page.locator('#pname')).toHaveValue('Roll a dice');
+  expect(errors).toEqual([]);
+});
+
+test('a .kbk file from the old EduBlock (stage and sprites) is refused with a clear message', async ({ page }) => {
+  const errors = await boot(page);
+  const zip = zipSync({
+    'project.json': strToU8(JSON.stringify(OLD)),
+    'assets/a.png': new Uint8Array([1, 2, 3])
+  });
+  await page.setInputFiles('#fileIn', { name: 'lama.kbk', mimeType: 'application/zip', buffer: Buffer.from(zip) });
+  await expect(page.locator('#toast')).toContainText('old EduBlock that had a stage and sprites');
+  await expect(page.locator('#pname')).toHaveValue('Hello, World!');
   expect(errors).toEqual([]);
 });
 
@@ -139,6 +135,7 @@ test('PWA: after the first visit the app opens without internet', async ({ page,
   await page.reload();
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
   await expect(page.locator('#blocklyDiv .blocklyToolbox')).toBeVisible();
+  await expect(page.locator('#simHost svg')).toBeVisible();
   await context.setOffline(false);
 });
 
@@ -146,8 +143,8 @@ test('loading an example from the menu can be undone (student work is not lost)'
   await boot(page);
   await page.fill('#pname', 'Karyaku');
   await page.click('#fileBtn');
-  await page.click('[data-ex=robot]');
-  await expect(page.locator('#pname')).toHaveValue('Robot says hello');
+  await page.click('[data-ex=count]');
+  await expect(page.locator('#pname')).toHaveValue('Counting to ten');
   await page.click('#toast button');
   await expect(page.locator('#pname')).toHaveValue('Karyaku');
 });

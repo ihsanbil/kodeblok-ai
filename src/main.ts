@@ -1,14 +1,9 @@
 /* EduBlock entry point: wire up the modules, then load the project. */
 import './assets/fonts/fonts.css';
 import './styles/app.css';
-import './assets/polyfill';
 import * as Blockly from 'blockly/core';
-import { custom, setOnImageLoad } from './assets/sprites';
-import { targets } from './runtime/model';
 import { resetStats, run, stopAll } from './runtime/engine';
-import { dirty, initStage } from './runtime/stage';
-import { rt } from './runtime/state';
-import { dropVariable, hookCats, injectEditor, setLargeBlocks } from './editor/workspace';
+import { hookCats, injectEditor, setLargeBlocks } from './editor/workspace';
 import { buildToolbox } from './editor/toolbox';
 import { $, toast } from './ui/dom';
 import {
@@ -22,31 +17,39 @@ import {
   setTurbo,
   status
 } from './ui/controls';
-import { canRestoreSprite, initPanels, restoreSprite } from './ui/panels';
 import { helpAction, initHelp } from './ui/help';
 import { markChoice } from './ui/menubar';
-import { initLibrary } from './ui/library';
-import { initTabs, setTab } from './ui/tabs';
-import { initExtensions } from './ui/extensions';
 import { done, evalMissions, initMissions } from './ui/missions';
-import { fileAction, initFileMenu, openFile } from './ui/filemenu';
+import { downloadOld, fileAction, initFileMenu, openFile } from './ui/filemenu';
 import { initMenubar } from './ui/menubar';
 import { initMakeBlock } from './ui/makeblock';
 import { editAction } from './editor/workspace';
 import { initTour, showStep, tourSeen } from './ui/tour';
+import { initBoard } from './ui/board';
+import { sim } from './ui/simulator';
 import { checkEmpty, loadExample, loadSaved, scheduleSave, serialize } from './app/project';
-import { project } from './app/state';
+import { app } from './app/state';
 import { t } from './i18n';
 import { initLang, switchLang, translatePage } from './ui/lang';
+import { bindModal } from './ui/dom';
+
+/** a project from the old EduBlock was found: tell the student it is kept and can be downloaded */
+function showOldNotice() {
+  const close = bindModal('oldModal', 'oldClose');
+  $('oldLater').onclick = close;
+  $('oldGet').onclick = () => {
+    downloadOld();
+    close();
+  };
+  $('oldModal').classList.add('on');
+}
 
 function boot() {
   translatePage();
-  initStage($<HTMLCanvasElement>('stage'), $<HTMLCanvasElement>('matrix'));
-  setOnImageLoad(dirty);
   setLargeBlocks(largeBlocks());
   injectEditor($('blocklyDiv'), dark, {
     changed() {
-      const p = rt.proj;
+      const p = app.proj;
       if (!p) return;
       /* the user changed the example: from now on missions count */
       if (p.pristine) {
@@ -56,44 +59,34 @@ function boot() {
       checkEmpty();
       scheduleSave();
     },
-    varDeleted: (name) => dropVariable(targets(project()), rt.selected, name),
     unreadable: () => toast(t('Some code could not be read and was skipped.'))
   });
   initControls();
-  initPanels();
-  initLibrary();
-  initTabs();
-  initExtensions();
+  initBoard();
   initMissions();
   initFileMenu();
   initMakeBlock();
   initHelp();
-  initMenubar(
-    (menu, it) => {
-      if (menu === 'fileMenu') fileAction(it);
-      else if (menu === 'helpMenu') helpAction(it.dataset.help);
-      else if (it.dataset.edit === 'restore') restoreSprite();
-      else if (it.dataset.turbo) setTurbo(!run.turbo);
-      else if (menu === 'editMenu') editAction(it.dataset.edit);
-      else if (it.dataset.lang) switchLang(it.dataset.lang);
-      else if (it.dataset.look) setDark(it.dataset.look === 'dark');
-      else if (it.dataset.size) setBlockSize(it.dataset.size === 'large');
-    },
-    (menu) => {
-      if (menu === 'editMenu') $<HTMLButtonElement>('restoreSprite').disabled = !canRestoreSprite();
-    }
-  );
+  initMenubar((menu, it) => {
+    if (menu === 'fileMenu') fileAction(it);
+    else if (menu === 'helpMenu') helpAction(it.dataset.help);
+    else if (it.dataset.turbo) setTurbo(!run.turbo);
+    else if (menu === 'editMenu') editAction(it.dataset.edit);
+    else if (it.dataset.lang) switchLang(it.dataset.lang);
+    else if (it.dataset.look) setDark(it.dataset.look === 'dark');
+    else if (it.dataset.size) setBlockSize(it.dataset.size === 'large');
+  });
   markChoice('setMenu', 'size', largeBlocks() ? 'large' : 'normal');
   initTour();
   initLang();
   applyTheme();
-  const loadedSaved = loadSaved();
+  const loaded = loadSaved();
   status();
   evalMissions();
-  setTab('code');
   setTimeout(() => {
     hookCats();
-    if (!tourSeen() && !loadedSaved) showStep(0);
+    if (loaded.old) showOldNotice();
+    else if (!tourSeen() && !loaded.saved) showStep(0);
   }, 300);
 }
 
@@ -110,7 +103,6 @@ try {
 Object.assign(window, {
   KB: {
     Blockly,
-    custom,
     buildToolbox,
     __test: {
       openFile,
@@ -118,11 +110,12 @@ Object.assign(window, {
       run: runProject,
       stopAll,
       serialize,
+      sim,
       get proj() {
-        return rt.proj;
+        return app.proj;
       },
-      get score() {
-        return rt.score;
+      get console() {
+        return [...document.querySelectorAll('#console .cline')].map((e) => e.textContent ?? '');
       },
       get done() {
         return [...done];

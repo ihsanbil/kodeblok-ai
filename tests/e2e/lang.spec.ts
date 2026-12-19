@@ -20,7 +20,7 @@ test('English by default; switch to Indonesian and back without losing the proje
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(cat(page, 'Events')).toBeVisible();
   await expect(page.locator('#flagBtn')).toHaveAttribute('aria-label', 'Run');
-  await page.fill('#pname', 'My robot game');
+  await page.fill('#pname', 'My weather station');
   await page.locator('#pname').blur();
 
   await page.click('#setBtn');
@@ -31,17 +31,18 @@ test('English by default; switch to Indonesian and back without losing the proje
   await expect(cat(page, 'Peristiwa')).toBeVisible();
   await expect(page.locator('#flagBtn')).toHaveAttribute('aria-label', 'Jalankan');
   await expect(page.locator('#chipT')).toHaveText('Siap');
-  await expect(page.locator('#pname')).toHaveValue('My robot game');
+  await expect(page.locator('#pname')).toHaveValue('My weather station');
   /* blocks are in Indonesian too */
-  await cat(page, 'Gerak').click();
-  await expect(page.locator('.blocklyFlyout:visible').getByText('geser', { exact: true })).toBeVisible();
+  await cat(page, 'Serial').click();
+  await expect(page.locator('.blocklyFlyout:visible').getByText('tulis', { exact: true })).toBeVisible();
+  await expect(page.locator('#consLbl')).toHaveText('Konsol');
 
   await expect(page.locator('#fileBtn')).toContainText('Berkas');
   await page.click('#setBtn');
   await page.click('[data-lang=en]');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
-  await expect(cat(page, 'Motion')).toBeVisible();
-  await expect(page.locator('#pname')).toHaveValue('My robot game');
+  await expect(cat(page, 'Control')).toBeVisible();
+  await expect(page.locator('#pname')).toHaveValue('My weather station');
   expect(errors).toEqual([]);
 });

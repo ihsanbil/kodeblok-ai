@@ -3,17 +3,7 @@ import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
 import * as Id from 'blockly/msg/id';
-import { registerFieldColour } from '@blockly/field-colour';
-import {
-  dynamicOptions,
-  KEYS,
-  messageOpts,
-  NEW_MSG,
-  newMessages,
-  ROWS,
-  type Arg,
-  type DropdownOptions
-} from './catalog';
+import { messageOpts, NEW_MSG, newMessages, ROWS, type Arg, type DropdownOptions } from './catalog';
 import { lang, t } from '../i18n';
 import './myblocks';
 
@@ -82,9 +72,6 @@ Blockly.Blocks['text'] = {
     });
   }
 };
-/* Since Blockly 11 the colour field lives in the @blockly/field-colour plugin */
-registerFieldColour();
-
 /** Message dropdown: accepts any message name (a project may use names the list doesn't know yet, and changing them
  *  silently would break the student's program) and always lists its own value. */
 class FieldMessage extends Blockly.FieldDropdown {
@@ -144,16 +131,7 @@ const blocks: JsonBlock[] = ROWS.map(([type, msg, args, cat, , kind, out]) => {
 });
 /* hat blocks (start of a script), forever, wait until, stop */
 blocks.push(
-  { type: 'ev_start', message0: t('when ▶ Run clicked'), nextStatement: null, style: 'ev_blocks' },
-  {
-    type: 'ev_key',
-    message0: t('when %1 key pressed'),
-    args0: [{ type: 'field_dropdown', name: 'K', options: trOpts(KEYS) }],
-    nextStatement: null,
-    style: 'ev_blocks'
-  },
-  { type: 'ev_click', message0: t('when this sprite clicked'), nextStatement: null, style: 'ev_blocks' },
-  { type: 'ev_stage', message0: t('when stage clicked'), nextStatement: null, style: 'ev_blocks' },
+  { type: 'ev_start', message0: t('when program starts'), nextStatement: null, style: 'ev_blocks' },
   {
     type: 'ev_recv',
     message0: t('when I receive %1'),
@@ -203,24 +181,6 @@ blocks.push(
     ],
     previousStatement: null,
     style: 'ct_blocks'
-  },
-  {
-    type: 'ev_bdswitch',
-    message0: t('when backdrop switches to %1'),
-    args0: [
-      {
-        type: 'field_dropdown',
-        name: 'B',
-        options: () => {
-          const l = dynamicOptions.backdrops();
-          return l.length ? l : [[t('(empty)'), '']];
-        }
-      }
-    ],
-    nextStatement: null,
-    style: 'ev_blocks'
-  },
-  { type: 'ev_clone', message0: t('when I start as a clone'), nextStatement: null, style: 'ct_blocks' },
-  { type: 'ct_delclone', message0: t('delete this clone'), previousStatement: null, style: 'ct_blocks' }
+  }
 );
 Blockly.common.defineBlocksWithJsonArray(blocks);

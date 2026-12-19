@@ -1,4 +1,4 @@
-/* Phase 0B.1: the core block categories (Variables with lists, My Blocks) appear and work in the real app. */
+/* The core block categories (Variables with lists, My Blocks) appear and work in the real app. */
 import { test, expect, type Page } from '@playwright/test';
 
 declare const KB: {
@@ -57,9 +57,10 @@ test('Variables (with lists) and My Blocks categories open; a new list can be ma
   await expect(flyout.getByText('nyawaku').first()).toBeVisible();
   await openCat(page, 'My Blocks');
   await expect(flyout.getByText('Make a Block')).toBeVisible();
-  /* switch to the stage and back: the list is still a list (regression: the type was lost when shared between targets) */
-  await page.click('#stageSel');
-  await page.locator('#spriteList .sth').first().click();
+  /* after a reload the list is still a list (regression: the type was lost once) */
+  await page.waitForTimeout(900);
+  await page.reload();
+  await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
   expect(
     await page.evaluate(() =>
       KB.Blockly.getMainWorkspace()

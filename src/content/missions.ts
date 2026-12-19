@@ -2,23 +2,11 @@
    Conditions are declarative; no code from a mission file is ever run. */
 import basics from '../../content/missions/basics.json';
 
-export const STATS = [
-  'said',
-  'moved',
-  'lines',
-  'face',
-  'asked',
-  'sentiment',
-  'msgs',
-  'team',
-  'notes',
-  'score',
-  'sounds'
-] as const;
+export const STATS = ['printed', 'msgs'] as const;
 export type StatName = (typeof STATS)[number];
 export type Stats = Record<StatName, number>;
 
-export type Condition = { stat: StatName; min: number } | { usesBlock: string } | { spritesMin: number };
+export type Condition = { stat: StatName; min: number } | { usesBlock: string };
 
 export interface Mission {
   id: string;
@@ -30,7 +18,6 @@ export interface Mission {
 export interface MissionContext {
   stats: Stats;
   usesBlock(type: string): boolean;
-  spriteCount: number;
 }
 
 export const newStats = (): Stats => Object.fromEntries(STATS.map((s) => [s, 0])) as Stats;
@@ -43,7 +30,6 @@ function parseCondition(c: unknown): Condition {
   if (isObj(c)) {
     if (isStat(c.stat) && typeof c.min === 'number') return { stat: c.stat, min: c.min };
     if (typeof c.usesBlock === 'string' && /^[a-z_]+$/.test(c.usesBlock)) return { usesBlock: c.usesBlock };
-    if (typeof c.spritesMin === 'number') return { spritesMin: c.spritesMin };
   }
   throw new Error('Unknown mission condition: ' + JSON.stringify(c));
 }
@@ -71,8 +57,7 @@ export function parseMissionPack(raw: unknown): Mission[] {
 export function isDone(m: Mission, ctx: MissionContext): boolean {
   return m.all.every((c) => {
     if ('stat' in c) return ctx.stats[c.stat] >= c.min;
-    if ('usesBlock' in c) return ctx.usesBlock(c.usesBlock);
-    return ctx.spriteCount >= c.spritesMin;
+    return ctx.usesBlock(c.usesBlock);
   });
 }
 

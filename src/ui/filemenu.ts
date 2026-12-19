@@ -1,12 +1,11 @@
-/* File menu: examples, save/open .kbk, copy/import text, view JavaScript code. */
+/* File menu: examples, save/open .kbk, copy/import text, view JavaScript code, download the old project. */
 import { compile, run } from '../runtime/engine';
-import { toV2, ProjectError } from '../project/format';
-import { blocklyCodec } from '../project/blockly-codec';
+import { toV3, ProjectError } from '../project/format';
 import { KBK_EXT, MAX_KBK_BYTES, packKbk, projectFileName, unpackProject } from '../project/kbk';
+import { saveJson } from '../editor/workspace';
 import { $, $in, bindModal, toast } from './dom';
 import { t } from '../i18n';
-import { project } from '../app/state';
-import { currentDef, loadExample, replaceProject, saveCur, serialize } from '../app/project';
+import { currentDef, loadExample, oldProject, releaseSaves, replaceProject, serialize } from '../app/project';
 
 function openText(title: string, sub: string, text: string, canImport: boolean) {
   $('txtTitle').textContent = title;
@@ -20,7 +19,7 @@ function openText(title: string, sub: string, text: string, canImport: boolean) 
 const errText = (e: unknown, dflt: string) => (e instanceof ProjectError && e.message) || dflt;
 
 /** start a download of blob as file; returns the file name */
-function download(blob: Blob, file: string): string {
+export function download(blob: Blob, file: string): string {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = file;
@@ -32,7 +31,7 @@ function download(blob: Blob, file: string): string {
 }
 function saveFile() {
   try {
-    const blob = new Blob([packKbk(toV2(currentDef(), blocklyCodec)) as BlobPart], { type: 'application/zip' });
+    const blob = new Blob([packKbk(toV3(currentDef())) as BlobPart], { type: 'application/zip' });
     const file = download(blob, projectFileName($in('pname').value, KBK_EXT));
     toast(t('Project saved to file {file}', { file }));
   } catch (e) {
@@ -55,27 +54,33 @@ export async function openFile(file: File | undefined): Promise<void> {
     toast(errText(e, t("This file can't be opened. Make sure its name ends with .kbk.")));
   }
 }
-/** File → Save a picture of the stage: the stage as it looks now, as a PNG image */
-function savePicture() {
-  const fail = () => toast(t('Could not save the picture. Try again.'));
-  try {
-    $<HTMLCanvasElement>('stage').toBlob((b) => {
-      if (!b) return fail();
-      const file = download(b, projectFileName($in('pname').value, '.png'));
-      toast(t('Picture saved: {file}', { file }));
-    }, 'image/png');
-  } catch (e) {
-    console.error(e);
-    fail();
+/** the copy of a project from the old EduBlock (stage and sprites), as the text the old version can import */
+export function downloadOld(): void {
+  const text = oldProject();
+  if (!text) {
+    toast(t('There is no old project on this computer.'));
+    return;
   }
+  let name = 'old project';
+  try {
+    const raw = JSON.parse(text) as { name?: unknown };
+    if (typeof raw.name === 'string') name = raw.name;
+  } catch {
+    /* keep the default name */
+  }
+  const file = download(
+    new Blob([text], { type: 'application/json' }),
+    projectFileName(name + ' (old EduBlock)', '.json')
+  );
+  releaseSaves();
+  toast(t('Old project saved to file {file}', { file }));
 }
 function showJs() {
   let js = run.lastJs;
   if (!js) {
     try {
-      saveCur();
-      js = compile(project())
-        .scripts.map((s) => `// ${s.sp.name}\n` + s.code)
+      js = compile(saveJson())
+        .scripts.map((s) => s.code)
         .join('\n');
     } catch {
       js = '';
@@ -94,7 +99,7 @@ export function fileAction(b: HTMLElement): void {
   const act = b.dataset.act;
   if (b.dataset.ex) loadExample(b.dataset.ex);
   else if (act === 'save') saveFile();
-  else if (act === 'png') savePicture();
+  else if (act === 'old') downloadOld();
   else if (act === 'open') {
     $in('fileIn').value = '';
     $in('fileIn').click();

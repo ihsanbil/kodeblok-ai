@@ -3,105 +3,52 @@
   "title": "Basic missions",
   "missions": [
     {
-      "id": "halo-dunia",
+      "id": "cetak-halo",
       "title": "Hello, World!",
-      "desc": "Make a sprite talk with the “say” block.",
-      "all": [
-        {
-          "stat": "said",
-          "min": 1
-        }
-      ]
+      "desc": "Show a message in the Console with the “print” block.",
+      "all": [{ "stat": "printed", "min": 1 }]
     },
     {
-      "id": "jalan-jalan",
-      "title": "Take a walk",
-      "desc": "Move a sprite more than 150 steps with the “move” block.",
-      "all": [
-        {
-          "stat": "moved",
-          "min": 150
-        }
-      ]
+      "id": "hitung",
+      "title": "Count to ten",
+      "desc": "Use a “repeat” block to print 10 lines or more.",
+      "all": [{ "usesBlock": "controls_repeat_ext" }, { "stat": "printed", "min": 10 }]
     },
     {
-      "id": "persegi",
-      "title": "Perfect square",
-      "desc": "Draw a square: pen down, then repeat move and turn.",
-      "all": [
-        {
-          "stat": "lines",
-          "min": 4
-        },
-        {
-          "usesBlock": "controls_repeat_ext"
-        }
-      ]
+      "id": "variabel",
+      "title": "Remember a number",
+      "desc": "Make a variable and change it with “set” or “change”.",
+      "all": [{ "usesBlock": "variables_set" }]
     },
     {
-      "id": "robot-ramah",
-      "title": "Friendly robot",
-      "desc": "Ask the user's name, then change the robot's face (Robot extension).",
-      "all": [
-        {
-          "stat": "face",
-          "min": 1
-        },
-        {
-          "stat": "asked",
-          "min": 1
-        }
-      ]
+      "id": "pilihan",
+      "title": "Make a choice",
+      "desc": "Use an “if” block so your program decides what to do.",
+      "all": [{ "usesBlock": "controls_if" }]
     },
     {
-      "id": "detektif-perasaan",
-      "title": "Feeling detective",
-      "desc": "Use the AI feeling block inside an “if” block.",
-      "all": [
-        {
-          "stat": "sentiment",
-          "min": 1
-        },
-        {
-          "usesBlock": "controls_if"
-        }
-      ]
+      "id": "jeda",
+      "title": "Take a break",
+      "desc": "Use a “wait” block between two prints, like a blinking light.",
+      "all": [{ "usesBlock": "ct_wait" }, { "stat": "printed", "min": 2 }]
     },
     {
-      "id": "kerja-tim",
-      "title": "Teamwork",
-      "desc": "Add a second sprite and make them send messages to each other.",
-      "all": [
-        {
-          "spritesMin": 2
-        },
-        {
-          "stat": "team",
-          "min": 1
-        }
-      ]
+      "id": "pesan",
+      "title": "Send a message",
+      "desc": "Broadcast a message and catch it with “when I receive”.",
+      "all": [{ "usesBlock": "ev_recv" }, { "stat": "msgs", "min": 1 }]
     },
     {
-      "id": "musisi-cilik",
-      "title": "Little musician",
-      "desc": "Add the Music extension, then play at least 3 notes.",
-      "all": [
-        {
-          "stat": "notes",
-          "min": 3
-        }
-      ]
+      "id": "daftar",
+      "title": "Make a list",
+      "desc": "Make a list and add things to it.",
+      "all": [{ "usesBlock": "ls_add" }]
     },
     {
-      "id": "pemain-game",
-      "title": "Game player",
-      "desc": "Make the score go up at least 3 points with the Score extension.",
-      "all": [
-        {
-          "stat": "score",
-          "min": 3
-        }
-      ]
+      "id": "blok-sendiri",
+      "title": "Your own block",
+      "desc": "Make a block of your own with “Make a Block” and use it.",
+      "all": [{ "usesBlock": "my_call" }]
     }
   ]
 }

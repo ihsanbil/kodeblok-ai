@@ -12,15 +12,14 @@ export const SHORTCUTS: readonly (readonly [string, string])[] = [
   ['Ctrl+V', 'Paste the block'],
   ['Delete', 'Delete the chosen block'],
   ['Ctrl + mouse wheel', 'Make blocks bigger or smaller'],
-  ['Esc', 'Leave full screen, close a menu or window']
+  ['Esc', 'Close a menu or window']
 ];
 /** the open-source parts inside EduBlock, with their licenses */
 export const CREDITS: readonly (readonly [string, string])[] = [
   ['Blockly', 'Apache-2.0'],
-  ['@blockly/field-colour, @blockly/continuous-toolbox', 'Apache-2.0'],
+  ['@blockly/continuous-toolbox', 'Apache-2.0'],
   ['fflate', 'MIT'],
-  ['Bricolage Grotesque, DM Sans, JetBrains Mono', 'SIL OFL 1.1'],
-  ['Kenney (kenney.nl): animals, characters, fish, space, backdrops', 'CC0']
+  ['Bricolage Grotesque, DM Sans, JetBrains Mono', 'SIL OFL 1.1']
 ];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', cls = ''): HTMLElementTagNameMap[K] {
@@ -53,7 +52,7 @@ export function helpAction(what: string | undefined): void {
       el(
         'p',
         t(
-          'A block coding studio for coding classes. It works without the internet and keeps your work on this computer.'
+          'A block coding studio for programming boards like micro:bit and ESP32. It works without the internet and keeps your work on this computer.'
         )
       ),
       el('h3', t('Made with these free parts')),

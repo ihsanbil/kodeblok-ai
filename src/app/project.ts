@@ -1,99 +1,40 @@
-/* The open project: load, autosave, select a target, add sprites. */
-import { custom, isSprite, setCustom, spriteName, spriteUri } from '../assets/sprites';
-import { bdName, bdThumb, isBackdrop } from '../assets/backdrops';
-import { isSound, SND_BY_ID } from '../assets/sounds';
-import { dynamicOptions, EXTS } from '../blocks/catalog';
-import { readProject, toV2 } from '../project/format';
-import { messagesIn } from '../project/messages';
+/* The open project: load, autosave, examples, and keeping a copy of old (Scratch-style) projects. */
+import * as Blockly from 'blockly/core';
+import { dynamicOptions } from '../blocks/catalog';
+import { isOldProject, readProject, toV3 } from '../project/format';
 import type { ProjectDef } from '../project/validate';
-import { blocklyCodec } from '../project/blockly-codec';
 import { storage } from '../storage/local';
-import { MAX_SPRITES, mkSprite, mkStage, resetIds, resetLive, targets, type Target } from '../runtime/model';
-import { resetRuntime, resetStats, stopAll } from '../runtime/engine';
-import { clearPen, dirty, invalidateBackdrop } from '../runtime/stage';
-import { rt } from '../runtime/state';
-import { isEmpty, loadFrom, refreshPalette, resize, saveTo, setToolbox, ws } from '../editor/workspace';
+import { resetStats, stopAll } from '../runtime/engine';
+import { isEmpty, loadJson, messagesInEditor, saveJson } from '../editor/workspace';
 import { $, $in, toast } from '../ui/dom';
 import { t as tr } from '../i18n';
-import { app, cur, project } from './state';
-import { renderSprites, renderStagePane, syncProps } from '../ui/panels';
-import { renderCostView, renderSoundView, setTab } from '../ui/tabs';
-import { renderExts } from '../ui/extensions';
+import { app, project } from './state';
+import { renderBoard } from '../ui/board';
 import { resetMissionHint } from '../ui/missions';
 import { EXAMPLES } from '../content/examples';
 
 export const KEY_STORE = 'kb3-project',
-  KEY_BACKUP_V1 = 'kb3-project-v1-backup',
+  /** the last project from the Scratch-style EduBlock (v0.2 and older), kept so it can be downloaded */
+  KEY_OLD = 'kb3-project-scratch-backup',
   KEY_UNREADABLE = 'kb3-project-unreadable';
-export const CATALOG = {
-  isSprite: (id: string) => isSprite(id),
-  isBackdrop,
-  isSound,
-  extensions: EXTS.map((x) => x.id)
-};
 
-/* block dropdown options follow the project contents; the always-open palette builds blocks before a project is
-   loaded, so no project = no options (never throw) */
-dynamicOptions.costumes = () => {
-  const seen = new Set<string>(),
-    l: [string, string][] = [];
-  if (!rt.proj) return l;
-  for (const s of rt.proj.sprites)
-    for (const c of s.costumes)
-      if (!seen.has(c)) {
-        seen.add(c);
-        l.push([spriteName(c), c]);
-      }
-  return l;
-};
-dynamicOptions.backdrops = () => rt.proj?.stage.bds.map((b): [string, string] => [bdName(b), b]) ?? [];
-dynamicOptions.sounds = () => {
-  const seen = new Set<string>(),
-    l: [string, string][] = [];
-  if (!rt.proj) return l;
-  for (const s of targets(rt.proj))
-    for (const c of s.sounds) {
-      const snd = SND_BY_ID[c];
-      if (snd && !seen.has(c)) {
-        seen.add(c);
-        l.push([snd.name, c]);
-      }
-    }
-  return l;
-};
-dynamicOptions.messages = () => messagesIn(rt.proj ? targets(rt.proj).map((t) => t.xml) : [], liveMessages());
-dynamicOptions.sprites = () => rt.proj?.sprites.map((s): [string, string] => [s.name, s.name]) ?? [];
+dynamicOptions.messages = messagesInEditor;
 
-export const saveCur = (): void => {
-  if (rt.selected) saveTo(rt.selected);
-};
-
-/** in-memory project -> data shape (block code as XML) */
+/** the project as it is now (program from the editor, name from the menu bar) */
 export function currentDef(): ProjectDef {
-  saveCur();
   const p = project();
-  return {
-    name: $in('pname').value,
-    backdrop: p.bdHome,
-    ext: [...p.ext],
-    custom: { ...custom },
-    pristine: p.pristine,
-    stage: { xml: p.stage.xml, bds: [...p.stage.bds], sounds: [...p.stage.sounds] },
-    sprites: p.sprites.map((s) => ({
-      name: s.name,
-      xml: s.xml,
-      home: { ...s.home },
-      costumes: [...s.costumes],
-      sounds: [...s.sounds]
-    })),
-    cur: rt.selected?.isStage ? -1 : p.sprites.indexOf(cur())
-  };
+  return { ...p, name: $in('pname').value, blocks: saveJson() };
 }
-/** format v2; only uploaded images that are used get saved, so the localStorage quota doesn't run out */
-export const serialize = (): string => JSON.stringify(toV2(currentDef(), blocklyCodec));
+export const serialize = (): string => JSON.stringify(toV3(currentDef()));
 
 let saveT: ReturnType<typeof setTimeout> | undefined,
-  saveWarned = false;
+  saveWarned = false,
+  /** the old project could not be copied (storage full): don't save over it until it is downloaded */
+  holdSaves = false;
+/** the old project was downloaded: the new project may be saved over it now */
+export const releaseSaves = (): void => {
+  holdSaves = false;
+};
 /** the "Saved" note in the menu bar */
 function showSaved(state: 'saving' | 'saved' | 'failed') {
   const el = document.getElementById('saveState');
@@ -105,19 +46,16 @@ export function scheduleSave(): void {
   clearTimeout(saveT);
   showSaved('saving');
   saveT = setTimeout(() => {
-    if (storage.set(KEY_STORE, serialize())) {
+    if (!holdSaves && storage.set(KEY_STORE, serialize())) {
       saveWarned = false;
       showSaved('saved');
       return;
     }
     showSaved('failed');
+    if (holdSaves) return;
     if (!saveWarned) {
       saveWarned = true;
-      toast(
-        tr(
-          'Project NOT saved: the browser storage is full or blocked. Use File → Save to your computer, or delete big uploaded costumes.'
-        )
-      );
+      toast(tr('Project NOT saved: the browser storage is full or blocked. Use File → Save to your computer.'));
     }
   }, 700);
 }
@@ -125,8 +63,7 @@ export function scheduleSave(): void {
 /** Save right away (e.g. before reloading the page). Returns false if the browser storage is full or blocked. */
 export function saveNow(): boolean {
   clearTimeout(saveT);
-  saveCur();
-  const ok = storage.set(KEY_STORE, serialize());
+  const ok = !holdSaves && storage.set(KEY_STORE, serialize());
   showSaved(ok ? 'saved' : 'failed');
   return ok;
 }
@@ -134,72 +71,19 @@ export function saveNow(): boolean {
 export const checkEmpty = (): void => {
   $('emptyHint').classList.toggle('on', isEmpty());
 };
-export const refreshToolbox = (): void => setToolbox(!!rt.selected?.isStage, new Set(project().ext));
 
-let toolboxForStage: boolean | null = null;
-export function selectTarget(t: Target): void {
-  saveCur();
-  rt.selected = t;
-  loadFrom(t, targets(project()));
-  checkEmpty();
-  if (toolboxForStage !== t.isStage) {
-    refreshToolbox();
-    toolboxForStage = t.isStage;
-  } else refreshPalette();
-  renderSprites();
-  renderStagePane();
-  syncProps();
-  $('cName').textContent = t.name;
-  $<HTMLImageElement>('cImg').src = t.isStage ? bdThumb(project().backdrop) : thumbOf(t);
-  $('costTabName').textContent = t.isStage ? tr('Backdrops') : tr('Costumes');
-  if (app.tab === 'cost') renderCostView();
-  if (app.tab === 'sound') renderSoundView();
-  setTimeout(resize, 0);
-  dirty();
-  scheduleSave();
-}
-export const thumbOf = (t: Target): string => spriteUri(t.live.costume);
-
-/** raw: an unvalidated v1/v2 project object. Throws ProjectError if it is invalid. */
+/** raw: an unvalidated project object. Throws ProjectError if it is invalid or from the old EduBlock. */
 export function loadDef(raw: unknown): void {
-  const res = readProject(raw, blocklyCodec, CATALOG),
-    def = res.def;
-  if (res.problems.length) setTimeout(() => toast(tr('Some code could not be read and was skipped.')), 50);
+  const res = readProject(raw);
   stopAll();
-  resetIds();
-  setCustom(def.custom);
-  const sprites = def.sprites.map((d) => {
-    const sp = mkSprite(d.name, d.home.costume, d.home.x, d.home.y, {
-      xml: d.xml,
-      costumes: d.costumes,
-      sounds: d.sounds
-    });
-    Object.assign(sp.home, d.home);
-    resetLive(sp);
-    return sp;
-  });
-  rt.proj = {
-    backdrop: def.backdrop,
-    bdHome: def.backdrop,
-    ext: def.ext,
-    pristine: def.pristine,
-    stage: mkStage(def.stage.bds, def.stage.xml, def.stage.sounds),
-    sprites
-  };
-  $in('pname').value = def.name;
-  rt.selected = null;
-  /* the new project may have other extensions: rebuild the palette when its first target opens */
-  toolboxForStage = null;
-  clearPen();
-  invalidateBackdrop();
-  resetRuntime();
+  app.proj = res.def;
+  $in('pname').value = res.def.name;
+  const ok = loadJson(res.def.blocks);
+  if (res.problems.length && ok) setTimeout(() => toast(tr('Some code could not be read and was skipped.')), 50);
+  checkEmpty();
   resetStats();
   resetMissionHint();
-  const p = rt.proj;
-  selectTarget(def.cur === -1 ? p.stage : (p.sprites[Math.min(Math.max(def.cur, 0), p.sprites.length - 1)] as Target));
-  renderStagePane();
-  renderExts();
-  dirty();
+  renderBoard();
   scheduleSave();
 }
 
@@ -207,72 +91,73 @@ export function loadDef(raw: unknown): void {
 export function replaceProject(raw: unknown, msg: string): void {
   const prev = serialize();
   loadDef(raw);
-  setTab('code');
   toast(msg, () => {
     loadDef(JSON.parse(prev));
     toast(tr('Previous project restored.'));
   });
 }
 
-export function loadExample(k: string): void {
-  const ex = EXAMPLES[k];
-  if (!ex) return;
-  replaceProject({ ...ex(), pristine: true }, tr('Project loaded. Press Run!'));
-}
-
-const uniqName = (base: string): string => {
-  let n = base,
-    i = 1;
-  while (project().sprites.some((s) => s.name === n)) n = base + ++i;
-  return n;
-};
-/** add a sprite wearing `costume`; `more` are extra costumes it can switch to (a character's poses) */
-export function addSprite(costume: string, name?: string, more: readonly string[] = []): void {
-  const p = project();
-  if (p.sprites.length >= MAX_SPRITES) {
-    toast(tr('At most {n} sprites per project.', { n: MAX_SPRITES }));
-    return;
+/** Blockly XML (examples) -> Blockly JSON, through a workspace that is not shown */
+function xmlToJson(xml: string): object | null {
+  if (!xml) return null;
+  const ws = new Blockly.Workspace();
+  Blockly.Events.disable();
+  try {
+    Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), ws);
+    return Blockly.serialization.workspaces.save(ws);
+  } finally {
+    Blockly.Events.enable();
+    ws.dispose();
   }
-  const sp = mkSprite(
-    uniqName(name || spriteName(costume)),
-    costume,
-    Math.round((Math.random() - 0.5) * 280),
-    Math.round((Math.random() - 0.5) * 180)
-  );
-  for (const c of more) if (!sp.costumes.includes(c)) sp.costumes.push(c);
-  p.sprites.push(sp);
-  selectTarget(sp);
-  toast(tr('{name} added. Give it its own code!', { name: sp.name }));
+}
+export function exampleProject(k: string): Record<string, unknown> | null {
+  const ex = EXAMPLES[k]?.();
+  if (!ex) return null;
+  return {
+    schemaVersion: 3,
+    app: 'kodeblok',
+    name: ex.name,
+    board: ex.board,
+    pristine: true,
+    blocks: xmlToJson(ex.xml)
+  };
+}
+export function loadExample(k: string): void {
+  const p = exampleProject(k);
+  if (p) replaceProject(p, tr('Project loaded. Press Run!'));
 }
 
-/** When the app opens: load the saved project (migrating v1 if needed) or the starter example. Returns true if a saved project was loaded. */
-export function loadSaved(): boolean {
+export interface Loaded {
+  /** a saved project was opened */
+  saved: boolean;
+  /** a project from the old EduBlock was found and kept as a copy */
+  old: boolean;
+}
+/** When the app opens: load the saved project, or the starter example. */
+export function loadSaved(): Loaded {
   const s = storage.get(KEY_STORE);
+  let old = false;
   if (s) {
     try {
       const raw: unknown = JSON.parse(s);
-      /* old-format project: keep a copy of the original before it is overwritten as v2, so nothing is lost */
-      if (raw && typeof raw === 'object' && !('schemaVersion' in raw) && !storage.get(KEY_BACKUP_V1))
-        storage.set(KEY_BACKUP_V1, s);
-      loadDef(raw);
-      return true;
+      if (isOldProject(raw)) {
+        /* the Scratch-style project is not converted (owner's decision K2): keep a copy, then start fresh */
+        if (!storage.get(KEY_OLD) && !storage.set(KEY_OLD, s)) holdSaves = true;
+        old = true;
+      } else {
+        loadDef(raw);
+        return { saved: true, old: false };
+      }
     } catch (e) {
       /* don't overwrite a project we can't read (e.g. from a newer version): keep a copy first */
       storage.set(KEY_UNREADABLE, s);
       console.warn('Saved project could not be opened; loading an example.', e);
     }
   }
-  const ex = EXAMPLES.square;
-  if (ex) loadDef({ ...ex(), pristine: true });
-  return false;
+  const p = exampleProject('hello');
+  if (p) loadDef(p);
+  return { saved: false, old };
 }
 
-/* ---------- messages (broadcast / when I receive) ---------- */
-/** message names on the blocks open in the editor (not saved to the target yet) */
-function liveMessages(): string[] {
-  if (!ws) return [];
-  const l: string[] = [];
-  for (const b of ws.getAllBlocks(false))
-    if (b.type === 'ev_recv' || b.type === 'ev_msgmenu') l.push(String(b.getFieldValue('M') ?? ''));
-  return l;
-}
+/** the kept copy of the old project, if there is one (or the original, if it could not be copied) */
+export const oldProject = (): string | null => storage.get(KEY_OLD) ?? (holdSaves ? storage.get(KEY_STORE) : null);

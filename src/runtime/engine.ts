@@ -1,32 +1,22 @@
-/* Execution engine: compiles blocks -> async scripts, the scheduler, and the per-sprite `api` object.
-   Knows nothing about the UI; every effect outside the stage goes through RuntimeHost. */
+/* Execution engine (browser / Live mode): compiles blocks -> async scripts, the scheduler, and the `api` object.
+   Knows nothing about the UI; every effect goes through RuntimeHost. On a board, the same blocks are later turned
+   into MicroPython by another generator (docs/ARCHITECTURE.md §4). */
 import * as Blockly from 'blockly/core';
 import { gen, helperDefinitions } from '../codegen/js-runtime';
 import { HAT_KINDS, type HatKind } from '../blocks/catalog';
-import { BD_BY_ID } from '../assets/backdrops';
-import { custom, img, spriteUri } from '../assets/sprites';
-import { playSound, stopAllSounds, tone } from '../assets/sounds';
-import { category, reply, sentiment, translate, words } from '../ai/text';
 import { newStats, type Stats } from '../content/missions';
-import { minZ, nextZ, resetLive, targets, type Project, type Target } from './model';
-import { actors, project, rt } from './state';
-import { clearPen, dirty, isFace, pen, redraw, W, H, yieldReq } from './stage';
 
 export interface RuntimeHost {
-  /** highlight the running block (only for the target open in the editor) */
+  /** highlight the running block in the editor */
   highlight(blockId: string): void;
-  /** show the answer box; call onOk with the answer. Returns a function that closes it. */
-  openAsk(onOk: (answer: string) => void): () => void;
-  led(colour: string): void;
-  note(text: string): void;
-  caption(text: string): void;
-  costumeChanged(t: Target): void;
-  backdropChanged(): void;
+  /** a line from the "print" block (the Console in the board panel) */
+  print(text: string): void;
   /** a script started/finished: update buttons & status, check missions */
   changed(): void;
   error(e: unknown): void;
 }
-let host: RuntimeHost;
+const noHost: RuntimeHost = { highlight() {}, print() {}, changed() {}, error() {} };
+let host: RuntimeHost = noHost;
 export const setHost = (h: RuntimeHost): void => {
   host = h;
 };
@@ -38,11 +28,10 @@ interface Ctx {
   done: boolean;
   /** the last time we yielded to the browser */
   ly: number;
-  /** > 0 inside a My Block set to "Run without screen refresh" */
+  /** > 0 inside a My Block set to "Run without pauses" */
   warp?: number;
 }
 export interface Script {
-  sp: Target;
   kind: HatKind;
   arg: string | null;
   code: string;
@@ -56,7 +45,7 @@ const num = (v: unknown): number => {
   const n = Number(v);
   return isFinite(n) ? n : 0;
 };
-/** Scratch-style comparison: numbers as numbers ("10" > "9"), other text by letters, ignoring upper/lower case */
+/** comparison like students expect: numbers as numbers ("10" > "9"), other text by letters, ignoring case */
 const compare = (a: unknown, b: unknown): number => {
   const isNum = (v: unknown) => typeof v === 'number' || (String(v).trim() !== '' && isFinite(Number(v)));
   if (isNum(a) && isNum(b)) return Number(a) - Number(b);
@@ -64,19 +53,10 @@ const compare = (a: unknown, b: unknown): number => {
     y = String(b).toLowerCase();
   return x < y ? -1 : x > y ? 1 : 0;
 };
-const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-export const MAX_CLONES = 300;
 export const WARP_MAX_MS = 500;
+/** lines kept in the console; older lines are dropped so a fast loop can't fill the memory */
+export const MAX_PRINT = 500;
 const MAX_LIST = 200000;
-let cloneSeq = 0;
-const spriteNamed = (name: unknown): Target | undefined => project().sprites.find((s) => s.name === name);
-/** target position: the mouse, a random position, or a named (original) sprite */
-function targetPos(t: unknown): [number, number] | null {
-  if (t === '_mouse_') return [mouse.x, mouse.y];
-  if (t === '_random_') return [Math.round((Math.random() - 0.5) * 480), Math.round((Math.random() - 0.5) * 360)];
-  const s = spriteNamed(t);
-  return s ? [s.live.x, s.live.y] : null;
-}
 const MATH: Record<string, (x: number) => number> = {
   abs: Math.abs,
   floor: Math.floor,
@@ -90,64 +70,32 @@ const MATH: Record<string, (x: number) => number> = {
   exp: Math.exp,
   pow10: (x) => Math.pow(10, x)
 };
-/** Scratch-style list index (starts at 1); "last" = the last item */
+/** list index starts at 1; "last" = the last item */
 const listIndex = (l: unknown[], i: unknown): number =>
   String(i) === 'terakhir' || i === 'last' ? l.length - 1 : Math.floor(num(i)) - 1;
-function showMonitor(kind: 'var' | 'list', name: unknown) {
-  const n = String(name);
-  if (!rt.monitors.some((m) => m.kind === kind && m.name === n)) rt.monitors.push({ kind, name: n });
-  redraw();
-}
-function hideMonitor(kind: 'var' | 'list', name: unknown) {
-  rt.monitors = rt.monitors.filter((m) => !(m.kind === kind && m.name === String(name)));
-  redraw();
-}
-function backdropSwitched(id: string) {
-  run.scripts.filter((s) => s.kind === 'bd' && s.arg === id).forEach((s) => void startScript(s));
-}
 
 /* ---------- state of one run ---------- */
 export const run = {
   scripts: [] as Script[],
   V: {} as Record<string, unknown>,
   stats: newStats() as Stats,
-  answer: '',
   lists: {} as Record<string, unknown[]>,
-  /** the last code that ran (File -> View JavaScript code) */
+  /** the program was started and still listens for messages */
+  armed: false,
+  /** the last code that ran (File -> See JavaScript code) */
   lastJs: '',
-  /** Turbo mode: scripts don't wait for the screen after every move, only every few milliseconds */
+  /** Turbo mode: loops don't pause every few milliseconds to keep the page responsive */
   turbo: false
 };
-let volume = 100,
-  tempoBpm = 120,
-  instr: OscillatorType = 'triangle',
-  speechLang = 'id-ID',
-  timerT0 = Date.now();
-let cancelAsk: (() => void) | null = null,
-  askOwner: Ctx | null = null,
-  askChain: Promise<void> = Promise.resolve();
-export const keys = new Set<string>();
-export const mouse = { x: 0, y: 0, down: false };
-
-export function resetRuntime(): void {
-  rt.face = 'off';
-  rt.score = 0;
-  rt.lives = 3;
-  rt.hud = false;
-  volume = 100;
-  tempoBpm = 120;
-  instr = 'triangle';
-  speechLang = 'id-ID';
-  timerT0 = Date.now();
-}
+let timerT0 = Date.now(),
+  startT0 = Date.now();
 /** reset in place: running scripts keep writing to the same object */
 export const resetStats = (): void => {
   Object.assign(run.stats, newStats());
 };
 
-function makeApi(sp: Target, ctx: Ctx) {
-  const L = sp.live,
-    stats = run.stats;
+function makeApi(ctx: Ctx) {
+  const stats = run.stats;
   const chk = () => {
     if (!ctx.alive) throw STOP;
   };
@@ -155,48 +103,17 @@ function makeApi(sp: Target, ctx: Ctx) {
     await sleep(ms);
     chk();
   };
-  const moveTo = (x: number, y: number) => {
-    x = clamp(x, -420, 420);
-    y = clamp(y, -340, 340);
-    if (L.pen) {
-      pen.strokeStyle = L.pc;
-      pen.lineWidth = L.ps;
-      pen.lineCap = 'round';
-      pen.beginPath();
-      pen.moveTo(240 + L.x, 180 - L.y);
-      pen.lineTo(240 + x, 180 - y);
-      pen.stroke();
-      stats.lines++;
-    }
-    stats.moved += Math.hypot(x - L.x, y - L.y);
-    L.x = Math.round(x * 100) / 100;
-    L.y = Math.round(y * 100) / 100;
-    dirty();
-  };
-  const colorFill = (c: string) => {
-    pen.fillStyle = c;
-    pen.strokeStyle = c;
-  };
-  const bubbleSet = async (t: unknown, sec: unknown, think: boolean) => {
-    chk();
-    const s = String(t);
-    L.say = s;
-    L.think = think;
-    stats.said++;
-    dirty();
-    if (sec !== undefined) {
-      await slp(num(sec) * 1000);
-      if (L.say === s) L.say = '';
-      dirty();
-    }
-  };
   const list = (n: unknown): unknown[] => (run.lists[String(n)] ??= []);
-  const beats = (b: unknown, min: number) => Math.max(min, (num(b) * 60) / tempoBpm) * 1000;
+  const fire = (m: unknown) => {
+    const msg = String(m);
+    stats.msgs++;
+    return run.scripts.filter((s) => s.kind === 'msg' && s.arg === msg).map((s) => startScript(s));
+  };
   return {
     hl(id: string) {
-      if (sp === rt.selected) host.highlight(id);
+      host.highlight(id);
     },
-    /** Scratch-style numbers: empty/non-number text = 0 */
+    /** numbers: empty/non-number text = 0 */
     n: num,
     add: (a: unknown, b: unknown) => num(a) + num(b),
     sub: (a: unknown, b: unknown) => num(a) - num(b),
@@ -208,147 +125,82 @@ function makeApi(sp: Target, ctx: Ctx) {
     and: (a: unknown, b: unknown) => Boolean(a) && Boolean(b),
     or: (a: unknown, b: unknown) => Boolean(a) || Boolean(b),
     not: (a: unknown) => !a,
+    join: (a: unknown, b: unknown) => String(a ?? '') + String(b ?? ''),
+    letter: (i: unknown, t: unknown) => Array.from(String(t))[Math.floor(num(i)) - 1] ?? '',
+    length: (t: unknown) => Array.from(String(t)).length,
+    contains: (a: unknown, b: unknown) => String(a).toLowerCase().includes(String(b).toLowerCase()),
+    mathop(f: unknown, x: unknown) {
+      const r = (MATH[String(f)] ?? ((v: number) => v))(num(x));
+      return isFinite(r) ? r : 0;
+    },
+    /** like Arduino's map(): v from the range a–b to the range c–d */
+    map(v: unknown, a: unknown, b: unknown, c: unknown, d: unknown) {
+      const lo = num(a),
+        hi = num(b);
+      if (lo === hi) return num(c);
+      return num(c) + ((num(v) - lo) * (num(d) - num(c))) / (hi - lo);
+    },
+    constrain(v: unknown, a: unknown, b: unknown) {
+      const lo = Math.min(num(a), num(b)),
+        hi = Math.max(num(a), num(b));
+      return Math.max(lo, Math.min(hi, num(v)));
+    },
+    /* events & control */
     stopThis(): never {
       throw STOP;
     },
+    halt(): never {
+      stopAll();
+      throw STOP;
+    },
+    async send(m: unknown) {
+      chk();
+      void fire(m);
+    },
     async sendWait(m: unknown) {
       chk();
-      const msg = String(m);
-      stats.msgs++;
-      const started = run.scripts
-        .filter((s) => s.kind === 'msg' && s.arg === msg)
-        .map((s) => {
-          if (s.sp !== sp) stats.team++;
-          return startScript(s);
-        });
-      await Promise.all(started);
+      await Promise.all(fire(m));
       chk();
     },
     async stopOthers() {
       chk();
-      for (const s of run.scripts) if (s.sp === sp && s.ctx && s.ctx !== ctx) s.ctx.alive = false;
+      for (const s of run.scripts) if (s.ctx && s.ctx !== ctx) s.ctx.alive = false;
     },
-    /* clones */
-    async clone(which: unknown) {
+    warpIn() {
+      ctx.warp = (ctx.warp ?? 0) + 1;
+    },
+    warpOut() {
+      ctx.warp = Math.max(0, (ctx.warp ?? 0) - 1);
+    },
+    async tick() {
       chk();
-      const src = which === '_self_' ? sp : spriteNamed(which);
-      if (!src || src.isStage || rt.clones.length >= MAX_CLONES) return;
-      const base = src.cloneOf ?? src;
-      const c: Target = { ...src, id: base.id + '~' + ++cloneSeq, live: { ...src.live, say: '', z: 0 }, cloneOf: base };
-      c.live.z = src.live.z - 0.5; /* a clone appears right behind its parent */
-      rt.clones.push(c);
-      const scs = run.scripts
-        .filter((s) => s.sp === base && s.kind !== 'flag')
-        .map((s): Script => ({ ...s, sp: c, ctx: undefined }));
-      run.scripts.push(...scs);
-      scs.filter((s) => s.kind === 'clone').forEach((s) => void startScript(s));
-      dirty();
-    },
-    deleteClone() {
-      if (!sp.cloneOf) return;
-      rt.clones = rt.clones.filter((c) => c !== sp);
-      for (const s of run.scripts) if (s.sp === sp && s.ctx) s.ctx.alive = false;
-      run.scripts = run.scripts.filter((s) => s.sp !== sp);
-      dirty();
-      throw STOP;
-    },
-    async pointTowards(t: unknown) {
-      chk();
-      const p = targetPos(t);
-      if (!p) return;
-      const dx = p[0] - L.x,
-        dy = p[1] - L.y;
-      if (dx || dy) L.dir = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
-      dirty();
-    },
-    async gotoTarget(t: unknown) {
-      chk();
-      const p = targetPos(t);
-      if (p) moveTo(p[0], p[1]);
-    },
-    async glideTo(s: unknown, t: unknown) {
-      chk();
-      const p = targetPos(t);
-      if (!p) return;
-      const t0 = Date.now(),
-        x0 = L.x,
-        y0 = L.y,
-        d = Math.max(0.01, num(s)) * 1000;
-      for (;;) {
-        const k = Math.min(1, (Date.now() - t0) / d);
-        moveTo(x0 + (p[0] - x0) * k, y0 + (p[1] - y0) * k);
-        if (k >= 1) break;
-        await slp(16);
+      /* "Run without pauses" skips pauses, but never longer than WARP_MAX_MS, so the app can't freeze */
+      if (ctx.warp && performance.now() - ctx.ly < WARP_MAX_MS) return;
+      if (performance.now() - ctx.ly > (run.turbo ? 40 : 12)) {
+        await slp(run.turbo ? 0 : 16);
+        ctx.ly = performance.now();
       }
     },
-    async rotStyle(r: unknown) {
+    async wait(s: unknown) {
+      await slp(Math.max(0, num(s) * 1000));
+    },
+    async waitMs(ms: unknown) {
+      await slp(Math.max(0, num(ms)));
+    },
+    /* serial */
+    async print(t: unknown) {
       chk();
-      if (r === 'all' || r === 'lr' || r === 'none') L.rot = r;
-      dirty();
+      stats.printed++;
+      host.print(String(t ?? ''));
+      ctx.ly -= 4; /* printing is slow for the page: pause a little sooner in fast loops */
     },
-    async setEffect(e: unknown, n: unknown) {
+    /* time */
+    timer: () => Math.round((Date.now() - timerT0) / 100) / 10,
+    async resetTimer() {
       chk();
-      if (e === 'color') L.color = num(n);
-      else if (e === 'brightness') L.bright = clamp(num(n), -100, 100);
-      else if (e === 'ghost') L.ghost = clamp(num(n), 0, 100);
-      dirty();
+      timerT0 = Date.now();
     },
-    async changeEffect(e: unknown, n: unknown) {
-      chk();
-      if (e === 'color') L.color += num(n);
-      else if (e === 'brightness') L.bright = clamp(L.bright + num(n), -100, 100);
-      else if (e === 'ghost') L.ghost = clamp(L.ghost + num(n), 0, 100);
-      dirty();
-    },
-    async clearEffects() {
-      chk();
-      L.color = L.bright = L.ghost = 0;
-      dirty();
-    },
-    async layerTo(pos: unknown) {
-      chk();
-      L.z = pos === 'back' ? minZ() : nextZ();
-      dirty();
-    },
-    async layerBy(n: unknown) {
-      chk();
-      const all = actors(),
-        i = all.indexOf(sp),
-        j = clamp(i + Math.round(num(n)), 0, all.length - 1);
-      const other = all[j];
-      if (!other || other === sp) return;
-      L.z = num(n) > 0 ? other.live.z + 0.5 : other.live.z - 0.5;
-      dirty();
-    },
-    costumeInfo: (k: unknown) => (k === 'name' ? L.costume : sp.costumes.indexOf(L.costume) + 1),
-    backdropInfo(k: unknown) {
-      const p = project();
-      return k === 'name'
-        ? (BD_BY_ID[p.backdrop]?.name ?? custom[p.backdrop]?.name ?? p.backdrop)
-        : p.stage.bds.indexOf(p.backdrop) + 1;
-    },
-    async stopSounds() {
-      chk();
-      stopAllSounds();
-    },
-    distanceTo(t: unknown) {
-      const p = targetPos(t);
-      return p ? Math.round(Math.hypot(p[0] - L.x, p[1] - L.y) * 100) / 100 : 10000;
-    },
-    propOf(prop: unknown, name: unknown) {
-      const o = spriteNamed(name);
-      if (!o) return 0;
-      const l = o.live;
-      return prop === 'x'
-        ? l.x
-        : prop === 'y'
-          ? l.y
-          : prop === 'dir'
-            ? l.dir
-            : prop === 'size'
-              ? l.size
-              : o.costumes.indexOf(l.costume) + 1;
-    },
+    millis: () => Date.now() - startT0,
     now(p: unknown) {
       const d = new Date();
       const m: Record<string, number> = {
@@ -362,63 +214,33 @@ function makeApi(sp: Target, ctx: Ctx) {
       };
       return m[String(p)] ?? 0;
     },
-    /* operators */
-    join: (a: unknown, b: unknown) => String(a ?? '') + String(b ?? ''),
-    letter: (i: unknown, t: unknown) => Array.from(String(t))[Math.floor(num(i)) - 1] ?? '',
-    length: (t: unknown) => Array.from(String(t)).length,
-    contains: (a: unknown, b: unknown) => String(a).toLowerCase().includes(String(b).toLowerCase()),
-    mathop(f: unknown, x: unknown) {
-      const r = (MATH[String(f)] ?? ((v: number) => v))(num(x));
-      return isFinite(r) ? r : 0;
-    },
-    /* variables & lists */
-    async showVar(n: unknown) {
-      chk();
-      showMonitor('var', n);
-    },
-    async hideVar(n: unknown) {
-      chk();
-      hideMonitor('var', n);
-    },
-    async showList(n: unknown) {
-      chk();
-      showMonitor('list', n);
-    },
-    async hideList(n: unknown) {
-      chk();
-      hideMonitor('list', n);
-    },
+    /* lists */
     async listAdd(item: unknown, n: unknown) {
       chk();
       const l = list(n);
       if (l.length < MAX_LIST) l.push(item);
-      redraw();
     },
     async listDelete(i: unknown, n: unknown) {
       chk();
       const l = list(n),
         k = listIndex(l, i);
       if (k >= 0 && k < l.length) l.splice(k, 1);
-      redraw();
     },
     async listClear(n: unknown) {
       chk();
       list(n).length = 0;
-      redraw();
     },
     async listInsert(item: unknown, i: unknown, n: unknown) {
       chk();
       const l = list(n),
         k = listIndex(l, i);
       if (k >= 0 && k <= l.length && l.length < MAX_LIST) l.splice(k, 0, item);
-      redraw();
     },
     async listReplace(i: unknown, n: unknown, item: unknown) {
       chk();
       const l = list(n),
         k = listIndex(l, i);
       if (k >= 0 && k < l.length) l[k] = item;
-      redraw();
     },
     listItem(i: unknown, n: unknown) {
       const l = list(n);
@@ -430,504 +252,46 @@ function makeApi(sp: Target, ctx: Ctx) {
     },
     listLength: (n: unknown) => list(n).length,
     listContains: (n: unknown, item: unknown) =>
-      list(n).some((x) => String(x).toLowerCase() === String(item).toLowerCase()),
-    warpIn() {
-      ctx.warp = (ctx.warp ?? 0) + 1;
-    },
-    warpOut() {
-      ctx.warp = Math.max(0, (ctx.warp ?? 0) - 1);
-    },
-    async tick() {
-      chk();
-      /* "Run without screen refresh" skips frames, but never longer than WARP_MAX_MS, so the app can't freeze */
-      if (ctx.warp && performance.now() - ctx.ly < WARP_MAX_MS) return;
-      if ((yieldReq && !run.turbo) || performance.now() - ctx.ly > 12) {
-        await slp(16);
-        ctx.ly = performance.now();
-      }
-    },
-    async wait(s: unknown) {
-      await slp(Math.max(0, num(s) * 1000));
-    },
-    halt(): never {
-      stopAll();
-      throw STOP;
-    },
-    async send(m: unknown) {
-      chk();
-      const msg = String(m);
-      stats.msgs++;
-      run.scripts
-        .filter((s) => s.kind === 'msg' && s.arg === msg)
-        .forEach((s) => {
-          if (s.sp !== sp) stats.team++;
-          void startScript(s);
-        });
-    },
-    /* motion */
-    async move(n: unknown) {
-      chk();
-      const r = (L.dir * Math.PI) / 180;
-      moveTo(L.x + Math.sin(r) * num(n), L.y + Math.cos(r) * num(n));
-    },
-    async turnR(d: unknown) {
-      chk();
-      L.dir = (((L.dir + num(d)) % 360) + 360) % 360;
-      dirty();
-    },
-    async turnL(d: unknown) {
-      chk();
-      L.dir = (((L.dir - num(d)) % 360) + 360) % 360;
-      dirty();
-    },
-    async point(d: unknown) {
-      chk();
-      L.dir = num(d);
-      dirty();
-    },
-    async goto(x: unknown, y: unknown) {
-      chk();
-      moveTo(num(x), num(y));
-    },
-    async randpos() {
-      chk();
-      moveTo(Math.round((Math.random() - 0.5) * 400), Math.round((Math.random() - 0.5) * 300));
-    },
-    async glide(s: unknown, x: unknown, y: unknown) {
-      chk();
-      const t0 = Date.now(),
-        x0 = L.x,
-        y0 = L.y,
-        d = Math.max(0.01, num(s)) * 1000;
-      for (;;) {
-        const k = Math.min(1, (Date.now() - t0) / d);
-        moveTo(x0 + (num(x) - x0) * k, y0 + (num(y) - y0) * k);
-        if (k >= 1) break;
-        await slp(16);
-      }
-    },
-    async changeX(n: unknown) {
-      chk();
-      moveTo(L.x + num(n), L.y);
-    },
-    async changeY(n: unknown) {
-      chk();
-      moveTo(L.x, L.y + num(n));
-    },
-    async setX(n: unknown) {
-      chk();
-      moveTo(num(n), L.y);
-    },
-    async setY(n: unknown) {
-      chk();
-      moveTo(L.x, num(n));
-    },
-    async edge() {
-      chk();
-      let hx = false,
-        hy = false;
-      if (L.x > 240) {
-        L.x = 240;
-        hx = true;
-      }
-      if (L.x < -240) {
-        L.x = -240;
-        hx = true;
-      }
-      if (L.y > 180) {
-        L.y = 180;
-        hy = true;
-      }
-      if (L.y < -180) {
-        L.y = -180;
-        hy = true;
-      }
-      if (hx) L.dir = (360 - L.dir) % 360;
-      if (hy) L.dir = (((180 - L.dir) % 360) + 360) % 360;
-      dirty();
-    },
-    getX: () => L.x,
-    getY: () => L.y,
-    getDir: () => L.dir,
-    /* looks */
-    say: (t: unknown, s?: unknown) => bubbleSet(t, s, false),
-    think: (t: unknown, s?: unknown) => bubbleSet(t, s, true),
-    async costume(c: unknown) {
-      chk();
-      const id = String(c);
-      if (spriteUri(id)) {
-        L.costume = id;
-        if (!sp.costumes.includes(id)) sp.costumes.push(id);
-        dirty();
-        host.costumeChanged(sp);
-      }
-    },
-    async nextCostume() {
-      chk();
-      const i = sp.costumes.indexOf(L.costume);
-      const next = sp.costumes[(i + 1) % sp.costumes.length];
-      if (next) {
-        L.costume = next;
-        dirty();
-        host.costumeChanged(sp);
-      }
-    },
-    async backdrop(b: unknown) {
-      chk();
-      const id = String(b);
-      if (BD_BY_ID[id] || project().stage.bds.includes(id)) {
-        project().backdrop = id;
-        host.backdropChanged();
-        dirty();
-        backdropSwitched(id);
-      }
-    },
-    async nextBackdrop() {
-      chk();
-      const p = project(),
-        l = p.stage.bds;
-      p.backdrop = l[(l.indexOf(p.backdrop) + 1) % l.length] ?? p.backdrop;
-      host.backdropChanged();
-      dirty();
-      backdropSwitched(p.backdrop);
-    },
-    async size(n: unknown) {
-      chk();
-      L.size = clamp(num(n), 5, 500);
-      dirty();
-    },
-    async changeSize(n: unknown) {
-      chk();
-      L.size = clamp(L.size + num(n), 5, 500);
-      dirty();
-    },
-    async ghost(n: unknown) {
-      chk();
-      L.ghost = clamp(num(n), 0, 100);
-      dirty();
-    },
-    async show() {
-      chk();
-      L.show = true;
-      dirty();
-    },
-    async hide() {
-      chk();
-      L.show = false;
-      dirty();
-    },
-    getSize: () => L.size,
-    /* sound */
-    async play(id: unknown) {
-      chk();
-      stats.sounds++;
-      playSound(String(id), volume);
-    },
-    async playWait(id: unknown) {
-      chk();
-      stats.sounds++;
-      await slp(playSound(String(id), volume));
-    },
-    async volume(n: unknown) {
-      chk();
-      volume = clamp(num(n), 0, 100);
-    },
-    getVolume: () => volume,
-    /* sensing */
-    ask(q: unknown): Promise<void> {
-      chk();
-      stats.asked++;
-      /* several sprites may ask at once: questions are queued, not cancelling each other */
-      const p = askChain
-        .then(() => {
-          chk();
-          askOwner = ctx;
-          L.say = String(q);
-          L.think = false;
-          dirty();
-          return new Promise<void>((res, rej) => {
-            let close: () => void = () => {};
-            const fin = () => {
-              close();
-              cancelAsk = null;
-              askOwner = null;
-              L.say = '';
-              dirty();
-            };
-            close = host.openAsk((answer) => {
-              run.answer = answer;
-              fin();
-              res();
-            });
-            cancelAsk = () => {
-              fin();
-              rej(STOP);
-            };
-          });
-        })
-        .then(() => chk());
-      askChain = p.catch(() => {});
-      return p;
-    },
-    getAnswer: () => run.answer,
-    key: (k: unknown) => keys.has(String(k)),
-    touch(name: unknown) {
-      if (!L.show) return false;
-      return actors().some(
-        (o) =>
-          o !== sp &&
-          (o.cloneOf ?? o).name === name &&
-          o.live.show &&
-          Math.hypot(L.x - o.live.x, L.y - o.live.y) < (34 * L.size) / 100 + (34 * o.live.size) / 100
-      );
-    },
-    touchEdge: () => Math.abs(L.x) >= 236 || Math.abs(L.y) >= 176,
-    mouseX: () => Math.round(mouse.x),
-    mouseY: () => Math.round(mouse.y),
-    mouseDown: () => mouse.down,
-    timer: () => Math.round((Date.now() - timerT0) / 100) / 10,
-    async resetTimer() {
-      timerT0 = Date.now();
-    },
-    /* pen */
-    async penDown() {
-      chk();
-      L.pen = true;
-    },
-    async penUp() {
-      chk();
-      L.pen = false;
-    },
-    async penColor(c: unknown) {
-      chk();
-      L.pc = String(c);
-    },
-    async penSize(n: unknown) {
-      chk();
-      L.ps = clamp(num(n), 1, 60);
-    },
-    async clearPen() {
-      chk();
-      clearPen();
-      dirty();
-    },
-    async stamp() {
-      chk();
-      const im = img(L.costume);
-      if (!im.complete) return;
-      const sz = (80 * L.size) / 100;
-      pen.save();
-      pen.translate(240 + L.x, 180 - L.y);
-      pen.rotate(((L.dir - 90) * Math.PI) / 180);
-      pen.drawImage(im, -sz / 2, -sz / 2, sz, sz);
-      pen.restore();
-      dirty();
-    },
-    /* music */
-    async note(n: unknown, b: unknown) {
-      chk();
-      const d = Math.max(0.05, (num(b) * 60) / tempoBpm),
-        f = 440 * Math.pow(2, (num(n) - 69) / 12);
-      stats.notes++;
-      tone(instr, f, f, Math.max(0.05, d * 0.95), (0.2 * volume) / 100, 0);
-      await slp(d * 1000);
-    },
-    async rest(b: unknown) {
-      chk();
-      await slp(beats(b, 0.02));
-    },
-    async drum(id: unknown, b: unknown) {
-      chk();
-      playSound(String(id), volume);
-      stats.notes++;
-      await slp(beats(b, 0.02));
-    },
-    async instrument(i: unknown) {
-      chk();
-      instr = String(i) as OscillatorType;
-    },
-    async tempo(n: unknown) {
-      chk();
-      tempoBpm = clamp(num(n) || 120, 20, 400);
-    },
-    /* speech & AI */
-    async speak(t: unknown) {
-      chk();
-      const s = String(t);
-      host.caption(s);
-      try {
-        const u = new SpeechSynthesisUtterance(s);
-        u.lang = speechLang;
-        u.volume = volume / 100;
-        speechSynthesis.cancel();
-        speechSynthesis.speak(u);
-      } catch {
-        /* speech not available: the text is still shown */
-      }
-      await slp(Math.min(6000, 500 + s.length * 70));
-    },
-    async lang(l: unknown) {
-      chk();
-      speechLang = String(l);
-    },
-    sentiment(t: unknown) {
-      stats.sentiment++;
-      return sentiment(t);
-    },
-    category: (t: unknown) => category(t),
-    translate: (t: unknown, to: unknown) => translate(t, String(to)),
-    words: (t: unknown) => words(t).length,
-    reply: (t: unknown) => reply(t),
-    /* robot */
-    async face(f: unknown) {
-      chk();
-      const s = String(f);
-      if (isFace(s)) rt.face = s;
-      stats.face++;
-      dirty();
-    },
-    async led(c: unknown) {
-      chk();
-      host.led(String(c));
-    },
-    async beep(freq: unknown, sec: unknown) {
-      chk();
-      const s = Math.max(0.05, num(sec));
-      host.note(Math.round(num(freq)) + ' Hz');
-      tone('square', num(freq), num(freq), s, (0.14 * volume) / 100, 0);
-      await slp(s * 1000);
-      host.note('–');
-    },
-    /* shapes & text */
-    async rect(x: unknown, y: unknown, w: unknown, h: unknown, c: unknown) {
-      chk();
-      colorFill(String(c));
-      pen.fillRect(240 + num(x), 180 - num(y), num(w), num(h));
-      dirty();
-    },
-    async circle(x: unknown, y: unknown, r: unknown, c: unknown) {
-      chk();
-      colorFill(String(c));
-      pen.beginPath();
-      pen.arc(240 + num(x), 180 - num(y), Math.max(0, num(r)), 0, 7);
-      pen.fill();
-      dirty();
-    },
-    async line(x: unknown, y: unknown, x2: unknown, y2: unknown, c: unknown) {
-      chk();
-      colorFill(String(c));
-      pen.lineWidth = L.ps;
-      pen.lineCap = 'round';
-      pen.beginPath();
-      pen.moveTo(240 + num(x), 180 - num(y));
-      pen.lineTo(240 + num(x2), 180 - num(y2));
-      pen.stroke();
-      dirty();
-    },
-    async text(t: unknown, x: unknown, y: unknown, s: unknown, c: unknown) {
-      chk();
-      colorFill(String(c));
-      pen.font = `800 ${Math.max(6, num(s))}px "DM Sans",system-ui,sans-serif`;
-      pen.textAlign = 'center';
-      pen.textBaseline = 'middle';
-      pen.fillText(String(t), 240 + num(x), 180 - num(y));
-      dirty();
-    },
-    /* score & physics */
-    async scoreSet(n: unknown) {
-      chk();
-      rt.score = num(n);
-      stats.score = Math.max(stats.score, rt.score);
-      redraw();
-    },
-    async scoreAdd(n: unknown) {
-      chk();
-      rt.score += num(n);
-      stats.score = Math.max(stats.score, rt.score);
-      redraw();
-    },
-    scoreGet: () => rt.score,
-    async livesSet(n: unknown) {
-      chk();
-      rt.lives = num(n);
-      redraw();
-    },
-    async livesAdd(n: unknown) {
-      chk();
-      rt.lives += num(n);
-      redraw();
-    },
-    livesGet: () => rt.lives,
-    async hud(v: unknown) {
-      chk();
-      rt.hud = v === '1';
-      dirty();
-    },
-    async setV(x: unknown, y: unknown) {
-      chk();
-      L.vx = num(x);
-      L.vy = num(y);
-    },
-    async jump(n: unknown) {
-      chk();
-      if (L.y <= L.floor + 0.5) L.vy = num(n);
-    },
-    async physics(g: unknown) {
-      chk();
-      L.vy -= num(g);
-      moveTo(L.x + L.vx, L.y + L.vy);
-      if (L.y <= L.floor) {
-        L.y = L.floor;
-        L.vy = 0;
-      }
-      dirty();
-    },
-    async floor(n: unknown) {
-      chk();
-      L.floor = num(n);
-    },
-    onGround: () => L.y <= L.floor + 0.5
+      list(n).some((x) => String(x).toLowerCase() === String(item).toLowerCase())
   };
 }
 
-/** Compile every target. `loose` = the number of block stacks not attached to a hat block. */
-export function compile(p: Project): { scripts: Script[]; loose: number } {
+/** Compile the program's blocks (Blockly JSON). `loose` = the number of block stacks not under an Events block. */
+export function compile(blocks: object | null): { scripts: Script[]; loose: number } {
   const out: Script[] = [];
   const hw = new Blockly.Workspace();
   let loose = 0;
+  Blockly.Events.disable();
   try {
-    for (const sp of targets(p)) {
-      hw.clear();
-      if (sp.xml) {
-        try {
-          Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(sp.xml), hw);
-        } catch {
-          /* unreadable code was already reported when loaded */
-        }
-      }
-      gen.init(hw);
-      const tops: { kind: HatKind; arg: string | null; code: string }[] = [];
-      for (const b of hw.getTopBlocks(true)) {
-        if (b.type === 'procedures_defnoreturn' || b.type === 'procedures_defreturn' || b.type === 'my_define') {
-          gen.blockToCode(b); /* registers functions in definitions_ */
-          continue;
-        }
-        const kind = HAT_KINDS[b.type];
-        if (!kind) {
-          loose++;
-          continue;
-        }
-        const field = kind === 'key' ? 'K' : kind === 'msg' ? 'M' : kind === 'bd' ? 'B' : null;
-        const arg = field ? String(b.getFieldValue(field)) : null;
-        tops.push({ kind, arg, code: String(gen.blockToCode(b)) });
-      }
-      const defs = helperDefinitions();
-      for (const t of tops) {
-        const code = (defs ? defs + '\n' : '') + t.code;
-        out.push({ sp, kind: t.kind, arg: t.arg, code, fn: new AsyncFunction('api', 'V', code) });
+    if (blocks) {
+      try {
+        Blockly.serialization.workspaces.load(blocks as Record<string, unknown>, hw);
+      } catch {
+        /* unreadable code was already reported when it was loaded */
       }
     }
+    gen.init(hw);
+    const tops: { kind: HatKind; arg: string | null; code: string }[] = [];
+    for (const b of hw.getTopBlocks(true)) {
+      if (b.type === 'procedures_defnoreturn' || b.type === 'procedures_defreturn' || b.type === 'my_define') {
+        gen.blockToCode(b); /* registers functions in definitions_ */
+        continue;
+      }
+      const kind = HAT_KINDS[b.type];
+      if (!kind) {
+        loose++;
+        continue;
+      }
+      const arg = kind === 'msg' ? String(b.getFieldValue('M')) : null;
+      tops.push({ kind, arg, code: String(gen.blockToCode(b)) });
+    }
+    const defs = helperDefinitions();
+    for (const t of tops) {
+      const code = (defs ? defs + '\n' : '') + t.code;
+      out.push({ kind: t.kind, arg: t.arg, code, fn: new AsyncFunction('api', 'V', code) });
+    }
   } finally {
+    Blockly.Events.enable();
     hw.dispose();
   }
   return { scripts: out, loose };
@@ -936,14 +300,11 @@ export function compile(p: Project): { scripts: Script[]; loose: number } {
 export const isActive = (): boolean => run.scripts.some((s) => s.ctx && s.ctx.alive && !s.ctx.done);
 
 export function startScript(sc: Script): Promise<void> {
-  if (sc.ctx) {
-    sc.ctx.alive = false;
-    if (askOwner === sc.ctx && cancelAsk) cancelAsk();
-  }
+  if (sc.ctx) sc.ctx.alive = false;
   const ctx: Ctx = { alive: true, done: false, ly: performance.now() };
   sc.ctx = ctx;
   const done = sc
-    .fn(makeApi(sc.sp, ctx), run.V)
+    .fn(makeApi(ctx), run.V)
     .catch((e: unknown) => {
       if (e !== STOP) {
         stopAll();
@@ -952,9 +313,8 @@ export function startScript(sc: Script): Promise<void> {
     })
     .finally(() => {
       ctx.done = true;
-      if (!isActive() && !run.scripts.some((s) => s.kind !== 'flag')) rt.armed = false;
+      if (!isActive() && !run.scripts.some((s) => s.kind === 'msg')) run.armed = false;
       host.changed();
-      dirty();
     });
   host.changed();
   return done;
@@ -962,63 +322,22 @@ export function startScript(sc: Script): Promise<void> {
 
 export function stopAll(): void {
   for (const s of run.scripts) if (s.ctx) s.ctx.alive = false;
-  rt.armed = false;
-  /* clones disappear on stop, like in Scratch */
-  run.scripts = run.scripts.filter((s) => !s.sp.cloneOf);
-  rt.clones = [];
-  stopAllSounds();
-  if (cancelAsk) cancelAsk();
-  try {
-    speechSynthesis.cancel();
-  } catch {
-    /* not available */
-  }
+  run.armed = false;
   host.changed();
-  dirty();
 }
 
-const describe = (s: Script) =>
-  s.kind === 'flag'
-    ? 'when ▶ clicked'
-    : s.kind === 'key'
-      ? 'when key ' + s.arg
-      : s.kind === 'msg'
-        ? 'when I receive ' + s.arg
-        : s.kind === 'bd'
-          ? 'when backdrop ' + s.arg
-          : s.kind === 'clone'
-            ? 'when I start as a clone'
-            : 'when clicked';
+const describe = (s: Script) => (s.kind === 'start' ? 'when program starts' : 'when I receive ' + s.arg);
 
-/** Start the program: restore starting positions, then run every "when ▶ clicked" script. */
+/** Start the program: run every "when program starts" script; message scripts wait for a broadcast. */
 export function start(compiled: Script[]): void {
-  const p = project();
+  stopAll();
   run.scripts = compiled;
   run.V = {};
   run.stats = newStats();
-  run.answer = '';
   run.lists = {};
-  rt.vars = run.V;
-  rt.lists = run.lists;
-  rt.clones = [];
-  rt.monitors = [];
-  targets(p).forEach(resetLive);
-  clearPen();
-  resetRuntime();
-  p.backdrop = p.bdHome;
-  run.lastJs = compiled.map((s) => `// ${s.sp.name}: ${describe(s)}\n` + s.code).join('\n');
-  rt.armed = true;
-  compiled.filter((s) => s.kind === 'flag').forEach((s) => void startScript(s));
+  timerT0 = startT0 = Date.now();
+  run.lastJs = compiled.map((s) => `// ${describe(s)}\n` + s.code).join('\n');
+  run.armed = true;
+  compiled.filter((s) => s.kind === 'start').forEach((s) => void startScript(s));
   host.changed();
-  dirty();
 }
-
-/** An event from the user (key, sprite/stage click). Returns true if any script was started. */
-export function trigger(match: (s: Script) => boolean): boolean {
-  if (!rt.armed) return false;
-  const m = run.scripts.filter(match);
-  m.forEach((s) => void startScript(s));
-  return m.length > 0;
-}
-
-export { W, H };

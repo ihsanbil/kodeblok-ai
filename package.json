@@ -18,7 +18,6 @@
   },
   "dependencies": {
     "@blockly/continuous-toolbox": "^13.5.1",
-    "@blockly/field-colour": "13.5.1",
     "blockly": "13.5.1",
     "fflate": "0.8.4"
   },

@@ -3,10 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { t, useLang } from '../../src/i18n';
 import { ID } from '../../src/i18n/id';
-import { CATS, EXTS, EXTS_SOON, KEYS, ROWS } from '../../src/blocks/catalog';
-import { SPRITES, GENRES_SPRITE } from '../../src/assets/sprites';
-import { BACKDROPS, GENRES_BD } from '../../src/assets/backdrops';
-import { SOUNDS, GENRES_SND } from '../../src/assets/sounds';
+import { CATS, ROWS } from '../../src/blocks/catalog';
 import { MISSIONS } from '../../src/content/missions';
 import { STEPS } from '../../src/content/tour';
 
@@ -22,9 +19,9 @@ describe('translations', () => {
   afterEach(() => useLang('en'));
 
   it('t() fills placeholders and falls back to English', () => {
-    expect(t('{name} added.', { name: 'Mimi' })).toBe('Mimi added.');
+    expect(t('Button {name}', { name: 'A' })).toBe('Button A');
     useLang('id');
-    expect(t('{name} added.', { name: 'Mimi' })).toBe('Mimi ditambahkan.');
+    expect(t('Button {name}', { name: 'A' })).toBe('Tombol A');
     expect(t('a text nobody translated')).toBe('a text nobody translated');
   });
 
@@ -39,7 +36,7 @@ describe('translations', () => {
     expect(missing(keys)).toEqual([]);
   });
 
-  it('blocks, categories, extensions, sprites, backdrops, sounds, missions and tour are translated', () => {
+  it('blocks, categories, missions and tour are translated', () => {
     const keys: string[] = [];
     for (const [, msg, args] of ROWS) {
       keys.push(msg);
@@ -49,16 +46,12 @@ describe('translations', () => {
         if (typeof a.d === 'string' && a.check !== 'Number') keys.push(a.d);
       }
     }
-    keys.push(...KEYS.map(([l]) => l), ...CATS.map((c) => c.name));
-    for (const e of [...EXTS, ...EXTS_SOON]) keys.push(e.name, e.d);
-    keys.push(
-      ...SPRITES.map((s) => s.name).filter((n) => !['Mimi', 'Doggo', 'Kero', 'Panda', 'Blip', 'Ninja'].includes(n))
-    );
-    keys.push(...BACKDROPS.map((b) => b.name), ...SOUNDS.map((s) => s.name));
-    keys.push(...GENRES_SPRITE, ...GENRES_BD, ...GENRES_SND);
+    keys.push(...CATS.map((c) => c.name));
     for (const m of MISSIONS) keys.push(m.title, m.desc);
     for (const s of STEPS) keys.push(s.t, s.p);
     const ignore = new Set([
+      'abs',
+      'sqrt',
       'sin',
       'cos',
       'tan',
@@ -96,7 +89,7 @@ describe('translations', () => {
         if (v) keys.push(v);
       })
     );
-    const ignore = new Set(['EduBlock', 'AI', 'x', 'y', 'Sprite', 'Blip', 'EN', '0/8', '1', '–', '▾', '−', '+']);
+    const ignore = new Set(['EduBlock', 'x', 'y', 'EN', '0/8', '1', '–', '▾', '−', '+']);
     expect(missing(keys.filter((k) => !ignore.has(k)))).toEqual([]);
   });
 

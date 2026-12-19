@@ -21,7 +21,7 @@ declare const KB: {
     };
     Xml: { domToText(e: Element): string; blockToDom(b: Blk): Element };
   };
-  __test: { proj: { sprites: { live: { say: unknown } }[] }; serialize(): string };
+  __test: { console: string[]; serialize(): string };
 };
 
 const flyout = (page: Page) => page.locator('.blocklyFlyout:visible');
@@ -57,7 +57,7 @@ test('Make a Block: a define block appears, the palette offers the new block, an
   await expect(flyout(page).getByText('jump', { exact: true })).toBeVisible();
   await expect(flyout(page).getByText('high', { exact: true })).toBeVisible();
 
-  /* build: when run → jump (7) high; define jump (height) high → say (height) */
+  /* build: when run → jump (7) high; define jump (height) high → print (height) */
   await page.evaluate(() => {
     const ws = KB.Blockly.getMainWorkspace() as unknown as {
       getBlocksByType(t: string, o: boolean): { nextConnection: { connect(c: unknown): void } }[];
@@ -75,7 +75,7 @@ test('Make a Block: a define block appears, the palette offers the new block, an
     const d = ws.getBlocksByType('my_define', false)[0];
     const s = xml.Xml.domToBlock(
       xml.utils.xml.textToDom(
-        '<block xmlns="https://developers.google.com/blockly/xml" type="lk_say"><value name="T"><block type="my_arg"><field name="A">height</field></block></value></block>'
+        '<block xmlns="https://developers.google.com/blockly/xml" type="sr_print"><value name="T"><block type="my_arg"><field name="A">height</field></block></value></block>'
       ),
       ws
     );
@@ -90,7 +90,7 @@ test('Make a Block: a define block appears, the palette offers the new block, an
     );
   });
   await page.click('#flagBtn');
-  await expect.poll(() => page.evaluate(() => KB.__test.proj.sprites[0]?.live.say)).toBe('7');
+  await expect.poll(() => page.evaluate(() => KB.__test.console)).toEqual(['7']);
   expect(errors).toEqual([]);
 });
 
@@ -131,7 +131,7 @@ test('dragging an input out of define gives a copy; Edit renames the block and i
     })
   ).toBe('height');
 
-  /* use the copy in the block's code: define → say (copy) */
+  /* use the copy in the block's code: define → print (copy) */
   await page.evaluate(() => {
     type C = { connect(o: unknown): void };
     const ws = KB.Blockly.getMainWorkspace() as unknown as {
@@ -152,7 +152,7 @@ test('dragging an input out of define gives a copy; Edit renames the block and i
     };
     const d = ws.getBlocksByType('my_define', false)[0];
     const copy = ws.getBlocksByType('my_arg', false).find((b) => !b.getParent());
-    const say = ws.newBlock('lk_say');
+    const say = ws.newBlock('sr_print');
     say.initSvg();
     say.render();
     d?.nextConnection.connect(say.previousConnection);
@@ -195,9 +195,7 @@ test('the same name twice is refused; an empty name is refused', async ({ page }
   expect(errors).toEqual([]);
 });
 
-test('Make a Block dialog: the trash removes the part being edited; "Run without screen refresh" is kept', async ({
-  page
-}) => {
+test('Make a Block dialog: the trash removes the part being edited; "Run without pauses" is kept', async ({ page }) => {
   const errors = await boot(page);
   await page.click('#fileBtn');
   await page.click('[data-ex=blank]');

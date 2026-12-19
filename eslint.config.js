@@ -9,7 +9,7 @@ export default tseslint.config(
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
   /* Module boundaries (docs/ARCHITECTURE.md §3) */
   {
-    files: ['src/runtime/**', 'src/codegen/**', 'src/blocks/**'],
+    files: ['src/runtime/**', 'src/codegen/**', 'src/blocks/**', 'src/hardware/**'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -17,7 +17,7 @@ export default tseslint.config(
           patterns: [
             {
               group: ['**/editor/*', '**/ui/*', '**/app/*'],
-              message: 'runtime/codegen/blocks must not depend on the editor or UI.'
+              message: 'runtime/codegen/blocks/hardware must not depend on the editor or UI.'
             }
           ]
         }
@@ -25,7 +25,7 @@ export default tseslint.config(
     }
   },
   {
-    files: ['src/project/**', 'src/content/**', 'src/ai/**', 'src/storage/**', 'src/assets/**', 'src/i18n/**'],
+    files: ['src/project/**', 'src/content/**', 'src/storage/**', 'src/assets/**', 'src/i18n/**'],
     rules: {
       'no-restricted-imports': [
         'error',

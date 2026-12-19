@@ -1,5 +1,4 @@
-/* Menu items students know from other block coding tools: turbo, bring back a sprite, stage picture,
-   block size, fold blocks, and a Help menu. */
+/* Menu items students know from other block coding tools: turbo, block size, fold blocks, and a Help menu. */
 import { test, expect, type Page } from '@playwright/test';
 import { boot } from './palette.helpers';
 
@@ -11,15 +10,13 @@ declare const KB: {
       undo(r: boolean): void;
     };
   };
-  __test: { proj: { sprites: { name: string }[] } };
 };
 const pick = async (page: Page, menu: string, item: string) => {
   await page.click(`#${menu}`);
   await page.locator('.dd.on button', { hasText: new RegExp('^\\s*' + item + '\\s*$') }).click();
 };
-const sprites = (page: Page) => page.evaluate(() => KB.__test.proj.sprites.map((s) => s.name));
 
-test('Edit: Turbo mode switches on and off and shows on the stage', async ({ page }) => {
+test('Edit: Turbo mode switches on and off and shows above the board', async ({ page }) => {
   const errors = await boot(page);
   await expect(page.locator('#turboChip')).toBeHidden();
   await pick(page, 'editBtn', 'Turbo mode');
@@ -28,38 +25,6 @@ test('Edit: Turbo mode switches on and off and shows on the stage', async ({ pag
   await expect(page.locator('#turboItem')).toHaveAttribute('aria-checked', 'true');
   await page.locator('#turboItem').click();
   await expect(page.locator('#turboChip')).toBeHidden();
-  expect(errors).toEqual([]);
-});
-
-test('Edit: a deleted sprite can be brought back later from the menu', async ({ page }) => {
-  const errors = await boot(page);
-  await page.click('#fileBtn');
-  await page.click('#fileDD [data-ex=duet]');
-  await page.waitForTimeout(300);
-  const before = await sprites(page);
-  expect(before.length).toBeGreaterThan(1);
-  await page.click('#editBtn');
-  await expect(page.locator('#restoreSprite')).toBeDisabled();
-  await page.keyboard.press('Escape');
-  await page.click('#delSprite');
-  expect((await sprites(page)).length).toBe(before.length - 1);
-  await page.waitForTimeout(5500); /* the Undo message is gone: the menu still works */
-  await pick(page, 'editBtn', 'Bring back deleted sprite');
-  expect(await sprites(page)).toEqual(before);
-  await page.click('#editBtn');
-  await expect(page.locator('#restoreSprite')).toBeDisabled();
-  expect(errors).toEqual([]);
-});
-
-test('File: save a picture of the stage as a PNG file', async ({ page }) => {
-  const errors = await boot(page);
-  const dl = page.waitForEvent('download');
-  await pick(page, 'fileBtn', 'Save a picture of the stage');
-  const file = await dl;
-  expect(file.suggestedFilename()).toMatch(/\.png$/);
-  const path = await file.path();
-  const { readFileSync } = await import('node:fs');
-  expect([...readFileSync(path).subarray(1, 4)].map((c) => String.fromCharCode(c)).join('')).toBe('PNG');
   expect(errors).toEqual([]);
 });
 
@@ -153,18 +118,19 @@ test('the app is called EduBlock and its icon is the elephant', async ({ page })
   const look = await page.evaluate(() => {
     const bt = document.querySelector('.brand .bt'),
       svg = document.querySelector('.brand svg'),
-      ai = document.querySelector('.brand small');
-    if (!bt || !svg || !ai) throw new Error('missing');
+      top = document.querySelector('.top');
+    if (!bt || !svg || !top) throw new Error('missing');
     return {
-      color: getComputedStyle(bt).color,
+      same: getComputedStyle(bt).color === getComputedStyle(top).color,
+      bar: getComputedStyle(top).backgroundColor,
       gradient: getComputedStyle(bt).backgroundImage,
-      moving: getComputedStyle(svg).animationName,
-      tilted: getComputedStyle(ai).transform
+      moving: getComputedStyle(svg).animationName
     };
   });
-  expect(look).toEqual({ color: 'rgb(255, 255, 255)', gradient: 'none', moving: 'none', tilted: 'none' });
+  /* the top bar is yellow with dark writing */
+  expect(look).toEqual({ same: true, bar: 'rgb(255, 196, 0)', gradient: 'none', moving: 'none' });
   const icon = await (await page.request.get('icon.svg')).text();
-  expect(icon).toContain('#FFCB2E'); /* the yellow elephant */
+  expect(icon).toContain('#FFC400'); /* the yellow elephant */
   expect(icon).not.toContain('<rect'); /* just the character, no card behind it */
   expect(await page.locator('body').innerText()).not.toContain('KodeBlok');
   expect(errors).toEqual([]);

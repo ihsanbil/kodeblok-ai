@@ -16,19 +16,20 @@ const contrast = (a: string, b: string) => {
 };
 
 describe('palette order', () => {
-  it('core categories come in the order students know; Pen is an extension', () => {
-    expect(CATS.filter((c) => c.core).map((c) => c.name)).toEqual([
-      'Motion',
-      'Looks',
-      'Sound',
+  it('categories come in the order students know, with Serial and Time for boards', () => {
+    expect(CATS.map((c) => c.name)).toEqual([
       'Events',
       'Control',
-      'Sensing',
+      'Serial',
+      'Time',
       'Operators',
       'Variables',
       'My Blocks'
     ]);
-    expect(CATS.find((c) => c.id === 'pn')?.ext).toBe(1);
+  });
+  it('no Scratch stage blocks are left (owner decision, 2026-12-19)', () => {
+    const types = ROWS.map((r) => r[0]);
+    expect(types.filter((t) => /^(mo|lk|sd|pn|mu|sp|ai|rb|sh|sc|gm)_/.test(t))).toEqual([]);
   });
 });
 
@@ -37,12 +38,9 @@ describe('block colours', () => {
     for (const [id, c] of Object.entries(COLORS))
       expect(contrast(c, BLOCK_INK), `${id} ${c}`).toBeGreaterThanOrEqual(4.5);
   });
-  it('every core category has its own colour; all extensions share one colour', () => {
-    const core = CATS.filter((c) => c.core).map((c) => c.c);
-    expect(new Set(core).size).toBe(core.length);
-    const ext = new Set(CATS.filter((c) => c.ext).map((c) => c.c));
-    expect(ext.size).toBe(1);
-    expect(core).not.toContain([...ext][0]);
+  it('every category has its own colour', () => {
+    const all = CATS.map((c) => c.c);
+    expect(new Set(all).size).toBe(all.length);
   });
   it('every block has exactly the colour of its category ball (no mixed colours)', () => {
     const ws = new Blockly.Workspace(new Blockly.Options({ theme: themeLight }));

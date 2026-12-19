@@ -4,42 +4,36 @@ export const STEPS = [
     sel: '.blocklyToolbox',
     view: 'code',
     t: 'Block palette',
-    p: 'All the blocks are here, grouped by color. Start with Events, then try Motion and Looks.'
-  },
-  {
-    sel: '#extBtn',
-    view: 'code',
-    t: 'Add extensions',
-    p: 'Need more? Add Music, AI Text, Virtual Robot, Score, Physics and more from here.'
+    p: 'All the blocks are here, grouped by color. Start with Events, then try Control and Serial.'
   },
   {
     sel: '#codeView',
     view: 'code',
     t: 'Code area',
-    p: 'Drag blocks here and snap them one by one under a yellow block. Each sprite has its own code.'
+    p: 'Drag blocks here and snap them one by one under a yellow block.'
   },
   {
     sel: '#flagBtn',
-    view: 'stage',
+    view: 'board',
     t: 'Run button',
-    p: 'Press it to see what happens. The block that is working lights up.'
+    p: 'Press it to try your program. The block that is working lights up.'
   },
   {
-    sel: '#stageWrap',
-    view: 'stage',
-    t: 'Stage',
-    p: 'This is where sprites act. When nothing is running, you can drag a sprite to set where it starts.'
+    sel: '#boardSel',
+    view: 'board',
+    t: 'Choose your board',
+    p: 'Pick the board you will use, like a micro:bit or an ESP32.'
   },
   {
-    sel: '#spritePane',
-    view: 'stage',
-    t: 'Sprite list',
-    p: 'The + button opens the sprite library by group: animals, fantasy, food and lots more.'
+    sel: '#simHost',
+    view: 'board',
+    t: 'Simulator',
+    p: 'Try your program on the screen before you put it on a real board.'
   },
   {
-    sel: '#stagePane',
-    view: 'stage',
-    t: 'Stage & backdrops',
-    p: 'Choose the Stage to give it code and to change the backdrop from the library.'
+    sel: '#consoleBox',
+    view: 'board',
+    t: 'Console',
+    p: 'What the “print” block writes shows up here.'
   }
 ] as const;

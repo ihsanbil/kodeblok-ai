@@ -11,15 +11,15 @@ export default defineConfig({
       injectRegister: 'script-defer',
       includeAssets: ['icon.svg', 'blockly-media/**/*'],
       manifest: {
-        name: 'EduBlock – Block Coding Studio',
+        name: 'EduBlock – Block coding for micro:bit and ESP32',
         short_name: 'EduBlock',
-        description: 'A block coding studio for kids and teens, in English and Indonesian.',
+        description: 'Block coding for boards like micro:bit and ESP32, for kids and teens, in English and Indonesian.',
         lang: 'en',
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#FFF7EC',
-        theme_color: '#FF6B3D',
+        background_color: '#FFFFFF',
+        theme_color: '#FFC400',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }

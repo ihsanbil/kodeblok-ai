@@ -1,130 +1,69 @@
 /* Validation of projects from imports, files or localStorage.
    Anyone can write project text, so all of its contents are treated as untrusted input. */
-
 import { t } from '../i18n';
-export interface Catalog {
-  isSprite(id: string): boolean;
-  isBackdrop(id: string): boolean;
-  isSound(id: string): boolean;
-  extensions: readonly string[];
-}
 
-export interface CustomImage {
-  name: string;
-  uri: string;
-}
-
-export interface Home {
-  x: number;
-  y: number;
-  dir: number;
-  size: number;
-  show: boolean;
-  costume: string;
-}
-
-export interface SpriteDef {
-  name: string;
-  xml: string;
-  costumes: string[];
-  sounds: string[];
-  home: Home;
-}
-
-/** The project shape in the editor's memory (block code is still XML; v2 files use Blockly JSON). */
+/** The project in the editor's memory. */
 export interface ProjectDef {
   name: string;
-  backdrop: string;
-  custom: Record<string, CustomImage>;
+  /** board profile id (src/hardware/boards.ts) */
+  board: string;
+  /** an unchanged example: missions don't count */
   pristine: boolean;
-  ext: string[];
-  stage: { xml: string; bds: string[]; sounds: string[] };
-  sprites: SpriteDef[];
-  cur: number;
+  /** block extensions (sensor modules, kits) the project uses; none exist yet */
+  extensions: string[];
+  /** the program: Blockly's JSON serialization, or null when empty */
+  blocks: object | null;
 }
 
-export const PNG_URI = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
-export const CUSTOM_ID = /^u[a-z0-9]{1,16}$/;
-export const MAX_SPRITES = 12;
 export const MAX_CODE = 2_000_000;
+export const MAX_NAME = 40;
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
+export const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
 const str = (v: unknown, n: number, dflt: string): string => (typeof v === 'string' ? v : dflt).slice(0, n);
-const fin = (v: unknown, dflt: number): number => (typeof v === 'number' && isFinite(v) ? v : dflt);
-const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
-const uniq = <T>(a: T[]): T[] => Array.from(new Set(a));
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 
-/** Extensions whose blocks a project uses (extension block types start with the extension id and "_"),
- *  so their blocks stay in the palette even when the project's list of extensions is missing or old. */
-export function usedExtensions(xmls: readonly string[], extensions: readonly string[]): string[] {
-  const used = new Set<string>();
-  for (const x of xmls)
-    for (const m of x.matchAll(/<(?:block|shadow) type="([a-z]+)_/g))
-      if (m[1] && extensions.includes(m[1])) used.add(m[1]);
-  return extensions.filter((e) => used.has(e));
+/** Blockly JSON: an object with only "blocks" / "variables" (and Blockly's own keys), not too big. */
+export function cleanBlocks(b: unknown): { blocks: object | null; problem: boolean } {
+  if (b === null || b === undefined) return { blocks: null, problem: false };
+  if (!isObj(b)) return { blocks: null, problem: true };
+  let size: number;
+  try {
+    size = JSON.stringify(b).length;
+  } catch {
+    return { blocks: null, problem: true };
+  }
+  if (size > MAX_CODE) return { blocks: null, problem: true };
+  const out: Obj = {};
+  for (const k of ['blocks', 'variables']) if (k in b) out[k] = b[k];
+  return { blocks: Object.keys(out).length ? out : null, problem: false };
 }
 
-export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
-  if (!isObj(d) || !Array.isArray(d.sprites) || !d.sprites.length) throw new Error(t('The project is not valid'));
-  const custom: Record<string, CustomImage> = {};
-  if (isObj(d.custom)) {
-    for (const [k, c] of Object.entries(d.custom)) {
-      if (CUSTOM_ID.test(k) && isObj(c) && typeof c.uri === 'string' && PNG_URI.test(c.uri)) {
-        custom[k] = { name: str(c.name, 14, '').trim() || 'Gambar', uri: c.uri };
-      }
-    }
-  }
-  const okCos = (c: unknown): c is string => typeof c === 'string' && (cat.isSprite(c) || Object.hasOwn(custom, c));
-  const okBd = (b: unknown): b is string => typeof b === 'string' && (cat.isBackdrop(b) || Object.hasOwn(custom, b));
-  const names = new Set<string>();
-  const sprites = d.sprites.slice(0, MAX_SPRITES).map((raw): SpriteDef => {
-    const s = isObj(raw) ? raw : {};
-    const h = isObj(s.home) ? s.home : {};
-    const cos = strings(s.costumes).filter(okCos);
-    const c0 = [h.costume, s.c].find(okCos) ?? cos[0] ?? 'blip';
-    if (!cos.includes(c0)) cos.unshift(c0);
-    const base = str(s.name, 14, '').trim() || 'Sprite';
-    let name = base;
-    let n = 1;
-    while (names.has(name)) name = base.slice(0, 12) + ++n;
-    names.add(name);
-    return {
-      name,
-      xml: str(s.xml, MAX_CODE, ''),
-      costumes: uniq(cos),
-      sounds: uniq(strings(s.sounds).filter((x) => cat.isSound(x))),
-      home: {
-        x: clamp(fin(h.x, fin(s.x, 0)), -240, 240),
-        y: clamp(fin(h.y, fin(s.y, 0)), -180, 180),
-        dir: fin(h.dir, 90),
-        size: clamp(fin(h.size, fin(s.size, 100)), 5, 500),
-        show: h.show !== false,
-        costume: c0
-      }
-    };
-  });
-  const st = isObj(d.stage) ? d.stage : {};
-  const stageXml = str(st.xml, MAX_CODE, '');
-  const bds = strings(st.bds).filter(okBd);
-  const bd0 = okBd(d.backdrop) ? d.backdrop : (bds[0] ?? 'putih');
-  if (!bds.includes(bd0)) bds.unshift(bd0);
+export interface CleanResult {
+  def: ProjectDef;
+  /** parts that couldn't be read and were skipped */
+  problems: string[];
+}
+
+export function cleanProject(
+  d: unknown,
+  boards: readonly string[],
+  extensions: readonly string[],
+  defaultBoard: string
+): CleanResult {
+  if (!isObj(d)) throw new Error(t('The project is not valid'));
+  const problems: string[] = [];
+  const code = cleanBlocks(d.blocks);
+  if (code.problem) problems.push('code');
+  const board = typeof d.board === 'string' && boards.includes(d.board) ? d.board : defaultBoard;
   return {
-    name: str(d.name, 40, '').trim() || t('Untitled project'),
-    backdrop: bd0,
-    custom,
-    pristine: d.pristine === true,
-    ext: uniq([
-      ...(Array.isArray(d.ext) ? strings(d.ext).filter((e) => cat.extensions.includes(e)) : []),
-      ...usedExtensions([stageXml, ...sprites.map((s) => s.xml)], cat.extensions)
-    ]),
-    stage: {
-      xml: stageXml,
-      bds: uniq(bds),
-      sounds: uniq(strings(st.sounds).filter((x) => cat.isSound(x)))
+    def: {
+      name: str(d.name, MAX_NAME, '').trim() || t('Untitled project'),
+      board,
+      pristine: d.pristine === true,
+      extensions: [...new Set(strings(d.extensions).filter((e) => extensions.includes(e)))],
+      blocks: code.blocks
     },
-    sprites,
-    cur: Number.isInteger(d.cur) ? (d.cur as number) : 0
+    problems
   };
 }

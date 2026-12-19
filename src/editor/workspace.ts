@@ -1,6 +1,5 @@
-/* Blockly workspace: injection, theme, palette, save/load code per target, shared variables, block highlight. */
+/* Blockly workspace: injection, theme, palette, save/load the program, block highlight. */
 import * as Blockly from 'blockly/core';
-import type { Target } from '../runtime/model';
 import { closePalette, fitPalette, NARROW_EDITOR, PALETTE_PLUGINS, registerPalette } from './palette';
 import { themeDark, themeLight } from './theme';
 import { blockXml, buildToolbox } from './toolbox';
@@ -13,7 +12,6 @@ export let ws: Blockly.WorkspaceSvg;
 export interface EditorEvents {
   /** a change made by the user (not a UI event, not while loading) */
   changed(): void;
-  varDeleted(name: string): void;
   /** some code couldn't be read while loading */
   unreadable(): void;
 }
@@ -45,27 +43,23 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
     /* media is self-hosted; Blockly's click sounds are loaded with fetch, which doesn't work on file:// */
     media: 'blockly-media/',
     sounds: location.protocol !== 'file:',
-    toolbox: buildToolbox(false, new Set(), false),
+    toolbox: buildToolbox(false),
     /* zelos: block sizes and shapes in the proportions students know from Scratch (48 px blocks, 32 px inputs) */
     renderer: 'zelos',
     theme: dark ? themeDark : themeLight,
-    grid: { spacing: 26, length: 2, colour: dark ? '#323C63' : '#F0E3CE', snap: true },
+    grid: { spacing: 26, length: 2, colour: dark ? '#2C303A' : '#F2E6B3', snap: true },
     zoom: { controls: false, wheel: true, pinch: true, startScale: normalScale(el), minScale: 0.3, maxScale: 2 },
     trashcan: false,
     move: { scrollbars: true, drag: true, wheel: true }
   });
   ws.addChangeListener((e: Blockly.Events.Abstract) => {
     if (e.isUiEvent) return;
-    if (e.type === Blockly.Events.VAR_DELETE) {
-      const name = (e as Blockly.Events.VarDelete).varName;
-      if (name) ev.varDeleted(name);
-    }
     ev.changed();
   });
   unreadable = ev.unreadable;
   registerDataCategories(ws);
   watchDefines(ws);
-  /* the My Blocks palette lists the blocks made in this sprite: rebuild it when they change */
+  /* the My Blocks palette lists the blocks made in this program: rebuild it when they change */
   let defs = '';
   ws.addChangeListener((e: Blockly.Events.Abstract) => {
     if (e.isUiEvent || ws.isDragging()) return;
@@ -75,7 +69,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
       setTimeout(refreshPalette, 0);
     }
   });
-  ws.updateToolbox(buildToolbox(false, new Set()));
+  ws.updateToolbox(buildToolbox());
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(el);
   addEventListener('resize', () => resize());
 }
@@ -123,10 +117,10 @@ export function hookCats(): void {
 export function setTheme(dark: boolean): void {
   ws.setTheme(dark ? themeDark : themeLight);
 }
-/** rebuild the palette's blocks: their dropdowns (messages, costumes, sprites…) follow the project */
+/** rebuild the palette's blocks: their dropdowns (messages) follow the project */
 export const refreshPalette = (): void => ws.getToolbox()?.refreshSelection();
-export function setToolbox(isStage: boolean, exts: ReadonlySet<string>): void {
-  ws.updateToolbox(buildToolbox(isStage, exts));
+export function setToolbox(): void {
+  ws.updateToolbox(buildToolbox());
   refreshPalette();
   closePalette(ws);
   setTimeout(hookCats, 40);
@@ -164,7 +158,6 @@ export function varsFlyout(w: Blockly.WorkspaceSvg): Element[] {
           )
         )
       );
-    for (const t of ['vr_show', 'vr_hide']) out.push(Blockly.utils.xml.textToDom(blockXml(t, varField('VAR', first))));
     for (const v of vars)
       out.push(Blockly.utils.xml.textToDom(`<block type="variables_get">${varField('VAR', v)}</block>`));
   }
@@ -185,9 +178,7 @@ export function listsFlyout(w: Blockly.WorkspaceSvg): Element[] {
       'ls_item',
       'ls_index',
       'ls_len',
-      'ls_has',
-      'ls_show',
-      'ls_hide'
+      'ls_has'
     ])
       out.push(Blockly.utils.xml.textToDom(blockXml(t, varField('L', first))));
   }
@@ -213,7 +204,7 @@ const myBlockCodes = (w: Blockly.Workspace) =>
     .getBlocksByType('my_define', false)
     .map((d) => proccodeOf(partsOf(d)))
     .sort((a, b) => a.localeCompare(b));
-/** Contents of "My Blocks": the "Make a Block" button and one block for each block made in this sprite. */
+/** Contents of "My Blocks": the "Make a Block" button and one block for each block made in this program. */
 export function myBlocksFlyout(w: Blockly.WorkspaceSvg): Element[] {
   const out = [button(t('Make a Block'), 'KB_MAKE_BLOCK')];
   const defs = w.getBlocksByType('my_define', false).map(partsOf);
@@ -233,98 +224,49 @@ function registerDataCategories(w: Blockly.WorkspaceSvg) {
 }
 
 /* ---------- save & load ---------- */
-const parse = (xml: string): Element => Blockly.utils.xml.textToDom(xml);
-/** variables (name + type) written in a target's XML */
-const varNames = (xml: string): { name: string; type: string }[] => {
-  if (!xml || !xml.includes('<variable')) return [];
-  try {
-    return Array.from(parse(xml).getElementsByTagName('variable'), (v) => ({
-      name: v.textContent ?? '',
-      type: v.getAttribute('type') ?? ''
-    })).filter((v) => v.name);
-  } catch {
-    return [];
-  }
-};
-
-/** Save the workspace code to the target. Blockly only writes variables used by blocks; write all of them so new variables aren't lost. */
-export function saveTo(t: Target): void {
-  const dom = Blockly.Xml.workspaceToDom(ws);
-  Array.from(dom.children)
-    .filter((c) => c.tagName.toLowerCase() === 'variables')
-    .forEach((c) => c.remove());
-  const vars = ws.getVariableMap().getAllVariables();
-  if (vars.length) dom.insertBefore(Blockly.Xml.variablesToDom(vars), dom.firstChild);
-  t.xml = Blockly.Xml.domToText(dom);
+/** The program as Blockly JSON (every variable is included, also ones no block uses yet); null when empty. */
+export function saveJson(): object | null {
+  const json = Blockly.serialization.workspaces.save(ws);
+  const blocks = (json as { blocks?: { blocks?: unknown[] } }).blocks?.blocks ?? [];
+  const vars = (json as { variables?: unknown[] }).variables ?? [];
+  return blocks.length || vars.length ? json : null;
 }
 
-/** Load a target's code. Variables are shared, so variables from every target appear in the palette. */
-export function loadFrom(t: Target, all: Target[]): void {
+/** Load the program. Returns false if some of the code could not be read (it is skipped). */
+export function loadJson(json: object | null): boolean {
+  let ok = true;
   /* events off: loading code is not a user change (no undo entry, doesn't clear the "unchanged example" state) */
   Blockly.Events.disable();
   try {
     ws.clear();
-    if (t.xml) {
+    if (json) {
       try {
-        Blockly.Xml.domToWorkspace(parse(t.xml), ws);
+        Blockly.serialization.workspaces.load(json as Record<string, unknown>, ws);
       } catch (e) {
-        console.error(e);
+        console.warn('Some code could not be read', e);
+        ok = false;
         unreadable();
       }
     }
-    const vm = ws.getVariableMap();
-    for (const v of all.flatMap((x) => varNames(x.xml)))
-      if (!vm.getVariable(v.name, v.type)) vm.createVariable(v.name, v.type);
   } finally {
     Blockly.Events.enable();
   }
   ws.clearUndo();
   showStart();
+  return ok;
 }
 
-/** A variable was deleted in one target: remove it from the other targets' variable lists too (blocks still using it will recreate it). */
-export function dropVariable(all: Target[], except: Target | null, name: string): void {
-  for (const t of all) {
-    if (t === except || !t.xml.includes('<variable')) continue;
-    try {
-      const dom = parse(t.xml);
-      let changed = false;
-      for (const v of Array.from(dom.getElementsByTagName('variable'))) {
-        if (v.textContent === name) {
-          v.remove();
-          changed = true;
-        }
-      }
-      if (changed) t.xml = Blockly.Xml.domToText(dom);
-    } catch {
-      /* broken XML is left alone; it was reported when loaded */
-    }
-  }
-}
+/** every block type in the program (for missions) */
+export const usedBlockTypes = (): Set<string> => new Set(ws ? ws.getAllBlocks(false).map((b) => b.type) : []);
 
-/** A sprite was renamed: update "touching ...?" blocks that refer to the old name, in every target. */
-export function renameSpriteRefs(all: Target[], current: Target | null, oldName: string, newName: string): void {
-  for (const t of all) {
-    if (t === current || !t.xml.includes('sn_touch')) continue;
-    try {
-      const dom = parse(t.xml);
-      let changed = false;
-      for (const b of Array.from(dom.getElementsByTagName('block'))) {
-        if (b.getAttribute('type') !== 'sn_touch') continue;
-        for (const f of Array.from(b.children)) {
-          if (f.tagName.toLowerCase() === 'field' && f.getAttribute('name') === 'W' && f.textContent === oldName) {
-            f.textContent = newName;
-            changed = true;
-          }
-        }
-      }
-      if (changed) t.xml = Blockly.Xml.domToText(dom);
-    } catch {
-      /* skip broken XML */
-    }
-  }
+/** message names on the blocks in the editor (for the broadcast / when I receive dropdowns) */
+export function messagesInEditor(): string[] {
+  if (!ws) return [];
+  const out = new Set<string>();
   for (const b of ws.getAllBlocks(false))
-    if (b.type === 'sn_touch' && b.getFieldValue('W') === oldName) b.setFieldValue(newName, 'W');
+    if (b.type === 'ev_recv' || b.type === 'ev_msgmenu') out.add(String(b.getFieldValue('M') ?? ''));
+  out.delete('');
+  return [...out];
 }
 
 /* ---------- highlight of running blocks (throttled so it doesn't slow fast loops) ---------- */

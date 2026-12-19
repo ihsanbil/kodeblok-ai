@@ -5,11 +5,11 @@ import { boot, dragFromPalette, palette, tapCategory } from './palette.helpers';
 test('phone: the palette opens on a category tap and closes after dragging a block out', async ({ page }) => {
   const errors = await boot(page);
   expect(await palette(page)).toMatchObject({ open: false, selected: null });
-  await tapCategory(page, 'Motion');
+  await tapCategory(page, 'Serial');
   await page.waitForTimeout(500);
-  expect(await palette(page)).toMatchObject({ open: true, selected: 'Motion' });
+  expect(await palette(page)).toMatchObject({ open: true, selected: 'Serial' });
   const before = (await palette(page)).blocks;
-  await dragFromPalette(page, 'mo_blocks');
+  await dragFromPalette(page, 'sr_blocks');
   const after = await palette(page);
   expect(after.blocks).toBeGreaterThan(before);
   expect(after.open).toBe(false);
@@ -76,9 +76,9 @@ test('phone: the first tap on a lower category scrolls the palette to it (regres
 
 test('phone: blocks stay big enough to tap (≥ 40 px), a little bigger than on a desktop', async ({ page }) => {
   const errors = await boot(page);
-  await tapCategory(page, 'Motion');
+  await tapCategory(page, 'Control');
   await page.waitForTimeout(600);
-  const move = await page.locator('.blocklyFlyout g.mo_move > path.blocklyPath').first().boundingBox();
+  const move = await page.locator('.blocklyFlyout g.ct_wait > path.blocklyPath').first().boundingBox();
   expect(move?.height ?? 0).toBeGreaterThanOrEqual(40);
   expect(errors).toEqual([]);
 });

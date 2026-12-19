@@ -2,11 +2,13 @@
 import { t } from '../i18n';
 import { isDone, migrateDoneList, MISSIONS } from '../content/missions';
 import { run } from '../runtime/engine';
-import { rt } from '../runtime/state';
+import { app } from '../app/state';
+import { usedBlockTypes } from '../editor/workspace';
 import { storage } from '../storage/local';
 import { $, bindModal, icon, toast } from './dom';
 
-const KEY_MISSIONS = 'kb3-missions';
+/* a new key: progress from the Scratch-style missions doesn't count for these missions */
+const KEY_MISSIONS = 'kb4-missions';
 export const done = new Set<string>();
 let hintShown = false;
 export const resetMissionHint = (): void => {
@@ -15,12 +17,12 @@ export const resetMissionHint = (): void => {
 
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cols = ['#FF6B3D', '#FFC857', '#2FBF71', '#4C97FF', '#E64980', '#9966FF'];
+  const cols = ['#FFC400', '#FFE680', '#2FBF71', '#4C97FF', '#FF8C1A', '#FFFFFF'];
   for (let i = 0; i < 46; i++) {
     const e = document.createElement('i');
     e.className = 'cf';
     e.style.left = Math.random() * 100 + 'vw';
-    e.style.background = cols[i % 6] ?? '#FF6B3D';
+    e.style.background = cols[i % 6] ?? '#FFC400';
     document.body.appendChild(e);
     e.animate(
       [
@@ -36,15 +38,12 @@ function confetti() {
 }
 
 export function evalMissions(): void {
-  const p = rt.proj;
+  const p = app.proj;
   if (!p) return;
   let changed = false,
     hint = false;
-  const ctx = {
-    stats: run.stats,
-    usesBlock: (t: string) => [p.stage, ...p.sprites].some((s) => s.xml.includes('type="' + t + '"')),
-    spriteCount: p.sprites.length
-  };
+  const used = usedBlockTypes();
+  const ctx = { stats: run.stats, usesBlock: (t: string) => used.has(t) };
   for (const m of MISSIONS) {
     if (done.has(m.id) || !isDone(m, ctx)) continue;
     /* unchanged example projects don't count: stars must come from the student's own code */
