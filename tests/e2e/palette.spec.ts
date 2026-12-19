@@ -80,7 +80,7 @@ test('block shapes: rounded inputs, readable bold white text, "forever" has a mo
   await page.waitForTimeout(500);
   const box = async (sel: string) =>
     (await page.locator(`.blocklyFlyout ${sel} > path.blocklyPath`).first().boundingBox()) ?? { height: NaN };
-  const S = 0.675;
+  const S = 0.8;
   const pause = (await box('g.mb_pause')).height;
   expect(pause).toBeGreaterThan(40 * S - 2);
   expect(pause).toBeLessThan((48 + 8) * S);

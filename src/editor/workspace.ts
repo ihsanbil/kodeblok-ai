@@ -19,9 +19,9 @@ export interface EditorEvents {
   unreadable(): void;
 }
 
-/** normal block size (0.675 of Blockly's size). On a narrow phone screen blocks stay a bit bigger, so they are still
+/** normal block size (0.8 of Blockly's size, big enough for fingers on a tablet). On a narrow phone screen blocks stay a bit bigger, so they are still
  *  ≥ 40 px to tap. */
-export const START_SCALE = 0.675;
+export const START_SCALE = 0.8;
 export const PHONE_SCALE = 1;
 /** Settings → Block size → Large makes the normal zoom this much bigger */
 export const LARGE_FACTOR = 1.3;
