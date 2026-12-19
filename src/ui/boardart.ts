@@ -43,7 +43,11 @@ function header(
       t0.setAttribute('transform', `rotate(-90 ${x} ${o.y + (o.above ? -8 : 8)})`);
       t0.setAttribute('text-anchor', o.above ? 'start' : 'end');
       t0.setAttribute('dominant-baseline', 'central');
-    } else mk(g, 'text', { x, y: ty, class: 'hlbl', 'font-size': font, 'text-anchor': 'middle' }, label);
+    } else {
+      /* a long label shrinks so it stays inside its own pin's width */
+      const size = Math.min(font, (o.pitch * 1.7) / Math.max(1, label.length));
+      mk(g, 'text', { x, y: ty, class: 'hlbl', 'font-size': +size.toFixed(1), 'text-anchor': 'middle' }, label);
+    }
   });
 }
 const num = (prefix: string) => (l: string) => (/^\d+$/.test(l) ? prefix + l : '');
@@ -344,7 +348,7 @@ function d1mini(): SVGSVGElement {
   mk(svg, 'rect', { x: 40, y: 12, width: 320, height: 206, rx: 10, class: 'pcb d1' });
   mk(svg, 'rect', { x: 26, y: 92, width: 36, height: 46, rx: 4, class: 'usb' });
   wifiModule(svg, 186, 52, 164, 126, 'ESP8266');
-  led(svg, 196, 44, 'D4', 'blue', true);
+  led(svg, 148, 66, 'D4', 'blue', true);
   chip(svg, 84, 92, 40, 40, 'USB');
   button(svg, 148, 176, 'RESET', false);
   const top = ['TX', 'RX', 'D1', 'D2', 'D3', 'D4', 'GND', '5V'];

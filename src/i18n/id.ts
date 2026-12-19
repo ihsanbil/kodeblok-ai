@@ -673,8 +673,8 @@ export const ID: Readonly<Record<string, string>> = {
     'Tersambung ke {board}. Tombol Jalankan sekarang menjalankan programmu di papan.',
   'Connecting a board only works when EduBlock is opened from an https address.':
     'Menyambungkan papan hanya bisa kalau EduBlock dibuka dari alamat https.',
-  '{board} does not run MicroPython: its program has to be compiled to C++ first. Uploading to it waits for a compile server that EduBlock does not have yet. For now, try your program here.':
-    '{board} tidak menjalankan MicroPython: programnya harus dikompilasi jadi C++ dulu. Upload ke papan ini menunggu server kompilasi yang belum dimiliki EduBlock. Untuk sementara, coba programmu di sini.',
+  '{board} runs C++, not MicroPython. Uploading to it waits for a compile server; for now, try your program here.':
+    '{board} memakai C++, bukan MicroPython. Upload ke papan ini menunggu server kompilasi; untuk sementara, coba programmu di sini.',
   '5 V pins': 'Pin 5 V',
   '3.3 V pins': 'Pin 3,3 V',
   'C++ (compiled)': 'C++ (dikompilasi)',
