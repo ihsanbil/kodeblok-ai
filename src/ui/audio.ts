@@ -2,11 +2,18 @@
 let ctx: AudioContext | null = null;
 let osc: OscillatorNode | null = null;
 let gain: GainNode | null = null;
+let muted = false;
+/** the sound button under the simulator */
+export const setMuted = (m: boolean): void => {
+  muted = m;
+  if (m) tone(0);
+};
+export const isMuted = (): boolean => muted;
 
 /** play a tone in Hz; 0 = silence. Browsers only allow sound after the user clicked something (Run does). */
 export function tone(hz: number): void {
   try {
-    if (!hz) {
+    if (!hz || muted) {
       gain?.gain.setTargetAtTime(0, ctx?.currentTime ?? 0, 0.01);
       return;
     }

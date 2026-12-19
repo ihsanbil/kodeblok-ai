@@ -398,3 +398,66 @@ body.running .brand .ear{animation:flap .5s ease-in-out infinite alternate}
 body.running .brand .trunk{animation:swing 1s ease-in-out infinite alternate}
 @keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.72)}}
 @keyframes swing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+
+/* ===== 2026-12-19 look: the simulator sits on a maker's bench; the palette speaks in its colours ===== */
+.work{grid-template-columns:clamp(340px,31vw,540px) minmax(0,1fr)}
+body.bigsim .work{grid-template-columns:min(56vw,820px) minmax(0,1fr)}
+
+/* palette: search on top, names in their category colour */
+.blocklyToolbox{min-width:196px!important}
+.blocksearch{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0;padding:10px 10px 8px;background:var(--panel)}
+.blocksearch svg{position:absolute;left:22px;width:18px;height:18px;color:var(--mut);pointer-events:none}
+.blocksearch input{width:100%;min-height:42px;padding:0 10px 0 36px;border:2px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);font-weight:600}
+.blocksearch input:focus{outline:none;border-color:var(--blue2);background:var(--panel)}
+.blocklyTreeRowContentContainer{gap:12px!important;padding:11px 14px 11px 14px!important}
+.blocklyToolboxCategoryLabel{font-size:16px!important;font-weight:700!important;color:var(--cat,var(--ink))!important}
+.kbCatIcon{width:24px;height:24px}
+.kbCatIcon svg{width:22px;height:22px}
+.blocklyToolboxCategory{border-left-width:7px!important;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)!important}
+[data-theme=dark] .blocklyToolboxCategoryLabel{filter:brightness(1.35)}
+.extbtn{justify-content:flex-start;gap:12px;padding:10px 14px;background:var(--panel);color:var(--ink);font-size:16px;border-top:2px solid var(--line);border-left:7px solid var(--brand)}
+.extbtn svg{width:24px;height:24px;padding:3px;border-radius:50%;background:var(--brand);color:var(--brandInk)}
+.extbtn:hover{background:var(--panel2)}
+
+/* the bench: a cutting mat with a ruler edge; the board sits on it and lifts while the program runs */
+.boardpick{gap:4px;padding:10px 14px 8px;border-bottom:0}
+.boardpick label{text-transform:none;letter-spacing:0;font-size:13px}
+.boardpick .row{gap:8px;flex-wrap:nowrap}
+#boardSel{min-height:44px;border-radius:12px}
+.boardnote{font-size:12.5px}
+.bench{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 16px 16px;margin:0 10px 10px;border:2px solid #E3CF84;border-radius:18px;background-color:#FFF3BF;background-image:linear-gradient(rgba(122,86,0,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(122,86,0,.09) 1px,transparent 1px),linear-gradient(rgba(122,86,0,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(122,86,0,.16) 1px,transparent 1px);background-size:12px 12px,12px 12px,60px 60px,60px 60px;background-position:-1px -1px}
+.bench::before{content:'';position:absolute;left:14px;right:14px;top:6px;height:8px;background:repeating-linear-gradient(90deg,rgba(122,86,0,.55) 0 1px,transparent 1px 6px),repeating-linear-gradient(90deg,rgba(122,86,0,.7) 0 1.5px,transparent 1.5px 30px);background-size:100% 5px,100% 8px;background-repeat:no-repeat;opacity:.6;pointer-events:none}
+[data-theme=dark] .bench{background-color:#262A33;border-color:#3A3F4B;background-image:linear-gradient(rgba(255,213,74,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,213,74,.06) 1px,transparent 1px),linear-gradient(rgba(255,213,74,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,213,74,.12) 1px,transparent 1px)}
+.bench .simhost{width:100%;padding:0;background:transparent;border:0}
+.bench .simboard{max-width:470px;filter:drop-shadow(0 10px 10px rgba(80,58,0,.28));transition:transform .3s var(--spring),filter .3s}
+body.bigsim .bench .simboard{max-width:760px}
+body.running .bench .simboard{transform:translateY(-3px);filter:drop-shadow(0 16px 14px rgba(80,58,0,.3)) drop-shadow(0 0 18px rgba(255,196,0,.55))}
+.bench .simshake{margin-top:12px}
+
+/* controls under the simulator */
+.simbar{position:static;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:0;background:transparent;border:0}
+.simbar .tbtn.run{min-height:52px;padding:0 24px 0 18px;border:0;border-radius:999px;background:#1F2328;color:#FFC400;font-size:17px;font-weight:800;box-shadow:0 3px 0 #000}
+.simbar .tbtn.run svg{width:22px;height:22px}
+.simbar .tbtn.run:hover{background:#2B2F36}
+.simbar .tbtn.run:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.simbar .tbtn.stopb{width:52px;min-height:52px;padding:0;border-radius:50%;border:2px solid #E3CF84;background:var(--panel)}
+.simbar .tbtn.stopb:not(:disabled){background:#FF5C61;color:#fff;border-color:#D63A40}
+.simtool{display:grid;place-items:center;width:46px;height:46px;border:2px solid #E3CF84;border-radius:50%;background:var(--panel);color:var(--ink)}
+.simtool svg{width:22px;height:22px}
+.simtool:hover{border-color:var(--blue2)}
+.simtool[aria-pressed=true]{background:var(--brand);border-color:var(--blue2);color:var(--brandInk)}
+.simbar .chip{margin-left:4px}
+[data-theme=dark] .simbar .tbtn.run{background:#FFD54A;color:#14161C;box-shadow:0 3px 0 #9A7A10}
+
+/* undo, redo and zoom: one pill, bottom right */
+.zoombar{flex-direction:row;align-items:center;gap:2px;padding:4px;border:2px solid var(--line);border-radius:999px;background:var(--panel);box-shadow:0 6px 16px -8px rgba(80,58,0,.35)}
+.zoombar button{width:46px;height:46px;border:0;background:transparent}
+.zoombar button:hover{background:var(--panel2)}
+.zsep{width:2px;height:26px;margin:0 4px;border-radius:2px;background:var(--line)}
+
+.conshead{font-size:15px}
+@media (max-width:900px){
+ .bench{margin:0 8px 8px}
+ .zoombar{right:12px;bottom:14px}
+ .simbar .chip{flex-basis:100%;justify-content:center;margin:0}
+}

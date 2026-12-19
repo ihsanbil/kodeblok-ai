@@ -5,6 +5,7 @@ import { registerRenderer } from './renderer';
 import { themeDark, themeLight } from './theme';
 import { blockXml, buildToolbox, paletteBoard } from './toolbox';
 import { markUnsupported } from '../blocks/support';
+import { attachSearch } from './search';
 import { t } from '../i18n';
 import '../codegen/js-runtime';
 import { callXml, openMyBlockEditor, partsOf, proccodeOf, watchDefines } from '../blocks/myblocks';
@@ -48,7 +49,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
     toolbox: buildToolbox(false),
     renderer: 'kb',
     theme: dark ? themeDark : themeLight,
-    grid: { spacing: 26, length: 2, colour: dark ? '#2C303A' : '#F2E6B3', snap: true },
+    grid: { spacing: 26, length: 5, colour: dark ? '#333845' : '#EBDDA6', snap: true },
     zoom: { controls: false, wheel: true, pinch: true, startScale: normalScale(el), minScale: 0.3, maxScale: 2 },
     trashcan: false,
     move: { scrollbars: true, drag: true, wheel: true }
@@ -71,6 +72,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
     }
   });
   ws.updateToolbox(buildToolbox());
+  attachSearch(ws, () => buildToolbox());
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(el);
   addEventListener('resize', () => resize());
 }

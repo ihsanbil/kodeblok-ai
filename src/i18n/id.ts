@@ -651,5 +651,13 @@ export const ID: Readonly<Record<string, string>> = {
     'Ekstensi itu hanya menambah blok. Ekstensi itu tidak bisa menjalankan kodenya sendiri.',
   'Load link': 'Muat tautan',
   'Open file': 'Buka berkas',
-  'Search: servo, robot, screen…': 'Cari: servo, robot, layar…'
+  'Search: servo, robot, screen…': 'Cari: servo, robot, layar…',
+  'Search blocks': 'Cari blok',
+  'No blocks match “{q}”': 'Tidak ada blok yang cocok dengan “{q}”',
+  'Sound on': 'Nyalakan suara',
+  'Sound off': 'Matikan suara',
+  'Bigger simulator': 'Perbesar simulator',
+  'Smaller simulator': 'Perkecil simulator',
+  'Start again': 'Mulai lagi',
+  'Simulator controls': 'Kendali simulator'
 };

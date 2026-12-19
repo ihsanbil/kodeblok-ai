@@ -1,7 +1,16 @@
 /* Main controls: Run/Stop, status, theme, block size, Turbo, phone layout. */
 import { boardLed, modulesChanged } from './modules';
 import { compile, isActive, run, setHost, start, stopAll, type RuntimeHost } from '../runtime/engine';
-import { highlight, resize, saveJson, setLargeBlocks, setTheme, zoom, zoomReset } from '../editor/workspace';
+import {
+  editAction,
+  highlight,
+  resize,
+  saveJson,
+  setLargeBlocks,
+  setTheme,
+  zoom,
+  zoomReset
+} from '../editor/workspace';
 import { storage } from '../storage/local';
 import { t } from '../i18n';
 import { $, toast } from './dom';
@@ -10,7 +19,7 @@ import { evalMissions } from './missions';
 import { markChoice } from './menubar';
 import { clearConsole, print } from './board';
 import { showLeds } from './simulator';
-import { tone } from './audio';
+import { isMuted, setMuted, tone } from './audio';
 
 const KEY_THEME = 'kb3-theme';
 const stored = storage.get(KEY_THEME);
@@ -118,6 +127,26 @@ export function initControls(): void {
   setHost(host);
   document.querySelectorAll<HTMLElement>('.flagBtn').forEach((b) => (b.onclick = () => runProject()));
   document.querySelectorAll<HTMLElement>('.stopBtn').forEach((b) => (b.onclick = stopAll));
+  $('undoBtn').onclick = () => editAction('undo');
+  $('redoBtn').onclick = () => editAction('redo');
+  $('restartBtn').onclick = () => runProject();
+  const mute = $('muteBtn');
+  mute.onclick = () => {
+    setMuted(!isMuted());
+    mute.setAttribute('aria-pressed', String(isMuted()));
+    mute.setAttribute('aria-label', isMuted() ? t('Sound on') : t('Sound off'));
+    mute.title = mute.getAttribute('aria-label') ?? '';
+    mute.querySelector('use')?.setAttribute('href', isMuted() ? '#i-mute' : '#i-sound');
+  };
+  const full = $('fullBtn');
+  full.onclick = () => {
+    const on = !document.body.classList.contains('bigsim');
+    document.body.classList.toggle('bigsim', on);
+    full.setAttribute('aria-pressed', String(on));
+    full.setAttribute('aria-label', on ? t('Smaller simulator') : t('Bigger simulator'));
+    full.title = full.getAttribute('aria-label') ?? '';
+    setTimeout(resize, 50);
+  };
   $('zIn').onclick = () => zoom(1);
   $('zOut').onclick = () => zoom(-1);
   $('zReset').onclick = zoomReset;
