@@ -10,9 +10,9 @@ const ok = (cond, name, extra) => expect.soft(!!cond, name + (cond || extra === 
 const num = v => `<block type="math_number"><field name="NUM">${v}</field></block>`;
 const txt = v => `<block type="text"><field name="TEXT">${v}</field></block>`;
 const val = (n, b) => `<value name="${n}">${b}</value>`;
-const onStart = body => `<xml><block type="ev_start" x="20" y="20"><next>${body}</next></block></xml>`;
+const onStart = body => `<xml><block type="mb_onstart" x="20" y="20"><statement name="DO">${body}</statement></block></xml>`;
 const blk = (t, inner = '') => `<block type="${t}">${inner}</block>`;
-const print = b => blk('sr_print', val('T', b));
+const print = b => blk('sr_line', val('T', b));
 
 test('smoke: app, examples, board panel, security and audit regressions', async ({ browser }) => {
   test.setTimeout(120000);
@@ -57,30 +57,32 @@ test('smoke: app, examples, board panel, security and audit regressions', async 
 
   /* 2b. missions: an unchanged example gives no stars (before any imported project earns one) */
   await page.evaluate(() => KB.__test.loadExample('hello'));
-  const doneBefore = (await page.evaluate(() => KB.__test.done)).length; await runFor(page, 800);
+  const doneBefore = (await page.evaluate(() => KB.__test.done)).length; await runFor(page, 2500);
   ok((await page.evaluate(() => KB.__test.done)).length === doneBefore, 'unchanged example gives no free missions');
-  await page.evaluate(() => { const ws = KB.Blockly.getMainWorkspace(); const b = ws.newBlock('tm_reset'); b.initSvg(); b.render(); });
-  await page.waitForTimeout(200);
-  await runFor(page, 800);
-  ok((await page.evaluate(() => KB.__test.done)).length > doneBefore, 'after the code changes, missions count');
+  await page.evaluate(() => { const ws = KB.Blockly.getMainWorkspace(); const b = ws.newBlock('mb_clear'); b.initSvg(); b.render(); });
+  await page.waitForTimeout(900);
+  await runFor(page, 2500);
+  ok((await page.evaluate(() => KB.__test.done)).length > doneBefore, 'after the code changes, missions count', await page.evaluate(() => KB.__test.done));
   await page.evaluate(() => KB.__test.stopAll());
 
   /* 3. every example runs without errors */
-  for (const ex of ['blank', 'hello', 'count', 'blink', 'dice', 'ping']) {
+  for (const ex of ['blank', 'hello', 'count', 'dice', 'tune', 'thermo', 'blink']) {
     await page.evaluate(k => KB.__test.loadExample(k), ex); await runFor(page, 1200);
     ok(!(await errText(page)), 'example "' + ex + '" runs without errors', await errText(page));
     await page.evaluate(() => KB.__test.stopAll());
   }
   ok(warnings.length === 0, 'no console warnings/errors while running examples', warnings);
-  await page.evaluate(() => KB.__test.loadExample('count')); await runFor(page, 3000);
-  ok((await lines(page)).length >= 10, 'counting example prints ten lines', await lines(page));
-  await page.evaluate(() => KB.__test.stopAll());
-  await page.evaluate(() => KB.__test.loadExample('ping')); await runFor(page, 1500);
-  ok((await lines(page)).includes('Both scripts are done.'), 'two scripts talk with messages', await lines(page));
+  /* the simulator: "forever" shows the heart; button A counts on the screen and in the Console */
+  await page.evaluate(() => KB.__test.loadExample('hello')); await runFor(page, 3500);
+  ok((await page.evaluate(() => KB.__test.sim.leds)).some(v => v > 0), 'the simulator shows the pictures of "forever"');
+  await page.evaluate(() => KB.__test.loadExample('count')); await runFor(page, 900);
+  const btnA0 = page.getByRole('button', { name: 'Button A' });
+  await btnA0.click(); await page.waitForTimeout(700);
+  ok((await lines(page)).includes('1'), 'pressing button A on the simulator runs "on button A pressed"', await lines(page));
   await page.evaluate(() => KB.__test.stopAll());
 
   /* 4. the random block works */
-  await importXml(page, 'r', onStart(print(`<block type="math_random_int">${val('FROM', num(7))}${val('TO', num(7))}</block>`)));
+  await importXml(page, 'r', onStart(print(`<block type="mt_random">${val('A', num(7))}${val('B', num(7))}</block>`)));
   await runFor(page, 300);
   ok(JSON.stringify(await lines(page)) === '["7"]' && !(await errText(page)), '"random" block has no error', [await lines(page), await errText(page)]);
 

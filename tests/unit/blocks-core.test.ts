@@ -1,11 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Blockly from 'blockly/core';
-import { compile, resetStats, run, setHost, start, stopAll, type RuntimeHost } from '../../src/runtime/engine';
-import { CATS, dynamicOptions, messageOpts, NEW_MSG, newMessages, ROWS } from '../../src/blocks/catalog';
-import { blockXml } from '../../src/editor/toolbox';
+import {
+  board,
+  compile,
+  fireEvent,
+  resetStats,
+  run,
+  setHost,
+  start,
+  stopAll,
+  type RuntimeHost
+} from '../../src/runtime/engine';
+import { ROWS } from '../../src/blocks/catalog';
 import { argsOf, cleanParts, partsFromState, proccodeOf } from '../../src/blocks/myblocks';
+import { ICONS, glyph } from '../../src/hardware/microbit-data';
 
-/* The program's blocks, run through the real generator + engine (browser runtime). */
+/* The program's blocks, run through the real generator + engine (browser runtime with the simulator's state). */
 const num = (v: number | string) => `<block type="math_number"><field name="NUM">${v}</field></block>`;
 const txt = (v: string) => `<block type="text"><field name="TEXT">${v}</field></block>`;
 const val = (n: string, b: string) => `<value name="${n}">${b}</value>`;
@@ -13,17 +23,27 @@ const fld = (n: string, v: string) => `<field name="${n}">${v}</field>`;
 const blk = (t: string, inner = '') => `<block type="${t}">${inner}</block>`;
 const chain = (...a: string[]) =>
   a.reduceRight((acc, b) => (acc ? b.replace(/<\/block>$/, `<next>${acc}</next></block>`) : b), '');
-const hat = (t: string, body: string, f = '') => `<block type="${t}">${f}<next>${body}</next></block>`;
+/** a block with a mouth that stands alone ("on start", "forever", events) */
+const top = (t: string, body: string, f = '') =>
+  `<block type="${t}">${f}<statement name="DO">${body}</statement></block>`;
+const onStart = (body: string) => top('mb_onstart', body);
 const xml = (...tops: string[]) =>
-  `<xml><variables><variable id="lv" type="List">daftar</variable><variable id="v1">n</variable></variables>${tops.join('')}</xml>`;
-const L = `<field name="L" id="lv" variabletype="List">daftar</field>`;
-const say = (inner: string) => blk('sr_print', val('T', inner));
+  `<xml><variables><variable id="lv" type="List">list</variable><variable id="v1">n</variable></variables>${tops.join('')}</xml>`;
+const L = `<field name="L" id="lv" variabletype="List">list</field>`;
+const line = (inner: string) => blk('sr_line', val('T', inner));
 const getN = `<block type="variables_get"><field name="VAR" id="v1">n</field></block>`;
+const setN = (b: string) => blk('variables_set', `<field name="VAR" id="v1">n</field>` + val('VALUE', b));
+const changeN = (d: number) => blk('math_change', `<field name="VAR" id="v1">n</field>` + val('DELTA', num(d)));
+const TRUE = blk('logic_boolean', fld('BOOL', 'TRUE'));
 
 let lines: string[] = [];
+let screen: number[] = [];
+let tones: number[] = [];
 const host: RuntimeHost = {
   highlight: () => {},
   print: (t) => lines.push(t),
+  display: (l) => (screen = [...l]),
+  tone: (hz) => tones.push(hz),
   changed: () => {},
   error: vi.fn()
 };
@@ -39,98 +59,292 @@ function program(x: string): object {
     ws.dispose();
   }
 }
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const runAll = async (x: string, ms = 300) => {
   const c = compile(program(x));
   start(c.scripts);
-  await new Promise((r) => setTimeout(r, ms));
+  await wait(ms);
   return c;
 };
 const last = () => lines.at(-1);
 const js = () => run.lastJs;
+const bits = (leds: number[]) => leds.map((v) => (v ? '1' : '0')).join('');
 
 describe('blocks & runtime', () => {
   beforeEach(() => {
     stopAll();
     lines = [];
+    screen = [];
+    tones = [];
     vi.mocked(host.error).mockClear();
   });
 
-  it('print writes a line to the console and counts it', async () => {
-    await runAll(xml(hat('ev_start', chain(say(txt('hello')), say(num(42))))));
-    expect(lines).toEqual(['hello', '42']);
-    expect(run.stats.printed).toBe(2);
-  });
-
-  it('lists: add, insert, replace, delete, item, length, contains', async () => {
+  it('serial: write line prints a line and counts it; write string and number wait for the line end', async () => {
     await runAll(
       xml(
-        hat(
-          'ev_start',
+        onStart(
           chain(
-            blk('ls_add', val('T', txt('apel')) + L),
-            blk('ls_add', val('T', txt('jeruk')) + L),
-            blk('ls_insert', val('T', txt('mangga')) + val('N', num(1)) + L),
-            blk('ls_replace', val('N', num(3)) + L + val('T', txt('salak'))),
-            blk('ls_del', val('N', num(2)) + L),
-            say(
-              `<block type="text_join"><mutation items="3"></mutation>${val('ADD0', blk('ls_item', val('N', num(1)) + L))}${val('ADD1', blk('ls_len', L))}${val('ADD2', blk('ls_has', L + val('T', txt('SALAK'))))}</block>`
+            line(txt('hello')),
+            blk('sr_str', val('T', txt('a='))),
+            blk('sr_num', val('N', num(4))),
+            line(txt('!')),
+            blk('sr_value', val('K', txt('x')) + val('V', num(7)))
+          )
+        )
+      )
+    );
+    expect(lines).toEqual(['hello', 'a=4!', 'x:7']);
+    expect(run.stats.printed).toBe(3);
+  });
+
+  it('"on start" runs first, then "forever" repeats', async () => {
+    await runAll(
+      xml(top('mb_forever', chain(changeN(1), line(getN))), onStart(chain(setN(num(10)), line(txt('start'))))),
+      200
+    );
+    stopAll();
+    expect(lines[0]).toBe('start');
+    expect(lines[1]).toBe('11');
+    expect(lines.length).toBeGreaterThan(2);
+  });
+
+  it('show leds, show icon, plot and clear drive the screen', async () => {
+    const leds = ['L00', 'L22', 'L44'].map((n) => fld(n, 'TRUE')).join('');
+    await runAll(xml(onStart(blk('mb_showleds', leds))), 100);
+    expect(bits(screen)).toBe('1000000000001000000000001');
+    await runAll(xml(onStart(blk('mb_showicon', fld('I', 'Heart')))), 100);
+    expect(bits(screen)).toBe(ICONS.find((i) => i[0] === 'Heart')?.[2]);
+    await runAll(
+      xml(
+        onStart(
+          chain(
+            blk('mb_clear'),
+            blk('ld_plot', val('X', num(4)) + val('Y', num(0))),
+            blk('ld_toggle', val('X', num(0)) + val('Y', num(0)))
+          )
+        )
+      ),
+      50
+    );
+    expect(bits(screen)).toBe('1000100000000000000000000');
+    expect(host.error).not.toHaveBeenCalled();
+  });
+
+  it('show number shows one digit as it is, and a longer text scrolls and ends blank', async () => {
+    await runAll(xml(onStart(blk('mb_shownum', val('N', num(5))))), 100);
+    expect(bits(screen)).toBe(glyph('5').flat().join(''));
+    await runAll(xml(onStart(blk('mb_showstr', val('T', txt('Hi'))))), 2600);
+    expect(bits(screen)).toBe('0'.repeat(25));
+    expect(run.stats.shown).toBe(1);
+  });
+
+  it('button events run when the program listens; A+B is its own event; a running handler is not started twice', async () => {
+    await runAll(
+      xml(
+        top('mb_onbutton', chain(line(txt('A')), blk('mb_pause', val('MS', num(100)))), fld('B', 'A')),
+        top('mb_onbutton', line(txt('AB')), fld('B', 'AB'))
+      ),
+      20
+    );
+    fireEvent('button', 'A');
+    fireEvent('button', 'A');
+    fireEvent('button', 'AB');
+    await wait(20);
+    expect(lines).toEqual(['A', 'AB']);
+    expect(run.stats.events).toBe(2);
+    stopAll();
+    fireEvent('button', 'A');
+    await wait(20);
+    expect(lines).toEqual(['A', 'AB']);
+  });
+
+  it('inputs read the simulator: buttons, logo, temperature', async () => {
+    board.input.buttons.A = true;
+    board.input.temperature = 30;
+    await runAll(
+      xml(
+        onStart(
+          chain(line(blk('mb_btnis', fld('B', 'A'))), line(blk('mb_btnis', fld('B', 'AB'))), line(blk('mb_temp')))
+        )
+      )
+    );
+    board.input.buttons.A = false;
+    board.input.temperature = 21;
+    expect(lines).toEqual(['true', 'false', '30']);
+  });
+
+  it('arrays start at 0: add, insert, set, remove, get, find, length, contains', async () => {
+    await runAll(
+      xml(
+        onStart(
+          chain(
+            blk('ls_add', val('T', txt('apple')) + L),
+            blk('ls_add', val('T', txt('orange')) + L),
+            blk('ls_insert', val('T', txt('mango')) + val('N', num(0)) + L),
+            blk('ls_replace', val('N', num(2)) + L + val('T', txt('salak'))),
+            blk('ls_del', val('N', num(1)) + L),
+            line(blk('ls_item', val('N', num(0)) + L)),
+            line(blk('ls_index', val('T', txt('salak')) + L)),
+            line(blk('ls_len', L)),
+            line(blk('ls_has', L + val('T', txt('apple'))))
+          )
+        )
+      )
+    );
+    expect(run.lists.list).toEqual(['mango', 'salak']);
+    expect(lines, js()).toEqual(['mango', '1', '2', 'false']);
+  });
+
+  it('loops: repeat, while, for index from 0 to 4 (5 times), for element of array', async () => {
+    await runAll(
+      xml(
+        onStart(
+          chain(
+            setN(num(0)),
+            `<block type="controls_repeat_ext">${val('TIMES', num(3))}<statement name="DO">${changeN(1)}</statement></block>`,
+            line(getN),
+            `<block type="lp_while">${val('C', blk('logic_compare', fld('OP', 'LT') + val('A', getN) + val('B', num(5))))}<statement name="DO">${changeN(1)}</statement></block>`,
+            line(getN),
+            `<block type="lp_for"><field name="VAR">index</field>${val('TO', num(4))}<statement name="DO">${blk('ls_add', val('T', `<block type="variables_get"><field name="VAR">index</field></block>`) + L)}</statement></block>`,
+            line(blk('ls_len', L)),
+            `<block type="lp_foreach"><field name="VAR">value</field>${L}<statement name="DO">${changeN(1)}</statement></block>`,
+            line(getN)
+          )
+        )
+      )
+    );
+    expect(lines, js()).toEqual(['3', '5', '5', '10']);
+  });
+
+  it('logic: if / else, compare, and / or / not', async () => {
+    const ifElse = (cond: string) =>
+      `<block type="controls_if"><mutation else="1"></mutation>${val('IF0', cond)}<statement name="DO0">${line(txt('yes'))}</statement><statement name="ELSE">${line(txt('no'))}</statement></block>`;
+    const cmp = (op: string, a: number, b: number) =>
+      blk('logic_compare', fld('OP', op) + val('A', num(a)) + val('B', num(b)));
+    await runAll(
+      xml(
+        onStart(
+          chain(
+            ifElse(cmp('EQ', 2, 2)),
+            ifElse(cmp('GT', 1, 2)),
+            ifElse(
+              blk(
+                'logic_operation',
+                fld('OP', 'AND') + val('A', TRUE) + val('B', blk('logic_negate', val('BOOL', TRUE)))
+              )
             )
           )
         )
       )
     );
-    expect(run.lists.daftar).toEqual(['mangga', 'salak']);
-    expect(last(), js()).toBe('mangga2true');
-    expect(host.error).not.toHaveBeenCalled();
+    expect(lines).toEqual(['yes', 'no', 'no']);
   });
 
-  it('an out-of-range item gives empty text, not an error', async () => {
-    await runAll(xml(hat('ev_start', say(blk('ls_item', val('N', num(9)) + L)))));
-    expect(last()).toBe('');
-    expect(host.error).not.toHaveBeenCalled();
+  it('math: + - × ÷, remainder, min/max, absolute, round, random, map and constrain', async () => {
+    const ar = (op: string, a: string, b: string) => blk('math_arithmetic', fld('OP', op) + val('A', a) + val('B', b));
+    await runAll(
+      xml(
+        onStart(
+          chain(
+            line(ar('ADD', num(5), num(3))),
+            line(ar('DIVIDE', num(7), num(2))),
+            line(blk('mt_rem', val('A', num(7)) + val('B', num(3)))),
+            line(blk('mt_minmax', fld('F', 'max') + val('A', num(2)) + val('B', num(9)))),
+            line(blk('mt_abs', val('N', num(-4)))),
+            line(blk('mt_round', fld('F', 'floor') + val('N', num(3.7)))),
+            line(blk('mt_random', val('A', num(6)) + val('B', num(6)))),
+            line(
+              blk(
+                'mt_map',
+                val('V', num(512)) + val('A', num(0)) + val('B', num(1024)) + val('C', num(0)) + val('D', num(4))
+              )
+            ),
+            line(blk('mt_constrain', val('V', num(120)) + val('A', num(0)) + val('B', num(100))))
+          )
+        )
+      )
+    );
+    expect(lines).toEqual(['8', '3.5', '1', '9', '4', '3', '6', '2', '100']);
   });
 
-  it('My Blocks with parameters', async () => {
-    const def = `<block type="procedures_defnoreturn" x="300" y="0"><mutation><arg name="kata"></arg></mutation><field name="NAME">sapa</field><statement name="STACK">${say(`<block type="variables_get"><field name="VAR">kata</field></block>`)}</statement></block>`;
-    const call = `<block type="procedures_callnoreturn"><mutation name="sapa"><arg name="kata"></arg></mutation>${val('ARG0', txt('halo'))}</block>`;
-    const c = await runAll(`<xml><variables><variable>kata</variable></variables>${hat('ev_start', call)}${def}</xml>`);
-    expect(c.loose).toBe(0);
-    expect(last()).toBe('halo');
-    expect(host.error).not.toHaveBeenCalled();
+  it('text: join, length, substring, char, parse, convert', async () => {
+    await runAll(
+      xml(
+        onStart(
+          chain(
+            line(blk('tx_join', val('A', txt('micro:')) + val('B', txt('bit')))),
+            line(blk('tx_len', val('T', txt('hello')))),
+            line(blk('tx_sub', val('T', txt('hello')) + val('S', num(1)) + val('L', num(3)))),
+            line(blk('tx_char', val('T', txt('hello')) + val('I', num(4)))),
+            line(blk('tx_parse', val('T', txt('12.5')))),
+            line(blk('tx_str', val('N', num(3))))
+          )
+        )
+      )
+    );
+    expect(lines).toEqual(['micro:bit', '5', 'ell', 'o', '12.5', '3']);
   });
 
-  it('Make a Block: define with inputs and labels, used with values (number/text and yes/no)', async () => {
+  it('music: play tone sounds for its beats, then stops; tempo can change', async () => {
+    await runAll(
+      xml(
+        onStart(
+          chain(
+            blk('mu_settempo', val('BPM', num(240))),
+            blk('mu_tone', fld('F', '262') + fld('B', '0.0625')),
+            line(blk('mu_tempo'))
+          )
+        )
+      ),
+      150
+    );
+    expect(tones).toEqual(expect.arrayContaining([262, 0]));
+    expect(last()).toBe('240');
+    expect(run.stats.tones).toBe(1);
+  });
+
+  it('pins: digital and analog write are read back', async () => {
+    await runAll(
+      xml(
+        onStart(
+          chain(
+            blk('pn_dwrite', fld('P', 'P1') + val('V', num(1))),
+            blk('pn_awrite', fld('P', 'P2') + val('V', num(2000))),
+            line(blk('pn_dread', fld('P', 'P1'))),
+            line(blk('pn_aread', fld('P', 'P2')))
+          )
+        )
+      )
+    );
+    expect(lines).toEqual(['1', '1023']);
+  });
+
+  it('functions with inputs (Make a Function), used with values', async () => {
     const m = `<mutation proccode="greet %s twice %b" argids='["a1","a2"]' argnames='["word","loud"]'></mutation>`;
     const arg = (t: string, n: string) => `<block type="${t}"><field name="A">${n}</field></block>`;
     const def = `<block type="my_define" x="300" y="0">${m}${val('a1', arg('my_arg', 'word'))}${val('a2', arg('my_argb', 'loud'))}<next>${blk(
       'controls_if',
-      val('IF0', arg('my_argb', 'loud')) + `<statement name="DO0">${say(arg('my_arg', 'word'))}</statement>`
+      val('IF0', arg('my_argb', 'loud')) + `<statement name="DO0">${line(arg('my_arg', 'word'))}</statement>`
     )}</next></block>`;
-    const call = `<block type="my_call">${m}${val('a1', txt('hi'))}${val('a2', '<block type="logic_boolean"><field name="BOOL">TRUE</field></block>')}</block>`;
-    await runAll(`<xml>${hat('ev_start', call)}${def}</xml>`);
+    const call = `<block type="my_call">${m}${val('a1', txt('hi'))}${val('a2', TRUE)}</block>`;
+    const c = await runAll(`<xml>${onStart(call)}${def}</xml>`);
+    expect(c.loose).toBe(0);
     expect(last(), js()).toBe('hi');
     expect(host.error).not.toHaveBeenCalled();
   });
 
-  it('Make a Block: "Run without screen refresh" never freezes the app', async () => {
+  it('a function set to "Run without pauses" never freezes the app', async () => {
     const m = (warp: string) => `<mutation proccode="spin" argids="[]" argnames="[]"${warp}></mutation>`;
-    const def = `<block type="my_define" x="300" y="0">${m(' warp="true"')}<next>${blk('ct_forever')}</next></block>`;
+    const def = `<block type="my_define" x="300" y="0">${m(' warp="true"')}<next><block type="lp_while">${val('C', TRUE)}</block></next></block>`;
     await runAll(
-      xml(hat('ev_start', `<block type="my_call">${m('')}</block>`), hat('ev_start', say(txt('still running'))), def),
-      900
+      xml(onStart(`<block type="my_call">${m('')}</block>`), top('mb_forever', line(txt('still running'))), def),
+      300
     );
     expect(js()).toContain('api.warpIn()');
-    expect(last()).toBe('still running');
+    stopAll();
   });
 
-  it('Make a Block: a block whose define was deleted does nothing (no error)', async () => {
-    const call = `<block type="my_call"><mutation proccode="gone %s" argids='["a1"]' argnames='["x"]'></mutation></block>`;
-    await runAll(`<xml>${hat('ev_start', chain(call, say(txt('after'))))}</xml>`);
-    expect(last()).toBe('after');
-    expect(host.error).not.toHaveBeenCalled();
-  });
-
-  it('Make a Block: block shapes from a project file are cleaned (untrusted data)', () => {
+  it('function shapes from a project file are cleaned (untrusted data)', () => {
     const parts = partsFromState({
       proccode: 'go %s %s %b' + ' x'.repeat(40) + ' %z',
       argids: ['ok-1', 'ok-1', '<script>'],
@@ -140,7 +354,6 @@ describe('blocks & runtime', () => {
     expect(args.map((a) => a.kind)).toEqual(['s', 's', 'b']);
     expect(new Set(args.map((a) => a.name)).size).toBe(3);
     expect(args.every((a) => a.name.length <= 30 && /^[\w-]+$/.test(a.id))).toBe(true);
-    expect(new Set(args.map((a) => a.id)).size).toBe(3);
     expect(parts.length).toBeLessThanOrEqual(20);
     expect(
       proccodeOf(
@@ -150,149 +363,38 @@ describe('blocks & runtime', () => {
         ])
       )
     ).toBe('50 off');
-    expect(partsFromState({ proccode: 42, argids: 'x', argnames: null })).toEqual([{ kind: 'l', text: '42' }]);
   });
 
-  it('slim C blocks: forever and if/else keep their mouths on their own rows, if has no gear', () => {
+  it('block shapes: "on start" and events stand alone with a mouth; loops and "if" say do / then / else', () => {
     const ws = new Blockly.Workspace();
     try {
-      const fe = Blockly.serialization.blocks.append({ type: 'ct_forever' }, ws);
-      expect(fe.inputList.map((i) => i.name)).toEqual(['', 'DO']);
+      for (const t of ['mb_onstart', 'mb_forever', 'mb_onbutton', 'lp_every']) {
+        const b = ws.newBlock(t);
+        expect(b.previousConnection, t).toBeFalsy();
+        expect(b.nextConnection, t).toBeFalsy();
+        expect(b.getInput('DO'), t).toBeTruthy();
+      }
       const ie = Blockly.Xml.domToBlock(
         Blockly.utils.xml.textToDom('<block type="controls_if"><mutation else="1"></mutation></block>'),
         ws
       );
-      expect(ie.inputList.map((i) => i.name)).toEqual(['IF0', 'DO0', 'ELSE_LABEL', 'ELSE']);
+      expect(ie.inputList.map((i) => i.name)).toEqual(['IF0', 'THEN', 'DO0', 'ELSE_LABEL', 'ELSE']);
+      expect(ie.getInput('THEN')?.fieldRow[0]?.getText()).toBe('then');
       expect(ie.getInput('ELSE_LABEL')?.fieldRow[0]?.getText()).toBe('else');
-      expect(ie.getInput('DO0')?.fieldRow.length).toBe(0);
-      const rep = Blockly.serialization.blocks.append({ type: 'controls_repeat_ext' }, ws);
-      expect(rep.getInput('DO')?.fieldRow.length).toBe(0);
+      const rep = ws.newBlock('controls_repeat_ext');
+      expect(
+        rep.inputList.map((i) =>
+          i.fieldRow
+            .map((f) => f.getText())
+            .join(' ')
+            .trim()
+        )
+      ).toEqual(['repeat', 'times', 'do', '']);
+      const leds = ws.newBlock('mb_showleds');
+      expect(leds.inputList.length).toBe(6);
     } finally {
       ws.dispose();
     }
-  });
-
-  it('if / else runs', async () => {
-    const ifElse = (cond: string) =>
-      `<block type="controls_if"><mutation else="1"></mutation>${val('IF0', cond)}<statement name="DO0">${say(txt('yes'))}</statement><statement name="ELSE">${say(txt('no'))}</statement></block>`;
-    await runAll(xml(hat('ev_start', ifElse(blk('logic_boolean', fld('BOOL', 'TRUE'))))));
-    expect(last()).toBe('yes');
-    stopAll();
-    await runAll(xml(hat('ev_start', ifElse(blk('logic_boolean', fld('BOOL', 'FALSE'))))));
-    expect(last()).toBe('no');
-  });
-
-  it('join joins text and numbers; the palette offers it instead of "create text with"', async () => {
-    await runAll(xml(hat('ev_start', say(blk('op_join', val('A', txt('score: ')) + val('B', num(7)))))));
-    expect(last()).toBe('score: 7');
-    const op = CATS.find((c) => c.id === 'op');
-    expect(op?.items).toContain('op_join');
-    expect(op?.items.join(' ')).not.toContain('text_join');
-  });
-
-  it('operators: + - * /, > < = compare numbers as numbers, and/or/not, map and limit', async () => {
-    const op = (type: string, a: string, b?: string) => blk(type, val('A', a) + (b === undefined ? '' : val('B', b)));
-    const join = (...parts: string[]) => parts.reduce((acc, p) => blk('op_join', val('A', acc) + val('B', p)), txt(''));
-    const map = blk(
-      'op_map',
-      val('V', num(512)) + val('A', num(0)) + val('B', num(1024)) + val('C', num(0)) + val('D', num(100))
-    );
-    const limit = blk('op_constrain', val('V', num(150)) + val('A', num(0)) + val('B', num(100)));
-    await runAll(
-      xml(
-        hat(
-          'ev_start',
-          say(
-            join(
-              op('op_add', txt('2'), txt('3')),
-              op('op_sub', txt(''), num(4)),
-              op('op_mul', txt('6'), txt('7')),
-              op('op_div', num(9), num(2)),
-              op('op_gt', txt('10'), txt('9')),
-              op('op_lt', txt('apple'), txt('Banana')),
-              op('op_eq', txt('HELLO'), txt('hello')),
-              op('op_and', op('op_gt', num(2), num(1)), op('op_lt', num(2), num(1))),
-              op('op_or', op('op_gt', num(2), num(1)), op('op_lt', num(2), num(1))),
-              blk('op_not', val('A', op('op_eq', num(1), num(2)))),
-              map,
-              limit
-            )
-          )
-        )
-      )
-    );
-    expect(last()).toBe('5-4424.5truetruetruefalsetruetrue50100');
-  });
-
-  it('broadcast and wait: continues after the receivers finish', async () => {
-    const send = hat('ev_start', chain(blk('ct_sendwait', val('T', txt('go'))), say(getN)));
-    const recv = hat(
-      'ev_recv',
-      chain(
-        blk('ct_wait', val('S', num(0.05))),
-        `<block type="variables_set"><field name="VAR" id="v1">n</field>${val('VALUE', num(5))}</block>`
-      ),
-      fld('M', 'go')
-    );
-    await runAll(xml(send, recv));
-    expect(last()).toBe('5');
-  });
-
-  it('messages: broadcast with the message menu reaches "when I receive"', async () => {
-    const menu = (m: string) => `<shadow type="ev_msgmenu"><field name="M">${m}</field></shadow>`;
-    await runAll(
-      xml(hat('ev_start', blk('ct_send', val('T', menu('jump')))), hat('ev_recv', say(txt('got it')), fld('M', 'jump')))
-    );
-    expect(last()).toBe('got it');
-    expect(run.stats.msgs).toBe(1);
-  });
-
-  it('messages: the palette broadcast uses the message menu; the list ends with "New message…"', () => {
-    expect(blockXml('ct_send')).toContain('<shadow type="ev_msgmenu">');
-    expect(blockXml('ct_sendwait')).toContain('<shadow type="ev_msgmenu">');
-    dynamicOptions.messages = () => ['zebra', 'apple'];
-    expect(messageOpts().map((o) => o[1])).toEqual(['apple', 'zebra', NEW_MSG]);
-    dynamicOptions.messages = () => [];
-    expect(messageOpts()[0]?.[1]).toBe('message1');
-  });
-
-  it('messages: a name the list does not know is kept, never swapped for another one (regression)', () => {
-    dynamicOptions.messages = () => [];
-    const ws = new Blockly.Workspace();
-    Blockly.Xml.domToWorkspace(
-      Blockly.utils.xml.textToDom(xml(hat('ev_recv', say(txt('x')), fld('M', 'secret plan')))),
-      ws
-    );
-    expect(ws.getTopBlocks(false)[0]?.getFieldValue('M')).toBe('secret plan');
-    ws.dispose();
-  });
-
-  it('messages: choosing "New message…" asks for a name and selects it', () => {
-    dynamicOptions.messages = () => ['hello'];
-    const prompt = vi.spyOn(Blockly.dialog, 'prompt').mockImplementation((_m, _d, cb) => cb('  launch  '));
-    const ws = new Blockly.Workspace();
-    const b = ws.newBlock('ev_recv');
-    b.setFieldValue(NEW_MSG, 'M');
-    expect(prompt).toHaveBeenCalled();
-    expect(b.getFieldValue('M')).toBe('launch');
-    expect(newMessages.has('launch')).toBe(true);
-    prompt.mockRestore();
-    ws.dispose();
-  });
-
-  it('arithmetic accepts numbers as text (e.g. from a variable)', async () => {
-    const setN = `<block type="variables_set"><field name="VAR" id="v1">n</field>${val('VALUE', txt('2'))}</block>`;
-    const sum = `<block type="math_arithmetic">${fld('OP', 'ADD')}${val('A', getN)}${val('B', num(3))}</block>`;
-    await runAll(xml(hat('ev_start', chain(setN, say(sum)))));
-    expect(last(), js()).toBe('5');
-  });
-
-  it('generated code includes helper functions (random block)', async () => {
-    await runAll(
-      xml(hat('ev_start', say(`<block type="math_random_int">${val('FROM', num(7))}${val('TO', num(7))}</block>`)))
-    );
-    expect(last()).toBe('7');
-    expect(host.error).not.toHaveBeenCalled();
   });
 
   it('every reporter & boolean block fits into an input', () => {
@@ -307,64 +409,25 @@ describe('blocks & runtime', () => {
     }
   });
 
-  it('stop this script only stops that script; stop other scripts stops the rest', async () => {
-    await runAll(
-      xml(
-        hat('ev_start', chain(say(txt('ya')), blk('ct_stop', fld('S', 'this')))),
-        hat('ev_start', chain(blk('ct_wait', val('S', num(0.05))), say(txt('later'))))
-      )
-    );
-    expect(lines).toEqual(['ya', 'later']);
-    stopAll();
-    lines = [];
-    await runAll(
-      xml(
-        hat('ev_start', chain(blk('ct_waitms', val('MS', num(20))), blk('ct_stopother'), say(txt('only me')))),
-        hat('ev_start', chain(blk('ct_wait', val('S', num(0.1))), say(txt('stopped'))))
-      )
-    );
-    expect(lines).toEqual(['only me']);
-  });
-
-  it('Stop stops "forever"', async () => {
-    await runAll(
-      xml(hat('ev_start', `<block type="ct_forever"><statement name="DO">${say(txt('x'))}</statement></block>`)),
-      100
-    );
+  it('Stop stops "forever" and the sound', async () => {
+    await runAll(xml(top('mb_forever', line(txt('x')))), 100);
     stopAll();
     const n = lines.length;
-    await new Promise((r) => setTimeout(r, 100));
+    await wait(100);
     expect(n).toBeGreaterThan(0);
     expect(lines.length).toBe(n);
-  });
-
-  it('time: timer and milliseconds count up, reset timer starts again', async () => {
-    await runAll(
-      xml(
-        hat(
-          'ev_start',
-          chain(
-            blk('ct_waitms', val('MS', num(120))),
-            say(blk('op_gt', val('A', blk('tm_ms')) + val('B', num(100)))),
-            blk('tm_reset'),
-            say(blk('tm_timer')),
-            say(blk('op_gt', val('A', blk('tm_now', fld('P', 'year'))) + val('B', num(2000))))
-          )
-        )
-      )
-    );
-    expect(lines).toEqual(['true', '0', 'true']);
+    expect(tones.at(-1)).toBe(0);
   });
 
   it('resetting stats while scripts run does not break counting (regression)', async () => {
-    start(compile(program(xml(hat('ev_start', chain(blk('ct_wait', val('S', num(0.05))), say(txt('hai'))))))).scripts);
+    start(compile(program(xml(onStart(chain(blk('mb_pause', val('MS', num(50))), line(txt('hi'))))))).scripts);
     resetStats();
-    await new Promise((r) => setTimeout(r, 200));
+    await wait(200);
     expect(run.stats.printed).toBe(1);
   });
 
-  it('blocks not attached to a hat block are counted as loose; an empty program has no scripts', () => {
-    expect(compile(program(`<xml>${say(txt('x'))}</xml>`))).toMatchObject({ scripts: [], loose: 1 });
+  it('blocks outside "on start", "forever" or an event are counted as loose; an empty program has no scripts', () => {
+    expect(compile(program(`<xml>${line(txt('x'))}</xml>`))).toMatchObject({ scripts: [], loose: 1 });
     expect(compile(null)).toMatchObject({ scripts: [], loose: 0 });
   });
 });

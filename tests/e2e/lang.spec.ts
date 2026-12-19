@@ -18,7 +18,7 @@ const cat = (page: Page, name: string) =>
 test('English by default; switch to Indonesian and back without losing the project', async ({ page }) => {
   const errors = await boot(page);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(cat(page, 'Events')).toBeVisible();
+  await expect(cat(page, 'Basic')).toBeVisible();
   await expect(page.locator('#flagBtn')).toHaveAttribute('aria-label', 'Run');
   await page.fill('#pname', 'My weather station');
   await page.locator('#pname').blur();
@@ -28,13 +28,13 @@ test('English by default; switch to Indonesian and back without losing the proje
   await page.click('[data-lang=id]');
   await page.waitForFunction(() => document.documentElement.lang === 'id');
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
-  await expect(cat(page, 'Peristiwa')).toBeVisible();
+  await expect(cat(page, 'Dasar')).toBeVisible();
   await expect(page.locator('#flagBtn')).toHaveAttribute('aria-label', 'Jalankan');
   await expect(page.locator('#chipT')).toHaveText('Siap');
   await expect(page.locator('#pname')).toHaveValue('My weather station');
   /* blocks are in Indonesian too */
-  await cat(page, 'Serial').click();
-  await expect(page.locator('.blocklyFlyout:visible').getByText('tulis', { exact: true })).toBeVisible();
+  await cat(page, 'Dasar').click();
+  await expect(page.locator('.blocklyFlyout:visible').getByText('saat mulai', { exact: true })).toBeVisible();
   await expect(page.locator('#consLbl')).toHaveText('Konsol');
 
   await expect(page.locator('#fileBtn')).toContainText('Berkas');
@@ -42,7 +42,7 @@ test('English by default; switch to Indonesian and back without losing the proje
   await page.click('[data-lang=en]');
   await page.waitForFunction(() => document.documentElement.lang === 'en');
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
-  await expect(cat(page, 'Control')).toBeVisible();
+  await expect(cat(page, 'Loops')).toBeVisible();
   await expect(page.locator('#pname')).toHaveValue('My weather station');
   expect(errors).toEqual([]);
 });

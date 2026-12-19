@@ -13,16 +13,16 @@ describe('missions from data files', () => {
     expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(8);
   });
   it('conditions are evaluated', () => {
-    const count = byId('hitung');
-    const stats = { ...newStats(), printed: 10 };
-    expect(isDone(count, { stats, usesBlock: () => false })).toBe(false);
-    expect(isDone(count, { stats, usesBlock: (t) => t === 'controls_repeat_ext' })).toBe(true);
-    expect(isDone(count, { stats: newStats(), usesBlock: () => true })).toBe(false);
-    const msg = byId('pesan');
-    expect(isDone(msg, { stats: { ...newStats(), msgs: 1 }, usesBlock: (t) => t === 'ev_recv' })).toBe(true);
+    const tune = byId('musik');
+    const stats = { ...newStats(), tones: 3 };
+    expect(isDone(tune, { stats, usesBlock: () => false })).toBe(false);
+    expect(isDone(tune, { stats, usesBlock: (t) => t === 'mu_tone' })).toBe(true);
+    expect(isDone(tune, { stats: newStats(), usesBlock: () => true })).toBe(false);
+    const btn = byId('tombol');
+    expect(isDone(btn, { stats: { ...newStats(), events: 1 }, usesBlock: (t) => t === 'mb_onbutton' })).toBe(true);
   });
   it('saved progress keeps only missions that exist', () => {
-    expect(migrateDoneList([0, 99, 'pesan', 'palsu'], MISSIONS)).toEqual(['cetak-halo', 'pesan']);
+    expect(migrateDoneList([0, 99, 'musik', 'palsu'], MISSIONS)).toEqual(['tulis-nama', 'musik']);
     expect(migrateDoneList('rusak', MISSIONS)).toEqual([]);
   });
   it('unknown conditions are refused (no code from mission files)', () => {

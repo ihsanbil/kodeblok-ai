@@ -4,13 +4,13 @@ export const STEPS = [
     sel: '.blocklyToolbox',
     view: 'code',
     t: 'Block palette',
-    p: 'All the blocks are here, grouped by color. Start with Events, then try Control and Serial.'
+    p: 'Choose a category to see its blocks. Start with Basic, then try Input and LED.'
   },
   {
     sel: '#codeView',
     view: 'code',
     t: 'Code area',
-    p: 'Drag blocks here and snap them one by one under a yellow block.'
+    p: 'Drag blocks here and put them inside “on start” or “forever”.'
   },
   {
     sel: '#flagBtn',
@@ -28,12 +28,12 @@ export const STEPS = [
     sel: '#simHost',
     view: 'board',
     t: 'Simulator',
-    p: 'Try your program on the screen before you put it on a real board.'
+    p: 'Your program runs here. Press the buttons A and B, touch the logo or shake it.'
   },
   {
     sel: '#consoleBox',
     view: 'board',
     t: 'Console',
-    p: 'What the “print” block writes shows up here.'
+    p: 'What the Serial blocks write shows up here.'
   }
 ] as const;

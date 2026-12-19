@@ -18,7 +18,22 @@ export interface BoardProfile {
   status: BoardStatus;
   /** roadmap phase in which the board gets its driver */
   phase: string;
+  /** pin names for the Pins blocks, as printed on the board or its usual pin map */
+  pins: readonly string[];
+  /** pins that can read an analog value */
+  analogPins: readonly string[];
 }
+const range = (prefix: string, nums: number[]) => nums.map((n) => prefix + n);
+const MICROBIT_PINS = range('P', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 19, 20]);
+const ESP32_PINS = range('GPIO', [2, 4, 5, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33]);
+const ESP32_ADC = range('GPIO', [32, 33, 34, 35, 36, 39]);
+const S3_PINS = range('GPIO', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 38, 47, 48]);
+const ESP8266_PINS = ['D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'];
+const PICO_PINS = range(
+  'GP',
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 26, 27, 28]
+);
+const UNO_PINS = range('D', [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
 
 export const BOARDS: readonly BoardProfile[] = [
   {
@@ -28,7 +43,9 @@ export const BOARDS: readonly BoardProfile[] = [
     upload: 'micropython',
     transports: ['webusb', 'webbluetooth'],
     status: 'planned',
-    phase: 'R1'
+    phase: 'R1',
+    pins: MICROBIT_PINS,
+    analogPins: range('P', [0, 1, 2, 3, 4, 10])
   },
   {
     id: 'esp32',
@@ -37,7 +54,9 @@ export const BOARDS: readonly BoardProfile[] = [
     upload: 'micropython',
     transports: ['webserial'],
     status: 'planned',
-    phase: 'R2'
+    phase: 'R2',
+    pins: ESP32_PINS,
+    analogPins: ESP32_ADC
   },
   {
     id: 'esp32s3',
@@ -46,7 +65,9 @@ export const BOARDS: readonly BoardProfile[] = [
     upload: 'micropython',
     transports: ['webserial'],
     status: 'planned',
-    phase: 'R2'
+    phase: 'R2',
+    pins: S3_PINS,
+    analogPins: range('GPIO', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
   },
   {
     id: 'esp8266',
@@ -55,7 +76,9 @@ export const BOARDS: readonly BoardProfile[] = [
     upload: 'micropython',
     transports: ['webserial'],
     status: 'planned',
-    phase: 'R2'
+    phase: 'R2',
+    pins: ESP8266_PINS,
+    analogPins: ['A0']
   },
   {
     id: 'pico',
@@ -64,7 +87,9 @@ export const BOARDS: readonly BoardProfile[] = [
     upload: 'micropython',
     transports: ['webserial'],
     status: 'planned',
-    phase: 'R5'
+    phase: 'R5',
+    pins: PICO_PINS,
+    analogPins: range('GP', [26, 27, 28])
   },
   {
     id: 'uno',
@@ -73,7 +98,9 @@ export const BOARDS: readonly BoardProfile[] = [
     upload: 'cpp',
     transports: ['webserial'],
     status: 'planned',
-    phase: 'R5'
+    phase: 'R5',
+    pins: UNO_PINS,
+    analogPins: range('A', [0, 1, 2, 3, 4, 5])
   }
 ];
 export const DEFAULT_BOARD = 'microbit';

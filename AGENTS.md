@@ -100,7 +100,10 @@ npm run format                     # format the code (Prettier)
 - Never delete a student's work without confirmation + a way to undo it.
 
 ### Law & trademarks
-- Don't copy code, assets or the distinctive look of Scratch/PictoBlox/MakeCode (Scratch is AGPL-3.0 — ADR-0001).
+- Don't copy code, assets or the distinctive look of Scratch/PictoBlox (Scratch is AGPL-3.0 — ADR-0001).
+- The blocks follow the pattern of the micro:bit block editor (MakeCode) by the owner's decision (ADR-0008): category
+  names, order and colours, block words and shapes. Data taken from pxt-microbit (MIT) keeps its notice and a line in
+  Help → About. Never use the MakeCode name, logo, icons or artwork (Microsoft trademarks); write our own definitions.
 - Third-party names (micro:bit, Arduino, robot kit names) only to state compatibility, never as feature names.
 - New dependencies: check the license (allowed: MIT, Apache-2.0, BSD, ISC, OFL for fonts, CC0 for pictures and
   sounds — approved by the owner 2026-12-10). GPL/AGPL needs the

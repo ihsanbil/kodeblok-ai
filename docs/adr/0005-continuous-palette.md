@@ -1,6 +1,6 @@
 # ADR-0005: Always-open block palette with `@blockly/continuous-toolbox`
 
-- Status: Proposed (needs the product owner's approval; used on the 0B.2 branch)
+- Status: Superseded by [ADR-0008](0008-makecode-style-blocks.md) (2026-12-19)
 - Date: 2026-12-10
 
 ## Context

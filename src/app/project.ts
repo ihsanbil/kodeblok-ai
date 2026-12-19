@@ -1,15 +1,14 @@
 /* The open project: load, autosave, examples, and keeping a copy of old (Scratch-style) projects. */
 import * as Blockly from 'blockly/core';
-import { dynamicOptions } from '../blocks/catalog';
 import { isOldProject, readProject, toV3 } from '../project/format';
 import type { ProjectDef } from '../project/validate';
 import { storage } from '../storage/local';
 import { resetStats, stopAll } from '../runtime/engine';
-import { isEmpty, loadJson, messagesInEditor, refreshPalette, saveJson } from '../editor/workspace';
+import { isEmpty, loadJson, refreshPalette, saveJson } from '../editor/workspace';
 import { $, $in, toast } from '../ui/dom';
 import { t as tr } from '../i18n';
 import { app, project } from './state';
-import { renderBoard } from '../ui/board';
+import { applyBoard, renderBoard } from '../ui/board';
 import { resetMissionHint } from '../ui/missions';
 import { EXAMPLES } from '../content/examples';
 
@@ -17,8 +16,6 @@ export const KEY_STORE = 'kb3-project',
   /** the last project from the Scratch-style EduBlock (v0.2 and older), kept so it can be downloaded */
   KEY_OLD = 'kb3-project-scratch-backup',
   KEY_UNREADABLE = 'kb3-project-unreadable';
-
-dynamicOptions.messages = messagesInEditor;
 
 /** the project as it is now (program from the editor, name from the menu bar) */
 export function currentDef(): ProjectDef {
@@ -78,6 +75,8 @@ export function loadDef(raw: unknown): void {
   stopAll();
   app.proj = res.def;
   $in('pname').value = res.def.name;
+  /* the board's palette and pin names first, so the program's pins are read correctly */
+  applyBoard(res.def.board);
   const ok = loadJson(res.def.blocks);
   if (res.problems.length && ok) setTimeout(() => toast(tr('Some code could not be read and was skipped.')), 50);
   checkEmpty();

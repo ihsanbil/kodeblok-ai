@@ -1,90 +1,73 @@
-/* Always-open palette: every category's blocks in one scrolling flyout; clicking a category scrolls to it. */
+/* Block palette in the pattern of the micro:bit block editor: a list of categories, each a coloured icon and its
+   name; choosing one opens its blocks next to the list. "Advanced" folds more categories away. */
 import * as Blockly from 'blockly/core';
-import {
-  ContinuousCategory,
-  ContinuousFlyout,
-  ContinuousMetrics,
-  ContinuousToolbox,
-  registerContinuousToolbox
-} from '@blockly/continuous-toolbox';
 
-/** Fills dynamic categories (Variables with lists, My Blocks) itself. The base class hands them to the flyout as a
- *  "category" item, which Blockly 13 expands but then also reports as an unknown item kind in the console. */
-class KbToolbox extends ContinuousToolbox {
-  /** scrolling picks the category in view; a closed palette has nothing in view (else it would re-open itself) */
-  override selectCategoryByName(name: string): void {
-    const flyout = this.getFlyout();
-    if (flyout.autoClose && !flyout.isVisible()) return;
-    super.selectCategoryByName(name);
-  }
-  /** The plugin scrolls to the category before a closed palette is shown, so the first tap on a phone landed on
-   *  the first category. Show the palette first, then scroll. */
-  override updateFlyout_(
-    oldItem: Blockly.ISelectableToolboxItem | null,
-    newItem: Blockly.ISelectableToolboxItem | null
-  ): void {
-    const flyout = this.getFlyout();
-    if (newItem && !flyout.isVisible()) {
-      /* private in the plugin; it builds the full palette contents */
-      const all = (
-        this as unknown as { getInitialFlyoutContents(): Blockly.utils.toolbox.FlyoutItemInfoArray }
-      ).getInitialFlyoutContents();
-      flyout.show(all);
-    }
-    super.updateFlyout_(oldItem, newItem);
-  }
-  protected override convertToolboxItemToFlyoutItems(
-    item: Blockly.IToolboxItem
-  ): Blockly.utils.toolbox.FlyoutItemInfoArray {
-    if (!(item instanceof Blockly.ToolboxCategory)) return [];
-    const contents = item.getContents();
-    if (typeof contents !== 'string') return [{ kind: 'LABEL', text: item.getName() }, ...contents];
-    /* the base class calls this method unbound (via flatMap), so `this` can't be used here */
-    const ws = Blockly.getMainWorkspace() as Blockly.WorkspaceSvg;
-    const fill = ws.getToolboxCategoryCallback(contents);
-    const def = fill ? fill(ws) : [];
-    return [{ kind: 'LABEL', text: item.getName() }, ...Blockly.utils.toolbox.convertFlyoutDefToJsonArray(def)];
-  }
+/** small icons of our own, one per category (drawn with currentColor) */
+const ICON: Record<string, string> = {
+  basic:
+    '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  input:
+    '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6"/>',
+  music:
+    '<path d="M9 17.5V5l11-2v12.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="15.5" r="3"/>',
+  led: '<rect x="2.5" y="7" width="19" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16.5" cy="12" r="3"/>',
+  radio:
+    '<rect x="3" y="15" width="3.5" height="6" rx="1"/><rect x="8.5" y="11" width="3.5" height="10" rx="1"/><rect x="14" y="7" width="3.5" height="14" rx="1"/><rect x="19.5" y="3" width="2.5" height="18" rx="1"/>',
+  loops:
+    '<path d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M20 4v6h-6zM4 20v-6h6z"/>',
+  logic:
+    '<path d="M4 7h5l6 10h5M4 17h5l6-10h5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  variables:
+    '<rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M8 9l8 6M16 9l-8 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  math: '<rect x="4" y="3" width="16" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M8 8h8M8 13h2M14 13h2M8 17h2M14 17h2" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+  functions:
+    '<path d="M15 4h-2a3 3 0 0 0-3 3v13M7 10h7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+  arrays:
+    '<path d="M8 6h13M8 12h13M8 18h13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4" cy="6" r="1.8"/><circle cx="4" cy="12" r="1.8"/><circle cx="4" cy="18" r="1.8"/>',
+  text: '<path d="M5 6h14M12 6v13" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>',
+  pins: '<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>',
+  serial:
+    '<path d="M12 3v14M8 7l4-4 4 4M7 13v3h3M17 11v5h-3" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="19" r="2.2"/>',
+  advanced:
+    '<path d="M8 10l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+const iconFor = (id: string | undefined): string =>
+  `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">${ICON[id ?? ''] ?? ICON.basic}</svg>`;
+const catId = (c: Blockly.ToolboxCategory) => c.getId().replace(/^cat-/, '');
+
+function decorate(c: Blockly.ToolboxCategory, iconDom: Element): Element {
+  iconDom.className = 'kbCatIcon';
+  (iconDom as HTMLElement).innerHTML = iconFor(catId(c));
+  return iconDom;
 }
 
-/** A palette category drawn as a round coloured button with the name below it. */
-class KbCategory extends ContinuousCategory {
+/** A category row: our icon in the category colour, then the name; chosen = filled with the colour. */
+class KbCategory extends Blockly.ToolboxCategory {
   override createIconDom_(): Element {
-    const el = document.createElement('div');
-    el.className = 'kbCatIcon';
-    el.style.setProperty('--cat', this.colour_);
-    return el;
+    return decorate(this, document.createElement('span'));
+  }
+  override addColourBorder_(colour: string): void {
+    this.rowDiv_?.style.setProperty('--cat', colour);
   }
   override setSelected(isSelected: boolean): void {
-    if (!this.rowDiv_ || !this.htmlDiv_) return;
+    if (!this.rowDiv_) return;
     this.rowDiv_.classList.toggle('kbCatSelected', isSelected);
-    this.htmlDiv_.style.setProperty('--cat', this.colour_);
-    Blockly.utils.aria.setState(this.htmlDiv_, Blockly.utils.aria.State.SELECTED, isSelected);
+    Blockly.utils.aria.setState(this.htmlDiv_ as Element, Blockly.utils.aria.State.SELECTED, isSelected);
   }
 }
-
-/** When the palette closes by itself (narrow editors) it floats over the workspace like Blockly's normal flyout, so
- *  the workspace gets the full width; otherwise the always-open palette takes its own column. */
-class KbMetrics extends ContinuousMetrics {
-  private closes(): boolean {
-    return !!this.workspace_.getToolbox()?.getFlyout()?.autoClose;
+/** "Advanced": opens and closes to show more categories */
+class KbFold extends Blockly.CollapsibleToolboxCategory {
+  override createIconDom_(): HTMLSpanElement {
+    const s = document.createElement('span');
+    decorate(this, s);
+    return s;
   }
-  override getViewMetrics(coords = false): Blockly.MetricsManager.ContainerRegion {
-    return this.closes()
-      ? Blockly.MetricsManager.prototype.getViewMetrics.call(this, coords)
-      : super.getViewMetrics(coords);
+  override addColourBorder_(colour: string): void {
+    this.rowDiv_?.style.setProperty('--cat', colour);
   }
-  override getAbsoluteMetrics(): Blockly.MetricsManager.AbsoluteMetrics {
-    return this.closes() ? Blockly.MetricsManager.prototype.getAbsoluteMetrics.call(this) : super.getAbsoluteMetrics();
-  }
-}
-
-/** A palette that closes by itself only opens for a chosen category (the plugin also re-shows it after a delayed
- *  refresh, which would open it again right after it was closed). */
-class KbFlyout extends ContinuousFlyout {
-  override show(contents: Blockly.utils.toolbox.FlyoutDefinition): void {
-    if (this.autoClose && !this.getTargetWorkspace().getToolbox()?.getSelectedItem()) return;
-    super.show(contents);
+  override setExpanded(isExpanded: boolean): void {
+    super.setExpanded(isExpanded);
+    this.rowDiv_?.classList.toggle('kbFoldOpen', isExpanded);
   }
 }
 
@@ -92,44 +75,25 @@ let done = false;
 export function registerPalette(): void {
   if (done) return;
   done = true;
-  registerContinuousToolbox();
-  Blockly.registry.register(Blockly.registry.Type.TOOLBOX, 'KbToolbox', KbToolbox, true);
-  Blockly.registry.register(Blockly.registry.Type.METRICS_MANAGER, 'KbMetrics', KbMetrics, true);
-  Blockly.registry.register(Blockly.registry.Type.FLYOUTS_VERTICAL_TOOLBOX, 'KbFlyout', KbFlyout, true);
   Blockly.registry.register(
     Blockly.registry.Type.TOOLBOX_ITEM,
     Blockly.ToolboxCategory.registrationName,
     KbCategory,
     true
   );
+  Blockly.registry.register(
+    Blockly.registry.Type.TOOLBOX_ITEM,
+    Blockly.CollapsibleToolboxCategory.registrationName,
+    KbFold,
+    true
+  );
 }
 
-export const PALETTE_PLUGINS = {
-  flyoutsVerticalToolbox: 'KbFlyout',
-  metricsManager: 'KbMetrics',
-  toolbox: 'KbToolbox'
-};
-
-/** Narrow editors (phones, small tablets) can't spare the width of an always-open palette: there it opens when a
- *  category is tapped and closes after a block is dragged out or the workspace is tapped. */
+/** Narrow editors (phones): blocks stay a bit bigger there, so they are still ≥ 40 px to tap */
 export const NARROW_EDITOR = 640;
-/** Returns true when the palette changed between always-open and closes-by-itself. */
-export function fitPalette(ws: Blockly.WorkspaceSvg, editorWidth: number): boolean {
-  const box = ws.getToolbox() as KbToolbox | null;
-  const flyout = box?.getFlyout();
-  if (!box || !flyout) return false;
-  const narrow = editorWidth < NARROW_EDITOR;
-  if (flyout.autoClose === narrow) return false;
-  flyout.autoClose = narrow;
-  if (narrow) closePalette(ws);
-  else box.selectItemByPosition(0);
-  return true;
-}
-/** close a palette that closes by itself (e.g. after the palette was rebuilt, which opens it again) */
+/** close an open category (e.g. after the palette was rebuilt) */
 export function closePalette(ws: Blockly.WorkspaceSvg): void {
-  const box = ws.getToolbox() as KbToolbox | null;
-  const flyout = box?.getFlyout();
-  if (!box || !flyout?.autoClose) return;
-  box.clearSelection();
-  flyout.hide();
+  const box = ws.getToolbox() as Blockly.Toolbox | null;
+  box?.clearSelection();
+  box?.getFlyout()?.hide();
 }

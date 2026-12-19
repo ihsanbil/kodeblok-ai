@@ -46,8 +46,8 @@ test('Settings changes the colours; Edit undoes, redoes and tidies blocks; the p
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('light');
 
   const before = await count(page);
-  await tapCategory(page, 'Control');
-  await dragFromPalette(page, 'ct_blocks');
+  await tapCategory(page, 'Basic');
+  await dragFromPalette(page, 'basic_blocks');
   const after = await count(page);
   expect(after).toBeGreaterThan(before);
   await expect(page.locator('#saveState')).toHaveText('Saved');

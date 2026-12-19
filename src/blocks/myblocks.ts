@@ -152,7 +152,7 @@ Blockly.Blocks['my_define'] = {
   parts_: [] as Part[],
   init(this: MyBlock) {
     this.parts_ = [];
-    this.setStyle('myhat_blocks');
+    this.setStyle('functionshat_blocks');
     this.setNextStatement(true);
     this.setInputsInline(true);
     this.setTooltip(t('The code under this block runs when your block is used.'));
@@ -169,7 +169,7 @@ Blockly.Blocks['my_define'] = {
       }
       this.removeInput(inp.name);
     }
-    this.appendDummyInput('DEF').appendField(t('define'));
+    this.appendDummyInput('DEF').appendField(t('function'));
     let n = 0;
     for (const p of this.parts_) {
       if (p.kind === 'l') this.appendDummyInput('L' + n++).appendField(p.text);
@@ -198,7 +198,7 @@ Blockly.Blocks['my_call'] = {
   parts_: [] as Part[],
   init(this: MyBlock) {
     this.parts_ = [];
-    this.setStyle('my_blocks');
+    this.setStyle('functions_blocks');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
     this.setInputsInline(true);
@@ -263,7 +263,7 @@ const argBlock = (output: string | null, desc: string) => ({
   init(this: Blockly.Block) {
     this.appendDummyInput().appendField(new Blockly.FieldLabelSerializable(''), 'A');
     this.setOutput(true, output);
-    this.setStyle('my_blocks');
+    this.setStyle('functions_blocks');
     this.setTooltip(t(desc));
     if (this instanceof Blockly.BlockSvg) this.setDragStrategy(new ArgDragStrategy(this));
   },
@@ -279,7 +279,7 @@ Blockly.defineBlocksWithJsonArray([
     message0: '%1',
     args0: [{ type: 'field_input', name: 'TEXT', text: '' }],
     output: null,
-    style: 'my_blocks'
+    style: 'functions_blocks'
   }
 ]);
 Blockly.Blocks['my_arg'] = argBlock(null, 'The value given to this input when your block is used.');

@@ -144,7 +144,7 @@ test('loading an example from the menu can be undone (student work is not lost)'
   await page.fill('#pname', 'Karyaku');
   await page.click('#fileBtn');
   await page.click('[data-ex=count]');
-  await expect(page.locator('#pname')).toHaveValue('Counting to ten');
+  await expect(page.locator('#pname')).toHaveValue('Counting with buttons');
   await page.click('#toast button');
   await expect(page.locator('#pname')).toHaveValue('Karyaku');
 });

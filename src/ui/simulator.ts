@@ -1,16 +1,25 @@
 /* On-screen micro:bit simulator: our own drawing of the board (5×5 LEDs, buttons A and B, touch logo, edge pins).
-   Phase R0 draws it and lets students press the buttons; the micro:bit blocks that drive it come in phase R1,
-   through the same runtime as a real board in Live mode. Not a copy of any other editor's simulator. */
+   The blocks drive it through the runtime (src/runtime/engine.ts): the LEDs show the board's screen, and pressing
+   the buttons, logo or pins starts the event blocks. Not a copy of any other editor's simulator or artwork. */
 import { t } from '../i18n';
+import { board, fireEvent } from '../runtime/engine';
 
 const NS = 'http://www.w3.org/2000/svg';
+/** what the simulator shows and what is pressed (for tests and the board panel) */
 export const sim = {
-  leds: Array.from({ length: 25 }, () => 0),
-  buttons: { A: false, B: false },
-  logo: false,
-  /** called when a button or the logo is pressed or released (the runtime listens from phase R1) */
-  onInput: ((): void => {}) as (name: 'A' | 'B' | 'logo', down: boolean) => void
+  get leds() {
+    return [...shown];
+  },
+  get buttons() {
+    return board.input.buttons;
+  },
+  get logo() {
+    return board.input.logo;
+  }
 };
+const shown = new Array<number>(25).fill(0);
+/** both buttons were down at the same time since the last release: the release is "A+B" */
+let both = false;
 
 function el<K extends keyof SVGElementTagNameMap>(
   tag: K,
@@ -26,30 +35,65 @@ function text(x: number, y: number, s: string, cls: string): SVGTextElement {
   return e;
 }
 
-/** brightness 0–9 of the LED at column x, row y (0–4) */
-export function setLed(x: number, y: number, b: number): void {
-  if (x < 0 || x > 4 || y < 0 || y > 4) return;
-  const i = y * 5 + x;
-  sim.leds[i] = Math.max(0, Math.min(9, Math.round(b)));
-  const led = document.querySelector<SVGElement>(`#simLeds [data-i="${i}"]`);
-  if (led) led.style.opacity = sim.leds[i] ? String(0.25 + (sim.leds[i] as number) * 0.083) : '';
-  led?.classList.toggle('on', !!sim.leds[i]);
+/** show the board's screen: 25 brightness values 0–255, row by row */
+export function showLeds(leds: readonly number[]): void {
+  for (let i = 0; i < 25; i++) {
+    const v = leds[i] ?? 0;
+    if (shown[i] === v) continue;
+    shown[i] = v;
+    const led = document.querySelector<SVGElement>(`#simLeds [data-i="${i}"]`);
+    if (!led) continue;
+    led.classList.toggle('on', v > 0);
+    led.style.opacity = v > 0 ? String(0.35 + (v / 255) * 0.65) : '';
+  }
 }
-export function clearLeds(): void {
-  for (let i = 0; i < 25; i++) setLed(i % 5, Math.floor(i / 5), 0);
+/** draw again what the screen shows (after the drawing was rebuilt) */
+const redraw = () => {
+  const now = [...shown];
+  shown.fill(-1);
+  showLeds(now);
+};
+
+type Part = 'A' | 'B' | 'logo' | 'P0' | 'P1' | 'P2';
+function press(name: Part, down: boolean) {
+  if (name === 'logo') {
+    if (board.input.logo === down) return;
+    board.input.logo = down;
+    fireEvent('logo', down ? 'pressed' : 'released');
+    return;
+  }
+  if (name === 'A' || name === 'B') {
+    const was = !!board.input.buttons[name];
+    if (was === down) return;
+    board.input.buttons[name] = down;
+    if (board.input.buttons.A && board.input.buttons.B) both = true;
+    /* a press counts when the button is let go, like on the board */
+    if (!down && !board.input.buttons.A && !board.input.buttons.B) {
+      fireEvent('button', both ? 'AB' : name);
+      both = false;
+    }
+    return;
+  }
+  if (!!board.input.pins[name] === down) return;
+  board.input.pins[name] = down;
+  if (!down) fireEvent('pin', name);
+}
+/** the Shake button under the board */
+export function shake(): void {
+  board.input.accel = { x: 900, y: -700, z: 1500 };
+  fireEvent('gesture', 'shake');
+  setTimeout(() => (board.input.accel = { x: 0, y: 0, z: -1023 }), 300);
 }
 
-function pressable(g: SVGGElement, name: 'A' | 'B' | 'logo', label: string) {
+function pressable(g: SVGGElement, name: Part, label: string) {
   g.setAttribute('role', 'button');
   g.setAttribute('tabindex', '0');
   g.setAttribute('aria-label', label);
   g.setAttribute('aria-pressed', 'false');
   const set = (down: boolean) => {
-    if (name === 'logo') sim.logo = down;
-    else sim.buttons[name] = down;
     g.classList.toggle('down', down);
     g.setAttribute('aria-pressed', String(down));
-    sim.onInput(name, down);
+    press(name, down);
   };
   g.addEventListener('pointerdown', (e) => {
     g.setPointerCapture(e.pointerId);
@@ -106,6 +150,7 @@ export function drawMicrobit(host: HTMLElement): void {
   /* edge connector: the three big pins and the power pins, with small strips between */
   const pads = el('g', { class: 'pads', 'aria-hidden': 'true' });
   for (let x = 18; x < 384; x += 9) pads.append(el('rect', { x, y: 262, width: 4, height: 30, class: 'strip' }));
+  svg.append(pads);
   for (const [label, cx] of [
     ['0', 44],
     ['1', 122],
@@ -113,10 +158,20 @@ export function drawMicrobit(host: HTMLElement): void {
     ['3V', 278],
     ['GND', 356]
   ] as const) {
-    pads.append(el('rect', { x: cx - 24, y: 228, width: 48, height: 64, rx: 10, class: 'pad' }));
-    pads.append(el('circle', { cx, cy: 250, r: 11, class: 'hole' }));
-    pads.append(text(cx, 284, label, 'padlbl'));
+    const g = el('g', { class: 'simpad' });
+    g.append(el('rect', { x: cx - 24, y: 228, width: 48, height: 64, rx: 10, class: 'pad' }));
+    g.append(el('circle', { cx, cy: 250, r: 11, class: 'hole' }));
+    g.append(text(cx, 284, label, 'padlbl'));
+    /* pins 0, 1 and 2 can be touched, like on the board */
+    if (label === '0' || label === '1' || label === '2') pressable(g, `P${label}`, t('Pin {name}', { name: label }));
+    else g.setAttribute('aria-hidden', 'true');
+    svg.append(g);
   }
-  svg.append(pads);
-  host.replaceChildren(svg);
+  const shakeBtn = document.createElement('button');
+  shakeBtn.type = 'button';
+  shakeBtn.className = 'simshake';
+  shakeBtn.textContent = t('Shake');
+  shakeBtn.onclick = shake;
+  host.replaceChildren(svg, shakeBtn);
+  redraw();
 }

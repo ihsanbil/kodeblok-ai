@@ -3,15 +3,15 @@
    Code that runs comes ONLY from this generator, never from text inside a project. */
 import type * as Blockly from 'blockly/core';
 import { javascriptGenerator as gen, Order } from 'blockly/javascript';
-import { ROWS } from '../blocks/catalog';
-import '../blocks/register';
+import { HAT_KINDS, ROWS } from '../blocks/catalog';
+import { LED_NAMES } from '../blocks/register';
 import { argsOf, isWarp, partsOf, proccodeOf } from '../blocks/myblocks';
 
 type Gen = typeof gen;
 type B = Blockly.Block;
 const v = (b: B, g: Gen, name: string, dflt: string) => g.valueToCode(b, name, Order.NONE) || dflt;
+const vn = (b: B) => JSON.stringify(b.getField('VAR')?.getText() ?? '');
 
-for (const t of ['ev_start', 'ev_recv']) gen.forBlock[t] = () => '';
 for (const [type, , args, , fn, kind] of ROWS) {
   gen.forBlock[type] = (b: B, g: Gen) => {
     const vals = args.map((a) =>
@@ -25,19 +25,33 @@ for (const [type, , args, , fn, kind] of ROWS) {
     return kind === 's' ? `await ${call};\n` : [call, Order.FUNCTION_CALL];
   };
 }
-gen.forBlock['ct_forever'] = (b: B, g: Gen) => `while(true){\nawait api.tick();\n${g.statementToCode(b, 'DO')}}\n`;
-gen.forBlock['ct_waituntil'] = (b: B, g: Gen) => `while(!(${v(b, g, 'C', 'false')})){await api.tick();}\n`;
-gen.forBlock['ct_stop'] = (b: B) => (b.getFieldValue('S') === 'this' ? 'api.stopThis();\n' : 'api.halt();\n');
-/* Scratch-style arithmetic: number text (e.g. the answer "5") is added as a number, not joined */
+/* ---------- blocks with a mouth that stand alone: the body is the script ---------- */
+const body = (b: B, g: Gen) => g.statementToCode(b, 'DO');
+for (const t of Object.keys(HAT_KINDS)) gen.forBlock[t] = (b: B, g: Gen) => body(b, g);
+/* "forever" repeats its body; like on the board, it waits a moment between rounds */
+gen.forBlock['mb_forever'] = (b: B, g: Gen) => `while(true){\n${body(b, g)}await api.foreverPause();\n}\n`;
+gen.forBlock['lp_every'] = (b: B, g: Gen) =>
+  `const __ms=api.n(${v(b, g, 'MS', '500')});\nwhile(true){\n${body(b, g)}await api.waitMs(__ms);\n}\n`;
+gen.forBlock['mb_showleds'] = (b: B) =>
+  `await api.showLeds(${JSON.stringify(LED_NAMES.map((n) => (b.getFieldValue(n) ? '1' : '0')).join(''))});\n`;
+gen.forBlock['mb_showicon'] = (b: B) => `await api.showIcon(${JSON.stringify(String(b.getFieldValue('I')))});\n`;
+/* ---------- loops ---------- */
+gen.forBlock['lp_while'] = (b: B, g: Gen) => `while(${v(b, g, 'C', 'false')}){\nawait api.tick();\n${body(b, g)}}\n`;
+gen.forBlock['lp_for'] = (b: B, g: Gen) => {
+  const n = vn(b);
+  return `for(V[${n}]=0;V[${n}]<=api.n(${v(b, g, 'TO', '0')});V[${n}]=api.n(V[${n}])+1){\nawait api.tick();\n${body(b, g)}}\n`;
+};
+gen.forBlock['lp_foreach'] = (b: B, g: Gen) => {
+  const list = JSON.stringify(b.getField('L')?.getText() ?? '');
+  return `for(const __v of api.listCopy(${list})){\nV[${vn(b)}]=__v;\nawait api.tick();\n${body(b, g)}}\n`;
+};
+/* arithmetic with numbers: number text (e.g. "5") counts as a number, not joined */
 const ARITH: Record<string, string> = { ADD: '+', MINUS: '-', MULTIPLY: '*', DIVIDE: '/', POWER: '**' };
 gen.forBlock['math_arithmetic'] = (b: B, g: Gen) => {
   const op = ARITH[String(b.getFieldValue('OP'))] ?? '+';
   return [`(api.n(${v(b, g, 'A', '0')})${op}api.n(${v(b, g, 'B', '0')}))`, Order.ATOMIC];
 };
-gen.forBlock['ev_msgmenu'] = (b: B) => [JSON.stringify(String(b.getFieldValue('M') ?? '')), Order.ATOMIC];
-gen.forBlock['ct_send'] = (b: B, g: Gen) => `await api.send(${v(b, g, 'T', "''")});\n`;
 /* variables are shared by every script */
-const vn = (b: B) => JSON.stringify(b.getField('VAR')?.getText() ?? '');
 /* inside My Blocks, parameter names are read from __p (local), otherwise from V (shared) */
 gen.forBlock['variables_get'] = (b: B) => [
   `((typeof __p!=='undefined'&&Object.hasOwn(__p,${vn(b)}))?__p[${vn(b)}]:(V[${vn(b)}]??0))`,

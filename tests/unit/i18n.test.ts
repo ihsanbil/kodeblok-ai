@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { t, useLang } from '../../src/i18n';
 import { ID } from '../../src/i18n/id';
-import { CATS, ROWS } from '../../src/blocks/catalog';
+import { ALL_CATS, ROWS } from '../../src/blocks/catalog';
 import { MISSIONS } from '../../src/content/missions';
 import { STEPS } from '../../src/content/tour';
 
@@ -33,7 +33,7 @@ describe('translations', () => {
         keys.push((m[2] ?? '').replace(/\\(.)/g, '$1'));
     }
     expect(keys.length).toBeGreaterThan(50);
-    expect(missing(keys)).toEqual([]);
+    expect(missing(keys.filter(Boolean))).toEqual([]);
   });
 
   it('blocks, categories, missions and tour are translated', () => {
@@ -46,19 +46,19 @@ describe('translations', () => {
         if (typeof a.d === 'string' && a.check !== 'Number') keys.push(a.d);
       }
     }
-    keys.push(...CATS.map((c) => c.name));
+    keys.push(...ALL_CATS.map((c) => c.name), 'Advanced');
     for (const m of MISSIONS) keys.push(m.title, m.desc);
     for (const s of STEPS) keys.push(s.t, s.p);
     const ignore = new Set([
-      'abs',
-      'sqrt',
       'sin',
       'cos',
       'tan',
-      'ln',
-      'log',
-      'e ^',
-      '10 ^',
+      'min',
+      'max',
+      'A+B',
+      'P0',
+      'P1',
+      'P2',
       'a',
       'd',
       'w',

@@ -1,15 +1,15 @@
-/* Phase 0B.2 on a phone: the palette opens when a category is tapped and closes after a block is dragged out. */
+/* On a phone: the palette opens when a category is tapped and closes after a block is dragged out. */
 import { test, expect } from '@playwright/test';
 import { boot, dragFromPalette, palette, tapCategory } from './palette.helpers';
 
 test('phone: the palette opens on a category tap and closes after dragging a block out', async ({ page }) => {
   const errors = await boot(page);
   expect(await palette(page)).toMatchObject({ open: false, selected: null });
-  await tapCategory(page, 'Serial');
+  await tapCategory(page, 'Basic');
   await page.waitForTimeout(500);
-  expect(await palette(page)).toMatchObject({ open: true, selected: 'Serial' });
+  expect(await palette(page)).toMatchObject({ open: true, selected: 'Basic' });
   const before = (await palette(page)).blocks;
-  await dragFromPalette(page, 'sr_blocks');
+  await dragFromPalette(page, 'basic_blocks');
   const after = await palette(page);
   expect(after.blocks).toBeGreaterThan(before);
   expect(after.open).toBe(false);
@@ -69,16 +69,16 @@ test('phone: the code is not hidden under the palette when a project opens', asy
 
 test('phone: the first tap on a lower category scrolls the palette to it (regression)', async ({ page }) => {
   const errors = await boot(page);
-  await tapCategory(page, 'My Blocks');
-  await expect(page.locator('.blocklyFlyout:visible').getByText('Make a Block')).toBeInViewport();
+  await tapCategory(page, 'Functions');
+  await expect(page.locator('.blocklyFlyout:visible').getByText('Make a Function...')).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
 test('phone: blocks stay big enough to tap (≥ 40 px), a little bigger than on a desktop', async ({ page }) => {
   const errors = await boot(page);
-  await tapCategory(page, 'Control');
+  await tapCategory(page, 'Basic');
   await page.waitForTimeout(600);
-  const move = await page.locator('.blocklyFlyout g.ct_wait > path.blocklyPath').first().boundingBox();
+  const move = await page.locator('.blocklyFlyout g.mb_pause > path.blocklyPath').first().boundingBox();
   expect(move?.height ?? 0).toBeGreaterThanOrEqual(40);
   expect(errors).toEqual([]);
 });

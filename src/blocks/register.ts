@@ -1,9 +1,12 @@
-/* Registers every EduBlock block with Blockly (once, when this module loads), in the current language. */
+/* Registers every EduBlock block with Blockly (once, when this module loads), in the current language.
+   Shapes and words follow the micro:bit block editor students know (docs/adr/0008-makecode-style-blocks.md):
+   "on start", "forever" and events are blocks with a mouth that stand alone; loops and "if" say "do", "then", "else". */
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
 import * as Id from 'blockly/msg/id';
-import { messageOpts, NEW_MSG, newMessages, ROWS, type Arg, type DropdownOptions } from './catalog';
+import { GESTURES, ROWS, TOUCH_PINS, type Arg, type DropdownOptions } from './catalog';
+import { ICONS } from '../hardware/microbit-data';
 import { lang, t } from '../i18n';
 import './myblocks';
 
@@ -19,28 +22,53 @@ if (lang === 'id') {
     DELETE_VARIABLE_CONFIRMATION: "Hapus %1 blok yang memakai variabel '%2'?",
     VARIABLE_ALREADY_EXISTS: "Nama '%1' sudah dipakai.",
     VARIABLE_ALREADY_EXISTS_FOR_ANOTHER_TYPE: "Nama '%1' sudah dipakai (oleh %2).",
-    VARIABLE_ALREADY_EXISTS_FOR_A_PARAMETER: "Nama '%1' sudah dipakai di blok buatan '%2'.",
-    CANNOT_DELETE_VARIABLE_PROCEDURE: "Variabel '%1' tidak bisa dihapus karena dipakai blok buatan '%2'.",
+    VARIABLE_ALREADY_EXISTS_FOR_A_PARAMETER: "Nama '%1' sudah dipakai di fungsi '%2'.",
+    CANNOT_DELETE_VARIABLE_PROCEDURE: "Variabel '%1' tidak bisa dihapus karena dipakai fungsi '%2'.",
     VARIABLES_GET_TOOLTIP: 'Nilai variabel ini.',
     VARIABLES_SET_TOOLTIP: 'Isi variabel ini dengan nilai.',
     MATH_CHANGE_TOOLTIP: "Tambahkan angka ke variabel '%1'."
   });
 }
-/* C blocks (repeat, if, repeat until) have no "do" word next to their mouth: the word made the left arm as wide as
-   the word and pushed the inner blocks far to the right. Students know these blocks without it. */
-for (const k of [
-  'CONTROLS_REPEAT_INPUT_DO',
-  'CONTROLS_WHILEUNTIL_INPUT_DO',
-  'CONTROLS_FOR_INPUT_DO',
-  'CONTROLS_FOREACH_INPUT_DO',
-  'CONTROLS_IF_MSG_THEN'
-])
-  Blockly.Msg[k] = '';
-/* "if" and "if else" are separate palette blocks, so the if block has no gear (Blockly's editor for adding else-if
-   parts), and "else" sits on its own row above its mouth instead of pushing the inner blocks to the right. */
-Blockly.Msg['CONTROLS_IF_MSG_ELSE'] = '';
+/* the words of Blockly's own blocks, as in the micro:bit block editor */
+Object.assign(Blockly.Msg, {
+  VARIABLES_SET: t('set %1 to %2'),
+  MATH_CHANGE_TITLE: t('change %1 by %2'),
+  LOGIC_BOOLEAN_TRUE: t('true'),
+  LOGIC_BOOLEAN_FALSE: t('false'),
+  LOGIC_OPERATION_AND: t('and'),
+  LOGIC_OPERATION_OR: t('or'),
+  LOGIC_NEGATE_TITLE: t('not %1'),
+  CONTROLS_FLOW_STATEMENTS_OPERATOR_BREAK: t('break'),
+  CONTROLS_FLOW_STATEMENTS_OPERATOR_CONTINUE: t('continue'),
+  CONTROLS_IF_MSG_IF: t('if'),
+  CONTROLS_IF_MSG_THEN: '',
+  CONTROLS_IF_MSG_ELSE: ''
+});
+
+/* ---------- loops and "if": the word sits on its own row above the mouth ---------- */
+/** "repeat 4 times / do": same type and input names as Blockly's block, so its generator still works */
+Blockly.Blocks['controls_repeat_ext'] = {
+  init(this: Blockly.Block) {
+    this.jsonInit({
+      message0: t('repeat %1 times'),
+      args0: [{ type: 'input_value', name: 'TIMES', check: 'Number' }],
+      message1: t('do'),
+      message2: '%1',
+      args2: [{ type: 'input_statement', name: 'DO' }],
+      previousStatement: null,
+      nextStatement: null,
+      inputsInline: true,
+      style: 'loops_blocks'
+    });
+  }
+};
 type IfBlock = Blockly.Block & { updateShape_?: () => void };
-const fixElse = (b: Blockly.Block) => {
+/** "if <> then" with the mouth below, and an "else" row above the else mouth */
+const fixIf = (b: Blockly.Block) => {
+  if (!b.getInput('THEN')) {
+    b.appendDummyInput('THEN').appendField(t('then'));
+    if (b.getInput('DO0')) b.moveInputBefore('THEN', 'DO0');
+  }
   const hasElse = !!b.getInput('ELSE');
   if (hasElse && !b.getInput('ELSE_LABEL')) {
     b.appendDummyInput('ELSE_LABEL').appendField(t('else'));
@@ -50,18 +78,19 @@ const fixElse = (b: Blockly.Block) => {
 const ifInit = Blockly.Blocks['controls_if'].init as (this: IfBlock) => void;
 Blockly.Blocks['controls_if'].init = function (this: IfBlock) {
   ifInit.call(this);
-  /* Blockly gives "if" the logic (Operators) colour; it lives in Control, so it takes the Control colour */
-  this.setStyle('ct_blocks');
+  this.setStyle('logic_blocks');
+  this.setInputsInline(true);
+  /* "if" and "if else" are separate palette blocks, so there is no gear for else-if parts */
   if (this instanceof Blockly.BlockSvg) this.setMutator(null);
   const update = this.updateShape_;
   if (update)
     this.updateShape_ = function (this: IfBlock) {
       update.call(this);
-      fixElse(this);
+      fixIf(this);
     };
-  fixElse(this);
+  fixIf(this);
 };
-/* A text slot is a plain white bubble like a number slot: Blockly's "text" block draws quote marks around it */
+/* A text slot is a plain bubble: Blockly's "text" block draws quote marks around it */
 Blockly.Blocks['text'] = {
   init(this: Blockly.Block) {
     this.jsonInit({
@@ -72,34 +101,65 @@ Blockly.Blocks['text'] = {
     });
   }
 };
-/** Message dropdown: accepts any message name (a project may use names the list doesn't know yet, and changing them
- *  silently would break the student's program) and always lists its own value. */
-class FieldMessage extends Blockly.FieldDropdown {
-  protected override doClassValidation_(value?: string): string | null {
-    return typeof value === 'string' && value !== '' ? value : null;
+
+/* ---------- "show leds": a 5x5 grid of LEDs to click ---------- */
+/** one LED of the grid: a square that turns on and off when clicked */
+export class FieldLed extends Blockly.Field<boolean> {
+  override SERIALIZABLE = true;
+  CURSOR = 'pointer';
+  private led: SVGRectElement | null = null;
+  static override fromJson(o: Blockly.FieldConfig & { checked?: unknown }): FieldLed {
+    return new FieldLed(o.checked === true || o.checked === 'TRUE');
   }
-  override getOptions(useCache?: boolean): Blockly.MenuOption[] {
-    const opts = super.getOptions(useCache);
-    const cur = this.getValue();
-    return cur && cur !== NEW_MSG && !opts.some((o) => o[1] === cur) ? [[cur, cur], ...opts] : opts;
+  constructor(on = false) {
+    super(on);
+    this.size_ = new Blockly.utils.Size(20, 20);
+  }
+  protected override doClassValidation_(v?: unknown): boolean | null {
+    if (v === true || v === 'TRUE' || v === 'true') return true;
+    if (v === false || v === 'FALSE' || v === 'false') return false;
+    return null;
+  }
+  protected override initView(): void {
+    this.led = Blockly.utils.dom.createSvgElement(
+      Blockly.utils.Svg.RECT,
+      { x: 2, y: 2, width: 16, height: 16, rx: 3, class: 'kbLed' },
+      this.fieldGroup_
+    );
+  }
+  protected override render_(): void {
+    this.size_ = new Blockly.utils.Size(20, 20);
+    this.led?.classList.toggle('on', !!this.value_);
+  }
+  protected override showEditor_(): void {
+    this.setValue(!this.value_);
+  }
+  protected override getText_(): string {
+    return this.value_ ? '#' : '.';
+  }
+  override saveState(): boolean {
+    return !!this.getValue();
+  }
+  override loadState(state: unknown): void {
+    this.setValue(state);
   }
 }
-Blockly.fieldRegistry.register('field_message', FieldMessage);
+Blockly.fieldRegistry.register('field_led', FieldLed);
+/** the LED names of "show leds": L<row><column> */
+export const LED_NAMES = Array.from({ length: 25 }, (_, i) => `L${Math.floor(i / 5)}${i % 5}`);
 
-/* Choosing "New message…" asks for a name and selects it; the dropdown itself never stores NEW_MSG. */
-Blockly.Extensions.register('kb_message_field', function (this: Blockly.Block) {
-  const field = this.getField('M') as FieldMessage | null;
-  field?.setValidator((value: string) => {
-    if (value !== NEW_MSG) return value;
-    Blockly.dialog.prompt(t('New message name:'), '', (name) => {
-      const n = name?.trim().slice(0, 40);
-      if (!n) return;
-      newMessages.add(n);
-      field.setValue(n);
-    });
-    return null;
-  });
-});
+/** a 5x5 picture as a small SVG, for the "show icon" menu */
+const iconSrc = (bits: string) => {
+  let r = '';
+  for (let i = 0; i < 25; i++)
+    r += `<rect x="${(i % 5) * 8 + 1}" y="${Math.floor(i / 5) * 8 + 1}" width="6" height="6" rx="1.5" fill="${bits[i] === '1' ? '#FF3B30' : '#3A1E6B'}"/>`;
+  return (
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">${r}</svg>`)
+  );
+};
+const iconOptions = (): Blockly.MenuOption[] =>
+  ICONS.map(([name, label, bits]) => [{ src: iconSrc(bits), width: 24, height: 24, alt: t(label) }, name]);
 
 /** translate dropdown labels; the stored values stay the same in every language */
 const trOpts = (o: DropdownOptions): DropdownOptions => o.map(([label, value]) => [t(label), value]);
@@ -129,58 +189,129 @@ const blocks: JsonBlock[] = ROWS.map(([type, msg, args, cat, , kind, out]) => {
   } else b.output = out ?? null; /* null = output of any type */
   return b;
 });
-/* hat blocks (start of a script), forever, wait until, stop */
+
+/** a block with a mouth that stands alone (no connection above or below): "on start", "forever", events */
+const mouth = (type: string, msg: string, args: unknown[], cat: string): JsonBlock => ({
+  type,
+  message0: msg,
+  args0: args,
+  message1: '%1',
+  args1: [{ type: 'input_statement', name: 'DO' }],
+  inputsInline: true,
+  style: cat + '_blocks'
+});
+const dd = (name: string, o: DropdownOptions) => ({ type: 'field_dropdown', name, options: trOpts(o) });
+const ledRows = Array.from({ length: 5 }, (_, r) => ({
+  [`message${r + 1}`]: '%1 %2 %3 %4 %5',
+  [`args${r + 1}`]: Array.from({ length: 5 }, (_, c) => ({ type: 'field_led', name: `L${r}${c}`, checked: false }))
+}));
 blocks.push(
-  { type: 'ev_start', message0: t('when program starts'), nextStatement: null, style: 'ev_blocks' },
+  mouth('mb_onstart', t('on start'), [], 'basic'),
+  mouth('mb_forever', t('forever'), [], 'basic'),
+  Object.assign(
+    {
+      type: 'mb_showleds',
+      message0: t('show leds'),
+      previousStatement: null,
+      nextStatement: null,
+      style: 'basic_blocks'
+    },
+    ...ledRows
+  ),
   {
-    type: 'ev_recv',
-    message0: t('when I receive %1'),
-    args0: [{ type: 'field_message', name: 'M', options: messageOpts }],
-    nextStatement: null,
-    style: 'ev_blocks',
-    extensions: ['kb_message_field']
-  },
-  /* the message menu inside "broadcast": a shadow block, so a reporter (e.g. join) can still be dropped in */
-  {
-    type: 'ev_msgmenu',
-    message0: '%1',
-    args0: [{ type: 'field_message', name: 'M', options: messageOpts }],
-    output: 'String',
-    style: 'ev_blocks',
-    extensions: ['kb_message_field']
-  },
-  {
-    type: 'ct_forever',
-    /* the mouth goes under the word, like the other C blocks */
-    message0: t('forever'),
-    message1: '%1',
-    args1: [{ type: 'input_statement', name: 'DO' }],
-    previousStatement: null,
-    style: 'ct_blocks'
-  },
-  {
-    type: 'ct_waituntil',
-    message0: t('wait until %1'),
-    args0: [{ type: 'input_value', name: 'C', check: 'Boolean' }],
+    type: 'mb_showicon',
+    message0: t('show icon %1'),
+    args0: [{ type: 'field_dropdown', name: 'I', options: iconOptions }],
     previousStatement: null,
     nextStatement: null,
-    style: 'ct_blocks'
+    style: 'basic_blocks'
   },
-  {
-    type: 'ct_stop',
-    message0: t('stop %1'),
-    args0: [
-      {
-        type: 'field_dropdown',
-        name: 'S',
-        options: trOpts([
-          ['all', 'all'],
-          ['this script', 'this']
-        ])
-      }
+  mouth(
+    'mb_onbutton',
+    t('on button %1 pressed'),
+    [
+      dd('B', [
+        ['A', 'A'],
+        ['B', 'B'],
+        ['A+B', 'AB']
+      ])
     ],
+    'input'
+  ),
+  mouth('mb_ongesture', t('on %1'), [dd('G', GESTURES)], 'input'),
+  mouth('mb_onpin', t('on pin %1 pressed'), [dd('P', TOUCH_PINS)], 'input'),
+  mouth(
+    'mb_onlogo',
+    t('on logo %1'),
+    [
+      dd('E', [
+        ['pressed', 'pressed'],
+        ['released', 'released']
+      ])
+    ],
+    'input'
+  ),
+  mouth('rd_onnum', t('on radio received number'), [], 'radio'),
+  mouth('rd_onstr', t('on radio received string'), [], 'radio'),
+  mouth('lp_every', t('every %1 ms'), [{ type: 'input_value', name: 'MS', check: 'Number' }], 'loops'),
+  {
+    type: 'lp_while',
+    message0: t('while %1'),
+    args0: [{ type: 'input_value', name: 'C', check: 'Boolean' }],
+    message1: t('do'),
+    message2: '%1',
+    args2: [{ type: 'input_statement', name: 'DO' }],
     previousStatement: null,
-    style: 'ct_blocks'
+    nextStatement: null,
+    inputsInline: true,
+    style: 'loops_blocks'
+  },
+  {
+    type: 'lp_for',
+    message0: t('for %1 from 0 to %2'),
+    args0: [
+      { type: 'field_variable', name: 'VAR', variable: t('index') },
+      { type: 'input_value', name: 'TO', check: 'Number' }
+    ],
+    message1: t('do'),
+    message2: '%1',
+    args2: [{ type: 'input_statement', name: 'DO' }],
+    previousStatement: null,
+    nextStatement: null,
+    inputsInline: true,
+    style: 'loops_blocks'
+  },
+  {
+    type: 'lp_foreach',
+    message0: t('for element %1 of %2'),
+    args0: [
+      { type: 'field_variable', name: 'VAR', variable: t('value') },
+      { type: 'field_variable', name: 'L', variable: t('list'), variableTypes: ['List'], defaultType: 'List' }
+    ],
+    message1: t('do'),
+    message2: '%1',
+    args2: [{ type: 'input_statement', name: 'DO' }],
+    previousStatement: null,
+    nextStatement: null,
+    inputsInline: true,
+    style: 'loops_blocks'
   }
 );
 Blockly.common.defineBlocksWithJsonArray(blocks);
+
+/* Blockly's built-in blocks take the colour of their category */
+for (const [type, style] of [
+  ['controls_flow_statements', 'loops_blocks'],
+  ['logic_compare', 'logic_blocks'],
+  ['logic_operation', 'logic_blocks'],
+  ['logic_negate', 'logic_blocks'],
+  ['logic_boolean', 'logic_blocks'],
+  ['math_number', 'math_blocks'],
+  ['math_arithmetic', 'math_blocks']
+] as const) {
+  const init = Blockly.Blocks[type].init as (this: Blockly.Block) => void;
+  Blockly.Blocks[type].init = function (this: Blockly.Block) {
+    init.call(this);
+    this.setStyle(style);
+  };
+}

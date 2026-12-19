@@ -43,7 +43,8 @@ board" until someone tests them (HARDWARE.md §6).
 | R0.7 | Yellow-white theme and elephant icon (owner's request) | ✅ |
 | R0.8 | New missions and example projects for the Console; unit and e2e tests rewritten | ✅ |
 | R0.9 | Docs: README, AGENTS.md, ROADMAP, ADR-0007 | ✅ |
-| R0.10 | Owner tries the preview and approves the merge to `main` | ⬜ |
+| R0.10 | Blocks in the pattern of the micro:bit block editor (owner's request after the first preview, ADR-0008): Basic, Input, Music, LED, Radio, Loops, Logic, Variables, Math, Advanced; "on start" and "forever"; LED, buttons, logo, pins and music drive the simulator; ESP32 and other boards get Pins and Serial | ✅ |
+| R0.11 | Owner tries the preview and approves the merge to `main` | ⬜ |
 
 **Exit criteria:** `npm test` passes in CI; the preview opens offline; the owner approves the merge.
 
@@ -52,8 +53,8 @@ board" until someone tests them (HARDWARE.md §6).
 | # | Work | Status |
 | --- | --- | --- |
 | R1.1 | `src/hardware/core`: `Transport`, `BoardDriver` interfaces, `MockTransport` for tests (ADR-0003) | ⬜ |
-| R1.2 | micro:bit blocks: LED display (icon, text, pixel), buttons A/B/A+B, touch logo, pins, temperature, light, accelerometer/gesture, compass, sound (V2) | ⬜ |
-| R1.3 | The blocks run in the browser and drive the simulator (LEDs, buttons, logo) | ⬜ |
+| R1.2 | micro:bit blocks: LED display (icon, text, pixel), buttons A/B/A+B, touch logo, pins, temperature, light, accelerometer/gesture, compass, sound (V2) | ✅ (browser runtime, R0.10) |
+| R1.3 | The blocks run in the browser and drive the simulator (LEDs, buttons, logo) | ✅ (R0.10) |
 | R1.4 | MicroPython generator for the micro:bit; read-only Python view | ⬜ |
 | R1.5 | Build the `.hex` with `@microbit/microbit-fs` + MicroPython; flash over WebUSB with `@microbit/microbit-connection`; "Download .hex" fallback | ⬜ |
 | R1.6 | Serial over USB into the Console | ⬜ |

@@ -2,7 +2,7 @@
    Conditions are declarative; no code from a mission file is ever run. */
 import basics from '../../content/missions/basics.json';
 
-export const STATS = ['printed', 'msgs'] as const;
+export const STATS = ['printed', 'shown', 'tones', 'events'] as const;
 export type StatName = (typeof STATS)[number];
 export type Stats = Record<StatName, number>;
 

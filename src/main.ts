@@ -2,7 +2,7 @@
 import './assets/fonts/fonts.css';
 import './styles/app.css';
 import * as Blockly from 'blockly/core';
-import { resetStats, run, stopAll } from './runtime/engine';
+import { board, fireEvent, resetStats, run, stopAll } from './runtime/engine';
 import { hookCats, injectEditor, setLargeBlocks } from './editor/workspace';
 import { buildToolbox } from './editor/toolbox';
 import { $, toast } from './ui/dom';
@@ -12,6 +12,7 @@ import {
   initControls,
   largeBlocks,
   runProject,
+  codeChanged,
   setBlockSize,
   setDark,
   setTurbo,
@@ -58,6 +59,7 @@ function boot() {
       }
       checkEmpty();
       scheduleSave();
+      codeChanged();
     },
     unreadable: () => toast(t('Some code could not be read and was skipped.'))
   });
@@ -107,7 +109,9 @@ Object.assign(window, {
     __test: {
       openFile,
       loadExample,
-      run: runProject,
+      run: () => runProject(),
+      board,
+      fireEvent,
       stopAll,
       serialize,
       sim,

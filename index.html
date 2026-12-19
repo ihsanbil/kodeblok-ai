@@ -54,10 +54,11 @@
     <button data-act="save" role="menuitem">Save to your computer</button>
     <b>Example projects</b>
     <button data-ex="hello" role="menuitem">Hello, World!</button>
-    <button data-ex="count" role="menuitem">Counting to ten</button>
-    <button data-ex="blink" role="menuitem">Blinking light</button>
+    <button data-ex="count" role="menuitem">Counting with buttons</button>
     <button data-ex="dice" role="menuitem">Roll a dice</button>
-    <button data-ex="ping" role="menuitem">Two scripts talking</button>
+    <button data-ex="tune" role="menuitem">A little tune</button>
+    <button data-ex="thermo" role="menuitem">Thermometer</button>
+    <button data-ex="blink" role="menuitem">Blinking light (ESP32)</button>
     <b>More</b>
     <button data-act="export" role="menuitem">Copy project (backup)</button>
     <button data-act="import" role="menuitem">Import project…</button>
@@ -106,7 +107,7 @@
      <button id="zOut" aria-label="Zoom out" title="Zoom out"><svg><use href="#i-zout"/></svg></button>
      <button id="zReset" aria-label="Normal size" title="Normal size"><svg><use href="#i-zreset"/></svg></button>
     </div>
-    <div class="empty" id="emptyHint"><div><b>Your code area is empty</b><span data-t-html>Open the <b class="hl">Events</b> category, grab a yellow block, then stack other blocks under it.</span></div></div>
+    <div class="empty" id="emptyHint"><div><b>Your code area is empty</b><span data-t-html>Open the <b class="hl">Basic</b> category and drag “on start” or “forever” here, then put other blocks inside it.</span></div></div>
    </div>
   </div>
  </section>
@@ -130,7 +131,7 @@
   <section class="simhost" id="simHost" aria-label="Simulator"></section>
   <section class="consolebox" id="consoleBox" aria-labelledby="consLbl">
    <div class="conshead"><span id="consLbl">Console</span><button class="tbtn" id="clearConsole">Clear</button></div>
-   <p class="consempty" id="consoleEmpty">Lines from the “print” block show up here.</p>
+   <p class="consempty" id="consoleEmpty">Lines from the Serial blocks show up here.</p>
    <div class="console" id="console" role="log" aria-live="polite"></div>
   </section>
  </aside>
@@ -150,7 +151,7 @@
 <div class="modal" id="mbModal" role="dialog" aria-modal="true" aria-labelledby="mbTitle">
  <div class="sheet">
   <button class="ibtn x" id="mbClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
-  <h2 id="mbTitle">Make a Block</h2>
+  <h2 id="mbTitle">Make a Function</h2>
   <p class="sub">Type your block's name. Add inputs to give it values when you use it.</p>
   <div class="mbstage" id="mbStage"><button type="button" class="mbdel" id="mbDel" aria-label="Remove"><svg><use href="#i-trash"/></svg></button><div class="mbprev" id="mbPrev"></div></div>
   <div class="mbadd">

@@ -1,6 +1,14 @@
-/* Palette (toolbox): the block categories in order; Variables and My Blocks are filled by callbacks. */
-import { CATS, ROW_BY_TYPE, nb, tb } from '../blocks/catalog';
+/* Palette (toolbox) contents for the chosen board: categories in order, with "Advanced" folding the rest away.
+   Variables, Arrays and Functions are filled by callbacks. */
+import { COLORS, ROW_BY_TYPE, catsFor, nb, tb, type Category } from '../blocks/catalog';
 import { t as tr } from '../i18n';
+
+/** the board family whose blocks the palette shows (set by the app when the board changes) */
+let family = 'microbit';
+export const setPaletteFamily = (f: string): void => {
+  family = f;
+};
+export const paletteFamily = (): string => family;
 
 export function blockXml(t: string, fields = ''): string {
   if (t.startsWith('<')) return t;
@@ -15,14 +23,21 @@ export function blockXml(t: string, fields = ''): string {
   return `<block type="${t}">${fields}${inner}</block>`;
 }
 
+const catXml = (c: Category, withDynamic: boolean): string => {
+  if (c.custom && !withDynamic) return '';
+  const body = c.items.map((t) => blockXml(t)).join('');
+  return `<category toolboxitemid="cat-${c.id}" name="${tr(c.name)}" colour="${c.c}"${c.custom ? ` custom="${c.custom}"` : ''}>${body}</category>`;
+};
+
 /** withDynamic = false leaves out categories filled by a callback (used before the callbacks are registered) */
-export function buildToolbox(withDynamic = true): string {
-  let x = '<xml>';
-  for (const c of CATS) {
-    if (c.custom && !withDynamic) continue;
-    /* a small gap between blocks keeps the always-open palette compact */
-    const body = c.items.map((t) => blockXml(t)).join('<sep gap="14"/>');
-    x += `<category toolboxitemid="cat-${c.id}" name="${tr(c.name)}" colour="${c.c}"${c.custom ? ` custom="${c.custom}"` : ''}>${body}</category>`;
-  }
-  return x + '</xml>';
+export function buildToolbox(withDynamic = true, fam = family): string {
+  const cats = catsFor(fam);
+  const main = cats.filter((c) => !c.advanced).map((c) => catXml(c, withDynamic));
+  const more = cats.filter((c) => c.advanced).map((c) => catXml(c, withDynamic));
+  return (
+    '<xml>' +
+    main.join('') +
+    `<category toolboxitemid="cat-advanced" name="${tr('Advanced')}" colour="${COLORS.advanced}" expanded="false">${more.join('')}</category>` +
+    '</xml>'
+  );
 }

@@ -74,7 +74,7 @@ function open(ws: Blockly.WorkspaceSvg, define: Blockly.BlockSvg | null) {
   target = { ws, define };
   parts = define ? partsOf(define).map((p) => ({ ...p })) : [{ kind: 'l', text: '' }];
   ($('mbWarp') as HTMLInputElement).checked = isWarp(define);
-  $('mbTitle').textContent = define ? t('Edit Block') : t('Make a Block');
+  $('mbTitle').textContent = define ? t('Edit Function') : t('Make a Function');
   $('mbModal').classList.add('on');
   draw(0);
 }
@@ -83,11 +83,11 @@ function ok(close: () => void) {
   if (!target) return;
   const clean = cleanParts(parts);
   if (!clean.length) {
-    toast(t('Give your block a name first.'));
+    toast(t('Give your function a name first.'));
     return;
   }
   if (nameTaken(target.ws, clean, target.define)) {
-    toast(t('You already have a block with this name. Choose another name.'));
+    toast(t('You already have a function with this name. Choose another name.'));
     return;
   }
   const warp = ($('mbWarp') as HTMLInputElement).checked;

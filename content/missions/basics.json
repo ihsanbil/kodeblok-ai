@@ -3,52 +3,52 @@
   "title": "Basic missions",
   "missions": [
     {
-      "id": "cetak-halo",
-      "title": "Hello, World!",
-      "desc": "Show a message in the Console with the “print” block.",
-      "all": [{ "stat": "printed", "min": 1 }]
+      "id": "tulis-nama",
+      "title": "Say hello",
+      "desc": "Show your name on the LEDs with “show string”.",
+      "all": [{ "usesBlock": "mb_showstr" }, { "stat": "shown", "min": 1 }]
     },
     {
-      "id": "hitung",
-      "title": "Count to ten",
-      "desc": "Use a “repeat” block to print 10 lines or more.",
-      "all": [{ "usesBlock": "controls_repeat_ext" }, { "stat": "printed", "min": 10 }]
+      "id": "gambar",
+      "title": "Draw a picture",
+      "desc": "Draw your own picture with “show leds”.",
+      "all": [{ "usesBlock": "mb_showleds" }, { "stat": "shown", "min": 1 }]
+    },
+    {
+      "id": "tombol",
+      "title": "Press a button",
+      "desc": "Use “on button A pressed”, then press button A on the simulator.",
+      "all": [{ "usesBlock": "mb_onbutton" }, { "stat": "events", "min": 1 }]
+    },
+    {
+      "id": "animasi",
+      "title": "Blinking heart",
+      "desc": "Put two pictures inside “forever” so they take turns.",
+      "all": [{ "usesBlock": "mb_forever" }, { "usesBlock": "mb_showicon" }, { "stat": "shown", "min": 4 }]
     },
     {
       "id": "variabel",
-      "title": "Remember a number",
-      "desc": "Make a variable and change it with “set” or “change”.",
-      "all": [{ "usesBlock": "variables_set" }]
+      "title": "Count your steps",
+      "desc": "Make a variable and change it by 1 each time something happens.",
+      "all": [{ "usesBlock": "math_change" }, { "usesBlock": "variables_get" }]
     },
     {
       "id": "pilihan",
       "title": "Make a choice",
-      "desc": "Use an “if” block so your program decides what to do.",
+      "desc": "Use “if … then” to do something only when it is true.",
       "all": [{ "usesBlock": "controls_if" }]
     },
     {
-      "id": "jeda",
-      "title": "Take a break",
-      "desc": "Use a “wait” block between two prints, like a blinking light.",
-      "all": [{ "usesBlock": "ct_wait" }, { "stat": "printed", "min": 2 }]
+      "id": "musik",
+      "title": "Play a tune",
+      "desc": "Play three tones or more with “play tone”.",
+      "all": [{ "usesBlock": "mu_tone" }, { "stat": "tones", "min": 3 }]
     },
     {
-      "id": "pesan",
-      "title": "Send a message",
-      "desc": "Broadcast a message and catch it with “when I receive”.",
-      "all": [{ "usesBlock": "ev_recv" }, { "stat": "msgs", "min": 1 }]
-    },
-    {
-      "id": "daftar",
-      "title": "Make a list",
-      "desc": "Make a list and add things to it.",
-      "all": [{ "usesBlock": "ls_add" }]
-    },
-    {
-      "id": "blok-sendiri",
+      "id": "fungsi",
       "title": "Your own block",
-      "desc": "Make a block of your own with “Make a Block” and use it.",
-      "all": [{ "usesBlock": "my_call" }]
+      "desc": "Make a function and use it.",
+      "all": [{ "usesBlock": "my_define" }, { "usesBlock": "my_call" }]
     }
   ]
 }

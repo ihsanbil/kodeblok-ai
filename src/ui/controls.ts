@@ -8,6 +8,8 @@ import { scheduleSave } from '../app/project';
 import { evalMissions } from './missions';
 import { markChoice } from './menubar';
 import { clearConsole, print } from './board';
+import { showLeds } from './simulator';
+import { tone } from './audio';
 
 const KEY_THEME = 'kb3-theme';
 const stored = storage.get(KEY_THEME);
@@ -51,7 +53,7 @@ export function status(): void {
   document.body.classList.toggle('running', running);
   document.querySelectorAll<HTMLButtonElement>('.stopBtn').forEach((b) => (b.disabled = !(run.armed || running)));
   $('chip').className = 'chip' + (running ? ' run' : run.armed ? ' wait' : '');
-  $('chipT').textContent = running ? t('Running') : run.armed ? t('Waiting for a message') : t('Ready');
+  $('chipT').textContent = running ? t('Running') : run.armed ? t('Waiting for a button') : t('Ready');
 }
 
 function showError(e: unknown) {
@@ -68,6 +70,8 @@ function showError(e: unknown) {
 const host: RuntimeHost = {
   highlight,
   print,
+  display: showLeds,
+  tone,
   changed() {
     status();
     evalMissions();
@@ -75,27 +79,39 @@ const host: RuntimeHost = {
   error: showError
 };
 
-export function runProject(): void {
+/** quiet = started again by itself after a change (no messages, no switch to the board view) */
+export function runProject(quiet = false): void {
   stopAll();
   const { scripts, loose } = compile(saveJson());
   if (!scripts.length) {
-    toast(
-      loose
-        ? t('Your blocks are not attached under a yellow block from the Events category.')
-        : t('No code yet. Start with a yellow block from the Events category.')
-    );
+    if (!quiet)
+      toast(
+        loose
+          ? t('Your blocks are not inside "on start", "forever" or a block that starts with "on".')
+          : t('No code yet. Start with "on start" or "forever" from the Basic category.')
+      );
     return;
   }
   $('err').style.display = 'none';
   clearConsole();
   start(scripts);
-  if (loose) toast(t('Some blocks do nothing because they are not attached under a yellow block.'));
+  if (quiet) return;
+  if (loose) toast(t('Some blocks do nothing because they are not inside "on start", "forever" or an event block.'));
   if (innerWidth <= 900) setView('board');
+}
+let restartT: ReturnType<typeof setTimeout> | undefined;
+/** The code changed: like the board after a new upload, a running simulator starts the new program by itself. */
+export function codeChanged(): void {
+  if (!run.armed && !isActive()) return;
+  clearTimeout(restartT);
+  restartT = setTimeout(() => {
+    if (run.armed || isActive()) runProject(true);
+  }, 700);
 }
 
 export function initControls(): void {
   setHost(host);
-  document.querySelectorAll<HTMLElement>('.flagBtn').forEach((b) => (b.onclick = runProject));
+  document.querySelectorAll<HTMLElement>('.flagBtn').forEach((b) => (b.onclick = () => runProject()));
   document.querySelectorAll<HTMLElement>('.stopBtn').forEach((b) => (b.onclick = stopAll));
   $('zIn').onclick = () => zoom(1);
   $('zOut').onclick = () => zoom(-1);

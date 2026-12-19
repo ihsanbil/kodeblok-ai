@@ -35,10 +35,15 @@ export const palette = (page: Page) =>
     };
   });
 
-export const tapCategory = (page: Page, name: string) =>
-  page.locator('#blocklyDiv .blocklyToolboxCategory', { hasText: new RegExp('^\\s*' + name + '\\s*$') }).click();
+const catRow = (page: Page, name: string) =>
+  page.locator('#blocklyDiv .blocklyToolboxCategory', { hasText: new RegExp('^\\s*' + name + '\\s*$') });
+/** open a category; one folded under "Advanced" opens Advanced first */
+export async function tapCategory(page: Page, name: string): Promise<void> {
+  if (!(await catRow(page, name).isVisible())) await catRow(page, 'Advanced').click();
+  await catRow(page, name).click();
+}
 
-/** drag the first palette block of a category style (e.g. "ct_blocks") to the right side of the workspace */
+/** drag the first palette block of a category style (e.g. "basic_blocks") to the right side of the workspace */
 export async function dragFromPalette(page: Page, style: string): Promise<void> {
   const blk = page.locator(`.blocklyFlyout .${style}`).first();
   /* clicking a category scrolls the palette with an animation: wait until the block stops moving */

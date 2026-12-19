@@ -1,82 +1,98 @@
-/* Phase 0B.2: an always-open palette like the one block coders know; clicking a category scrolls to its blocks. */
+/* The block palette in the pattern of the micro:bit block editor: a list of categories with an icon and a name;
+   choosing one opens its blocks next to the list; "Advanced" folds more categories away. */
 import { test, expect } from '@playwright/test';
 import { boot, dragFromPalette, palette, tapCategory } from './palette.helpers';
 
-test('desktop: the palette is always open, categories scroll to their blocks, blocks drag into the workspace', async ({
-  page
-}) => {
+declare const KB: { Blockly: { getMainWorkspace(): unknown } };
+
+test('desktop: a category opens its blocks; dragging a block out closes them and adds the block', async ({ page }) => {
   const errors = await boot(page);
-  expect(await palette(page)).toMatchObject({ open: true });
-  await tapCategory(page, 'Variables');
-  await page.waitForTimeout(500);
-  expect(await palette(page)).toMatchObject({ open: true, selected: 'Variables' });
-  await tapCategory(page, 'Serial');
-  await page.waitForTimeout(500);
+  expect(await palette(page)).toMatchObject({ open: false, selected: null });
+  await tapCategory(page, 'Basic');
+  await page.waitForTimeout(400);
+  expect(await palette(page)).toMatchObject({ open: true, selected: 'Basic' });
+  const flyout = page.locator('.blocklyFlyout:visible');
+  for (const words of ['show number', 'show leds', 'show icon', 'forever', 'on start'])
+    await expect(flyout.getByText(words, { exact: true }).first()).toBeVisible();
   const before = (await palette(page)).blocks;
-  await dragFromPalette(page, 'sr_blocks');
+  await dragFromPalette(page, 'basic_blocks');
   const after = await palette(page);
   expect(after.blocks).toBeGreaterThan(before);
-  expect(after.open).toBe(true);
+  expect(after.open).toBe(false);
   expect(errors).toEqual([]);
 });
 
-test('broadcast and "when I receive" offer the project\'s messages and "New message…"', async ({ page }) => {
+test('Advanced folds Functions, Arrays, Text, Pins and Serial away until it is opened', async ({ page }) => {
   const errors = await boot(page);
-  await page.click('#fileBtn');
-  await page.click('[data-ex=ping]');
-  await page.waitForTimeout(400);
-  await tapCategory(page, 'Events');
-  await page.waitForTimeout(500);
-  /* the message menu of the palette's send block */
-  await page.locator('.blocklyFlyout .ev_blocks .blocklyDropdownField', { hasText: 'ping' }).first().click();
-  const menu = page.locator('.blocklyDropdownMenu .blocklyMenuItem');
-  await expect(menu.filter({ hasText: 'ping' })).toHaveCount(1);
-  await expect(menu.filter({ hasText: 'New message…' })).toHaveCount(1);
-  await page.keyboard.press('Escape');
+  const row = (name: string) =>
+    page.locator('#blocklyDiv .blocklyToolboxCategory', { hasText: new RegExp('^\\s*' + name + '\\s*$') });
+  for (const name of ['Basic', 'Input', 'Music', 'LED', 'Radio', 'Loops', 'Logic', 'Variables', 'Math', 'Advanced'])
+    await expect(row(name)).toBeVisible();
+  for (const name of ['Functions', 'Arrays', 'Text', 'Pins', 'Serial']) await expect(row(name)).toBeHidden();
+  await row('Advanced').click();
+  for (const name of ['Functions', 'Arrays', 'Text', 'Pins', 'Serial']) await expect(row(name)).toBeVisible();
+  /* each row shows the category colour */
+  const colour = await row('Basic').evaluate((e) => getComputedStyle(e).borderLeftColor);
+  expect(colour).toBe('rgb(30, 144, 255)');
   expect(errors).toEqual([]);
 });
 
-test('the "code area is empty" hint is not hidden behind the open palette', async ({ page }) => {
+test('the board picker changes the palette: ESP32 has Pins and no LED screen or Radio', async ({ page }) => {
+  const errors = await boot(page);
+  const row = (name: string) =>
+    page.locator('#blocklyDiv .blocklyToolboxCategory', { hasText: new RegExp('^\\s*' + name + '\\s*$') });
+  await page.selectOption('#boardSel', 'esp32');
+  await expect(row('Radio')).toHaveCount(0);
+  await expect(row('LED')).toHaveCount(0);
+  await tapCategory(page, 'Pins');
+  await expect(page.locator('.blocklyFlyout:visible').getByText('set built-in LED', { exact: true })).toBeVisible();
+  await page.selectOption('#boardSel', 'microbit');
+  await expect(row('Radio')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('a new project starts with "on start" and "forever"; the "code area is empty" hint shows when it is cleared', async ({
+  page
+}) => {
   const errors = await boot(page);
   await page.click('#fileBtn');
   await page.click('[data-ex=blank]');
-  const hint = page.locator('#emptyHint b').first();
-  await expect(hint).toBeVisible();
-  await expect
-    .poll(async () => {
-      const h = await hint.boundingBox();
-      const f = await page.locator('.blocklyFlyout:visible').first().boundingBox();
-      return !!h && !!f && h.x >= f.x + f.width;
-    })
-    .toBe(true);
+  expect(
+    await page.evaluate(() =>
+      (KB.Blockly.getMainWorkspace() as unknown as { getTopBlocks(o: boolean): { type: string }[] })
+        .getTopBlocks(true)
+        .map((b) => b.type)
+    )
+  ).toEqual(['mb_onstart', 'mb_forever']);
+  await page.evaluate(() => (KB.Blockly.getMainWorkspace() as unknown as { clear(): void }).clear());
+  await expect(page.locator('#emptyHint b').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test('blocks have the sizes students know from other block tools: 48-unit blocks, 32-unit inputs, zoom 0.675', async ({
+test('block shapes: rounded inputs, readable bold white text, "forever" has a mouth, "if" has no gear', async ({
   page
 }) => {
   const errors = await boot(page);
-  await tapCategory(page, 'Control');
-  await page.waitForTimeout(600);
+  await tapCategory(page, 'Basic');
+  await page.waitForTimeout(500);
   const box = async (sel: string) =>
     (await page.locator(`.blocklyFlyout ${sel} > path.blocklyPath`).first().boundingBox()) ?? { height: NaN };
-  /* on a desktop screen the normal zoom is 0.675: a stack block is 48 units + an 8-unit notch below */
   const S = 0.675;
-  const wait = (await box('g.ct_wait')).height;
-  expect(wait).toBeGreaterThan((48 + 8) * S - 2);
-  expect(wait).toBeLessThan((48 + 8) * S + 4);
-  const input = (await box('g.ct_wait g.math_number')).height;
-  expect(input).toBeGreaterThan(32 * S - 2);
-  expect(input).toBeLessThan(32 * S + 3);
-  /* block text is 12 pt (16 px) at that zoom: about 11 px on screen */
-  const text = await page.locator('.blocklyFlyout g.ct_wait > g.blocklyLabelField text').first().boundingBox();
-  expect(text?.height ?? NaN).toBeLessThan(16);
-  /* forever: word on top, mouth on its own row (not beside the word); "if" has no gear */
-  expect((await box('g.ct_forever')).height).toBeGreaterThan(wait * 1.5);
+  const pause = (await box('g.mb_pause')).height;
+  expect(pause).toBeGreaterThan(40 * S - 2);
+  expect(pause).toBeLessThan((48 + 8) * S);
+  const text = page.locator('.blocklyFlyout g.mb_pause > g.blocklyLabelField text').first();
+  expect((await text.boundingBox())?.height ?? NaN).toBeLessThan(16);
+  expect(await text.evaluate((e) => getComputedStyle(e).fill)).toBe('rgb(255, 255, 255)');
+  expect((await box('g.mb_forever')).height).toBeGreaterThan(pause * 1.5);
+  /* show leds: 25 LEDs; a click turns one on */
+  const leds = page.locator('.blocklyFlyout g.mb_showleds .kbLed');
+  await expect(leds).toHaveCount(25);
+  await tapCategory(page, 'Logic');
+  await page.waitForTimeout(400);
   await expect(page.locator('.blocklyFlyout g.controls_if .blocklyIconGroup')).toHaveCount(0);
-  /* category balls: flat 20 px circles */
-  const ball = await page.locator('#blocklyDiv .kbCatIcon').first().boundingBox();
-  expect(Math.round(ball?.width ?? 0)).toBe(20);
+  const icon = await page.locator('#blocklyDiv .kbCatIcon').first().boundingBox();
+  expect(Math.round(icon?.width ?? 0)).toBe(22);
   expect(errors).toEqual([]);
 });
 
@@ -108,7 +124,7 @@ test('the layout is one joined screen and every category can be reached (regress
         lastVisible: !!last && last.bottom <= tb.getBoundingClientRect().bottom + 1,
         panels,
         gap: work.columnGap,
-        edgeGap: Math.round(box('#rightPane').left - box('#editPane').right)
+        edgeGap: Math.round(box('#editPane').left - box('#rightPane').right)
       };
     });
     expect(f.lastVisible).toBe(true);
@@ -119,7 +135,9 @@ test('the layout is one joined screen and every category can be reached (regress
   }
 });
 
-test('the board panel: the simulator and the Console sit beside the code without covering it', async ({ page }) => {
+test('the board panel sits left of the code (as in the micro:bit block editor): simulator, then Console', async ({
+  page
+}) => {
   await page.setViewportSize({ width: 1200, height: 750 });
   const errors = await boot(page);
   const r = (s: string) => page.locator(s).first().boundingBox();
@@ -131,6 +149,6 @@ test('the board panel: the simulator and the Console sit beside the code without
   expect(sim.x).toBeGreaterThanOrEqual(right.x - 1);
   expect(sim.x + sim.width).toBeLessThanOrEqual(right.x + right.width + 1);
   expect(cons.y).toBeGreaterThanOrEqual(sim.y + sim.height - 1);
-  expect(edit.x + edit.width).toBeLessThanOrEqual(right.x + 1);
+  expect(right.x + right.width).toBeLessThanOrEqual(edit.x + 1);
   expect(errors).toEqual([]);
 });

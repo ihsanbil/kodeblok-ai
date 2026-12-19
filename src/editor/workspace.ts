@@ -1,6 +1,7 @@
 /* Blockly workspace: injection, theme, palette, save/load the program, block highlight. */
 import * as Blockly from 'blockly/core';
-import { closePalette, fitPalette, NARROW_EDITOR, PALETTE_PLUGINS, registerPalette } from './palette';
+import { closePalette, NARROW_EDITOR, registerPalette } from './palette';
+import { registerRenderer } from './renderer';
 import { themeDark, themeLight } from './theme';
 import { blockXml, buildToolbox } from './toolbox';
 import { t } from '../i18n';
@@ -16,10 +17,10 @@ export interface EditorEvents {
   unreadable(): void;
 }
 
-/** normal block size: the same zoom as Scratch (0.675), so blocks look as big as students know them. On a narrow
- *  phone screen blocks stay a bit bigger, so they are still ≥ 40 px to tap. */
+/** normal block size (0.675 of Blockly's size). On a narrow phone screen blocks stay a bit bigger, so they are still
+ *  ≥ 40 px to tap. */
 export const START_SCALE = 0.675;
-export const PHONE_SCALE = 0.85;
+export const PHONE_SCALE = 1;
 /** Settings → Block size → Large makes the normal zoom this much bigger */
 export const LARGE_FACTOR = 1.3;
 let large = false;
@@ -32,20 +33,19 @@ export function setLargeBlocks(on: boolean): void {
 }
 
 export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): void {
-  /* an always-open palette: clicking a category scrolls to its blocks (familiar to Scratch students) */
+  /* category list + flyout, and block shapes, in the pattern of the micro:bit block editor */
   registerPalette();
+  registerRenderer();
   /* "Make a Variable" / "Make a List" buttons big enough to tap (≥ 40 px high at the normal zoom of 0.675) */
   Blockly.FlyoutButton.TEXT_MARGIN_X = 22;
   Blockly.FlyoutButton.TEXT_MARGIN_Y = 20;
   Blockly.FlyoutButton.BORDER_RADIUS = 12;
   ws = Blockly.inject(el, {
-    plugins: PALETTE_PLUGINS,
     /* media is self-hosted; Blockly's click sounds are loaded with fetch, which doesn't work on file:// */
     media: 'blockly-media/',
     sounds: location.protocol !== 'file:',
     toolbox: buildToolbox(false),
-    /* zelos: block sizes and shapes in the proportions students know from Scratch (48 px blocks, 32 px inputs) */
-    renderer: 'zelos',
+    renderer: 'kb',
     theme: dark ? themeDark : themeLight,
     grid: { spacing: 26, length: 2, colour: dark ? '#2C303A' : '#F2E6B3', snap: true },
     zoom: { controls: false, wheel: true, pinch: true, startScale: normalScale(el), minScale: 0.3, maxScale: 2 },
@@ -76,9 +76,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
 let unreadable: () => void = () => {};
 
 export const resize = (): void => {
-  const changed = fitPalette(ws, ws.getParentSvg().parentElement?.clientWidth ?? innerWidth);
   Blockly.svgResize(ws);
-  if (changed) showStart();
   /* where the free code area starts (right of the categories and an open palette), for hints drawn over it */
   ws.getInjectionDiv().parentElement?.parentElement?.style.setProperty(
     '--code-left',
@@ -136,16 +134,9 @@ const button = (text: string, key: string) =>
   Blockly.utils.xml.textToDom(`<button text="${escXml(text)}" callbackKey="${key}"></button>`);
 const byName = (a: { getName(): string }, b: { getName(): string }) => a.getName().localeCompare(b.getName());
 
-/** Contents of the "Variables" category: variables first, then lists (students know lists from there). */
-export const dataFlyout = (w: Blockly.WorkspaceSvg): Element[] => [
-  ...varsFlyout(w),
-  Blockly.utils.xml.textToDom('<sep gap="36"></sep>'),
-  ...listsFlyout(w)
-];
-
 /** Variables: a make-variable button + blocks for the first variable + one getter per variable. */
 export function varsFlyout(w: Blockly.WorkspaceSvg): Element[] {
-  const out = [button(t('Make a Variable'), 'KB_NEW_VAR')];
+  const out = [button(t('Make a Variable...'), 'KB_NEW_VAR')];
   const vars = w.getVariableMap().getVariablesOfType('').sort(byName);
   const first = vars[0];
   if (first) {
@@ -164,9 +155,9 @@ export function varsFlyout(w: Blockly.WorkspaceSvg): Element[] {
   return out;
 }
 
-/** Lists: a make-list button + every list block for the first list. */
+/** Arrays: a make-array button + every array block for the first array. */
 export function listsFlyout(w: Blockly.WorkspaceSvg): Element[] {
-  const out = [button(t('Make a List'), 'KB_NEW_LIST')];
+  const out = [button(t('Make an Array...'), 'KB_NEW_LIST')];
   const first = w.getVariableMap().getVariablesOfType(LIST).sort(byName)[0];
   if (first) {
     for (const t of [
@@ -185,9 +176,9 @@ export function listsFlyout(w: Blockly.WorkspaceSvg): Element[] {
   return out;
 }
 
-/** The "Make a List" button: ask for a name, refuse names already used by another variable/list. */
+/** The "Make an Array" button: ask for a name, refuse names already used by another variable/list. */
 export function newList(w: Blockly.WorkspaceSvg): void {
-  Blockly.dialog.prompt(t('New list name:'), '', (text) => {
+  Blockly.dialog.prompt(t('New array name:'), '', (text) => {
     const name = (text ?? '').trim();
     if (!name) return;
     if (Blockly.Variables.nameUsedWithAnyType(name, w)) {
@@ -204,9 +195,9 @@ const myBlockCodes = (w: Blockly.Workspace) =>
     .getBlocksByType('my_define', false)
     .map((d) => proccodeOf(partsOf(d)))
     .sort((a, b) => a.localeCompare(b));
-/** Contents of "My Blocks": the "Make a Block" button and one block for each block made in this program. */
+/** Contents of "Functions": the "Make a Function" button and one block for each function made in this program. */
 export function myBlocksFlyout(w: Blockly.WorkspaceSvg): Element[] {
-  const out = [button(t('Make a Block'), 'KB_MAKE_BLOCK')];
+  const out = [button(t('Make a Function...'), 'KB_MAKE_BLOCK')];
   const defs = w.getBlocksByType('my_define', false).map(partsOf);
   defs.sort((a, b) => proccodeOf(a).localeCompare(proccodeOf(b)));
   for (const parts of defs) out.push(Blockly.utils.xml.textToDom(callXml(parts)));
@@ -216,7 +207,8 @@ export function myBlocksFlyout(w: Blockly.WorkspaceSvg): Element[] {
 function registerDataCategories(w: Blockly.WorkspaceSvg) {
   w.registerToolboxCategoryCallback('KB_MYBLOCKS', myBlocksFlyout);
   w.registerButtonCallback('KB_MAKE_BLOCK', (b) => openMyBlockEditor(b.getTargetWorkspace(), null));
-  w.registerToolboxCategoryCallback('KB_VARS', dataFlyout);
+  w.registerToolboxCategoryCallback('KB_VARS', varsFlyout);
+  w.registerToolboxCategoryCallback('KB_LISTS', listsFlyout);
   w.registerButtonCallback('KB_NEW_VAR', (b) =>
     Blockly.Variables.createVariableButtonHandler(b.getTargetWorkspace(), undefined, '')
   );
@@ -258,16 +250,6 @@ export function loadJson(json: object | null): boolean {
 
 /** every block type in the program (for missions) */
 export const usedBlockTypes = (): Set<string> => new Set(ws ? ws.getAllBlocks(false).map((b) => b.type) : []);
-
-/** message names on the blocks in the editor (for the broadcast / when I receive dropdowns) */
-export function messagesInEditor(): string[] {
-  if (!ws) return [];
-  const out = new Set<string>();
-  for (const b of ws.getAllBlocks(false))
-    if (b.type === 'ev_recv' || b.type === 'ev_msgmenu') out.add(String(b.getFieldValue('M') ?? ''));
-  out.delete('');
-  return [...out];
-}
 
 /* ---------- highlight of running blocks (throttled so it doesn't slow fast loops) ---------- */
 const hlTimers = new Map<string, ReturnType<typeof setTimeout>>();

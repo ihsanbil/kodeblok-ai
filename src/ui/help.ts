@@ -17,7 +17,7 @@ export const SHORTCUTS: readonly (readonly [string, string])[] = [
 /** the open-source parts inside EduBlock, with their licenses */
 export const CREDITS: readonly (readonly [string, string])[] = [
   ['Blockly', 'Apache-2.0'],
-  ['@blockly/continuous-toolbox', 'Apache-2.0'],
+  ['pxt-microbit © Microsoft (micro:bit font, icons, category colours)', 'MIT'],
   ['fflate', 'MIT'],
   ['Bricolage Grotesque, DM Sans, JetBrains Mono', 'SIL OFL 1.1']
 ];
