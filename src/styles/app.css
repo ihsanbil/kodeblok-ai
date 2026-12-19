@@ -518,3 +518,9 @@ body.running .bench .simboard{transform:translateY(-3px);filter:drop-shadow(0 16
 .conspane .modhost{gap:0;padding:4px 12px 10px}
 .conspane .modcard{flex-basis:100%;padding:8px 0;border:0;border-radius:0;background:transparent}
 .conspane .modcard + .modcard{border-top:1px dashed var(--line)}
+/* a narrow panel: the three tabs still fit */
+.consolebox{container-type:inline-size}
+@container (max-width:340px){
+ .constab{padding:0 10px;font-size:13px}
+ .conshead{gap:2px;padding:6px 4px}
+}
