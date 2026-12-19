@@ -1,0 +1,15 @@
+The pictures in this folder (sprites/ and backdrops/) were made from these packs by Kenney Vleugels (www.kenney.nl):
+
+- Animal Pack Remastered
+- Toon Characters
+- Fish Pack
+- Space Shooter Remastered
+- Background Elements Remastered
+
+License (Creative Commons Zero, CC0)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+You may use these assets in personal and commercial projects.
+Credit (Kenney or www.kenney.nl) would be nice but is not mandatory.
+
+EduBlock resized them (tools/import-kenney.py). Thank you, Kenney!
