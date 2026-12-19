@@ -306,7 +306,10 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=board] .bnav butto
 @keyframes pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
 .extnone{margin:18px 4px;color:var(--mut)}
 .extmore{margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
-.extmore summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px;display:flex;align-items:center}
+.extmore summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36px;display:flex;align-items:center;gap:8px;list-style:none}
+.extmore summary::-webkit-details-marker{display:none}
+.extmore summary::before{content:'+';display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--ink);border-radius:50%;font-size:15px;line-height:1;transition:transform .2s var(--spring)}
+.extmore[open] summary::before{transform:rotate(45deg)}
 .extmore p{margin:4px 0 8px;color:var(--mut);font-size:13px}
 .extlink{display:flex;flex-wrap:wrap;gap:8px}
 .extlink .extfield{flex:1 1 240px}
@@ -329,8 +332,9 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=board] .bnav butto
 /* ===== Board panel: modules, network, other boards ===== */
 .modhost{display:flex;flex-wrap:wrap;gap:10px;padding:10px 12px;background:var(--panel2);border-bottom:1px solid var(--line)}
 .modhost[hidden]{display:none}
-.modcard{flex:1 1 220px;padding:10px 12px;border:2px solid var(--line);border-left:6px solid var(--mod,var(--brand));border-radius:12px;background:var(--panel)}
-.modtitle{margin:0 0 6px;font-size:14px;font-family:var(--fd)}
+.modcard{flex:1 1 220px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel)}
+.modtitle{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;font-family:var(--fd)}
+.modtitle::before{content:'';width:10px;height:10px;border-radius:3px;background:var(--mod,var(--brand))}
 .modrow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;font-size:13.5px}
 .modlbl{color:var(--mut)}
 .modval{font-variant-numeric:tabular-nums;text-align:right;word-break:break-word}
@@ -357,7 +361,7 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=board] .bnav butto
 @media (max-width:900px){.extbtn{flex-direction:column;gap:2px;font-size:10px;padding:6px 2px;min-height:52px}}
 
 /* the kits in the board panel: they move when the program drives them */
-.kitdraw{display:block;width:100%;max-width:300px;margin:2px auto 6px}
+.kitdraw{display:block;width:100%;max-width:230px;margin:2px auto 6px}
 .kitdraw .k-pcb{fill:var(--mod);stroke:rgba(0,0,0,.25);stroke-width:2}
 .kitdraw .k-body{fill:var(--mod);stroke:rgba(0,0,0,.3);stroke-width:2}
 .kitdraw .k-bit{fill:#1F2328;stroke:#FFC400;stroke-width:2}
