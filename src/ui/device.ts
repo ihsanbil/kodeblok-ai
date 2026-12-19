@@ -10,6 +10,7 @@ import { app } from '../app/state';
 import { t } from '../i18n';
 import { $, toast } from './dom';
 import { clearConsole, printLine } from './board';
+import { onPane, openPane, setPaneAvailable, showPane } from './dock';
 
 let link: EspLink | null = null;
 /** the board restarts after Save: losing the port then is expected */
@@ -121,6 +122,7 @@ export async function runOnDevice(): Promise<boolean> {
   if (!onDevice() || !link) return false;
   const { code, unsupported } = toMicroPython(saveJson(), board().id);
   clearConsole();
+  showPane('console');
   printLine(t('Running on {board}…', { board: board().name }), 'info');
   if (unsupported.length)
     printLine(t('Some blocks do not run on the real board yet and are skipped. See the MicroPython tab.'), 'info');
@@ -168,18 +170,7 @@ function note(text: string, warn = false): void {
 
 /* ---------- the MicroPython tab ---------- */
 let pyT: ReturnType<typeof setTimeout> | undefined;
-function showTab(py: boolean): void {
-  $('consTab').classList.toggle('on', !py);
-  $('pyTab').classList.toggle('on', py);
-  $('consTab').setAttribute('aria-selected', String(!py));
-  $('pyTab').setAttribute('aria-selected', String(py));
-  $('consPane').hidden = py;
-  $('pyPane').hidden = !py;
-  $('clearConsole').hidden = py;
-  $('copyPy').hidden = !py;
-  if (py) refreshCode();
-}
-const pyOpen = () => !$('pyPane').hidden;
+const pyOpen = () => openPane() === 'py';
 /** the code panel follows the blocks (read only) */
 export function refreshCode(): void {
   if (!canDevice()) return;
@@ -203,9 +194,8 @@ export function render(): void {
   const save = $<HTMLButtonElement>('saveDevBtn');
   save.hidden = !on;
   save.disabled = busy;
-  $('pyTab').hidden = !dev;
+  setPaneAvailable('py', dev);
   $('consLbl').textContent = dev ? t('Serial Monitor') : t('Console');
-  if (!dev && pyOpen()) showTab(false);
   document.body.classList.toggle('ondevice', on);
   listener();
   if (!dev) {
@@ -228,8 +218,9 @@ export function render(): void {
 export function initDevice(): void {
   $('connectBtn').onclick = () => void (onDevice() ? disconnect() : connect());
   $('saveDevBtn').onclick = () => void saveToDevice();
-  $('consTab').onclick = () => showTab(false);
-  $('pyTab').onclick = () => showTab(true);
+  onPane((p) => {
+    if (p === 'py') refreshCode();
+  });
   $('copyPy').onclick = () => {
     const text = $('pyCode').textContent ?? '';
     void navigator.clipboard?.writeText(text).then(

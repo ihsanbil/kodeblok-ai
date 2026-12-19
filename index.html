@@ -125,7 +125,11 @@
 
  <aside class="right" id="rightPane">
   <section class="boardpick" aria-labelledby="boardLbl">
-   <label id="boardLbl" for="boardSel">Board</label>
+   <div class="pickhead">
+    <label id="boardLbl" for="boardSel">Board</label>
+    <span class="chip" id="chip" role="status"><i></i><span id="chipT">Ready</span></span>
+    <span class="chip turbo" id="turboChip" hidden>Turbo</span>
+   </div>
    <div class="row">
     <select id="boardSel"></select>
     <button class="tbtn" id="connectBtn" disabled><svg><use href="#i-usb"/></svg><span id="connectLbl">Connect</span></button>
@@ -142,19 +146,20 @@
     <button class="simtool" id="restartBtn" aria-label="Start again" title="Start again"><svg><use href="#i-restart"/></svg></button>
     <button class="simtool" id="muteBtn" aria-label="Sound off" title="Sound off" aria-pressed="false"><svg><use href="#i-sound"/></svg></button>
     <button class="simtool" id="fullBtn" aria-label="Bigger simulator" title="Bigger simulator" aria-pressed="false"><svg><use href="#i-full"/></svg></button>
-    <span class="chip" id="chip"><i></i><span id="chipT">Ready</span></span>
-    <span class="chip turbo" id="turboChip" hidden>Turbo</span>
    </div>
   </section>
-  <section class="modhost" id="modHost" aria-label="Modules" hidden></section>
-  <section class="consolebox" id="consoleBox" aria-labelledby="consLbl">
+  <section class="consolebox" id="consoleBox" aria-label="Output">
    <div class="conshead">
     <div class="constabs" role="tablist" aria-label="Output">
-     <button role="tab" class="constab on" id="consTab" aria-selected="true" aria-controls="consPane"><span id="consLbl">Console</span></button>
+     <button role="tab" class="constab" id="partsTab" aria-selected="false" aria-controls="partsPane" hidden>Parts</button>
+     <button role="tab" class="constab on" id="consTab" aria-selected="true" aria-controls="consPane"><span id="consLbl">Console</span><i class="unread" id="consUnread" hidden></i></button>
      <button role="tab" class="constab" id="pyTab" aria-selected="false" aria-controls="pyPane" hidden>MicroPython</button>
     </div>
     <button class="tbtn" id="clearConsole">Clear</button>
     <button class="tbtn" id="copyPy" hidden>Copy</button>
+   </div>
+   <div class="conspane" id="partsPane" role="tabpanel" aria-labelledby="partsTab" hidden>
+    <section class="modhost" id="modHost" aria-label="Modules" hidden></section>
    </div>
    <div class="conspane" id="consPane" role="tabpanel" aria-labelledby="consTab">
     <p class="consempty" id="consoleEmpty">Lines from the Serial blocks show up here.</p>

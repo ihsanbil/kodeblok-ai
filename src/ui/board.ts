@@ -12,6 +12,7 @@ import { scheduleSave } from '../app/project';
 import { drawMicrobit } from './simulator';
 import { drawGenericBoard, setModules } from './modules';
 import { render as renderDevice } from './device';
+import { boardChanged, consoleWrote } from './dock';
 
 let lines = 0;
 /** add a line to the Console; the oldest lines go when there are too many */
@@ -42,6 +43,7 @@ export function print(text: string): void {
 }
 /** a line in the Console / Serial Monitor: the program's own ('out'), an error from the board, or a note from EduBlock */
 export function printLine(text: string, kind: 'out' | 'err' | 'info'): void {
+  consoleWrote();
   pending.push({ text, kind });
   if (pending.length > MAX_PRINT) pending.shift();
   if (!flushing) flushing = window.setTimeout(flush, 30);
@@ -81,6 +83,7 @@ export function renderBoard(): void {
   if (b.family === 'microbit') drawMicrobit(sim);
   else drawGenericBoard(sim);
   renderDevice();
+  boardChanged();
 }
 
 export function initBoard(): void {

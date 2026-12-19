@@ -8,6 +8,7 @@ import { extById, tx } from '../extensions/registry';
 import { board, bleDeliver, fireEvent, mqttDeliver } from '../runtime/engine';
 import { t } from '../i18n';
 import { kitDrawing } from './parts';
+import { setPaneAvailable } from './dock';
 
 let host: HTMLElement | null = null;
 let boardId = 'microbit';
@@ -182,6 +183,7 @@ function build(): void {
   }
   host.replaceChildren(...parts);
   host.hidden = !parts.length;
+  setPaneAvailable('parts', parts.length > 0);
 }
 
 function sensorControl(ext: string, key: string): HTMLElement {
