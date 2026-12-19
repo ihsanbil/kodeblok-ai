@@ -711,5 +711,6 @@ export const ID: Readonly<Record<string, string>> = {
   'iPhone and iPad cannot connect to a board over a cable. Use Chrome or Edge on a laptop or computer.':
     'iPhone dan iPad belum bisa tersambung ke papan lewat kabel. Pakai Chrome atau Edge di laptop atau komputer.',
   '{board} is connected. Run runs your program on the board; Stop stops it.':
-    '{board} tersambung. Jalankan menjalankan programmu di papan; Berhenti menghentikannya.'
+    '{board} tersambung. Jalankan menjalankan programmu di papan; Berhenti menghentikannya.',
+  Parts: 'Komponen'
 };
