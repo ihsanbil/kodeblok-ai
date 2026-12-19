@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FFC400">
 <title>EduBlock – Block coding for micro:bit and ESP32</title>
-  <script type="module" crossorigin src="./assets/index-4hBr_N7q.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-fQ8NCtkr.css">
+  <script type="module" crossorigin src="./assets/index-D_ngadnR.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D_zfA9Jb.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -69,18 +69,13 @@
     <button data-ex="tune" role="menuitem">A little tune</button>
     <button data-ex="thermo" role="menuitem">Thermometer</button>
     <button data-ex="blink" role="menuitem">Blinking light (ESP32)</button>
-    <b>More</b>
-    <button data-act="export" role="menuitem">Copy project (backup)</button>
-    <button data-act="import" role="menuitem">Import project…</button>
-    <button data-act="js" role="menuitem">See JavaScript code</button>
-    <button data-act="old" role="menuitem">Download old project (stage and sprites)</button>
+    <b id="oldHead" hidden>Old EduBlock</b>
+    <button data-act="old" id="oldItem" role="menuitem" hidden>Download old project (stage and sprites)</button>
    </div>
   </div>
   <div class="menu" id="editMenu">
    <button class="mbtn" id="editBtn" aria-haspopup="true" aria-expanded="false"><span>Edit</span><span class="car">▾</span></button>
    <div class="dd" id="editDD" role="menu">
-    <button data-edit="undo" role="menuitem">Undo <kbd>Ctrl+Z</kbd></button>
-    <button data-edit="redo" role="menuitem">Redo <kbd>Ctrl+Y</kbd></button>
     <button data-edit="clean" role="menuitem">Tidy up blocks</button>
     <button data-edit="collapse" role="menuitem">Fold all blocks</button>
     <button data-edit="expand" role="menuitem">Unfold all blocks</button>
@@ -145,7 +140,6 @@
    <div class="boardhead simbar" role="toolbar" aria-label="Simulator controls">
     <button class="tbtn run flagBtn" id="flagBtn" aria-label="Run"><svg><use href="#i-play"/></svg><span class="runlbl">Run</span></button>
     <button class="tbtn stopb stopBtn" id="stopBtn" aria-label="Stop" title="Stop"><svg><use href="#i-stop"/></svg></button>
-    <button class="simtool" id="restartBtn" aria-label="Start again" title="Start again"><svg><use href="#i-restart"/></svg></button>
     <button class="simtool" id="muteBtn" aria-label="Sound off" title="Sound off" aria-pressed="false"><svg><use href="#i-sound"/></svg></button>
     <button class="simtool" id="fullBtn" aria-label="Bigger simulator" title="Bigger simulator" aria-pressed="false"><svg><use href="#i-full"/></svg></button>
    </div>
