@@ -712,5 +712,6 @@ export const ID: Readonly<Record<string, string>> = {
     'iPhone dan iPad belum bisa tersambung ke papan lewat kabel. Pakai Chrome atau Edge di laptop atau komputer.',
   '{board} is connected. Run runs your program on the board; Stop stops it.':
     '{board} tersambung. Jalankan menjalankan programmu di papan; Berhenti menghentikannya.',
-  Parts: 'Komponen'
+  Parts: 'Komponen',
+  'Old EduBlock': 'EduBlock lama'
 };

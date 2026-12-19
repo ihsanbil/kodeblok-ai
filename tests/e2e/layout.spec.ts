@@ -95,3 +95,25 @@ test('the panel under the simulator has tabs: Parts for the ESP32, the Console, 
   await expect(page.locator('#consTab')).toHaveAttribute('aria-selected', 'true');
   expect(errors).toEqual([]);
 });
+
+test('one place for each action: one Run and one Stop on screen, undo and redo only in the pill', async ({ page }) => {
+  const visible = (sel: string) =>
+    page.locator(sel).evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetParent !== null).length);
+  for (const [width, height] of [
+    [1280, 800],
+    [500, 900]
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const errors = await boot(page);
+    expect(await visible('.flagBtn')).toBe(1);
+    expect(await visible('.stopBtn')).toBe(1);
+    if (width < 900) {
+      await page.locator('.bnav button[data-v=board]').click();
+      expect(await visible('.flagBtn')).toBe(1);
+      expect(await visible('.stopBtn')).toBe(1);
+      await page.locator('.bnav button[data-v=code]').click();
+    }
+    await expect(page.locator('[data-edit=undo], [data-edit=redo], #restartBtn, [data-act=js]')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  }
+});

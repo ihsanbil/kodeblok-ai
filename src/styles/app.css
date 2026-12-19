@@ -224,6 +224,8 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=board] .bnav butto
  .work{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
  .bnav{display:flex}
  body[data-view=code] .right{display:none}
+ /* the board view has its own Run under the simulator: one Run on screen */
+ body[data-view=board] .mobile-run{display:none}
  body[data-view=board] .edit{display:none}
  .right{overflow:auto}
  .zoombar{right:14px;bottom:20px}

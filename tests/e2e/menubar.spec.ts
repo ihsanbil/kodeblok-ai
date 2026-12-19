@@ -52,11 +52,10 @@ test('Settings changes the colours; Edit undoes, redoes and tidies blocks; the p
   expect(after).toBeGreaterThan(before);
   await expect(page.locator('#saveState')).toHaveText('Saved');
 
-  await page.click('#editBtn');
-  await page.click('[data-edit=undo]');
+  /* undo and redo live in one place: the pill at the bottom right */
+  await page.click('#undoBtn');
   expect(await count(page)).toBe(before);
-  await page.click('#editBtn');
-  await page.click('[data-edit=redo]');
+  await page.click('#redoBtn');
   expect(await count(page)).toBe(after);
   await page.click('#editBtn');
   await page.click('[data-edit=clean]');

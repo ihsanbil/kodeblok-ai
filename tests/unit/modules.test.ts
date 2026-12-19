@@ -15,7 +15,8 @@ describe('board panel', () => {
     setModules(el, 'esp32', ['neopixel', 'dht']);
     expect(el.hidden).toBe(false);
     expect(el.querySelectorAll('.modpad').length).toBeGreaterThan(0);
-    expect(el.querySelector('[data-k="wifi"]')?.textContent).toBe('off');
+    /* WiFi shows once the program uses it */
+    expect(el.querySelector('[data-k="wifi"]')).toBeNull();
     expect(el.querySelector('.modform')).toBeTruthy();
     expect(el.querySelectorAll('.moddot')).toHaveLength(2);
     expect(el.querySelector('.modnum')).toBeTruthy();

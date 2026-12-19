@@ -155,7 +155,6 @@ export function initControls(): void {
   );
   $('undoBtn').onclick = () => editAction('undo');
   $('redoBtn').onclick = () => editAction('redo');
-  $('restartBtn').onclick = () => runProject();
   const mute = $('muteBtn');
   mute.onclick = () => {
     setMuted(!isMuted());

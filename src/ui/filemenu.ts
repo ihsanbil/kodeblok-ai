@@ -1,21 +1,10 @@
-/* File menu: examples, save/open .kbk, copy/import text, view JavaScript code, download the old project. */
-import { compile, run } from '../runtime/engine';
+/* File menu: examples, save/open .kbk, and (only when this computer has one) the old project's copy. */
 import { toV3, ProjectError } from '../project/format';
 import { KBK_EXT, MAX_KBK_BYTES, packKbk, projectFileName, unpackProject } from '../project/kbk';
-import { saveJson } from '../editor/workspace';
-import { $, $in, bindModal, toast } from './dom';
+import { $, $in, toast } from './dom';
 import { t } from '../i18n';
-import { currentDef, loadExample, oldProject, releaseSaves, replaceProject, serialize } from '../app/project';
+import { currentDef, loadExample, oldProject, releaseSaves, replaceProject } from '../app/project';
 
-function openText(title: string, sub: string, text: string, canImport: boolean) {
-  $('txtTitle').textContent = title;
-  $('txtSub').textContent = sub;
-  const a = $<HTMLTextAreaElement>('txtArea');
-  a.value = text;
-  a.readOnly = !canImport;
-  $('txtOk').style.display = canImport ? '' : 'none';
-  $('txtModal').classList.add('on');
-}
 const errText = (e: unknown, dflt: string) => (e instanceof ProjectError && e.message) || dflt;
 
 /** start a download of blob as file; returns the file name */
@@ -75,24 +64,6 @@ export function downloadOld(): void {
   releaseSaves();
   toast(t('Old project saved to file {file}', { file }));
 }
-function showJs() {
-  let js = run.lastJs;
-  if (!js) {
-    try {
-      js = compile(saveJson())
-        .scripts.map((s) => s.code)
-        .join('\n');
-    } catch {
-      js = '';
-    }
-  }
-  openText(
-    t('JavaScript code'),
-    t('This code is made automatically from your blocks.'),
-    js || '// ' + t('no code yet'),
-    false
-  );
-}
 
 /** an item of the File menu was chosen */
 export function fileAction(b: HTMLElement): void {
@@ -103,41 +74,17 @@ export function fileAction(b: HTMLElement): void {
   else if (act === 'open') {
     $in('fileIn').value = '';
     $in('fileIn').click();
-  } else if (act === 'export')
-    openText(
-      t('Copy project'),
-      t('Copy this text and keep it somewhere safe. Paste it back with File → Import project.'),
-      serialize(),
-      false
-    );
-  else if (act === 'import')
-    openText(t('Import project'), t('Paste the project text you copied, then press Import.'), '', true);
-  else if (act === 'js') showJs();
+  }
 }
 
 export function initFileMenu(): void {
   $in('fileIn').onchange = () => void openFile($in('fileIn').files?.[0]);
-  bindModal('txtModal', 'txtClose');
-  $('txtCopy').onclick = () => {
-    const a = $<HTMLTextAreaElement>('txtArea');
-    a.select();
-    const fail = () => toast(t('Press Ctrl+C to copy.'));
-    if (navigator.clipboard) navigator.clipboard.writeText(a.value).then(() => toast(t('Copied.')), fail);
-    else fail();
+  /* the old project's copy is offered only on a computer that has one */
+  const showOld = () => {
+    const old = !!oldProject();
+    $('oldHead').hidden = !old;
+    $('oldItem').hidden = !old;
   };
-  $('txtOk').onclick = () => {
-    let raw: unknown;
-    try {
-      raw = JSON.parse($<HTMLTextAreaElement>('txtArea').value);
-    } catch {
-      toast(t('The project text is not valid.'));
-      return;
-    }
-    try {
-      replaceProject(raw, t('Project imported.'));
-      $('txtModal').classList.remove('on');
-    } catch (e) {
-      toast(errText(e, t('The project text is not valid.')));
-    }
-  };
+  showOld();
+  $('fileBtn').addEventListener('click', showOld);
 }

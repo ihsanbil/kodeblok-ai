@@ -48,6 +48,7 @@ function shapeOf(): string {
   return JSON.stringify([
     b.id,
     extIds,
+    !!(n.wifi || n.hotspot),
     !!n.mqtt,
     !!n.ble,
     Object.keys(x.servos),
@@ -78,7 +79,7 @@ function build(): void {
   const n = board.net;
   if (b.family !== 'microbit') {
     const s = section(b.name);
-    s.append(row(t('Built-in LED'), 'led'), row(t('Pins'), 'pins'));
+    s.append(row(t('Pins'), 'pins'));
     if (b.touchPins.length) {
       const pads = h('div', 'modpads');
       for (const p of b.touchPins.slice(0, 6)) {
@@ -146,9 +147,10 @@ function build(): void {
       r.append(h('span', 'modlbl', t('Board temperature (°C)')), inp);
       s.append(r);
     }
-    if (b.caps.includes('wifi')) s.append(row(t('WiFi'), 'wifi'));
-    if (b.caps.includes('wifi')) s.append(row(t('MQTT'), 'mqtt'));
-    if (b.caps.includes('ble')) s.append(row(t('Bluetooth'), 'ble'));
+    /* the network rows show once the program uses them */
+    if (b.caps.includes('wifi') && (n.wifi || n.hotspot)) s.append(row(t('WiFi'), 'wifi'));
+    if (b.caps.includes('wifi') && n.mqtt) s.append(row(t('MQTT'), 'mqtt'));
+    if (b.caps.includes('ble') && n.ble) s.append(row(t('Bluetooth'), 'ble'));
     parts.push(s);
     if (n.mqtt) parts.push(sendForm(t('Send an MQTT message to the board'), true));
     if (n.ble) parts.push(sendForm(t('Send text to the board over Bluetooth'), false));
@@ -242,7 +244,6 @@ function values(): void {
     const e = host?.querySelector<HTMLElement>(`[data-k="${CSS.escape(k)}"]`);
     if (e && e.textContent !== v) e.textContent = v;
   };
-  set('led', board.pinValues.LED ? t('on') : t('off'));
   const pins = Object.entries(board.pinValues)
     .filter(([k]) => k !== 'LED')
     .slice(0, 8)
