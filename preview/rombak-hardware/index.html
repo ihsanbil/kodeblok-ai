@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FFC400">
 <title>EduBlock – Block coding for micro:bit and ESP32</title>
-  <script type="module" crossorigin src="./assets/index-DqGmkcJA.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-ou7ZjHCX.css">
+  <script type="module" crossorigin src="./assets/index-DxAjlVjI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B0mknNaR.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -29,7 +29,7 @@
 
 <header class="top">
  <div class="brand">
-  <svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFC400"/><g stroke="#1F2328" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="22" cy="47" rx="14.5" ry="18" fill="#FFFFFF"/><ellipse cx="78" cy="47" rx="14.5" ry="18" fill="#FFFFFF"/><path d="M50 56v18q0 10 9 10q7 0 8-7" fill="none" stroke-width="15"/><path d="M50 56v18q0 10 9 10q7 0 8-7" fill="none" stroke="#FFFFFF" stroke-width="8"/><circle cx="50" cy="44" r="20" fill="#FFFFFF"/><path d="M46 58h8v8h-8z" fill="#FFFFFF" stroke="none"/><circle cx="42" cy="42" r="3" fill="#1F2328" stroke="none"/><circle cx="58" cy="42" r="3" fill="#1F2328" stroke="none"/></g></svg>
+  <svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFC400"/><g stroke="#1F2328" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><ellipse class="ear l" cx="22" cy="47" rx="14.5" ry="18" fill="#FFFFFF"/><ellipse class="ear r" cx="78" cy="47" rx="14.5" ry="18" fill="#FFFFFF"/><g class="trunk"><path d="M50 56v18q0 10 9 10q7 0 8-7" fill="none" stroke-width="15"/><path d="M50 56v18q0 10 9 10q7 0 8-7" fill="none" stroke="#FFFFFF" stroke-width="8"/></g><circle cx="50" cy="44" r="20" fill="#FFFFFF"/><path d="M46 58h8v8h-8z" fill="#FFFFFF" stroke="none"/><circle cx="42" cy="42" r="3" fill="#1F2328" stroke="none"/><circle cx="58" cy="42" r="3" fill="#1F2328" stroke="none"/></g></svg>
   <span class="bt">EduBlock</span>
  </div>
  <nav class="mbar" aria-label="Menu">
@@ -180,14 +180,13 @@
   <button class="ibtn x" id="extClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
   <h2 id="extTitle">Extensions</h2>
   <p class="sub" id="extSub"></p>
-  <input class="extsearch" id="extSearch" type="search" placeholder="Search extensions" aria-label="Search extensions">
+  <input class="extfield extsearch" id="extSearch" type="search" placeholder="Search: servo, robot, screen…" aria-label="Search extensions">
   <div class="extlist" id="extList"></div>
-  <div class="extmore">
-   <h3>Add another extension</h3>
-   <p class="sub">An extension from a file or a link only adds blocks. It can not run its own code.</p>
-   <div class="row"><button class="tbtn" id="extFileBtn" type="button">From a file</button><input type="file" id="extFile" accept=".json,application/json" hidden></div>
-   <form class="row" id="extLinkForm"><input class="extsearch" id="extLink" type="url" placeholder="https://…/extension.json" aria-label="Link to an extension"><button class="tbtn" type="submit">From a link</button></form>
-  </div>
+  <details class="extmore">
+   <summary>Add an extension from a file or a link</summary>
+   <p>It only adds blocks. It can't run its own code.</p>
+   <form class="extlink" id="extLinkForm"><input class="extfield" id="extLink" type="url" placeholder="https://…/extension.json" aria-label="Link to an extension"><button class="tbtn" type="submit">Load link</button><button class="tbtn" id="extFileBtn" type="button">Open file</button><input type="file" id="extFile" accept=".json,application/json" hidden></form>
+  </details>
  </div>
 </div>
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
