@@ -112,7 +112,7 @@ describe('installing MicroPython on an ESP8266 from the browser', () => {
     ]);
     expect(backupName).toBe('esp8266-backup-20261221-1416.bin');
     expect(saved[0]?.bytes.length).toBe(4 * 1024 * 1024);
-    expect(saved[0]?.bytes[0]).toBe(0x5a);
+    expect(saved[0]?.bytes[0]).toBe(0xe9);
     expect(loader.written?.address).toBe(0);
     expect(loader.written?.data).toBe(firmware);
     expect(loader.written?.flashSizeLabel).toBe('4MB');
