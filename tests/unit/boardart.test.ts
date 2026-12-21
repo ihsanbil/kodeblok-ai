@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BOARDS, boardById, outPinsOf } from '../../src/hardware/boards';
 import { boardFacts, drawBoardArt, paintBoardArt } from '../../src/ui/boardart';
-import { board } from '../../src/runtime/engine';
+import { board, setBoardProfile } from '../../src/runtime/engine';
+import { markProgramOutputsStale, writeDigital } from '../../src/hardware/pin-state';
 import { useLang } from '../../src/i18n';
 
 const others = BOARDS.filter((b) => b.family !== 'microbit');
@@ -41,13 +42,20 @@ describe('board drawings', () => {
     const uno = boardById('uno');
     document.body.innerHTML = '<div id="simHost"></div>';
     document.getElementById('simHost')?.append(drawBoardArt(uno));
-    board.pinValues = { D13: 1, D7: 1 };
+    setBoardProfile(uno);
+    board.pinStates = {};
+    writeDigital(board.pinStates, uno, 'D13', 1);
+    writeDigital(board.pinStates, uno, 'D7', 1);
+    writeDigital(board.pinStates, uno, 'A4', 1);
     paintBoardArt(uno);
     expect(lit('#simBoardLed', 'on')).toBe(true);
     expect(lit('[data-pin="D7"]', 'hi')).toBe(true);
     expect(lit('[data-pin="D8"]', 'hi')).toBe(false);
-    board.pinValues = {};
+    /* SDA is a second pad on the A4 net: it lights with A4. */
+    expect(lit('[data-physical-id="SDA-1"]', 'hi')).toBe(true);
+    markProgramOutputsStale(board.pinStates);
     paintBoardArt(uno);
     expect(lit('#simBoardLed', 'on')).toBe(false);
+    expect(lit('[data-pin="D7"]', 'hi')).toBe(false);
   });
 });

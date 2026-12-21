@@ -11,7 +11,7 @@ After R0 of the board rebuild (ADR-0007, branch `rombak/hardware`):
 - Modules per §3: `assets` (fonts), `blocks`, `codegen`, `runtime`, `hardware` (board profiles), `editor`, `project`,
   `content`, `storage`, `i18n`, `app`, `ui`. Module boundaries are checked by ESLint. The runtime doesn't know the
   UI: effects (block highlight, Console lines, errors) go through the `RuntimeHost` interface.
-- One program per project, kept in the workspace and stored as Blockly JSON (format v3, §7).
+- One program per project, kept in the workspace and stored as Blockly JSON (format v3, or v4 with stored components, §7).
 - Block code is compiled to an `AsyncFunction` that calls the `api` object (`src/runtime/engine.ts`); `print` writes to
   the Console in the board panel. The micro:bit simulator (`src/ui/simulator.ts`) is drawn but not yet driven by
   blocks (R1).
@@ -174,15 +174,15 @@ The full specification is written in `firmware/PROTOCOL.md` during Phase 1.
 | ESP32 / Pico | MicroPython | Write `main.py` through the raw REPL (Web Serial); MicroPython firmware installed once | `esptool-js` (install ESP32 firmware) |
 | Arduino Uno/Nano | C++ | Compile on a server (`arduino-cli`) → flash STK500 over Web Serial or download `.hex` | Phase 4 spike |
 
-### 5.4 Guided components model (ADR-0011; pin metadata done, components planned)
+### 5.4 Guided components model (ADR-0011; pin metadata, pin state and format v4 done, gallery planned)
 
 The owner accepted guided components and wiring on 2026-12-21. Roadmap R4.4 is implemented: physical pin metadata
 in `src/hardware/pins.ts` (unique pad identity, aliases, roles, ADC, input-only, pulls, boot/strapping, shared
 functions, voltage/current limits, power/ground pads and drawing anchors) is the shared source for palette pin
 choices, extension pin argument roles, board drawings and code generation, and the board pin lists are derived
-from it. The rest of this subsection is still the planned model for R4.5–R4.9 and R6.1: today there are no stored
-component instances, no wiring, no explicit pin state, no board identity check, no I2C suggestion flow and no
-digital twin. Saved blocks keep pins that are no longer offered: loading widens the dropdown options first, so
+from it. Roadmap R4.5 is also implemented: explicit pin state in `src/hardware/pin-state.ts` and stored component
+instances with wiring in project format v4 (§7.1), validated by `src/project/components.ts`. There is still no
+component gallery or bench (R4.6), no board identity check, no I2C suggestion flow and no digital twin. Saved blocks keep pins that are no longer offered: loading widens the dropdown options first, so
 Blockly cannot silently replace a student's pin.
 
 A component is a stored device instance, separate from an extension:
@@ -190,13 +190,13 @@ A component is a stored device instance, separate from an extension:
 ```ts
 interface ComponentInstance {
   id: string;
-  type: string; // catalog type, for example 'mq2' or 'led'
-  name: string;
-  source: 'detected' | 'possible' | 'manual';
-  pins: Record<string, string>; // terminal -> board pin label
+  type: string; // MVP catalog type id, for example 'mq2' or 'led'
+  label: string;
+  origin: 'manual' | 'detected' | 'suggested';
+  terminals: { id: string; role: PinRole; physicalId: string; shared?: boolean }[];
   links?: Record<string, string>; // for example a lamp controlled by a relay
   settings: Record<string, string | number | boolean>;
-  position: { column: number; row: number };
+  position?: { column: number; row: number };
 }
 ```
 
@@ -206,9 +206,9 @@ Planned module boundaries:
 | --- | --- |
 | `src/hardware/pins.ts` + `src/hardware/boards.ts` (done, R4.4) | Physical pin metadata: unique pad identity, aliases, roles, ADC, input-only, pulls, boot/strapping, shared functions, voltage/current limits, power/ground pads and drawing anchors |
 | `src/components/catalog.ts` | Static component definitions: terminals, allowed settings, electrical limits, detection method, variant uncertainty and text keys; data only, no runtime or UI imports |
-| `src/components/validate.ts` | Instance validation, pin-role checks, alias-aware conflicts, links and catalog limits; used by project validation |
+| `src/project/components.ts` (done, R4.5) | Stored instance validation, pin-role checks, physical-pad conflicts, links and limits; used by project validation |
 | `src/components/state.ts` | Pure derivation of component status from pin state and settings, without UI |
-| `src/runtime/engine.ts` | Explicit pin state, simulator inputs and program outputs |
+| `src/hardware/pin-state.ts` + `src/runtime/engine.ts` (done, R4.5) | Explicit pin state, simulator inputs and program outputs |
 | `src/ui/components.ts` | Gallery, component list and cards, large pin picker, warnings and wiring checklist |
 | `src/ui/wiring.ts` | Automatic labelled wires on the simulator bench, drawn from registered pin anchors |
 | `src/ui/componentart.ts` or `src/ui/parts.ts` | Generic component drawings driven by component status |
@@ -218,28 +218,39 @@ Extensions remain data-only block categories under ADR-0009. A component definit
 specialised blocks, and R6.1 maps existing extensions onto the same component cards. Component definitions and
 instances never contain executable code.
 
-Planned explicit pin state replaces or wraps today's single numeric pin value:
+Explicit pin state (`src/hardware/pin-state.ts`) replaced the single numeric pin value. One record per physical pad keeps program output and simulator input side by side:
 
 ```ts
 interface PinState {
+  label: string;
+  physicalId: string;
   mode: 'unknown' | 'input' | 'output' | 'pwm' | 'servo' | 'tone' | 'analog-input';
   digital: 0 | 1 | null;
   pwmDuty: number | null; // 0 to 1
   pwmFrequencyHz: number | null;
   servoAngle: number | null;
   toneFrequencyHz: number | null;
+  toneUntil: number | null;
   analogRaw: number | null;
+  analogMax: number | null;
   analogVolts: number | null;
+  pull: 'up' | 'down' | 'none' | null;
   source: 'simulator-input' | 'program' | 'device' | 'unknown';
   updatedAt: number | null;
   stale: boolean;
+  conflict: boolean; // simulator input and program output are both present
+  input: PinInputState | null; // student-set simulator input, retained under the output
+  output: PinOutputState | null; // program or device output, retained under an active input
 }
 ```
 
-Digital write, PWM, servo, tone and analog input update different fields. Analog voltage is calculated from the board
-ADC profile. Start clears program outputs while keeping student-set simulator inputs. Stop marks program outputs
-inactive or unknown instead of leaving a drawing lit as if the program still runs. Changing boards marks incompatible
-components for a new pin; it does not delete components or rewrite blocks silently.
+Digital write, PWM, servo, tone and analog input update different fields, so a servo angle of 90 is never a PWM
+duty of 90. Aliases resolve to one physical state. While a simulator input is active it wins for reads and the
+program output is retained underneath with `conflict` set; releasing the input restores the output. Analog reads
+never fall back to a PWM or servo output value, and analog voltage comes from the pin's ADC profile. Start clears
+program outputs and pulls while keeping student-set simulator inputs. Stop marks program outputs stale, so drawings
+go dark instead of looking live. Changing to a board the stored wiring does not fit is refused with a message, so
+autosave can never write a v4 project the next load would reject; components and blocks are never deleted silently.
 
 Board identity, I2C suggestions and the digital twin come after the live protocol in R4.1–R4.2. I2C scan results are
 suggestions labelled **Possible**, passive components stay **Chosen manually**, and stale pin reports are labelled as
@@ -289,7 +300,7 @@ Indexes on every foreign key used in filters (`projects.owner_id`, `class_member
   "(conflict dd/mm hh:mm)" and tell the user. **Never silently overwrite.**
 - Every Nth upload or every 10 minutes creates a `project_versions` row.
 
-## 7. Project format v3
+## 7. Project formats v3 and v4
 
 > The product was renamed from KodeBlok to **EduBlock** (owner, 2026-12-10). Stored identifiers keep the old name:
 > `app: "kodeblok"`, the `.kbk` extension, the `application/x-kodeblok` MIME type, `kb3-*` localStorage keys and the
@@ -321,13 +332,12 @@ Decided in [ADR-0007](adr/0007-board-first.md) (`src/project/format.ts`). The sh
 - New optional fields don't bump `schemaVersion`; incompatible changes bump it, with a migration and tests.
 - Mission progress is stored in `kb4-missions` as a list of mission IDs (the old missions were for the stage).
 
-### 7.1 Planned project format v4 (ADR-0011, not implemented yet)
+### 7.1 Project format v4 (ADR-0011, implemented in R4.5)
 
-The current format remains **v3** until roadmap R4.5 is implemented. No wiring is stored today.
-
-When guided components are implemented, stored wiring moves the format to **v4** because an optional v3 field could be
-ignored by an older app and then lost silently on the next save. The planned shape adds `components` inside
-`project.json`, not as a separate `.kbk` entry:
+Stored wiring uses format **v4** because an optional v3 field could be ignored by an older app and then lost
+silently on the next save. A project with no components still saves as v3, so older apps keep opening it; as soon
+as components are stored, serialization writes v4. The shape adds `components` inside `project.json`, not as a
+separate `.kbk` entry:
 
 ```jsonc
 {
@@ -341,9 +351,13 @@ ignored by an older app and then lost silently on the next save. The planned sha
     {
       "id": "mq2-1",
       "type": "mq2",
-      "name": "MQ2",
-      "source": "manual",
-      "pins": { "ao": "A0", "vcc": "5V", "gnd": "GND" },
+      "label": "MQ2",
+      "origin": "manual",
+      "terminals": [
+        { "id": "ao", "role": "analog-in", "physicalId": "A0" },
+        { "id": "vcc", "role": "power", "physicalId": "VIN-1" },
+        { "id": "gnd", "role": "ground", "physicalId": "GND-1" }
+      ],
       "settings": { "threshold": 600, "doActiveLevel": "low" },
       "position": { "column": 1, "row": 0 }
     }
@@ -352,16 +366,20 @@ ignored by an older app and then lost silently on the next save. The planned sha
 }
 ```
 
-Planned migration and validation rules:
+Migration and validation rules (`src/project/format.ts`, `src/project/components.ts`):
 
-- The new app reads v3 with `components: []` and saves v4.
-- Older apps reject v4 with the existing newer-format message instead of dropping wiring.
-- Autosave, `.kbk` export/import, examples, missions and undo carry components consistently.
-- At most 12 components in the MVP; IDs are unique; names are length-limited plain text; types and terminals must be
-  known; pins must exist on the board and fit the terminal role; aliases of one physical pin conflict with each other;
-  settings accept only allow-listed keys and values; positions stay in a small grid; links cannot form a cycle.
-- One damaged or unknown component must not stop the whole project from opening. It is skipped or shown inactive with
-  a reported problem, and student work is not deleted silently.
+- The app reads v3 with `components: []` in memory and saves v3 again while the list stays empty. A v3 file that
+  carries components is refused; wiring requires v4.
+- Older apps reject v4 with the existing newer-format message instead of dropping wiring. Versions above 4 are
+  refused here the same way.
+- Autosave, `.kbk` export/import, examples and undo carry components consistently.
+- At most 12 components; IDs are unique; labels are length-limited plain text; types must be MVP catalog ids;
+  terminals name a real pad by `physicalId` on the project board and the pad's role must fit; signal pads are
+  unique unless both terminals explicitly share an I2C bus; power and ground pads may be shared; settings hold
+  only short scalar values under safe keys; positions stay in a small grid; links must exist and cannot cycle.
+  Unknown or dangerous fields are refused, and component data never contains executable code.
+- Damaged or conflicting wiring refuses the whole project with a clear message. Wiring is never opened partially
+  and then lost on the next save.
 
 ## 8. Security & privacy
 

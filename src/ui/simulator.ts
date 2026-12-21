@@ -2,7 +2,7 @@
    The blocks drive it through the runtime (src/runtime/engine.ts): the LEDs show the board's screen, and pressing
    the buttons, logo or pins starts the event blocks. Not a copy of any other editor's simulator or artwork. */
 import { t } from '../i18n';
-import { board, fireEvent } from '../runtime/engine';
+import { board, fireEvent, simulatorDigital } from '../runtime/engine';
 
 const NS = 'http://www.w3.org/2000/svg';
 /** what the simulator shows and what is pressed (for tests and the board panel) */
@@ -75,7 +75,7 @@ function press(name: Part, down: boolean) {
     return;
   }
   if (!!board.input.pins[name] === down) return;
-  board.input.pins[name] = down;
+  simulatorDigital(name, down ? 1 : null);
   if (!down) fireEvent('pin', name);
 }
 /** the Shake button under the board */

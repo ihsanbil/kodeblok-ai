@@ -5,7 +5,16 @@
    artwork; nothing is sent over a real network. */
 import { analogPinsOf, boardById, buttonPinsOf, touchPinsOf } from '../hardware/boards';
 import { extById, tx } from '../extensions/registry';
-import { board, bleDeliver, fireEvent, mqttDeliver } from '../runtime/engine';
+import {
+  board,
+  bleDeliver,
+  fireEvent,
+  mqttDeliver,
+  simulatorAnalog,
+  simulatorDigital,
+  simulatorTouch
+} from '../runtime/engine';
+import { formatPinState } from '../hardware/pin-state';
 import { t } from '../i18n';
 import { kitDrawing } from './parts';
 import { drawBoardArt, paintBoardArt } from './boardart';
@@ -89,7 +98,7 @@ function build(): void {
         btn.setAttribute('aria-label', t('Touch pin {name}', { name: p }));
         const set = (down: boolean) => {
           if (!!n.touched[p] === down) return;
-          n.touched[p] = down;
+          simulatorTouch(p, down);
           btn.classList.toggle('down', down);
           if (down) fireEvent('touch', p);
         };
@@ -110,8 +119,9 @@ function build(): void {
       btn.dataset.button = p;
       btn.setAttribute('aria-label', t('Button on pin {name}', { name: p }));
       const set = (down: boolean) => {
-        board.input.pins[p] = down;
+        simulatorDigital(p, down ? 1 : null);
         btn.classList.toggle('down', down);
+        paintBoardArt(b);
       };
       btn.onpointerdown = (e) => {
         btn.setPointerCapture(e.pointerId);
@@ -132,8 +142,9 @@ function build(): void {
       inp.dataset.analog = p;
       const out = h('b', 'modval', inp.value);
       inp.oninput = () => {
-        board.input.analog[p] = Number(inp.value) || 0;
+        simulatorAnalog(p, Number(inp.value) || 0);
         out.textContent = inp.value;
+        paintBoardArt(b);
       };
       inp.setAttribute('aria-label', t('Analog value of pin {name}', { name: p }));
       r.append(h('span', 'modlbl', p), inp, out);
@@ -245,10 +256,10 @@ function values(): void {
     const e = host?.querySelector<HTMLElement>(`[data-k="${CSS.escape(k)}"]`);
     if (e && e.textContent !== v) e.textContent = v;
   };
-  const pins = Object.entries(board.pinValues)
-    .filter(([k]) => k !== 'LED')
+  const pins = Object.values(board.pinStates)
+    .filter((state) => state.physicalId !== 'LED' && state.mode !== 'unknown')
     .slice(0, 8)
-    .map(([k, v]) => `${k}=${v}`)
+    .map((state) => formatPinState(state, t('last known')))
     .join('  ');
   set('pins', pins || '–');
   set(

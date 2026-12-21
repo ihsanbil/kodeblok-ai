@@ -1,5 +1,5 @@
 /* File menu: examples, save/open .kbk, and (only when this computer has one) the old project's copy. */
-import { toV3, ProjectError } from '../project/format';
+import { toProject, ProjectError } from '../project/format';
 import { KBK_EXT, MAX_KBK_BYTES, packKbk, projectFileName, unpackProject } from '../project/kbk';
 import { $, $in, toast } from './dom';
 import { t } from '../i18n';
@@ -20,7 +20,7 @@ export function download(blob: Blob, file: string): string {
 }
 function saveFile() {
   try {
-    const blob = new Blob([packKbk(toV3(currentDef())) as BlobPart], { type: 'application/zip' });
+    const blob = new Blob([packKbk(toProject(currentDef())) as BlobPart], { type: 'application/zip' });
     const file = download(blob, projectFileName($in('pname').value, KBK_EXT));
     toast(t('Project saved to file {file}', { file }));
   } catch (e) {

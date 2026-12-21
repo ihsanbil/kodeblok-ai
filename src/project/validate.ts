@@ -1,6 +1,7 @@
 /* Validation of projects from imports, files or localStorage.
    Anyone can write project text, so all of its contents are treated as untrusted input. */
 import { t } from '../i18n';
+import type { ComponentInstance } from './components';
 
 /** The project in the editor's memory. */
 export interface ProjectDef {
@@ -13,6 +14,8 @@ export interface ProjectDef {
   extensions: string[];
   /** extensions the project brought along (loaded from a file or a link): checked manifests, data only */
   customExtensions: object[];
+  /** stored component instances and wiring (format v4); empty for migrated v3 projects */
+  components: ComponentInstance[];
   /** the program: Blockly's JSON serialization, or null when empty */
   blocks: object | null;
 }
@@ -66,6 +69,7 @@ export function cleanProject(
       pristine: d.pristine === true,
       extensions: [...new Set(strings(d.extensions).filter((e) => extensions.includes(e)))].slice(0, MAX_EXTENSIONS),
       customExtensions: [],
+      components: [],
       blocks: code.blocks
     },
     problems

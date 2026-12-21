@@ -1,15 +1,15 @@
-/* Project files (.kbk): a ZIP with project.json (format v3). A ZIP leaves room for later parts of a project, such
+/* Project files (.kbk): a ZIP with project.json (format v3, or v4 when components are stored). A ZIP leaves room for later parts of a project, such
    as firmware settings or sensor data, without changing the file type. Old EduBlock files (.sb3 or .kbk with a
    stage and sprites) are recognised so the student gets a clear message. */
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
-import { OldProjectError, ProjectError, type ProjectV3 } from './format';
+import { OldProjectError, ProjectError, type ProjectFile } from './format';
 import { t } from '../i18n';
 
 export const KBK_EXT = '.kbk';
 export const MAX_KBK_BYTES = 20 * 1024 * 1024;
 const MAX_ENTRY_BYTES = 10 * 1024 * 1024;
 
-export const packKbk = (p: ProjectV3): Uint8Array =>
+export const packKbk = (p: ProjectFile): Uint8Array =>
   zipSync({ 'project.json': [strToU8(JSON.stringify(p)), { level: 6 }] });
 
 const OLD_MSG = (): string =>

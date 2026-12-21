@@ -43,6 +43,8 @@ export interface BoardProfile {
   analogMax: number;
   /** the pin of the built-in LED, when the board has a plain one */
   ledPin?: string;
+  /** the built-in LED lights when its pin is LOW (common on ESP8266 D4 and ESP32-C3 GPIO8 boards) */
+  ledActiveLow?: boolean;
   /** the voltage of its pins: 3.3 or 5 */
   volt: 3.3 | 5;
   /** the main chip, as printed on it */
@@ -159,6 +161,7 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     touchOrder: range('GPIO', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]),
     buttonOrder: range('GPIO', [0, 4, 5, 6, 7]),
     analogMax: 4095,
+    ledPin: 'GPIO48',
     device: 'micropython'
   },
   {
@@ -176,6 +179,8 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     analogMax: 4095,
     /* GPIO9 is the BOOT button on the board itself */
     buttonOrder: range('GPIO', [9, 0, 1, 2, 3, 10]),
+    ledPin: 'GPIO8',
+    ledActiveLow: true,
     device: 'micropython'
   },
 
@@ -191,7 +196,9 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     phase: 'R2',
     caps: ['wifi', 'led'],
     touchOrder: [],
-    analogMax: 1023
+    analogMax: 1023,
+    ledPin: 'D4',
+    ledActiveLow: true
   },
   {
     id: 'd1mini',
@@ -205,7 +212,9 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     phase: 'R2',
     caps: ['wifi', 'led'],
     touchOrder: [],
-    analogMax: 1023
+    analogMax: 1023,
+    ledPin: 'D4',
+    ledActiveLow: true
   },
 
   {
@@ -220,7 +229,8 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     phase: 'R5',
     caps: ['temp', 'led'],
     touchOrder: [],
-    analogMax: 1023
+    analogMax: 1023,
+    ledPin: 'GP25'
   },
   {
     id: 'picow',
