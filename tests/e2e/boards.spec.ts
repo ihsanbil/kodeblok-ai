@@ -29,9 +29,14 @@ test('each board has its own drawing, name, facts and palette', async ({ page })
   await expect(page.locator('#simHost .boardcap')).not.toContainText('MicroPython');
   await expect(page.locator('#simHost [data-pin="D13"]')).toBeVisible();
   await expect(page.locator('#simHost [data-pin="A5"]')).toBeVisible();
-  await expect(page.locator('#boardNote')).toContainText('compile server');
+  await expect(page.locator('#boardNote')).toContainText('USB cable');
+  await expect(page.locator('#connectBtn')).toBeEnabled();
+  await expect(page.locator('#installFwBtn')).toBeVisible();
+  await expect(page.locator('#installFwLbl')).toHaveText('Install board program');
+  await expect(page.locator('#inoBtn')).toBeVisible();
   const uno = await categories(page);
   for (const c of ['WiFi', 'Web', 'MQTT', 'Bluetooth', 'Touch']) expect(uno).not.toContain(c);
-  await expect(page.locator('#pyTab')).toBeHidden();
+  await expect(page.locator('#pyTab')).toBeVisible();
+  await expect(page.locator('#pyTab')).toHaveText('Arduino');
   expect(errors).toEqual([]);
 });

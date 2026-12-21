@@ -26,7 +26,9 @@ Consequences:
 | micro:bit V2 | R1, R4 | KSP | MicroPython | WebUSB (DAPLink), BLE | MicroPython + KSP `main.py` (USB); CODAL/MakeCode + BLE UART [spike] | Speaker, microphone, touch logo |
 | micro:bit V1 | R1, R4 | KSP | MicroPython | WebUSB | same, memory-saving version | 16 KB RAM: firmware must be small |
 | ESP32 DevKit | R2 | KSP | MicroPython | Web Serial | MicroPython (installed via `esptool-js`) + KSP `main.py` | Windows may need CP210x/CH340 drivers |
-| Arduino Uno/Nano | R5 | Firmata | C++ (compile server) | Web Serial | StandardFirmata | CH340 clones need a driver; old Nano bootloader uses a different baud rate |
+| Arduino Uno | R5 | Firmata live | C++ sketch (Download .ino) | Web Serial | EduBlock board program (own Firmata-compatible firmware, ADR-0015) | CH340 clones need a driver on Windows |
+| Arduino Nano | R5 | Firmata live | C++ sketch (Download .ino) | Web Serial | EduBlock board program | Old bootloader boards answer at 57600, new at 115200; the installer tries both |
+| Arduino Mega | R5 | Firmata live | C++ sketch (Download .ino) | Web Serial | EduBlock board program | STK500v2 flashing; pins D2-D53, A0-A15 |
 | ESP32-S3 / ESP32-C3 | R2 | KSP | MicroPython | Web Serial | MicroPython via `esptool-js` | Native USB on S3/C3 (no driver) |
 | ESP8266 | R2 | KSP | MicroPython | Web Serial | MicroPython via `esptool-js` | MicroPython support is Tier 3: less memory, test carefully |
 | Raspberry Pi Pico/W | R5 | KSP | MicroPython | Web Serial | MicroPython (UF2 installed manually once) | UF2 can't be installed from the browser: download + drag |
@@ -84,10 +86,18 @@ touch · speaker & melodies (V2) · touch logo (V2) · microphone sound level (V
   modes, and a failed chunk logs its address and the exception message to the Serial Monitor and
   stops before erase. The ROM fallback is not yet tested on a real board. Pico/Pico W still get MicroPython from a teacher copying the official UF2 onto the
   RPI-RP2 drive while holding BOOTSEL.
-- **Arduino Uno/Nano:** Live uses **Firmata** (standard protocol, StandardFirmata sketch). Upload needs C++ compilation
-  on a **server** (`arduino-cli`), then STK500 flashing from the browser. The existing JS libraries (`stk500`,
-  `avrgirl-arduino`, `firmata-io`) were last updated in 2022 and target Node.js → a **[spike]** is required; fallback:
-  `.hex` download + instructions.
+- **Arduino Uno/Nano/Mega (built, ADR-0015; not yet tested on a real board):** the whole path stays in
+  EduBlock. **Install board program** flashes EduBlock's own Firmata-compatible firmware
+  (`firmware/arduino/`, MIT, bare-metal avr-gcc + avr-libc; StandardFirmata is LGPL and is not bundled)
+  over Web Serial with the STK500 protocol (v1 for Uno/Nano, v2 for Mega), after saving a backup `.hex`
+  of the application flash and checking the chip signature. **Connect** handshakes Firmata (version,
+  firmware name, capability, analog mapping); a silent or foreign board is `needs-firmware`, never
+  "connected". **Run** is live: the program runs in the browser and drives the real pins (digital,
+  analog, PWM, servo, pull-up, serial text), so it stops when the cable is unplugged and there is no
+  Save to board. Tone blocks sound in the browser only in live mode. The **Arduino tab** shows the same
+  blocks as a C++ sketch and **Download .ino** is the legacy exit for a teacher with Arduino IDE; no
+  compile server and no Arduino IDE are needed for Run. Pins 0/1 stay with USB serial. Checklist §6 on a
+  real Uno, Nano (both bootloaders) and Mega is still open.
 
 ## 5. Robot kits (Phase 5)
 

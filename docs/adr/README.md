@@ -24,6 +24,7 @@ Write a new ADR when a change is hard to reverse or affects many modules
 | [0012](0012-microbit-usb.md) | Connect a real micro:bit over WebUSB and flash MicroPython | Accepted |
 | [0013](0013-esp8266-pico-serial.md) | Connect ESP8266, D1 mini, Pico and Pico W over Web Serial | Accepted |
 | [0014](0014-esp8266-install-micropython.md) | Install MicroPython on ESP8266 from the browser, backup first | Accepted |
+| [0015](0015-arduino-firmata.md) | Arduino Uno/Nano/Mega live with Firmata and EduBlock's own board program | Accepted |
 
 Template:
 

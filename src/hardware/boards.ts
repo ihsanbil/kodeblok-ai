@@ -51,8 +51,9 @@ export interface BoardProfile {
   chip: string;
   /** a real board of this kind can run the program over a USB cable: 'micropython' = MicroPython raw REPL
       over Web Serial (docs/adr/0010, docs/adr/0013), 'microbit-flash' = WebUSB flash of a MicroPython
-      .hex (docs/adr/0012) */
-  device?: 'micropython' | 'microbit-flash';
+      .hex (docs/adr/0012), 'firmata' = live pin control over Web Serial, the program runs in the
+      browser (docs/adr/0015) */
+  device?: 'micropython' | 'microbit-flash' | 'firmata';
 }
 /** pins a program may switch on and off */
 export const outPinsOf = (b: BoardProfile): readonly string[] => b.outPins;
@@ -272,7 +273,8 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     touchOrder: [],
     analogMax: 1023,
     /* the LED marked L is wired to pin 13 */
-    ledPin: 'D13'
+    ledPin: 'D13',
+    device: 'firmata'
   },
   {
     id: 'nano',
@@ -287,7 +289,8 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     caps: ['led'],
     touchOrder: [],
     analogMax: 1023,
-    ledPin: 'D13'
+    ledPin: 'D13',
+    device: 'firmata'
   },
   {
     id: 'mega',
@@ -302,7 +305,8 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     caps: ['led'],
     touchOrder: [],
     analogMax: 1023,
-    ledPin: 'D13'
+    ledPin: 'D13',
+    device: 'firmata'
   }
 ];
 

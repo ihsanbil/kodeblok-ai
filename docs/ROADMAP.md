@@ -106,8 +106,8 @@ Adding R4.4–R4.9 does not change the exit criteria of earlier phases.
 | # | Work | Status |
 | --- | --- | --- |
 | R5.1 | Raspberry Pi Pico / Pico W with the MicroPython driver (UF2 install help) | 🟡 built (ADR-0013): Connect, Run, Stop, Save to board, Serial Monitor, MicroPython tab, UF2 guidance when the board does not answer; waits for the §6 checklist on a real Pico/Pico W |
-| R5.2 | Arduino Uno/Nano live with StandardFirmata | ⬜ |
-| R5.3 | Arduino C++ generator; compile server with `arduino-cli` **only as a plan** until the owner approves a server (K4) | ⬜ |
+| R5.2 | Arduino Uno/Nano/Mega live with Firmata | 🟡 built (ADR-0015): EduBlock's own Firmata-compatible board program installed from the browser (STK500, backup `.hex` first), Connect handshake, Run drives the real pins live from the browser, Stop, Serial Monitor; waits for the §6 checklist on a real Uno, Nano (both bootloaders) and Mega |
+| R5.3 | Arduino C++ generator | 🟡 built (ADR-0015): Arduino tab follows the blocks and Download .ino is the legacy exit; no compile server and no in-browser compiler, Run never needs one |
 
 ## R6 — Modules, kits, Bluetooth, content
 

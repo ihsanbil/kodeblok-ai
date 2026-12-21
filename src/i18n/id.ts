@@ -1098,5 +1098,58 @@ export const ID: Readonly<Record<string, string>> = {
     'Banyak modul PIR memberi sinyal 3,3V, yang mungkin tidak terbaca HIGH oleh papan 5V. Minta guru memeriksa modulnya.',
   val: 'nilai',
   GND: 'GND',
-  VCC: 'VCC'
+  VCC: 'VCC',
+  'Board needs its program': 'Papan butuh programnya',
+  'Running live on the board': 'Berjalan langsung di papan',
+  'This board does not have the EduBlock board program yet, so Run cannot reach it. Press Install board program to put it on the board, then connect again.':
+    'Papan ini belum punya program papan EduBlock, jadi Jalankan tidak bisa menjangkaunya. Tekan Pasang program papan untuk memasangnya, lalu sambungkan lagi.',
+  'No board was chosen. Press Connect and pick your board from the list. If it is not in the list, try another cable. Some cables only charge.':
+    'Tidak ada papan yang dipilih. Tekan Sambungkan dan pilih papanmu dari daftar. Kalau tidak ada di daftar, coba kabel lain. Sebagian kabel hanya untuk mengisi daya.',
+  'The board is in use by another app (for example Arduino IDE). Close that app, then try again.':
+    'Papan sedang dipakai aplikasi lain (misalnya Arduino IDE). Tutup aplikasi itu, lalu coba lagi.',
+  'That board answered, but it is not the board you chose at the top. Check the board you chose, then connect again.':
+    'Papan itu menjawab, tetapi bukan papan yang kamu pilih di atas. Periksa papan pilihanmu, lalu sambungkan lagi.',
+  'No board was chosen. Press Install board program and pick your board from the list. If it is not in the list, try another cable. Some cables only charge.':
+    'Tidak ada papan yang dipilih. Tekan Pasang program papan dan pilih papanmu dari daftar. Kalau tidak ada di daftar, coba kabel lain. Sebagian kabel hanya untuk mengisi daya.',
+  'The board did not answer. It may be in use by another app (for example Arduino IDE). Close that app, check the USB cable, press the RESET button, then try again.':
+    'Papan tidak menjawab. Mungkin sedang dipakai aplikasi lain (misalnya Arduino IDE). Tutup aplikasi itu, periksa kabel USB, tekan tombol RESET, lalu coba lagi.',
+  'That board reported {detail}, not the board you chose. Nothing was written. Check the board you chose at the top, then try again.':
+    'Papan itu melaporkan {detail}, bukan papan yang kamu pilih. Tidak ada yang ditulis. Periksa papan pilihanmu di atas, lalu coba lagi.',
+  'That does not look like the board you chose. Nothing was written. Check the board you chose at the top, then try again.':
+    'Itu tidak terlihat seperti papan yang kamu pilih. Tidak ada yang ditulis. Periksa papan pilihanmu di atas, lalu coba lagi.',
+  'The backup of the board could not be saved, so nothing was written. Check the USB cable, then try again.':
+    'Cadangan papan tidak bisa disimpan, jadi tidak ada yang ditulis. Periksa kabel USB, lalu coba lagi.',
+  'The board program file in EduBlock could not be read. Nothing was written. Reload the page, then try again.':
+    'Berkas program papan di EduBlock tidak bisa dibaca. Tidak ada yang ditulis. Muat ulang halaman, lalu coba lagi.',
+  'Installing did not finish. The board is not broken: keep the cable plugged in, press the RESET button, and press Install board program again.':
+    'Pemasangan tidak selesai. Papannya tidak rusak: biarkan kabel tercolok, tekan tombol RESET, dan tekan Pasang program papan lagi.',
+  'The board program was written, but the board did not answer yet. Press the RESET button, then press Connect. If it still does not answer, install again.':
+    'Program papan sudah ditulis, tetapi papan belum menjawab. Tekan tombol RESET, lalu tekan Sambungkan. Kalau tetap tidak menjawab, pasang lagi.',
+  'Tone blocks do not sound on the Arduino board in live mode. They sound here, and on the board in the .ino program.':
+    'Blok nada tidak berbunyi di papan Arduino pada mode langsung. Nadanya berbunyi di sini, dan di papan pada program .ino.',
+  'Connected to {board}. Run drives the real pins while the cable stays plugged in.':
+    'Terhubung ke {board}. Jalankan menggerakkan pin asli selama kabel tetap tercolok.',
+  '.ino file downloaded. It is the same program as an Arduino sketch; Run here needs no Arduino IDE.':
+    'Berkas .ino terunduh. Isinya program yang sama sebagai sketch Arduino; Jalankan di sini tidak butuh Arduino IDE.',
+  'Some blocks do not run on the real board yet and are skipped. See the Arduino tab.':
+    'Sebagian blok belum berjalan di papan asli dan dilewati. Lihat tab Arduino.',
+  'Installing the EduBlock board program {version} on {board}…':
+    'Memasang program papan EduBlock {version} di {board}…',
+  'Backup saved as {name}. Now the board program is written.':
+    'Cadangan tersimpan sebagai {name}. Sekarang program papan ditulis.',
+  'The board program is installed. The backup of the old program is in {name}. Press Connect to run your program on the board.':
+    'Program papan terpasang. Cadangan program lama ada di {name}. Tekan Sambungkan untuk menjalankan programmu di papan.',
+  'The board program is installed. Press Connect.': 'Program papan terpasang. Tekan Sambungkan.',
+  'Install board program': 'Pasang program papan',
+  'Download .ino': 'Unduh .ino',
+  Arduino: 'Arduino',
+  'Installing the board program… {pct}% Do not unplug the cable yet.':
+    'Memasang program papan… {pct}% Jangan cabut kabel dulu.',
+  '{board} is connected. Run drives the real pins while the cable stays plugged in.':
+    '{board} terhubung. Jalankan menggerakkan pin asli selama kabel tetap tercolok.',
+  'Connect an {board} with a USB cable to run your program on the real pins.':
+    'Sambungkan {board} dengan kabel USB untuk menjalankan programmu di pin asli.',
+  'Install the board program on {board}?': 'Pasang program papan di {board}?',
+  'This first saves a backup file of the program on the board, then replaces it with the EduBlock board program so Run can drive the pins. Your blocks in EduBlock stay safe. The program runs while the cable stays plugged in. Keep the cable plugged in until it finishes.':
+    'Ini pertama menyimpan berkas cadangan program di papan, lalu menggantinya dengan program papan EduBlock agar Jalankan bisa menggerakkan pin. Blokmu di EduBlock tetap aman. Program berjalan selama kabel tetap tercolok. Biarkan kabel tercolok sampai selesai.'
 };

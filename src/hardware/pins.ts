@@ -690,12 +690,15 @@ function avrDigital(n: number, pwm: ReadonlySet<number>, shared: string[] = []):
     exposed: n >= 2
   });
 }
-function avrAnalog(n: number, o: PinOpts = {}): PinProfile {
+/* analogBase: the Firmata/Arduino pin number of A0 (14 on Uno/Nano, 54 on Mega); i2c: A4/A5 carry
+   I2C on Uno/Nano only, the Mega has I2C on D20/D21 */
+function avrAnalog(n: number, analogBase = 14, i2c = true, o: PinOpts = {}): PinProfile {
   const inputOnly = !!o.inputOnly;
   const roles: PinRole[] = inputOnly ? ['analog-in'] : ['analog-in', ...DIO];
-  if (n === 4) roles.push('i2c-sda');
-  if (n === 5) roles.push('i2c-scl');
+  if (i2c && n === 4) roles.push('i2c-sda');
+  if (i2c && n === 5) roles.push('i2c-scl');
   return pin(`A${n}`, roles, 5, {
+    gpio: analogBase + n,
     listed: false,
     adc: { channel: `ADC${n}`, bits: 10, fullScaleVolts: 5 },
     pullUp: !inputOnly,
@@ -753,8 +756,8 @@ function nanoPins(): PinProfile[] {
     avrDigital(1, pwm, ['UART TX']),
     ...nums(2, 13).map((n) => avrDigital(n, pwm, n === 13 ? ['built-in LED', 'SPI'] : [])),
     ...nums(0, 5).map((n) => avrAnalog(n)),
-    avrAnalog(6, { inputOnly: true, note: 'Analog input only; no digital output.' }),
-    avrAnalog(7, { inputOnly: true, note: 'Analog input only; no digital output.' }),
+    avrAnalog(6, 14, true, { inputOnly: true, note: 'Analog input only; no digital output.' }),
+    avrAnalog(7, 14, true, { inputOnly: true, note: 'Analog input only; no digital output.' }),
     power('3V3', '3V3-1', 3.3),
     power('REF', 'REF-1', 5, 'ADC reference pad.'),
     power('5V', '5V-1', 5),
@@ -800,7 +803,7 @@ function megaPins(): PinProfile[] {
       if (n === 21) roles.push('i2c-scl');
       return { ...p, roles };
     }),
-    ...nums(0, 15).map((n) => avrAnalog(n, { aliases: [`D${54 + n}`], sharedWith: [] })),
+    ...nums(0, 15).map((n) => avrAnalog(n, 54, false, { aliases: [`D${54 + n}`], sharedWith: [] })),
     pin('SCL', ['i2c-scl'], 5, {
       physicalId: 'SCL-1',
       aliases: ['D21'],

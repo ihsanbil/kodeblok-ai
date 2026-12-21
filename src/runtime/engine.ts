@@ -58,6 +58,31 @@ export const setHost = (h: RuntimeHost): void => {
   host = h;
 };
 
+/** A real board the browser drives live (Arduino Firmata, ADR-0015): the program still runs here,
+    pin writes are mirrored to the board and pin reads come from its latest reports. A read that
+    returns null has no report yet and falls back to the simulator value. */
+export interface LiveBoardSink {
+  digitalWrite(pin: string, value: number): void;
+  analogWrite(pin: string, duty1023: number): void;
+  servoWrite(pin: string, angle: number): void;
+  builtinLed(on: boolean): void;
+  pinPull(pin: string, pull: PinPull): void;
+  /** false when the board cannot make a tone live (Firmata has no tone command) */
+  pinTone(pin: string, hz: number, ms: number): boolean;
+  digitalRead(pin: string): number | null;
+  analogRead(pin: string): number | null;
+  pinButton(pin: string): boolean | null;
+  /** a serial line the program wrote; the board link may forward it */
+  serial(text: string): void;
+  /** Stop/disconnect: outputs back to a safe state, the board keeps its last pin values otherwise */
+  stopOutputs(): void;
+}
+let liveSink: LiveBoardSink | null = null;
+export function setLiveBoard(sink: LiveBoardSink | null): void {
+  liveSink = sink;
+}
+export const liveBoard = (): LiveBoardSink | null => liveSink;
+
 type AsyncFn = (api: Api, V: Record<string, unknown>) => Promise<void>;
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor as new (...args: string[]) => AsyncFn;
 interface Ctx {
@@ -265,6 +290,7 @@ function makeApi(ctx: Ctx) {
   const beatMs = (beats: unknown) => (60000 / Math.max(1, board.tempo)) * num(beats);
   const serial = (text: string) => {
     host.print(run.serialLine + text);
+    liveSink?.serial(run.serialLine + text);
     run.serialLine = '';
     stats.printed++;
   };
@@ -515,9 +541,12 @@ function makeApi(ctx: Ctx) {
     async digitalWrite(p: unknown, v: unknown) {
       chk();
       writeDigital(board.pinStates, board.profile, String(p), num(v));
+      liveSink?.digitalWrite(String(p), num(v));
       host.modules();
     },
     digitalRead: (p: unknown) => {
+      const live = liveSink?.digitalRead(String(p));
+      if (live !== null && live !== undefined) return live;
       const state = pinState(String(p));
       if (state?.input?.active && state.input.digital !== null) return state.input.digital;
       if (state?.output?.mode === 'output') return state.output.digital ?? 0;
@@ -527,9 +556,12 @@ function makeApi(ctx: Ctx) {
     async analogWrite(p: unknown, v: unknown) {
       chk();
       writePwmDuty(board.pinStates, board.profile, String(p), num(v));
+      liveSink?.analogWrite(String(p), num(v));
       host.modules();
     },
     analogRead: (p: unknown) => {
+      const live = liveSink?.analogRead(String(p));
+      if (live !== null && live !== undefined) return live;
       const state = pinState(String(p));
       if (state?.input?.active && state.input.analogRaw !== null) return state.input.analogRaw;
       if (state?.input?.active && state.input.digital !== null) return state.input.digital ? board.analogMax : 0;
@@ -539,10 +571,15 @@ function makeApi(ctx: Ctx) {
     /** HIGH = 1, LOW = 0 */
     level: (l: unknown) => (num(l) ? 1 : 0),
     /** a push button wired to ground, read with the pull-up resistor: pressed in the simulator */
-    pinButton: (p: unknown) => pinState(String(p))?.input?.digital === 1,
+    pinButton: (p: unknown) => {
+      const live = liveSink?.pinButton(String(p));
+      if (live !== null && live !== undefined) return live;
+      return pinState(String(p))?.input?.digital === 1;
+    },
     async servoWrite(p: unknown, v: unknown) {
       chk();
       writeServo(board.pinStates, board.profile, String(p), num(v));
+      liveSink?.servoWrite(String(p), num(v));
       host.modules();
     },
     async builtinLed(on: unknown) {
@@ -554,6 +591,7 @@ function makeApi(ctx: Ctx) {
         board.profile.ledPin ?? 'LED',
         board.profile.ledActiveLow ? (num(on) ? 0 : 1) : num(on)
       );
+      liveSink?.builtinLed(!!num(on));
       host.modules();
     },
     /* the other boards' pins, PWM, touch, time */
@@ -562,15 +600,20 @@ function makeApi(ctx: Ctx) {
       const pin = String(p);
       const current = pinState(pin)?.output?.mode === 'output' ? (pinState(pin)?.output?.digital ?? 0) : 0;
       writeDigital(board.pinStates, board.profile, pin, current ? 0 : 1);
+      liveSink?.digitalWrite(pin, current ? 0 : 1);
       host.modules();
     },
     async pinPull(u: unknown, p: unknown) {
       chk();
       const pull: PinPull = u === 'up' || u === 'down' ? u : 'none';
       setPull(board.pinStates, board.profile, String(p), pull);
+      liveSink?.pinPull(String(p), pull);
       host.modules();
     },
     analogVolts: (p: unknown) => {
+      const live = liveSink?.analogRead(String(p));
+      if (live !== null && live !== undefined)
+        return Math.round((live * board.profile.volt * 100) / board.analogMax) / 100;
       const state = pinState(String(p));
       if (state?.input?.active && state.input.analogVolts !== null) return state.input.analogVolts;
       if (state?.input?.active && state.input.digital !== null) return state.input.digital ? board.profile.volt : 0;
@@ -579,6 +622,7 @@ function makeApi(ctx: Ctx) {
     async pwmWrite(p: unknown, v: unknown) {
       chk();
       writePwmDuty(board.pinStates, board.profile, String(p), num(v));
+      liveSink?.analogWrite(String(p), num(v));
       host.modules();
     },
     async pwmFreq(p: unknown, f: unknown) {
@@ -590,6 +634,7 @@ function makeApi(ctx: Ctx) {
       chk();
       const pin = String(p);
       const state = writeTone(board.pinStates, board.profile, pin, num(hz), num(ms));
+      liveSink?.pinTone(pin, num(hz), num(ms));
       const until = state.output?.toneUntil ?? null;
       host.tone(num(hz));
       host.modules();
@@ -834,6 +879,7 @@ export function stopAll(): void {
   run.armed = false;
   /* Outputs become last-known (stale) data instead of looking live after Stop. */
   markProgramOutputsStale(board.pinStates);
+  liveSink?.stopOutputs();
   host.tone(0);
   host.modules();
   host.changed();
@@ -933,8 +979,13 @@ function extAction(extId: string, blockId: string, vals: unknown[], serial: (t: 
     case 'pinWrite': {
       /* Extension pin writes are digital for 0/1 and PWM duty above that; the mode stays explicit. */
       const value = num(v[1]);
-      if (value === 0 || value === 1) writeDigital(board.pinStates, board.profile, String(v[0]), value);
-      else writePwmDuty(board.pinStates, board.profile, String(v[0]), value);
+      if (value === 0 || value === 1) {
+        writeDigital(board.pinStates, board.profile, String(v[0]), value);
+        liveSink?.digitalWrite(String(v[0]), value);
+      } else {
+        writePwmDuty(board.pinStates, board.profile, String(v[0]), value);
+        liveSink?.analogWrite(String(v[0]), value);
+      }
       break;
     }
     case 'pinRead': {
@@ -959,8 +1010,10 @@ function extAction(extId: string, blockId: string, vals: unknown[], serial: (t: 
       /* The built-in Servo extension drives a real board pin: mirror it into PinState.
          Kit servo channels (S1, S2, ...) are driver-chip channels, not board pads. */
       if (b.args[argOf(0)]?.type === 'pin') {
-        if (v.length > 1) writeServo(board.pinStates, board.profile, String(v[0]), num(v[1]));
-        else clearServo(board.pinStates, board.profile, String(v[0]));
+        if (v.length > 1) {
+          writeServo(board.pinStates, board.profile, String(v[0]), num(v[1]));
+          liveSink?.servoWrite(String(v[0]), num(v[1]));
+        } else clearServo(board.pinStates, board.profile, String(v[0]));
       }
       break;
     }

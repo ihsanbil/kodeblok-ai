@@ -25,6 +25,8 @@ import {
   codeEdited,
   deviceNeedsFirmware,
   deviceRunning,
+  liveDevice,
+  needsFirmwareLabel,
   onDevice,
   runOnDevice,
   setDeviceListener,
@@ -72,7 +74,16 @@ export function status(): void {
   if (deviceNeedsFirmware()) {
     document.body.classList.toggle('running', false);
     $('chip').className = 'chip wait';
-    $('chipT').textContent = t('Board needs MicroPython');
+    $('chipT').textContent = needsFirmwareLabel();
+    return;
+  }
+  if (liveDevice()) {
+    /* Arduino live: the program runs in the browser and drives the real pins (ADR-0015) */
+    const r = isActive();
+    document.body.classList.toggle('running', r);
+    document.querySelectorAll<HTMLButtonElement>('.stopBtn').forEach((b) => (b.disabled = !(run.armed || r)));
+    $('chip').className = 'chip' + (r ? ' run' : '');
+    $('chipT').textContent = r ? t('Running live on the board') : t('Board connected');
     return;
   }
   if (onDevice()) {
@@ -121,7 +132,7 @@ const host: RuntimeHost = {
 /** quiet = started again by itself after a change (no messages, no switch to the board view) */
 export function runProject(quiet = false): void {
   stopAll();
-  if (onDevice()) {
+  if (onDevice() && !liveDevice()) {
     /* a real board is connected: the program runs there (the simulator stays still) */
     if (!quiet)
       void runOnDevice().then(() => {

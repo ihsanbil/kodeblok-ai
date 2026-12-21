@@ -61,7 +61,7 @@ src/
     core/         # motion, looks, sound, control, sensing, operators, variables
     ext/          # pen, music, speech, text AI, virtual robot, shapes, score, physics
   runtime/        # compile(), script scheduler, makeApi, stage rendering, input
-  codegen/        # target generators: js-runtime, micropython, arduino-cpp
+  codegen/        # target generators: js-runtime, micropython, arduino (C++ sketch, ADR-0015)
   hardware/
     core/         # Transport, BoardDriver, HardwareExtension, registry, KSP client
     transports/   # webusb.ts, webserial.ts, webbluetooth.ts, mock.ts
@@ -172,7 +172,7 @@ The full specification is written in `firmware/PROTOCOL.md` during Phase 1.
 | --- | --- | --- | --- |
 | micro:bit | MicroPython | Build a universal `.hex` (MicroPython + `main.py`) → flash over WebUSB (DAPLink) or download | `@microbit/microbit-fs`, `@microbit/microbit-connection` |
 | ESP32 / Pico | MicroPython | Write `main.py` through the raw REPL (Web Serial); MicroPython firmware installed once | `esptool-js` (install ESP32 firmware) |
-| Arduino Uno/Nano | C++ | Compile on a server (`arduino-cli`) → flash STK500 over Web Serial or download `.hex` | Phase 4 spike |
+| Arduino Uno/Nano/Mega | Firmata live + C++ sketch | EduBlock's own Firmata-compatible board program (`firmware/arduino/`) flashed once over Web Serial with STK500 (`src/hardware/arduino-flash.ts`, backup `.hex` first); Run drives the pins live from the browser through `src/hardware/firmata.ts` and the runtime live-board sink; Arduino tab + Download .ino from `src/codegen/arduino.ts` (ADR-0015) | none (own code) |
 
 ### 5.4 Guided components model (ADR-0011; R4.4–R4.6 implemented in the simulator)
 

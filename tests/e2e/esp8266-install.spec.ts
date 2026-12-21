@@ -19,7 +19,7 @@ for (const id of ['esp8266', 'd1mini', 'esp32', 'esp32s3', 'esp32c3']) {
   });
 }
 
-for (const id of ['pico', 'picow', 'microbit', 'uno', 'nano', 'mega']) {
+for (const id of ['pico', 'picow', 'microbit']) {
   test(`${id} does not show Install MicroPython`, async ({ page }) => {
     await fakeSerialBoard(page);
     const errors = await boot(page);
