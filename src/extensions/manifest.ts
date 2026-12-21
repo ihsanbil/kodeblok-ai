@@ -8,8 +8,22 @@
 export type Lang = 'en' | 'id';
 export type Text = Partial<Record<Lang, string>> & { en: string };
 export type ArgType = 'number' | 'text' | 'pin' | 'color' | 'dropdown';
+/** what a pin argument is for; absent means any general pin, as older manifests expect */
+export type PinArgRole = 'any' | 'digital' | 'digital-in' | 'digital-out' | 'analog-in' | 'pwm' | 'touch' | 'button';
+export const PIN_ARG_ROLES: readonly PinArgRole[] = [
+  'any',
+  'digital',
+  'digital-in',
+  'digital-out',
+  'analog-in',
+  'pwm',
+  'touch',
+  'button'
+];
 export interface ExtArg {
   type: ArgType;
+  /** only for type 'pin': which pins the dropdown may offer */
+  pinRole?: PinArgRole;
   default?: number | string;
   /** dropdown choices: [label, value] */
   options?: [Text, string][];
@@ -104,6 +118,9 @@ function arg(v: unknown, where: string): ExtArg {
   const out: ExtArg = { type };
   if (type === 'number' && typeof v.default === 'number' && isFinite(v.default)) out.default = v.default;
   if (type === 'text' && typeof v.default === 'string') out.default = v.default.slice(0, 60);
+  // An unknown role falls back to the old general pin list instead of rejecting the whole manifest.
+  if (type === 'pin' && typeof v.pinRole === 'string' && (PIN_ARG_ROLES as readonly string[]).includes(v.pinRole))
+    out.pinRole = v.pinRole as PinArgRole;
   if (type === 'dropdown') {
     if (!Array.isArray(v.options) || !v.options.length || v.options.length > 30)
       return fail(`${where}: a dropdown needs 1 to 30 choices`);

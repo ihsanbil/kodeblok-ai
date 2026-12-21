@@ -4,7 +4,7 @@
    generator (docs/ARCHITECTURE.md §4). */
 import * as Blockly from 'blockly/core';
 import { gen, helperDefinitions } from '../codegen/js-runtime';
-import { HAT_ARG, HAT_KINDS, type HatKind } from '../blocks/catalog';
+import { HAT_ARG, HAT_KINDS, withLegacyPinOptions, type HatKind } from '../blocks/catalog';
 import { newStats, type Stats } from '../content/missions';
 import { ARROWS, ICONS, glyph } from '../hardware/microbit-data';
 import { extBlock, extById } from '../extensions/registry';
@@ -680,7 +680,7 @@ export function compile(blocks: object | null): { scripts: Script[]; loose: numb
   try {
     if (blocks) {
       try {
-        Blockly.serialization.workspaces.load(blocks as Record<string, unknown>, hw);
+        withLegacyPinOptions(() => Blockly.serialization.workspaces.load(blocks as Record<string, unknown>, hw));
       } catch {
         /* unreadable code was already reported when it was loaded */
       }

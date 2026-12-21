@@ -40,7 +40,11 @@ function argJson(a: ExtArg, i: number): Record<string, unknown> {
   if (a.type === 'number') return { type: 'input_value', name, check: 'Number' };
   if (a.type === 'text') return { type: 'input_value', name };
   if (a.type === 'pin')
-    return { type: 'field_dropdown', name, options: () => dynamicOptions.pins().map((p) => [p, p]) };
+    return {
+      type: 'field_dropdown',
+      name,
+      options: () => dynamicOptions.pinRole(a.pinRole ?? 'any').map((p) => [p, p])
+    };
   const opts = a.type === 'color' ? COLOR_CHOICES : (a.options ?? []);
   return { type: 'field_dropdown', name, options: opts.map(([l, v]) => [tx(l), v]) };
 }

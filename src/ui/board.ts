@@ -1,6 +1,19 @@
 /* Board panel (right side, where the stage used to be): choose a board, the simulator, and the Console that shows
    what the "print" block writes. Connecting a real board comes in phase R1 (micro:bit) and R2 (ESP32). */
-import { BOARDS, boardById, buttonPinsOf, outPinsOf } from '../hardware/boards';
+import {
+  BOARDS,
+  analogPinsOf,
+  boardById,
+  buttonPinsOf,
+  digitalInPinsOf,
+  outPinsOf,
+  pinsOf,
+  pinsWithRole,
+  pullPinsOf,
+  pwmPinsOf,
+  touchPinsOf,
+  type PinChoiceRole
+} from '../hardware/boards';
 import { dynamicOptions } from '../blocks/catalog';
 import { loadJson, saveJson, setToolbox, ws } from '../editor/workspace';
 import { paletteBoard, setPaletteBoard } from '../editor/toolbox';
@@ -61,11 +74,15 @@ export function clearConsole(): void {
 /** Use a board's blocks and pin names in the palette. Returns true if the palette changed. */
 export function applyBoard(id: string): boolean {
   const b = boardById(id);
-  dynamicOptions.pins = () => [...b.pins];
-  dynamicOptions.analogPins = () => [...b.analogPins];
-  dynamicOptions.touchPins = () => [...b.touchPins];
+  dynamicOptions.pins = () => [...pinsOf(b)];
+  dynamicOptions.analogPins = () => [...analogPinsOf(b)];
+  dynamicOptions.touchPins = () => [...touchPinsOf(b)];
   dynamicOptions.outPins = () => [...outPinsOf(b)];
   dynamicOptions.buttonPins = () => [...buttonPinsOf(b)];
+  dynamicOptions.inputPins = () => [...digitalInPinsOf(b)];
+  dynamicOptions.pullPins = () => [...pullPinsOf(b)];
+  dynamicOptions.pwmPins = () => [...pwmPinsOf(b)];
+  dynamicOptions.pinRole = (role: string) => [...pinsWithRole(b, role as PinChoiceRole)];
   simBoard.analogMax = b.analogMax;
   if (b.id === paletteBoard()) return false;
   setPaletteBoard(b.id);

@@ -159,6 +159,11 @@ export function drawMicrobit(host: HTMLElement): void {
     ['GND', 356]
   ] as const) {
     const g = el('g', { class: 'simpad' });
+    const physicalId = label === '3V' ? '3V-1' : label === 'GND' ? 'GND-1' : `P${label}`;
+    g.setAttribute('data-physical-id', physicalId);
+    g.setAttribute('data-side', 'bottom');
+    if (label === '0' || label === '1' || label === '2') g.setAttribute('data-pin', `P${label}`);
+    else g.setAttribute('data-net', label === '3V' ? '3V3' : 'GND');
     g.append(el('rect', { x: cx - 24, y: 228, width: 48, height: 64, rx: 10, class: 'pad' }));
     g.append(el('circle', { cx, cy: 250, r: 11, class: 'hole' }));
     g.append(text(cx, 284, label, 'padlbl'));

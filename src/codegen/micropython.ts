@@ -5,9 +5,22 @@
    Like the browser runtime, the program is made ONLY by this generator, never from text inside a project. */
 import * as Blockly from 'blockly/core';
 import { pythonGenerator as gen, Order } from 'blockly/python';
-import { HAT_KINDS, ROWS, dynamicOptions } from '../blocks/catalog';
+import { HAT_KINDS, ROWS, dynamicOptions, withLegacyPinOptions } from '../blocks/catalog';
 import { argsOf, partsOf, proccodeOf } from '../blocks/myblocks';
-import { boardById, buttonPinsOf, outPinsOf, type BoardProfile } from '../hardware/boards';
+import {
+  analogPinsOf,
+  boardById,
+  buttonPinsOf,
+  digitalInPinsOf,
+  outPinsOf,
+  pinsOf,
+  pinsWithRole,
+  pullPinsOf,
+  pwmPinsOf,
+  touchPinsOf,
+  type BoardProfile,
+  type PinChoiceRole
+} from '../hardware/boards';
 import { t } from '../i18n';
 import '../blocks/register';
 
@@ -354,11 +367,15 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
   /* the pin lists of the board, so the project's pin names load as they were saved */
   const saved = { ...dynamicOptions };
   Object.assign(dynamicOptions, {
-    pins: () => [...target.pins],
-    analogPins: () => [...target.analogPins],
-    touchPins: () => [...target.touchPins],
+    pins: () => [...pinsOf(target)],
+    analogPins: () => [...analogPinsOf(target)],
+    touchPins: () => [...touchPinsOf(target)],
     outPins: () => [...outPinsOf(target)],
-    buttonPins: () => [...buttonPinsOf(target)]
+    buttonPins: () => [...buttonPinsOf(target)],
+    inputPins: () => [...digitalInPinsOf(target)],
+    pullPins: () => [...pullPinsOf(target)],
+    pwmPins: () => [...pwmPinsOf(target)],
+    pinRole: (role: string) => [...pinsWithRole(target, role as PinChoiceRole)]
   });
   const hw = new Blockly.Workspace();
   const start: string[] = [];
@@ -367,7 +384,7 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
   try {
     if (blocks) {
       try {
-        Blockly.serialization.workspaces.load(blocks as Record<string, unknown>, hw);
+        withLegacyPinOptions(() => Blockly.serialization.workspaces.load(blocks as Record<string, unknown>, hw));
       } catch {
         /* unreadable code was already reported when it was loaded */
       }

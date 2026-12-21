@@ -3,7 +3,7 @@
    simulated network (WiFi, MQTT, Bluetooth). For the project's extensions: their LEDs, lights, motors, servos and
    the sensors a program read, with controls to change the sensor values. Nothing here is a copy of any maker's
    artwork; nothing is sent over a real network. */
-import { boardById, buttonPinsOf } from '../hardware/boards';
+import { analogPinsOf, boardById, buttonPinsOf, touchPinsOf } from '../hardware/boards';
 import { extById, tx } from '../extensions/registry';
 import { board, bleDeliver, fireEvent, mqttDeliver } from '../runtime/engine';
 import { t } from '../i18n';
@@ -81,9 +81,9 @@ function build(): void {
   if (b.family !== 'microbit') {
     const s = section(b.name);
     s.append(row(t('Pins'), 'pins'));
-    if (b.touchPins.length) {
+    if (touchPinsOf(b).length) {
       const pads = h('div', 'modpads');
-      for (const p of b.touchPins.slice(0, 6)) {
+      for (const p of touchPinsOf(b).slice(0, 6)) {
         const btn = h('button', 'modpad', p);
         btn.type = 'button';
         btn.setAttribute('aria-label', t('Touch pin {name}', { name: p }));
@@ -122,7 +122,7 @@ function build(): void {
     }
     s.append(h('p', 'modhint', t('Buttons')), btns);
     /* analog sensors: a slider per analog pin, from 0 to the board's highest value */
-    for (const p of b.analogPins.slice(0, 4)) {
+    for (const p of analogPinsOf(b).slice(0, 4)) {
       const r = h('label', 'modrow modslide');
       const inp = h('input', 'modrange');
       inp.type = 'range';
