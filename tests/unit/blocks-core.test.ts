@@ -306,7 +306,7 @@ describe('blocks & runtime', () => {
     expect(run.stats.tones).toBe(1);
   });
 
-  it('pins: digital and analog write are read back', async () => {
+  it('pins: digital write is read back; analog write is PWM, not an analog input', async () => {
     await runAll(
       xml(
         onStart(
@@ -319,7 +319,7 @@ describe('blocks & runtime', () => {
         )
       )
     );
-    expect(lines).toEqual(['1', '1023']);
+    expect(lines).toEqual(['1', '0']);
   });
 
   it('functions with inputs (Make a Function), used with values', async () => {

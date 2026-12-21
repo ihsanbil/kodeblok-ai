@@ -17,7 +17,7 @@ import {
 import { dynamicOptions } from '../blocks/catalog';
 import { loadJson, saveJson, setToolbox, ws } from '../editor/workspace';
 import { paletteBoard, setPaletteBoard } from '../editor/toolbox';
-import { MAX_PRINT, board as simBoard } from '../runtime/engine';
+import { MAX_PRINT, setBoardProfile } from '../runtime/engine';
 import { t } from '../i18n';
 import { $, toast } from './dom';
 import { app } from '../app/state';
@@ -26,6 +26,7 @@ import { drawMicrobit } from './simulator';
 import { drawGenericBoard, setModules } from './modules';
 import { render as renderDevice } from './device';
 import { boardChanged, consoleWrote } from './dock';
+import { componentsFitBoard } from '../project/components';
 import { boardFacts } from './boardart';
 
 let lines = 0;
@@ -83,7 +84,7 @@ export function applyBoard(id: string): boolean {
   dynamicOptions.pullPins = () => [...pullPinsOf(b)];
   dynamicOptions.pwmPins = () => [...pwmPinsOf(b)];
   dynamicOptions.pinRole = (role: string) => [...pinsWithRole(b, role as PinChoiceRole)];
-  simBoard.analogMax = b.analogMax;
+  setBoardProfile(b);
   if (b.id === paletteBoard()) return false;
   setPaletteBoard(b.id);
   setToolbox();
@@ -127,6 +128,13 @@ export function initBoard(): void {
   );
   sel.onchange = () => {
     if (!app.proj) return;
+    const next = boardById(sel.value);
+    /* Stored wiring must stay valid: never autosave a v4 project the next load would refuse. */
+    if (app.proj.components.length && !componentsFitBoard(app.proj.components, next)) {
+      sel.value = app.proj.board;
+      toast(t('The components in this project do not fit {board}. The board was not changed.', { board: next.name }));
+      return;
+    }
     const json = saveJson();
     app.proj.board = boardById(sel.value).id;
     /* another board family has other blocks: reload the program so its pin names follow the new board */

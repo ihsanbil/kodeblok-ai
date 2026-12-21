@@ -149,7 +149,8 @@ gen.forBlock['bd_level'] = (b: B) => [f(b, 'L') === '0' ? '0' : '1', Order.ATOMI
 gen.forBlock['pn_led'] = (b: B) => {
   const n = gpio(target.ledPin ?? '');
   if (!Number.isFinite(n)) return (unsupported(b), 'pass  # pn_led\n');
-  return `${outPin(n)}.value(${f(b, 'S') === '1' ? 1 : 0})\n`;
+  const on = f(b, 'S') === '1';
+  return `${outPin(n)}.value(${target.ledActiveLow ? (on ? 0 : 1) : on ? 1 : 0})\n`;
 };
 gen.forBlock['pn_dwrite'] = withPin((b, g, n) => `${outPin(n)}.value(${v(b, g, 'V', '0')})\n`);
 gen.forBlock['bd_toggle'] = withPin((_b, _g, n) => `${outPin(n)}.value(not ${outPin(n)}.value())\n`);

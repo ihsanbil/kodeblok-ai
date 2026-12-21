@@ -631,6 +631,9 @@ export const ID: Readonly<Record<string, string>> = {
   '{n} blocks do not work on {board}. They are switched off and come back when you choose another board.':
     '{n} blok tidak bisa dipakai di {board}. Blok itu dimatikan dan aktif lagi saat kamu memilih papan lain.',
   '{n} blocks': '{n} blok',
+  'last known': 'terakhir diketahui',
+  'The components in this project do not fit {board}. The board was not changed.':
+    'Komponen di project ini tidak cocok dengan {board}. Papannya tidak diganti.',
   '“{name}” was added from {from}, but it does not work with {board}.':
     '“{name}” ditambahkan dari {from}, tetapi tidak bisa dipakai dengan {board}.',
   '“{name}” was added from {from}.': '“{name}” ditambahkan dari {from}.',

@@ -1,6 +1,6 @@
 /* The open project: load, autosave, examples, and keeping a copy of old (Scratch-style) projects. */
 import * as Blockly from 'blockly/core';
-import { isOldProject, readProject, toV3 } from '../project/format';
+import { isOldProject, readProject, toProject } from '../project/format';
 import type { ProjectDef } from '../project/validate';
 import { storage } from '../storage/local';
 import { resetStats, stopAll } from '../runtime/engine';
@@ -24,7 +24,7 @@ export function currentDef(): ProjectDef {
   const p = project();
   return { ...p, name: $in('pname').value, blocks: saveJson() };
 }
-export const serialize = (): string => JSON.stringify(toV3(currentDef()));
+export const serialize = (): string => JSON.stringify(toProject(currentDef()));
 
 let saveT: ReturnType<typeof setTimeout> | undefined,
   saveWarned = false,
@@ -120,10 +120,12 @@ export function exampleProject(k: string): Record<string, unknown> | null {
   const ex = EXAMPLES[k]?.();
   if (!ex) return null;
   return {
-    schemaVersion: 3,
+    schemaVersion: ex.components?.length ? 4 : 3,
     app: 'kodeblok',
     name: ex.name,
     board: ex.board,
+    extensions: ex.extensions ?? [],
+    ...(ex.components?.length ? { components: structuredClone(ex.components) } : {}),
     pristine: true,
     blocks: xmlToJson(ex.xml)
   };

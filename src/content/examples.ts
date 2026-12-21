@@ -1,6 +1,7 @@
 /* Example projects, built in the app language. The program is Blockly XML here (short to write); the app turns it
-   into format v3 (Blockly JSON) and loads it through readProject() like any other project. */
+   into a project object (Blockly JSON) and loads it through readProject() like any other project. */
 import { t } from '../i18n';
+import type { ComponentInstance } from '../project/components';
 
 const nb = (v: number | string) => `<shadow type="math_number"><field name="NUM">${v}</field></shadow>`;
 /** text in the app language */
@@ -31,6 +32,8 @@ export interface Example {
   /** board profile id */
   board: string;
   xml: string;
+  extensions?: string[];
+  components?: ComponentInstance[];
 }
 
 export const EXAMPLES: Record<string, () => Example> = {

@@ -12,7 +12,7 @@ declare const KB: {
     loadExample(k: string): void;
     serialize(): string;
     console: string[];
-    board: { pinValues: Record<string, number> };
+    board: { pinStates: Record<string, { mode: string; digital: number | null }> };
   };
 };
 

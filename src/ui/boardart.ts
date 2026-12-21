@@ -5,6 +5,7 @@
    maker's logo, artwork or brand name is copied. A pin a program drives lights up, and so does the built-in LED. */
 import { pinProfileOf, type BoardProfile, type PinProfile } from '../hardware/boards';
 import { board } from '../runtime/engine';
+import { ledIsOn, outputIsHigh, peekPinState } from '../hardware/pin-state';
 import { t } from '../i18n';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -524,11 +525,18 @@ export function drawBoardArt(b: BoardProfile): SVGSVGElement {
 
 /** the drawn board follows the program: its built-in LED, and every pin the program switched on */
 export function paintBoardArt(b: BoardProfile): void {
-  const on = !!board.pinValues.LED || (!!b.ledPin && !!board.pinValues[b.ledPin]);
-  document.getElementById('simBoardLed')?.classList.toggle('on', on);
-  for (const g of document.querySelectorAll<SVGGElement>('#simHost .simgeneric .hp.io')) {
-    const pin = g.dataset.pin ?? '';
-    g.classList.toggle('hi', !!board.pinValues[pin]);
+  /* The built-in LED follows its pad's program output; stale output after Stop does not stay lit. */
+  const led = peekPinState(board.pinStates, b, b.ledPin ?? 'LED');
+  document.getElementById('simBoardLed')?.classList.toggle('on', ledIsOn(led, b.ledActiveLow));
+  for (const g of document.querySelectorAll<SVGGElement>('#simHost .simgeneric [data-physical-id]')) {
+    const physicalId = g.dataset.physicalId ?? '';
+    const profile = pinProfileOf(b, physicalId);
+    /* Alias pads on one net (Uno SDA/A4, ESP32 VP/GPIO36) light together. */
+    const names = [physicalId, profile?.id ?? '', ...(profile?.aliases ?? [])].filter(Boolean);
+    g.classList.toggle(
+      'hi',
+      names.some((name) => outputIsHigh(peekPinState(board.pinStates, b, name)))
+    );
   }
 }
 

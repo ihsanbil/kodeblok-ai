@@ -9,6 +9,25 @@ import { newStats, type Stats } from '../content/missions';
 import { ARROWS, ICONS, glyph } from '../hardware/microbit-data';
 import { extBlock, extById } from '../extensions/registry';
 import { COLOR_HEX } from './colors';
+import { boardById, type BoardProfile } from '../hardware/boards';
+import {
+  clearProgramOutputs,
+  clearServo,
+  clearTone,
+  markProgramOutputsStale,
+  peekPinState,
+  setPull,
+  setSimulatorAnalog,
+  setSimulatorDigital,
+  writeDigital,
+  writePwmDuty,
+  writePwmFrequency,
+  writeServo,
+  writeTone,
+  type PinPull,
+  type PinStates
+} from '../hardware/pin-state';
+export type { PinState, PinStates } from '../hardware/pin-state';
 
 export interface RuntimeHost {
   /** highlight the running block in the editor */
@@ -102,7 +121,10 @@ export const board = {
   },
   /** the highest analog value of the chosen board: 1023, or 4095 on an ESP32 (set by the app) */
   analogMax: 1023,
-  pinValues: {} as Record<string, number>,
+  /** the board profile pin names resolve against (aliases share one physical state) */
+  profile: boardById('microbit') as BoardProfile,
+  /** explicit pin state per physical pad (R4.5); replaces the old single-number pinValues */
+  pinStates: {} as PinStates,
   tempo: 120,
   radioGroup: 1,
   /** simulated network of a board with WiFi or Bluetooth: nothing leaves the browser */
@@ -110,6 +132,36 @@ export const board = {
   /** simulated modules of the project's extensions */
   ext: newExt()
 };
+/* ---------- explicit pin state (R4.5) ---------- */
+/** Point the runtime at a board profile. Changing boards clears pin state: pad identities differ. */
+export function setBoardProfile(profile: BoardProfile): void {
+  if (board.profile.id !== profile.id) {
+    board.pinStates = {};
+    board.input.pins = { P0: false, P1: false, P2: false };
+    board.input.analog = {};
+    board.net.touched = {};
+  }
+  board.profile = profile;
+  board.analogMax = profile.analogMax;
+}
+export const pinState = (pin: string) => peekPinState(board.pinStates, board.profile, pin);
+/** Simulator button/slider input: active input wins for reads, program output is kept underneath. */
+export function simulatorDigital(pin: string, value: 0 | 1 | null): void {
+  setSimulatorDigital(board.pinStates, board.profile, pin, value);
+  board.input.pins[pin] = value === 1;
+  host.modules();
+}
+export function simulatorAnalog(pin: string, raw: number | null): void {
+  const state = setSimulatorAnalog(board.pinStates, board.profile, pin, raw);
+  if (raw === null) Reflect.deleteProperty(board.input.analog, pin);
+  else board.input.analog[pin] = state.input?.analogRaw ?? 0;
+  host.modules();
+}
+export function simulatorTouch(pin: string, down: boolean): void {
+  board.net.touched[pin] = down;
+  setSimulatorDigital(board.pinStates, board.profile, pin, down ? 1 : null);
+  host.modules();
+}
 function newNet() {
   return {
     wifi: false,
@@ -401,7 +453,7 @@ function makeApi(ctx: Ctx) {
     buttonIs: (b: unknown) =>
       b === 'AB' ? !!board.input.buttons.A && !!board.input.buttons.B : !!board.input.buttons[String(b)],
     logoIs: () => board.input.logo,
-    pinIs: (p: unknown) => !!board.input.pins[String(p)],
+    pinIs: (p: unknown) => pinState(String(p))?.input?.digital === 1,
     acceleration(d: unknown) {
       const a = board.input.accel;
       if (d === 'strength') return Math.round(Math.hypot(a.x ?? 0, a.y ?? 0, a.z ?? 0));
@@ -458,68 +510,99 @@ function makeApi(ctx: Ctx) {
     },
     receivedNumber: () => 0,
     receivedString: () => '',
-    /* Pins: in the browser a pin remembers the last value written to it */
+    /* Pins: explicit PinState per physical pad (R4.5). Simulator input wins for reads while active;
+       program output is retained underneath and restored when the input is released. */
     async digitalWrite(p: unknown, v: unknown) {
       chk();
-      board.pinValues[String(p)] = num(v) ? 1 : 0;
+      writeDigital(board.pinStates, board.profile, String(p), num(v));
       host.modules();
     },
-    digitalRead: (p: unknown) => (board.input.pins[String(p)] ? 1 : (board.pinValues[String(p)] ?? 0) ? 1 : 0),
+    digitalRead: (p: unknown) => {
+      const state = pinState(String(p));
+      if (state?.input?.active && state.input.digital !== null) return state.input.digital;
+      if (state?.output?.mode === 'output') return state.output.digital ?? 0;
+      if (state?.pull === 'up') return 1;
+      return 0;
+    },
     async analogWrite(p: unknown, v: unknown) {
       chk();
-      board.pinValues[String(p)] = Math.max(0, Math.min(1023, Math.round(num(v))));
+      writePwmDuty(board.pinStates, board.profile, String(p), num(v));
       host.modules();
     },
     analogRead: (p: unknown) => {
-      const k = String(p);
-      if (board.input.pins[k]) return board.analogMax;
-      return board.input.analog[k] ?? Math.min(board.analogMax, board.pinValues[k] ?? 0);
+      const state = pinState(String(p));
+      if (state?.input?.active && state.input.analogRaw !== null) return state.input.analogRaw;
+      if (state?.input?.active && state.input.digital !== null) return state.input.digital ? board.analogMax : 0;
+      /* No simulator input means unknown, reported as 0. Never fall back to a PWM/servo output value. */
+      return 0;
     },
     /** HIGH = 1, LOW = 0 */
     level: (l: unknown) => (num(l) ? 1 : 0),
-    /** a push button wired to ground, read with the pull-up resistor: pressed reads 0 on the pin */
-    pinButton: (p: unknown) => !!board.input.pins[String(p)],
+    /** a push button wired to ground, read with the pull-up resistor: pressed in the simulator */
+    pinButton: (p: unknown) => pinState(String(p))?.input?.digital === 1,
     async servoWrite(p: unknown, v: unknown) {
       chk();
-      board.pinValues[String(p)] = Math.max(0, Math.min(180, Math.round(num(v))));
+      writeServo(board.pinStates, board.profile, String(p), num(v));
       host.modules();
     },
     async builtinLed(on: unknown) {
       chk();
-      board.pinValues.LED = num(on) ? 1 : 0;
+      /* Boards with a known LED pin share that pad's state; others use a synthetic LED state. */
+      writeDigital(
+        board.pinStates,
+        board.profile,
+        board.profile.ledPin ?? 'LED',
+        board.profile.ledActiveLow ? (num(on) ? 0 : 1) : num(on)
+      );
       host.modules();
     },
     /* the other boards' pins, PWM, touch, time */
     async digitalToggle(p: unknown) {
       chk();
-      const k = String(p);
-      board.pinValues[k] = board.pinValues[k] ? 0 : 1;
+      const pin = String(p);
+      const current = pinState(pin)?.output?.mode === 'output' ? (pinState(pin)?.output?.digital ?? 0) : 0;
+      writeDigital(board.pinStates, board.profile, pin, current ? 0 : 1);
       host.modules();
     },
-    async pinPull() {
+    async pinPull(u: unknown, p: unknown) {
       chk();
+      const pull: PinPull = u === 'up' || u === 'down' ? u : 'none';
+      setPull(board.pinStates, board.profile, String(p), pull);
+      host.modules();
     },
     analogVolts: (p: unknown) => {
-      const k = String(p);
-      const raw = board.input.analog[k] ?? Math.min(board.analogMax, board.pinValues[k] ?? 0);
-      return Math.round((raw / board.analogMax) * 3.3 * 100) / 100;
+      const state = pinState(String(p));
+      if (state?.input?.active && state.input.analogVolts !== null) return state.input.analogVolts;
+      if (state?.input?.active && state.input.digital !== null) return state.input.digital ? board.profile.volt : 0;
+      return 0;
     },
     async pwmWrite(p: unknown, v: unknown) {
       chk();
-      board.pinValues[String(p)] = Math.max(0, Math.min(1023, Math.round(num(v))));
+      writePwmDuty(board.pinStates, board.profile, String(p), num(v));
       host.modules();
     },
-    async pwmFreq() {
+    async pwmFreq(p: unknown, f: unknown) {
       chk();
+      writePwmFrequency(board.pinStates, board.profile, String(p), num(f));
+      host.modules();
     },
-    async pinTone(_p: unknown, hz: unknown, ms: unknown) {
+    async pinTone(p: unknown, hz: unknown, ms: unknown) {
       chk();
+      const pin = String(p);
+      const state = writeTone(board.pinStates, board.profile, pin, num(hz), num(ms));
+      const until = state.output?.toneUntil ?? null;
       host.tone(num(hz));
-      await slp(Math.max(0, num(ms)));
-      host.tone(0);
+      host.modules();
+      try {
+        await slp(Math.max(0, num(ms)));
+      } finally {
+        clearTone(board.pinStates, board.profile, pin, until);
+        host.tone(0);
+        host.modules();
+      }
     },
-    touchRead: (p: unknown) => (board.net.touched[String(p)] ? 20 : 400),
-    touchIs: (p: unknown) => !!board.net.touched[String(p)],
+    touchRead: (p: unknown) => (pinState(String(p))?.input?.digital === 1 ? 20 : 400),
+    touchIs: (p: unknown) => pinState(String(p))?.input?.digital === 1,
     seconds: () => Math.floor((Date.now() - startT0) / 1000),
     boardTemp: () => board.net.temperature,
     /* WiFi, web, MQTT and Bluetooth are simulated in the browser: nothing is sent anywhere */
@@ -749,7 +832,10 @@ export function startScript(sc: Script): Promise<void> {
 export function stopAll(): void {
   for (const s of run.scripts) if (s.ctx) s.ctx.alive = false;
   run.armed = false;
+  /* Outputs become last-known (stale) data instead of looking live after Stop. */
+  markProgramOutputsStale(board.pinStates);
   host.tone(0);
+  host.modules();
   host.changed();
 }
 
@@ -778,7 +864,7 @@ export function start(compiled: Script[]): void {
   board.leds.fill(0);
   board.brightness = 255;
   board.tempo = 120;
-  board.pinValues = {};
+  clearProgramOutputs(board.pinStates);
   const temperature = board.net.temperature,
     touched = board.net.touched,
     sensors = board.ext.sensors;
@@ -844,18 +930,40 @@ function extAction(extId: string, blockId: string, vals: unknown[], serial: (t: 
       out = b.kind === 'boolean' ? !!val : val;
       break;
     }
-    case 'pinWrite':
-      board.pinValues[String(v[0])] = num(v[1]);
+    case 'pinWrite': {
+      /* Extension pin writes are digital for 0/1 and PWM duty above that; the mode stays explicit. */
+      const value = num(v[1]);
+      if (value === 0 || value === 1) writeDigital(board.pinStates, board.profile, String(v[0]), value);
+      else writePwmDuty(board.pinStates, board.profile, String(v[0]), value);
       break;
-    case 'pinRead':
-      out = board.pinValues[String(v[0])] ?? 0;
+    }
+    case 'pinRead': {
+      const state = pinState(String(v[0]));
+      out =
+        state?.input?.active && state.input.analogRaw !== null
+          ? state.input.analogRaw
+          : state?.input?.active && state.input.digital !== null
+            ? state.input.digital
+            : state?.output?.mode === 'pwm'
+              ? Math.round((state.output.pwmDuty ?? 0) * 1023)
+              : state?.output?.mode === 'servo'
+                ? (state.output.servoAngle ?? 0)
+                : (state?.output?.digital ?? 0);
       break;
-    case 'servo':
+    }
+    case 'servo': {
       for (const ch of all(v[0], 0)) {
         if (v.length > 1) X.servos[ch] = clamp(Math.round(num(v[1])), 0, 180);
         else Reflect.deleteProperty(X.servos, ch);
       }
+      /* The built-in Servo extension drives a real board pin: mirror it into PinState.
+         Kit servo channels (S1, S2, ...) are driver-chip channels, not board pads. */
+      if (b.args[argOf(0)]?.type === 'pin') {
+        if (v.length > 1) writeServo(board.pinStates, board.profile, String(v[0]), num(v[1]));
+        else clearServo(board.pinStates, board.profile, String(v[0]));
+      }
       break;
+    }
     case 'stripInit': {
       const n = clamp(Math.round(num(v[v.length - 1] ?? 8)), 1, 64);
       X.strips[extId] = { colors: new Array<string>(n).fill('#000000'), brightness: 255 };
@@ -906,6 +1014,7 @@ function extAction(extId: string, blockId: string, vals: unknown[], serial: (t: 
       for (const ch of all(v[0], 0)) X.lights[ch] = v.length > 1 ? String(v[1]) === 'on' : !X.lights[ch];
       break;
     case 'none':
+      if (b.args[argOf(0)]?.type === 'pin') clearServo(board.pinStates, board.profile, String(v[0]));
       break;
   }
   if (sim.action !== 'sensor' && sim.action !== 'pinRead' && sim.action !== 'print') host.modules();
