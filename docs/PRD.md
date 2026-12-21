@@ -109,6 +109,12 @@ The Phase column refers to the [ROADMAP](ROADMAP.md).
 | B6 | On-screen board simulator (try without a physical board) | P1 | 2 |
 | B7 | Connection troubleshooting guide (data cable vs charging cable, drivers, browser permissions) | P0 | 1 |
 | B8 | Automatic firmware install when the board doesn't have EduBlock firmware yet | P0 | 1 |
+| B9 | **Pin capability metadata and explicit pin state** (planned, ADR-0011): every physical pin declares aliases, roles, ADC, input-only, pull-up/pull-down, boot/strapping, shared functions, voltage/current limits, power/ground identity and a drawing anchor; runtime state separates digital, PWM, servo, tone, analog, source, stale and unknown | P0 | R4.4–R4.5 |
+| B10 | **Guided components in the simulator** (planned, ADR-0011): a Components/Komponen panel with a curated catalog of at most 12 instances per project — LED, relay, low-voltage lamp, active buzzer, passive buzzer, button, potentiometer, LDR, MQ2 and PIR; EduBlock suggests pins, explains conflicts, draws labelled wires automatically and inserts existing pin blocks from component cards; no free-form circuit editor and no mains lamp in the children's catalog | P0 | R4.6 |
+| B11 | **Simulator bench and wiring checklist** (planned): component drawings stay visible with the Console on desktop and work without dragging on a phone; teachers can open or print a checklist with terminals, pins, supply and signal limits, resistor/driver needs and warnings | P0 | R4.6 |
+| B12 | **Electrical validation** (planned): catalog data drives hard blocks and strong warnings for voltage, current, boot/strapping pins, input-only pins, shared pins, relay drivers, LED resistors, MQ2 output limits and unknown variants; a warning never becomes a claim that a physical circuit is safe | P0 | R4.6 |
+| B13 | **Existing extensions as components** (planned): servo, NeoPixel, ultrasonic, DHT, LCD, OLED, robot motors and kits map onto the same component cards while extensions remain data-only block categories (ADR-0009); old projects keep opening | P1 | R6.1 |
+| B14 | **Honest device identification and digital twin** (planned): board identity is checked after connecting, I2C scan results are user-confirmed suggestions labelled Detected, Possible or Chosen manually, passive components are never claimed as detected, and component drawings follow versioned pin reports with stale/disconnected states | P1 | R4.7–R4.9, after R4.1–R4.2 |
 
 ### C. Boards & robot kits (step by step — see [HARDWARE](HARDWARE.md))
 | ID | Board / kit | Live | Upload | Prio | Phase |
@@ -218,6 +224,20 @@ losing data.
 
 **US-6 (language).** As a student or teacher, I press the language button and the whole app (menus, blocks, missions,
 messages) switches between English and Bahasa Indonesia without losing my project.
+
+**US-7 (guided components, planned).** As a student, I open an ESP8266 simulator project with an MQ2 chosen manually on
+A0 and an LED on a digital pin, move the MQ2 control, and see the program decide when the LED lights.
+- The MQ2, LED, labelled wires, Console values and LED state are visible together on desktop; the same task works on a
+  phone without dragging wires.
+- The MQ2 card is labelled **Chosen manually**, shows the raw analog value rather than ppm, and warns that a typical
+  5 V MQ2 module output must be checked against the ESP8266 A0 limit before a real circuit is powered.
+- Moving the MQ2 control does not light the LED by itself; the LED changes only because the student's program reads the
+  value and crosses the threshold in the blocks.
+- A pin conflict is explained in child-friendly words and can be fixed by choosing a free pin or swapping pins;
+  deleting a component asks first, can be undone, and does not silently delete blocks.
+- Saving, reloading, exporting and importing the project keeps the components and wiring. Until B9–B12 are
+  implemented, this story is a requirement, not a claim that the feature already works or that EduBlock can upload to
+  or detect devices on a real ESP8266.
 
 ## 9. Non-functional requirements
 

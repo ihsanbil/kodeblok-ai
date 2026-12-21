@@ -174,6 +174,72 @@ The full specification is written in `firmware/PROTOCOL.md` during Phase 1.
 | ESP32 / Pico | MicroPython | Write `main.py` through the raw REPL (Web Serial); MicroPython firmware installed once | `esptool-js` (install ESP32 firmware) |
 | Arduino Uno/Nano | C++ | Compile on a server (`arduino-cli`) → flash STK500 over Web Serial or download `.hex` | Phase 4 spike |
 
+### 5.4 Planned guided components model (ADR-0011, not implemented yet)
+
+The owner accepted guided components and wiring on 2026-12-21. This subsection is the planned model for roadmap
+R4.4–R4.9 and R6.1. It does not describe current behaviour: today there are no stored component instances, no wiring,
+no pin-capability metadata, no explicit pin state, no board identity check, no I2C suggestion flow and no digital twin.
+
+A component is a stored device instance, separate from an extension:
+
+```ts
+interface ComponentInstance {
+  id: string;
+  type: string; // catalog type, for example 'mq2' or 'led'
+  name: string;
+  source: 'detected' | 'possible' | 'manual';
+  pins: Record<string, string>; // terminal -> board pin label
+  links?: Record<string, string>; // for example a lamp controlled by a relay
+  settings: Record<string, string | number | boolean>;
+  position: { column: number; row: number };
+}
+```
+
+Planned module boundaries:
+
+| Module | Responsibility |
+| --- | --- |
+| `src/hardware/boards.ts` or a pin-capability module beside it | Physical pin metadata: unique pad identity, aliases, roles, ADC, input-only, pulls, boot/strapping, shared functions, voltage/current limits, power/ground pads and drawing anchors |
+| `src/components/catalog.ts` | Static component definitions: terminals, allowed settings, electrical limits, detection method, variant uncertainty and text keys; data only, no runtime or UI imports |
+| `src/components/validate.ts` | Instance validation, pin-role checks, alias-aware conflicts, links and catalog limits; used by project validation |
+| `src/components/state.ts` | Pure derivation of component status from pin state and settings, without UI |
+| `src/runtime/engine.ts` | Explicit pin state, simulator inputs and program outputs |
+| `src/ui/components.ts` | Gallery, component list and cards, large pin picker, warnings and wiring checklist |
+| `src/ui/wiring.ts` | Automatic labelled wires on the simulator bench, drawn from registered pin anchors |
+| `src/ui/componentart.ts` or `src/ui/parts.ts` | Generic component drawings driven by component status |
+| device layer beside `src/ui/device.ts` | Board identity, user-requested I2C scans, versioned pin reports and stale/disconnected state |
+
+Extensions remain data-only block categories under ADR-0009. A component definition may refer to an extension for
+specialised blocks, and R6.1 maps existing extensions onto the same component cards. Component definitions and
+instances never contain executable code.
+
+Planned explicit pin state replaces or wraps today's single numeric pin value:
+
+```ts
+interface PinState {
+  mode: 'unknown' | 'input' | 'output' | 'pwm' | 'servo' | 'tone' | 'analog-input';
+  digital: 0 | 1 | null;
+  pwmDuty: number | null; // 0 to 1
+  pwmFrequencyHz: number | null;
+  servoAngle: number | null;
+  toneFrequencyHz: number | null;
+  analogRaw: number | null;
+  analogVolts: number | null;
+  source: 'simulator-input' | 'program' | 'device' | 'unknown';
+  updatedAt: number | null;
+  stale: boolean;
+}
+```
+
+Digital write, PWM, servo, tone and analog input update different fields. Analog voltage is calculated from the board
+ADC profile. Start clears program outputs while keeping student-set simulator inputs. Stop marks program outputs
+inactive or unknown instead of leaving a drawing lit as if the program still runs. Changing boards marks incompatible
+components for a new pin; it does not delete components or rewrite blocks silently.
+
+Board identity, I2C suggestions and the digital twin come after the live protocol in R4.1–R4.2. I2C scan results are
+suggestions labelled **Possible**, passive components stay **Chosen manually**, and stale pin reports are labelled as
+last known data or disconnected.
+
 ## 6. Data & backend (Supabase, Phase 3)
 
 ### 6.1 Schema (sketch — final migrations in `supabase/migrations/`)
@@ -249,6 +315,48 @@ Decided in [ADR-0007](adr/0007-board-first.md) (`src/project/format.ts`). The sh
   an old project and is refused with a clear message. Limits: file ≤ 20 MB, each entry ≤ 10 MB.
 - New optional fields don't bump `schemaVersion`; incompatible changes bump it, with a migration and tests.
 - Mission progress is stored in `kb4-missions` as a list of mission IDs (the old missions were for the stage).
+
+### 7.1 Planned project format v4 (ADR-0011, not implemented yet)
+
+The current format remains **v3** until roadmap R4.5 is implemented. No wiring is stored today.
+
+When guided components are implemented, stored wiring moves the format to **v4** because an optional v3 field could be
+ignored by an older app and then lost silently on the next save. The planned shape adds `components` inside
+`project.json`, not as a separate `.kbk` entry:
+
+```jsonc
+{
+  "schemaVersion": 4,
+  "app": "kodeblok",
+  "name": "MQ2 alarm",
+  "board": "esp8266",
+  "pristine": false,
+  "extensions": [],
+  "components": [
+    {
+      "id": "mq2-1",
+      "type": "mq2",
+      "name": "MQ2",
+      "source": "manual",
+      "pins": { "ao": "A0", "vcc": "5V", "gnd": "GND" },
+      "settings": { "threshold": 600, "doActiveLevel": "low" },
+      "position": { "column": 1, "row": 0 }
+    }
+  ],
+  "blocks": { /* Blockly JSON: blocks + variables */ }
+}
+```
+
+Planned migration and validation rules:
+
+- The new app reads v3 with `components: []` and saves v4.
+- Older apps reject v4 with the existing newer-format message instead of dropping wiring.
+- Autosave, `.kbk` export/import, examples, missions and undo carry components consistently.
+- At most 12 components in the MVP; IDs are unique; names are length-limited plain text; types and terminals must be
+  known; pins must exist on the board and fit the terminal role; aliases of one physical pin conflict with each other;
+  settings accept only allow-listed keys and values; positions stay in a small grid; links cannot form a cycle.
+- One damaged or unknown component must not stop the whole project from opening. It is skipped or shown inactive with
+  a reported problem, and student work is not deleted silently.
 
 ## 8. Security & privacy
 
