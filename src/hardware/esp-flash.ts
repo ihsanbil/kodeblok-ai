@@ -239,10 +239,46 @@ export async function installMicroPython(opts: InstallOptions): Promise<{ backup
     /* the backup comes first: read the whole flash and save it before anything is erased.
        A backup that is not a real flash image must never unlock the erase: the first byte of
        image is 0xe9 (at 0x0, or at 0x1000 on the classic ESP32), and a dead flash read comes
-       back as all zeros or all ones. */
+       back as all zeros or all ones.
+       The flash is read in 256 KB chunks with retries per chunk, never in one 4 MB call:
+       esptool-js appends every 4 KB packet by copying the whole buffer so far, so one big
+       read is quadratic copying that stalls the per-packet acknowledgement until the stub
+       gives up (the owner's NodeMCU V3: flash detected, whole-flash read failed). A chunk
+       that still fails after its retries stops the install before erase, and the exception
+       message goes to the log so the next failure says why instead of just "backup-failed". */
+    const BACKUP_CHUNK = 256 * 1024;
+    const BACKUP_ATTEMPTS = 3;
+    const errorDetail = (e: unknown): string => {
+      const message = e instanceof Error ? e.message : String(e);
+      /* exception text only, never backup bytes; keep it one printable log line */
+      return message.replace(/[^\x20-\x7e]/g, '?').slice(0, 200) || 'unknown error';
+    };
     const readBackup = async (): Promise<Uint8Array> => {
       progress('backup', 0);
-      const backup = await active.readFlash(0, flashSize, (w, total) => progress('backup', pct(w, total)));
+      const backup = new Uint8Array(flashSize);
+      for (let at = 0; at < flashSize; at += BACKUP_CHUNK) {
+        const size = Math.min(BACKUP_CHUNK, flashSize - at);
+        let chunk: Uint8Array | null = null;
+        let lastError: unknown = null;
+        for (let attempt = 1; attempt <= BACKUP_ATTEMPTS && !chunk; attempt++) {
+          try {
+            const read = await active.readFlash(at, size, (w) =>
+              progress('backup', pct(at + Math.min(w, size), flashSize))
+            );
+            if (read.length !== size) throw new Error(`short read: ${read.length} of ${size} bytes`);
+            chunk = read;
+          } catch (e) {
+            lastError = e;
+            opts.onLog?.(
+              `Backup read failed at 0x${at.toString(16)} (attempt ${attempt}/${BACKUP_ATTEMPTS}): ${errorDetail(e)}` +
+                (attempt < BACKUP_ATTEMPTS ? '. Retrying...' : '')
+            );
+          }
+        }
+        if (!chunk) throw lastError instanceof Error ? lastError : new Error(errorDetail(lastError));
+        backup.set(chunk, at);
+        progress('backup', pct(at + size, flashSize));
+      }
       if (backup.length !== flashSize || (backup[0] !== 0xe9 && backup[0x1000] !== 0xe9))
         throw new Error('backup is not a flash image');
       let varied = false;
@@ -258,7 +294,8 @@ export async function installMicroPython(opts: InstallOptions): Promise<{ backup
     let backup: Uint8Array;
     try {
       backup = await readBackup();
-    } catch {
+    } catch (e) {
+      opts.onLog?.(`Backup read through the ${info.mode} failed: ${errorDetail(e)}. Nothing was erased.`);
       /* the ROM fallback is ESP8266-only; the ESP32 family stub reads flash normally */
       if (info.mode !== 'stub' || target.chip !== 'ESP8266') throw new InstallError('backup-failed');
       /* the stub saw the flash size but could not read it back: one ROM attempt, still before erase */
@@ -269,14 +306,16 @@ export async function installMicroPython(opts: InstallOptions): Promise<{ backup
       info = rom;
       try {
         backup = await readBackup();
-      } catch {
+      } catch (e) {
+        opts.onLog?.(`Backup read through the ROM bootloader failed: ${errorDetail(e)}. Nothing was erased.`);
         throw new InstallError('backup-failed');
       }
     }
     const backupName = `${target.backupPrefix}-backup-${stamp((opts.now ?? (() => new Date()))())}.bin`;
     try {
       await opts.saveBackup({ name: backupName, bytes: backup });
-    } catch {
+    } catch (e) {
+      opts.onLog?.(`Saving the backup file failed: ${errorDetail(e)}. Nothing was erased.`);
       throw new InstallError('backup-failed');
     }
     progress('backup', 100);
@@ -361,14 +400,18 @@ export async function createEspToolLoader(port: PortLike, onLog?: (line: string)
      SYNC, READ_REG, WRITE_REG), and the stub READ_FLASH / ERASE_FLASH commands do not exist
      there. The backup is therefore read through the SPI flash registers directly: one READ
      (0x03) transaction fills the 64-byte W0..W15 window. It is slow, and the log says so. */
+  let romReadLogged = false;
   const readFlashRom = async (
     address: number,
     size: number,
     onPacket?: (written: number, total: number) => void
   ): Promise<Uint8Array> => {
-    onLog?.(
-      'Reading the backup through the ROM bootloader. This is slow: keep this tab open and do not unplug the cable.'
-    );
+    if (!romReadLogged) {
+      romReadLogged = true;
+      onLog?.(
+        'Reading the backup through the ROM bootloader. This is slow: keep this tab open and do not unplug the cable.'
+      );
+    }
     const base = loader.chip.SPI_REG_BASE;
     const CMD = base;
     const ADDR = base + 0x04;
@@ -386,17 +429,34 @@ export async function createEspToolLoader(port: PortLike, onLog?: (line: string)
       await loader.writeReg(USR, (1 << 31) | (1 << 30) | (1 << 28));
       await loader.writeReg(USR2, (7 << 28) | 0x03);
       for (let offset = 0; offset < size; offset += 64) {
-        /* the address register takes the address in its most significant bits */
-        await loader.writeReg(ADDR, ((address + offset) << 8) >>> 0);
-        await loader.writeReg(CMD, 1 << 18);
-        let done = false;
-        for (let i = 0; i < 100 && !done; i++) done = ((await loader.readReg(CMD)) & (1 << 18)) === 0;
-        if (!done) throw new Error('SPI read did not finish');
-        for (let w = 0; w < 16; w++) {
-          const word = (await loader.readReg(W0 + w * 4)) >>> 0;
-          const at = offset + w * 4;
-          for (let b = 0; b < 4 && at + b < size; b++) out[at + b] = (word >> (b * 8)) & 0xff;
+        /* one 64-byte SPI transaction, retried a few times: a single lost register
+           round-trip must not fail the whole backup, but a dead flash still must */
+        let read = false;
+        let lastError: unknown = null;
+        for (let attempt = 0; attempt < 3 && !read; attempt++) {
+          try {
+            /* the address register takes the address in its most significant bits */
+            await loader.writeReg(ADDR, ((address + offset) << 8) >>> 0);
+            await loader.writeReg(CMD, 1 << 18);
+            let done = false;
+            for (let i = 0; i < 100 && !done; i++) done = ((await loader.readReg(CMD)) & (1 << 18)) === 0;
+            if (!done) throw new Error('SPI read did not finish');
+            for (let w = 0; w < 16; w++) {
+              const word = (await loader.readReg(W0 + w * 4)) >>> 0;
+              const at = offset + w * 4;
+              for (let b = 0; b < 4 && at + b < size; b++) out[at + b] = (word >> (b * 8)) & 0xff;
+            }
+            read = true;
+          } catch (e) {
+            lastError = e;
+          }
         }
+        if (!read)
+          throw new Error(
+            `ROM SPI read failed at 0x${(address + offset).toString(16)}: ${
+              lastError instanceof Error ? lastError.message : String(lastError)
+            }`
+          );
         if (offset % (64 * 64) === 0) onPacket?.(Math.min(offset + 64, size), size);
       }
       onPacket?.(size, size);

@@ -25,6 +25,10 @@ class FakeLoader implements EspLoaderLike {
   stubFlashDetected = true;
   romFlashDetected = true;
   failReadIn: '' | 'stub' | 'rom' | 'both' = '';
+  /* fail this many readFlash calls (per mode in failReadIn, or any mode when that is empty),
+     then let reads succeed: proves a chunk retry recovers */
+  failReadsLeft = 0;
+  readError = 'read failed';
   mode: 'stub' | 'rom' = 'stub';
   written: { data: Uint8Array; address: number; flashSizeLabel: string } | null = null;
   disconnects = 0;
@@ -53,11 +57,20 @@ class FakeLoader implements EspLoaderLike {
   }
   async readFlash(address: number, size: number, onPacket?: (w: number, t: number) => void) {
     this.calls.push(`readFlash:${address}:${size}`);
-    if (this.failAt === 'readFlash' || this.failReadIn === 'both' || this.failReadIn === this.mode)
-      throw new Error('read failed');
+    /* permanent failure: failAt, or a failing mode with no counted failures left;
+       counted failures (failReadsLeft) fail that many reads in the named mode, then recover */
+    const counted =
+      this.failReadsLeft > 0 && (!this.failReadIn || this.failReadIn === 'both' || this.failReadIn === this.mode);
+    const permanent =
+      this.failAt === 'readFlash' ||
+      (this.failReadsLeft <= 0 && (this.failReadIn === 'both' || this.failReadIn === this.mode));
+    if (counted || permanent) {
+      if (counted) this.failReadsLeft--;
+      throw new Error(this.readError);
+    }
     onPacket?.(size / 2, size);
     onPacket?.(size, size);
-    return this.backup.slice(0, size);
+    return this.backup.slice(address, address + size);
   }
   async eraseFlash() {
     this.calls.push('eraseFlash');
@@ -127,7 +140,22 @@ describe('installing MicroPython on an ESP8266 from the browser', () => {
     expect(loader.calls).toEqual([
       'main',
       'loadFirmware',
-      'readFlash:0:4194304',
+      'readFlash:0:262144',
+      'readFlash:262144:262144',
+      'readFlash:524288:262144',
+      'readFlash:786432:262144',
+      'readFlash:1048576:262144',
+      'readFlash:1310720:262144',
+      'readFlash:1572864:262144',
+      'readFlash:1835008:262144',
+      'readFlash:2097152:262144',
+      'readFlash:2359296:262144',
+      'readFlash:2621440:262144',
+      'readFlash:2883584:262144',
+      'readFlash:3145728:262144',
+      'readFlash:3407872:262144',
+      'readFlash:3670016:262144',
+      'readFlash:3932160:262144',
       'saveBackup',
       'eraseFlash',
       'writeFlash',
@@ -292,7 +320,22 @@ describe('installing MicroPython on an ESP8266 from the browser', () => {
       'main',
       'mainRom',
       'loadFirmware',
-      'readFlash:0:4194304',
+      'readFlash:0:262144',
+      'readFlash:262144:262144',
+      'readFlash:524288:262144',
+      'readFlash:786432:262144',
+      'readFlash:1048576:262144',
+      'readFlash:1310720:262144',
+      'readFlash:1572864:262144',
+      'readFlash:1835008:262144',
+      'readFlash:2097152:262144',
+      'readFlash:2359296:262144',
+      'readFlash:2621440:262144',
+      'readFlash:2883584:262144',
+      'readFlash:3145728:262144',
+      'readFlash:3407872:262144',
+      'readFlash:3670016:262144',
+      'readFlash:3932160:262144',
       'saveBackup',
       'eraseFlash',
       'writeFlash',
@@ -300,6 +343,42 @@ describe('installing MicroPython on an ESP8266 from the browser', () => {
       'disconnect',
       'verifyRepl'
     ]);
+  });
+
+  it('reads the backup in chunks and retries a chunk that fails once', async () => {
+    const loader = new FakeLoader();
+    loader.failReadsLeft = 2;
+    loader.readError = 'Failed to read memory: timeout';
+    const logs: string[] = [];
+    const { opts, saved, progress } = setup(loader, { onLog: (line) => logs.push(line) });
+    await installMicroPythonEsp8266(opts);
+    expect(saved[0]?.bytes.length).toBe(4 * 1024 * 1024);
+    expect(saved[0]?.bytes[0]).toBe(0xe9);
+    /* the first chunk took three attempts, the rest one each; no ROM fallback was needed */
+    expect(loader.calls.filter((c) => c === 'readFlash:0:262144')).toHaveLength(3);
+    expect(loader.calls).not.toContain('mainRom');
+    expect(loader.calls.indexOf('saveBackup')).toBeLessThan(loader.calls.indexOf('eraseFlash'));
+    expect(logs).toContain('Backup read failed at 0x0 (attempt 1/3): Failed to read memory: timeout. Retrying...');
+    expect(progress).toContainEqual(['backup', 100]);
+  });
+
+  it('does not erase when a backup chunk keeps failing, and logs the error detail', async () => {
+    const loader = new FakeLoader();
+    loader.failReadIn = 'both';
+    loader.readError = 'Failed to read memory: 0xc7';
+    const logs: string[] = [];
+    const { opts, saved } = setup(loader, { onLog: (line) => logs.push(line) });
+    expect(await code(installMicroPythonEsp8266(opts))).toBe('backup-failed');
+    expect(saved).toEqual([]);
+    expect(loader.calls).not.toContain('eraseFlash');
+    expect(loader.calls).not.toContain('writeFlash');
+    /* three stub attempts, then the ROM fallback with its own three attempts */
+    expect(loader.calls.filter((c) => c === 'readFlash:0:262144')).toHaveLength(6);
+    expect(logs).toContain('Backup read failed at 0x0 (attempt 3/3): Failed to read memory: 0xc7');
+    expect(logs).toContain('Backup read through the stub failed: Failed to read memory: 0xc7. Nothing was erased.');
+    expect(logs).toContain(
+      'Backup read through the ROM bootloader failed: Failed to read memory: 0xc7. Nothing was erased.'
+    );
   });
 
   it('falls back to the ROM bootloader when the stub backup read fails, still before any erase', async () => {

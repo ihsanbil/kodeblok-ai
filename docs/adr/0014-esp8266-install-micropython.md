@@ -56,7 +56,14 @@ with Thonny/esptool; ROADMAP R2.1 held the browser installer).
    erase is `FLASH_BEGIN` over the whole flash with the documented ESP8266 ROM erase-size
    workaround; the write is uncompressed 1 KB blocks (compressed download and MD5 are not
    supported by the ESP8266 ROM), verified by the REPL check after reset. The backup-first order
-   and content check are unchanged in both modes; if the ROM also fails, nothing is erased. Not yet
+   and content check are unchanged in both modes; if the ROM also fails, nothing is erased.
+   Follow-up on the owner's board (2026-12-21): with the SPI offsets fixed, Flash ID and the 4 MB
+   size were detected, but the whole-flash backup read still failed through both the stub and the
+   ROM, with no exception detail in the log; nothing was erased. The backup is now read in 256 KB
+   chunks with three attempts per chunk in both modes (one 4 MB `readFlash` call makes esptool-js
+   copy the growing buffer for every 4 KB packet, stalling the acknowledgement until the stub
+   gives up), each ROM SPI transaction is retried, and backup failures log the exception message
+   and chunk address to the Serial Monitor. A chunk that still fails stops before erase. Not yet
    tested on a real board.
 8. **ESP32 family (added 2026-12-21, owner's DevKit).** The owner's ESP32 DevKit connected over
    serial but did not answer the REPL, and EduBlock could only tell him to check MicroPython was on

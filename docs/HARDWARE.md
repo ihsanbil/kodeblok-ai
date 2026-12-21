@@ -80,7 +80,9 @@ touch · speaker & melodies (V2) · touch logo (V2) · microphone sound level (V
   adapter) or the stub backup read fails, the installer falls back to the ROM bootloader without the
   stub: flash detection there, backup read slowly through the SPI flash registers (the ESP8266 ROM has
   no read-flash command), erase via `FLASH_BEGIN`, uncompressed 1 KB-block write, REPL check after
-  reset (ADR-0014 decision 6). The ROM fallback is not yet tested on a real board. Pico/Pico W still get MicroPython from a teacher copying the official UF2 onto the
+  reset (ADR-0014 decision 6). The backup is read in 256 KB chunks with retries per chunk in both
+  modes, and a failed chunk logs its address and the exception message to the Serial Monitor and
+  stops before erase. The ROM fallback is not yet tested on a real board. Pico/Pico W still get MicroPython from a teacher copying the official UF2 onto the
   RPI-RP2 drive while holding BOOTSEL.
 - **Arduino Uno/Nano:** Live uses **Firmata** (standard protocol, StandardFirmata sketch). Upload needs C++ compilation
   on a **server** (`arduino-cli`), then STK500 flashing from the browser. The existing JS libraries (`stk500`,
