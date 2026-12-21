@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FFC400">
 <title>EduBlock – Block coding for micro:bit and ESP32</title>
-  <script type="module" crossorigin src="./assets/index-B0uIRL3j.js"></script>
+  <script type="module" crossorigin src="./assets/index-WuRlGABQ.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-OwU6FZPY.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
@@ -72,6 +72,9 @@
     <button data-ex="mq2led" role="menuitem">MQ2 gas sensor and LED (ESP8266)</button>
     <b id="oldHead" hidden>Old EduBlock</b>
     <button data-act="old" id="oldItem" role="menuitem" hidden>Download old project (stage and sprites)</button>
+    <b id="unreadableHead" hidden>Project that could not be read</b>
+    <button data-act="unreadable" id="unreadableItem" role="menuitem" hidden>Download the kept project copy</button>
+    <button data-act="unreadable-delete" id="unreadableDeleteItem" role="menuitem" hidden>Delete the kept project copy</button>
    </div>
   </div>
   <div class="menu" id="editMenu">
@@ -244,6 +247,22 @@
   <h2 id="fwTitle">Install MicroPython?</h2>
   <p id="fwBody">This first saves a backup file of everything on the board, then erases the board, including the program saved on it, and installs MicroPython. Your blocks in EduBlock stay safe. Keep the cable plugged in until it finishes.</p>
   <div class="row"><button class="tbtn" id="fwCancel">Cancel</button><button class="tbtn danger" id="fwOk">Erase and install</button></div>
+ </div>
+</div>
+<div class="modal" id="unreadableModal" role="dialog" aria-modal="true" aria-labelledby="unreadableTitle">
+ <div class="sheet oldnote">
+  <button class="ibtn x" id="unreadableClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="unreadableTitle">Your saved project could not be opened</h2>
+  <p>It may have been made with a newer EduBlock. Nothing has been erased: a copy is kept safe on this computer, and EduBlock will not save over it.</p>
+  <p>Download the copy to keep it. Start a new project only when you are ready; the kept copy stays until you delete it yourself in the File menu.</p>
+  <div class="row"><button class="tbtn" id="unreadableLater">Later</button><button class="tbtn" id="unreadableGet">Download the kept copy</button><button class="tbtn run" id="unreadableNew">Start a new project</button></div>
+ </div>
+</div>
+<div class="modal" id="droppedModal" role="dialog" aria-modal="true" aria-labelledby="droppedTitle">
+ <div class="sheet oldnote">
+  <h2 id="droppedTitle">Some blocks were left out</h2>
+  <p id="droppedText"></p>
+  <div class="row"><button class="tbtn" id="droppedLater">Decide later</button><button class="tbtn" id="droppedUndo">Undo</button><button class="tbtn run" id="droppedKeep">Keep this project</button></div>
  </div>
 </div>
 <div id="spot"></div>
