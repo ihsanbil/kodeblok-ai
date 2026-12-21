@@ -162,7 +162,17 @@ export async function installMicroPythonEsp8266(opts: InstallOptions): Promise<{
     } catch {
       throw new InstallError('backup-failed');
     }
-    if (backup.length !== flashSize) throw new InstallError('backup-failed');
+    /* a backup that is not a real flash image must never unlock the erase: the first byte of
+       an ESP8266 image is 0xe9, and a dead flash read comes back as all zeros or all ones */
+    if (backup.length !== flashSize || backup[0] !== 0xe9) throw new InstallError('backup-failed');
+    let varied = false;
+    for (let i = 1; i < Math.min(backup.length, 65536); i++) {
+      if (backup[i] !== backup[0]) {
+        varied = true;
+        break;
+      }
+    }
+    if (!varied) throw new InstallError('backup-failed');
     const backupName = `esp8266-backup-${stamp((opts.now ?? (() => new Date()))())}.bin`;
     try {
       await opts.saveBackup({ name: backupName, bytes: backup });
@@ -219,8 +229,18 @@ export async function createEspToolLoader(port: PortLike, onLog?: (line: string)
       await loader.main();
       const label = await loader.detectFlashSize();
       const m = /^(\d+)(KB|MB)$/.exec(label ?? '');
-      const flashSize = m ? Number(m[1]) * (m[2] === 'MB' ? 1024 * 1024 : 1024) : 0;
-      return { chip: loader.chip.CHIP_NAME, flashSize, flashSizeLabel: label ?? '' };
+      if (m) {
+        return {
+          chip: loader.chip.CHIP_NAME,
+          flashSize: Number(m[1]) * (m[2] === 'MB' ? 1024 * 1024 : 1024),
+          flashSizeLabel: label ?? ''
+        };
+      }
+      /* Some NodeMCU boards report Flash ID 0 to the stub even though their program runs
+         from flash. NodeMCU and D1 mini boards carry 4 MB, so read the backup at that size
+         and let the backup content check decide: a dead read fails before anything is erased. */
+      onLog?.('Flash size not detected; reading a 4 MB backup and checking it before erasing.');
+      return { chip: loader.chip.CHIP_NAME, flashSize: 4 * 1024 * 1024, flashSizeLabel: '4MB' };
     },
     readFlash: (address, size, onPacket) =>
       loader.readFlash(address, size, (_packet, progress, total) => onPacket?.(progress, total)),

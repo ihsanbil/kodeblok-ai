@@ -13,7 +13,12 @@ class FakeLoader implements EspLoaderLike {
   calls: string[] = [];
   chip = 'ESP8266';
   flashSize = 4 * 1024 * 1024;
-  backup = new Uint8Array(4 * 1024 * 1024).fill(0x5a);
+  /* a real ESP8266 flash image starts with the 0xe9 magic byte */
+  backup = (() => {
+    const b = new Uint8Array(4 * 1024 * 1024).fill(0x5a);
+    b[0] = 0xe9;
+    return b;
+  })();
   failAt: '' | 'main' | 'readFlash' | 'eraseFlash' | 'writeFlash' = '';
   written: { data: Uint8Array; address: number; flashSizeLabel: string } | null = null;
   disconnects = 0;
@@ -193,6 +198,16 @@ describe('installing MicroPython on an ESP8266 from the browser', () => {
     expect(await code(installMicroPythonEsp8266(opts))).toBe('firmware-failed');
     expect(loader.calls).not.toContain('eraseFlash');
     expect(loader.calls.some((c) => c.startsWith('readFlash'))).toBe(false);
+  });
+
+  it('does not erase when the backup read is dead (all zeros, no image magic)', async () => {
+    const loader = new FakeLoader();
+    loader.backup = new Uint8Array(4 * 1024 * 1024);
+    const { opts, saved } = setup(loader);
+    expect(await code(installMicroPythonEsp8266(opts))).toBe('backup-failed');
+    expect(saved).toHaveLength(0);
+    expect(loader.calls).not.toContain('erase');
+    expect(loader.calls).not.toContain('write');
   });
 
   it('a flash failure halfway keeps the backup, skips reset and verify, and reports flash-failed', async () => {
