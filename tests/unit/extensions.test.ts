@@ -225,4 +225,24 @@ describe('projects keep their own extensions', () => {
     expect(problems).toContain('extension');
     expect(toV3(def).customExtensions).toHaveLength(1);
   });
+  it('a later project without the extension does not inherit it from the registry', () => {
+    const withExt = {
+      schemaVersion: 3,
+      app: 'kodeblok',
+      name: 'Kebun',
+      board: 'esp32',
+      extensions: ['my-sensor'],
+      customExtensions: [good],
+      pristine: false,
+      blocks: null
+    };
+    expect(readProject(withExt).def.extensions).toEqual(['my-sensor']);
+    expect(extById('my-sensor')).toBeDefined();
+    const without = { ...withExt, name: 'Lain', customExtensions: [] };
+    const def = readProject(without).def;
+    expect(def.extensions).toEqual([]);
+    expect(def.customExtensions).toEqual([]);
+    expect(extById('my-sensor')).toBeUndefined();
+    expect(allExtensions().every((m) => m.builtin)).toBe(true);
+  });
 });

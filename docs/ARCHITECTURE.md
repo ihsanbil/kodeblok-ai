@@ -331,7 +331,16 @@ Decided in [ADR-0007](adr/0007-board-first.md) (`src/project/format.ts`). The sh
   not converted. In `localStorage` the original is kept once in `kb3-project-scratch-backup` before anything is
   saved (`holdSaves`), and File → Download old project saves it as JSON. A Scratch `.sb3` gets its own message.
 - Projects with a newer `schemaVersion` are rejected with a "reload to update" message and are copied to
-  `kb3-project-unreadable`, never overwritten.
+  `kb3-project-unreadable`, never overwritten. Autosave stays held until the student explicitly starts a
+  new project; the kept copy can be downloaded from the notice or the File menu and stays until the
+  student deletes it there. The same hold applies when unknown blocks are left out on load: the student
+  is told how many, and the smaller program is only saved after they confirm (Undo stays available).
+- Replacing the project or changing its board disconnects the physical board first, with a note, so a
+  program is never sent to the previous project's board. Board operations (Connect, Run, Stop, Save,
+  Install) share one busy lock. A service-worker update never reloads the page while a board operation
+  is in flight or the project is not safely saved; it waits and tells the student.
+- Custom extension manifests are per project: reading a project first forgets every non-built-in
+  manifest an earlier project loaded, so extensions never leak between projects in one session.
 - A `.kbk` file = a ZIP (`fflate`) containing `project.json` only. A `.kbk` with `assets/` or `edublock/` entries is
   an old project and is refused with a clear message. Limits: file ≤ 20 MB, each entry ≤ 10 MB.
 - New optional fields don't bump `schemaVersion`; incompatible changes bump it, with a migration and tests.

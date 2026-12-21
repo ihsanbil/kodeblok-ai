@@ -73,7 +73,7 @@ test('an old stage-and-sprites project is kept as a copy and can be downloaded',
   expect(errors).toEqual([]);
 });
 
-test('a project from a newer version is not overwritten', async ({ page }) => {
+test('a project from a newer version is not overwritten and its copy can be downloaded', async ({ page }) => {
   const newer = JSON.stringify({ schemaVersion: 99, app: 'kodeblok', name: 'x', board: 'microbit', blocks: null });
   await page.addInitScript((t) => {
     if (!sessionStorage.getItem('seeded')) {
@@ -82,6 +82,19 @@ test('a project from a newer version is not overwritten', async ({ page }) => {
     }
   }, newer);
   await boot(page);
+  await expect(page.locator('#unreadableModal')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('kb3-project-unreadable'))).toBe(newer);
+  /* autosave is held: the example on screen must not replace the unreadable project */
+  await page.fill('#pname', 'Jangan timpa');
+  await page.waitForTimeout(1200);
+  expect(await page.evaluate(() => localStorage.getItem('kb3-project'))).toBe(newer);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#unreadableGet')]);
+  expect(readFileSync(await dl.path()).toString()).toBe(newer);
+  /* only the explicit choice starts a new project; the kept copy stays */
+  await page.click('#unreadableNew');
+  await page.waitForTimeout(1200);
+  const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('kb3-project'))) ?? '{}');
+  expect(stored.schemaVersion).toBe(3);
   expect(await page.evaluate(() => localStorage.getItem('kb3-project-unreadable'))).toBe(newer);
 });
 
@@ -194,6 +207,15 @@ test('a project saved by the first test version (blocks this version does not kn
     )
   ).toEqual(['mb_onstart', 'mb_forever']);
   expect(await page.evaluate(() => localStorage.getItem('kb3-project-unreadable'))).toBe(old);
-  await expect(page.locator('#toast')).toContainText('could not be read');
+  /* unknown blocks: warned with the count, and autosave held until the student confirms */
+  await expect(page.locator('#droppedModal')).toBeVisible();
+  await expect(page.locator('#droppedText')).toContainText('1 blocks');
+  await page.waitForTimeout(1200);
+  expect(await page.evaluate(() => localStorage.getItem('kb3-project'))).toBe(old);
+  await page.click('#droppedKeep');
+  await page.waitForTimeout(1200);
+  const stored = JSON.parse((await page.evaluate(() => localStorage.getItem('kb3-project'))) ?? '{}');
+  expect(stored.name).toBe('Tes R0');
+  expect(JSON.stringify(stored)).not.toContain('ev_start');
   expect(errors).toEqual([]);
 });

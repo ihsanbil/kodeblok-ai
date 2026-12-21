@@ -17,7 +17,7 @@ export const icon = (name: string): string => `<svg><use href="#i-${name}"/></sv
 
 let toastT: ReturnType<typeof setTimeout> | undefined;
 /** a short message; when undo is given, an "Undo" button appears */
-export function toast(m: string, undo?: () => void): void {
+export function toast(m: string, undo?: () => void, persistent = false): void {
   const t = $('toast');
   t.textContent = m;
   if (undo) {
@@ -31,7 +31,7 @@ export function toast(m: string, undo?: () => void): void {
   }
   t.classList.add('on');
   clearTimeout(toastT);
-  toastT = setTimeout(() => t.classList.remove('on'), undo ? 5000 : 3200);
+  if (!persistent) toastT = setTimeout(() => t.classList.remove('on'), undo ? 5000 : 3200);
 }
 
 let capT = 0;

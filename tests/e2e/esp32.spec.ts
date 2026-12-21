@@ -77,3 +77,39 @@ test('a browser without Web Serial gets a plain message, and the simulator still
   await expect(page.locator('#simBoardLed.on')).toHaveCount(1, { timeout: 3000 });
   expect(errors).toEqual([]);
 });
+
+test('changing project or board disconnects the physical board first', async ({ page }) => {
+  await fakeSerialBoard(page);
+  const errors = await boot(page);
+  await page.evaluate(() => KB.__test.loadExample('blink'));
+  await page.waitForTimeout(300);
+  await page.locator('#connectBtn').click();
+  await expect(page.locator('#chipT')).toHaveText('Board connected');
+  /* opening another example lets go of the board, with a note */
+  await page.evaluate(() => KB.__test.loadExample('count'));
+  await expect(page.locator('#connectLbl')).toHaveText('Connect');
+  await expect(page.locator('#toast')).toContainText('disconnected because the project changed');
+  /* reconnect, then changing the board picker also disconnects first */
+  await page.selectOption('#boardSel', 'esp32');
+  await page.waitForTimeout(300);
+  await page.locator('#connectBtn').click();
+  await expect(page.locator('#chipT')).toHaveText('Board connected');
+  await page.selectOption('#boardSel', 'microbit');
+  await expect(page.locator('#connectLbl')).toHaveText('Connect');
+  expect(errors).toEqual([]);
+});
+
+test('double Run clicks send the program only once', async ({ page }) => {
+  await fakeSerialBoard(page);
+  const errors = await boot(page);
+  await page.evaluate(() => KB.__test.loadExample('blink'));
+  await page.waitForTimeout(300);
+  await page.locator('#connectBtn').click();
+  await expect(page.locator('#chipT')).toHaveText('Board connected');
+  await page.locator('#flagBtn').dblclick();
+  await expect(page.locator('#console')).toContainText('Blinking!');
+  await page.waitForTimeout(500);
+  const sent = await page.evaluate(() => window.__sent);
+  expect(sent.split("print('Blinking!')").length - 1).toBe(1);
+  expect(errors).toEqual([]);
+});

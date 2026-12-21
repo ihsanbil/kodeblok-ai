@@ -12,6 +12,7 @@ import { app, project } from './state';
 import { applyBoard, renderBoard } from '../ui/board';
 import { resetMissionHint } from '../ui/missions';
 import { EXAMPLES } from '../content/examples';
+import { deviceConnected, disconnectDeviceForProjectChange } from './safety';
 import { dynamicOptions, withLegacyPinOptions } from '../blocks/catalog';
 import {
   analogPinsOf,
@@ -42,11 +43,32 @@ export const serialize = (): string => JSON.stringify(toProject(currentDef()));
 let saveT: ReturnType<typeof setTimeout> | undefined,
   saveWarned = false,
   /** the old project could not be copied (storage full): don't save over it until it is downloaded */
-  holdSaves = false;
+  holdSaves = false,
+  /** the saved project could not be read: never save over it until the student chooses to start new */
+  holdUnreadable = false,
+  /** unknown blocks were left out on load: don't autosave the smaller program until the student confirms */
+  holdDropped = false;
 /** the old project was downloaded: the new project may be saved over it now */
 export const releaseSaves = (): void => {
   holdSaves = false;
 };
+/** autosave is held back to protect a project that could not be read in full */
+export const savesHeld = (): boolean => holdSaves || holdUnreadable || holdDropped;
+/** the kept copy of a project this version could not read, if there is one */
+export const unreadableProject = (): string | null => storage.get(KEY_UNREADABLE);
+/** the student chose to start a new project: saving may go ahead; the kept copy stays until deleted */
+export function startNewAfterUnreadable(): void {
+  holdUnreadable = false;
+  scheduleSave();
+}
+/** the student chose to delete the kept unreadable copy themselves */
+export function deleteUnreadable(): void {
+  try {
+    localStorage.removeItem(KEY_UNREADABLE);
+  } catch {
+    /* storage blocked: nothing to delete */
+  }
+}
 /** the "Saved" note in the menu bar */
 function showSaved(state: 'saving' | 'saved' | 'failed') {
   const el = document.getElementById('saveState');
@@ -58,13 +80,13 @@ export function scheduleSave(): void {
   clearTimeout(saveT);
   showSaved('saving');
   saveT = setTimeout(() => {
-    if (!holdSaves && storage.set(KEY_STORE, serialize())) {
+    if (!savesHeld() && storage.set(KEY_STORE, serialize())) {
       saveWarned = false;
       showSaved('saved');
       return;
     }
     showSaved('failed');
-    if (holdSaves) return;
+    if (savesHeld()) return;
     if (!saveWarned) {
       saveWarned = true;
       toast(tr('Project NOT saved: the browser storage is full or blocked. Use File → Save to your computer.'));
@@ -75,7 +97,7 @@ export function scheduleSave(): void {
 /** Save right away (e.g. before reloading the page). Returns false if the browser storage is full or blocked. */
 export function saveNow(): boolean {
   clearTimeout(saveT);
-  const ok = !holdSaves && storage.set(KEY_STORE, serialize());
+  const ok = !savesHeld() && storage.set(KEY_STORE, serialize());
   showSaved(ok ? 'saved' : 'failed');
   return ok;
 }
@@ -84,8 +106,41 @@ export const checkEmpty = (): void => {
   $('emptyHint').classList.toggle('on', isEmpty());
 };
 
-/** raw: an unvalidated project object. Throws ProjectError if it is invalid or from the old EduBlock. */
-export function loadDef(raw: unknown): void {
+/** Ask before the smaller program (unknown blocks left out) may be saved over the original. */
+function confirmDropped(dropped: number, undo?: () => void): void {
+  holdDropped = true;
+  showSaved('failed');
+  const modal = document.getElementById('droppedModal');
+  if (!modal) return;
+  $('droppedText').textContent =
+    dropped > 0
+      ? tr(
+          'This project has {n} blocks this EduBlock does not know, so they were left out. Your project is not saved yet. Keep this project only if that is okay.',
+          { n: dropped }
+        )
+      : tr(
+          'Some code in this project could not be read, so it was left out. Your project is not saved yet. Keep this project only if that is okay.'
+        );
+  const undoBtn = $<HTMLButtonElement>('droppedUndo');
+  undoBtn.hidden = !undo;
+  undoBtn.onclick = () => {
+    modal.classList.remove('on');
+    holdDropped = false;
+    undo?.();
+    toast(tr('Previous project restored.'));
+  };
+  $('droppedKeep').onclick = () => {
+    modal.classList.remove('on');
+    holdDropped = false;
+    scheduleSave();
+  };
+  $('droppedLater').onclick = () => modal.classList.remove('on');
+  modal.classList.add('on');
+}
+
+/** raw: an unvalidated project object. Throws ProjectError if it is invalid or from the old EduBlock.
+ *  Returns how many unknown blocks were left out. */
+export function loadDef(raw: unknown, undo?: () => void): number {
   const res = readProject(raw);
   stopAll();
   app.proj = res.def;
@@ -93,9 +148,9 @@ export function loadDef(raw: unknown): void {
   /* the board's palette and pin names first, so the program's pins are read correctly */
   setPaletteExtensions(res.def.extensions);
   if (!applyBoard(res.def.board)) setToolbox(); /* the extensions' categories */
-  const ok = loadJson(res.def.blocks);
-  if (!ok) storage.set(KEY_UNREADABLE, JSON.stringify(raw)); /* keep a copy of what could not be read */
-  if (res.problems.length && ok) setTimeout(() => toast(tr('Some code could not be read and was skipped.')), 50);
+  const loaded = loadJson(res.def.blocks);
+  const lost = !loaded.ok || res.problems.length > 0;
+  if (lost) storage.set(KEY_UNREADABLE, JSON.stringify(raw)); /* keep a copy of what could not be read */
   /* a program with no blocks starts with "on start" and "forever", like a new project */
   if (isEmpty()) loadJson(exampleProject('blank')?.blocks as object | null);
   checkEmpty();
@@ -103,17 +158,27 @@ export function loadDef(raw: unknown): void {
   resetStats();
   resetMissionHint();
   renderBoard();
-  scheduleSave();
+  if (lost) confirmDropped(loaded.dropped, undo);
+  else scheduleSave();
+  return loaded.dropped;
 }
 
-/** replace the open project; the old project can be brought back with the Undo button */
-export function replaceProject(raw: unknown, msg: string): void {
+/** Replace the open project. The physical board is disconnected first, so a program can never be
+ *  sent to the previous project's board. The old project can be brought back with Undo, which
+ *  stays on screen until another project replaces it. */
+export async function replaceProject(raw: unknown, msg: string): Promise<void> {
   const prev = serialize();
-  loadDef(raw);
-  toast(msg, () => {
-    loadDef(JSON.parse(prev));
-    toast(tr('Previous project restored.'));
-  });
+  const wasConnected = deviceConnected();
+  if (!(await disconnectDeviceForProjectChange())) {
+    toast(tr('The board could not be disconnected, so the project was not changed.'));
+    return;
+  }
+  const undo = () => {
+    void disconnectDeviceForProjectChange().then(() => loadDef(JSON.parse(prev)));
+  };
+  loadDef(raw, undo);
+  if (!document.getElementById('droppedModal')?.classList.contains('on'))
+    toast(wasConnected ? msg + ' ' + tr('The board was disconnected because the project changed.') : msg, undo, true);
 }
 
 /** Blockly XML (examples) -> Blockly JSON, through a workspace that is not shown */
@@ -161,7 +226,7 @@ export function exampleProject(k: string): Record<string, unknown> | null {
 }
 export function loadExample(k: string): void {
   const p = exampleProject(k);
-  if (p) replaceProject(p, tr('Project loaded. Press Run!'));
+  if (p) void replaceProject(p, tr('Project loaded. Press Run!'));
 }
 
 export interface Loaded {
@@ -169,11 +234,14 @@ export interface Loaded {
   saved: boolean;
   /** a project from the old EduBlock was found and kept as a copy */
   old: boolean;
+  /** the saved project could not be read; a copy is kept and autosave is held until the student chooses */
+  unreadable: boolean;
 }
 /** When the app opens: load the saved project, or the starter example. */
 export function loadSaved(): Loaded {
   const s = storage.get(KEY_STORE);
   let old = false;
+  let unreadable = false;
   if (s) {
     try {
       const raw: unknown = JSON.parse(s);
@@ -183,17 +251,20 @@ export function loadSaved(): Loaded {
         old = true;
       } else {
         loadDef(raw);
-        return { saved: true, old: false };
+        return { saved: true, old: false, unreadable: false };
       }
     } catch (e) {
-      /* don't overwrite a project we can't read (e.g. from a newer version): keep a copy first */
+      /* never overwrite a project we can't read (e.g. from a newer version): keep a copy and hold
+         autosave until the student explicitly starts a new project */
       storage.set(KEY_UNREADABLE, s);
-      console.warn('Saved project could not be opened; loading an example.', e);
+      holdUnreadable = true;
+      unreadable = true;
+      console.warn('Saved project could not be opened; autosave is held.', e);
     }
   }
   const p = exampleProject('hello');
   if (p) loadDef(p);
-  return { saved: false, old };
+  return { saved: false, old, unreadable };
 }
 
 /** the kept copy of the old project, if there is one (or the original, if it could not be copied) */
