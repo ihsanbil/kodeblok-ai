@@ -101,3 +101,91 @@ Run on: Windows 10/11 + Chrome, Windows + Edge, Chromebook, Android tablet (Blue
 | Date | Spike | Result | Decision |
 | --- | --- | --- | --- |
 | – | – | – | – |
+
+## 8. Planned guided components: electrical validation and honest detection (ADR-0011)
+
+This section records planned rules for roadmap R4.4–R4.9 and R6.1. The feature is not implemented yet. In particular,
+EduBlock cannot yet upload to a real ESP8266, identify a connected ESP8266, scan its I2C bus or mirror its pins. The
+first ESP8266 proof is the simulator; the first real-board proof is ESP32, subject to the §6 checklist.
+
+### 8.1 Electrical validation rules
+
+Component catalog data, not hand-written warning text alone, will drive validation. Each definition records supply
+voltage, maximum signal voltage, estimated current, active level, series-resistor or driver needs, warm-up or settling
+time, possible detection method, variant uncertainty and teacher warnings. Board pin metadata records roles, ADC range,
+input-only pins, pulls, boot/strapping requirements, shared functions, voltage/current limits and power/ground pads.
+
+Hard blocks in the planned UI:
+
+- a component signal can exceed the pin or ADC limit and no divider or level shifter is declared;
+- output is assigned to an input-only pin, or a forbidden flash/system pin is used;
+- two outputs drive one physical pin, including through aliases of that pin;
+- an LED is declared without a series resistor;
+- a mains lamp is selected as a children's component;
+- probing would send a signal to a pin the student or teacher has not declared.
+
+Strong warnings that need a clear explanation or teacher confirmation:
+
+- boot or strapping pins, with the level that must not occur at reset;
+- ESP32 ADC2 use while Wi-Fi is active, shared display or USB pins, and Uno A4/A5 shared with I2C;
+- pin or regulator current budgets, 5 V relay modules on 3.3 V logic, and unknown board or module variants;
+- MQ2 warm-up, PIR settling time, and ambiguous I2C addresses.
+
+A simulator warning may still allow program-logic learning, but EduBlock must not call the wiring ready for a real
+board. A wiring checklist is a checking aid, not a certificate that a physical circuit is safe.
+
+### 8.2 MQ2 output and ESP8266 A0
+
+A typical MQ2 module needs a supply of about 5 V and its heater draws a substantial current for a small board, roughly
+160 mA as a budgeting estimate. Its analog output AO can rise toward the module supply. The ESP8266 chip ADC input is
+0–1.0 V; NodeMCU and D1 mini boards commonly add a divider so board pin A0 is full-scale at roughly 3.2 V, not 5 V and
+not exactly 3.3 V. Clone boards can differ.
+
+Therefore AO must never be declared automatically safe for ESP8266 A0. The planned UI warns the teacher to check the
+class module and divider, caps the simulator at the board ADC scale, shows saturation instead of an ever-rising value,
+and reports a raw value or estimated voltage rather than ppm. An MQ2 in EduBlock is a learning sensor, not a gas-safety
+detector. The optional digital output DO has a teacher-changeable active level because module clones differ.
+
+### 8.3 Boot, strapping, relay and lamp rules
+
+- ESP8266 boot pins need explicit metadata and warnings: D8/GPIO15 must be LOW to boot from flash, while D3/GPIO0 and
+  D4/GPIO2 must be HIGH or released with pull-up. Components that pull those pins the wrong way at reset are a strong
+  warning, and relays or buzzers should not be suggested there for children.
+- ESP32 strapping pins, input-only GPIO34/35/36/39, flash pins GPIO6–11 and ADC2/Wi-Fi interaction are modelled per
+  pin. ESP32-S3 and ESP32-C3 get their own profiles; ESP32 rules are not generalised by family name alone.
+- An LED always shows a series resistor. The simulator estimates current from board voltage, LED forward voltage and
+  resistor value, and checks it against a conservative pin budget.
+- A relay must be a module with a driver. A GPIO does not power the coil. An optocoupler alone does not prove isolation:
+  isolation also needs the supply jumper removed, a separate coil supply and no shared ground between coil and board
+  sides. The safe initial state and normally-open contact choice are part of the component settings.
+- The catalog lamp is a low-voltage lamp switched by the relay. A mains lamp needs an enclosure, fuse, cable restraint,
+  isolation and adult supervision, so it is not a children's catalog component and is not drawn as a safe desk circuit.
+
+### 8.4 Honest detection and safe probing
+
+| Target | Planned label | Reason |
+| --- | --- | --- |
+| Board unit identified by firmware | Detected as a unit | A unique identifier can be read when firmware supports it |
+| Board model from MicroPython build info or USB VID/PID | Possible | Firmware build and USB-serial chips are shared across boards and adapters |
+| 1-Wire device | Detected | ROM contains family code, serial and CRC |
+| Answering I2C address | Detected as an address | It proves a device answered there, not what the device is |
+| Device type guessed from an I2C address | Possible | Addresses are shared and can be changed by jumpers |
+| DHT on a user-declared pin | Possible | A valid response shows something answered like a DHT, not a certain identity |
+| LED, lamp, relay, buzzer, button, potentiometer, LDR, MQ2, PIR | Chosen manually | No digital identity; the board sees only voltage or a logic level |
+| Physical wiring | Chosen manually | The board cannot know where student wires go |
+
+I2C ambiguity must be shown, not hidden. For example, `0x3C` may be an SSD1306 or SH1106 OLED or another device;
+`0x27`/`0x3F` may be an LCD backpack or another I/O expander; `0x68` may be an MPU6050 or an RTC; `0x76`/`0x77` may be
+different environmental sensors. The UI asks for confirmation and never auto-adds an ambiguous device.
+
+Safe probing rules:
+
+- Scan I2C only when the student or teacher presses the check action; stop the running program or warn that pins may be
+  disturbed.
+- Use SDA/SCL from the board profile or a teacher declaration, and confirm bus voltage before reading identity
+  registers from an allow-list of read-only candidates.
+- Probe a DHT only on a user-declared pin. Never drive every pin in turn, because that can move a relay, sound a buzzer
+  or disturb a boot pin.
+- Listen to UART first at a declared baud rate; do not send blind commands to an unknown device.
+- Do not change the project board or wiring from a detection result without confirmation. Keep Disconnect available
+  while a link is open, and mark pin reports stale or disconnected when updates stop.

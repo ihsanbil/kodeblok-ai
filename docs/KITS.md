@@ -20,6 +20,31 @@ is **not tested on real hardware**; the blocks work in the simulator.
 Not yet in the kits: EDU:BIT's event blocks ("on IR sensor triggered", "on potentiometer…"); they need event
 blocks in extensions (next step).
 
+## Planned guided component catalog (ADR-0011, not built yet)
+
+The owner accepted guided components and wiring on 2026-12-21. This catalog is planned for roadmap R4.6 and is not in
+the app yet. It is separate from the extensions above: an extension is a data-only block category, while a component
+is a stored device instance with terminals, wiring, settings and status. Existing servo, NeoPixel, ultrasonic, DHT,
+LCD, OLED, robot-motor and kit extensions are planned to map onto the same component cards in R6.1, without giving
+extensions a way to run code and without breaking old projects.
+
+| Planned component | Simulator role | Hardware test status |
+| --- | --- | --- |
+| External LED | Digital/PWM output with a series resistor always drawn | not tested as a component; needs the class LED and resistor |
+| Relay | Control signal, active level and contact state shown separately; teacher warning | not tested; needs the exact relay module |
+| Low-voltage lamp | Load switched through the relay contact; not a mains lamp | not tested; needs the low-voltage lamp and relay module |
+| Active buzzer | Fixed-tone output, polarity and current checked | not tested; needs the exact buzzer module |
+| Passive buzzer | PWM/tone output with frequency shown | not tested; needs the exact buzzer |
+| Button | Press, hold and lock-on simulator input; pull-up/pull-down explicit | not tested as a component |
+| Potentiometer | Analog slider plus numeric value | not tested as a component |
+| LDR | Dark-to-light analog control with divider resistor drawn | not tested; needs the class LDR and fixed resistor |
+| MQ2 | Analog AO control, optional DO, raw value only, voltage and warm-up warnings | not tested; needs the exact MQ2 module and teacher voltage check |
+| PIR | Motion/no-motion switch with settling-time note | not tested; needs the exact PIR module |
+
+A project is limited to 12 component instances in the MVP. The first simulator proof is ESP8266 with MQ2 + LED; that
+does not claim ESP8266 upload or detection. The first real-board proof is ESP32. Every component above stays "not yet
+tested on a real board" until the exact module is tried and the HARDWARE.md §6 checklist is recorded.
+
 ## Next, by priority (used in schools in Indonesia and the region)
 
 | # | Kit | Maker's extension | Licence | Note |

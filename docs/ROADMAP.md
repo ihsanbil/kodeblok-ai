@@ -20,9 +20,9 @@ Status legend: ⬜ not started · 🟨 in progress · ✅ done · ⛔ blocked
 | R1 | Board core + micro:bit | Board layer (transports, drivers), micro:bit blocks running in the simulator, MicroPython generator, upload over WebUSB, live mode over USB |
 | R2 | ESP32 and ESP8266 | Install MicroPython with esptool-js, upload `main.py`, live REPL over Web Serial; ESP32-S3/C3 variants |
 | R3 | IoT | Wi-Fi blocks, MQTT over WebSocket with a broker the teacher enters, a small dashboard |
-| R4 | Live mode + simulator | Live mode for every MicroPython board; simulator inputs (tilt, temperature, light, pins) |
+| R4 | Live mode + simulator | Live mode for every MicroPython board; simulator inputs (tilt, temperature, light, pins); pin metadata, explicit pin state and guided components in the simulator; then board identity, I2C suggestions and a digital twin after the live protocol |
 | R5 | Pico + Arduino | Raspberry Pi Pico (MicroPython), Arduino Uno/Nano (Firmata live; Arduino C++ upload — compile server only as a plan, K4) |
-| R6 | Modules, kits, Bluetooth, content | Sensor and actuator modules, robot kits the class owns, Bluetooth for micro:bit, lesson packs |
+| R6 | Modules, kits, Bluetooth, content | Sensor and actuator modules, existing extensions mapped onto component cards, robot kits the class owns, Bluetooth for micro:bit, lesson packs |
 
 Board order (K7): micro:bit, ESP32, ESP32 variants, ESP8266, Pico, Arduino. Physical testing happens on the boards the
 owner has: **ESP32 and micro:bit** (K8). Other boards are tested in simulators and marked "not yet tested on a real
@@ -91,6 +91,15 @@ board" until someone tests them (HARDWARE.md §6).
 | R4.1 | Live firmware (KSP protocol) for MicroPython boards, with a version check | ⬜ |
 | R4.2 | Live mode: blocks run in the browser and talk to the board (K1: Upload + Live) | ⬜ |
 | R4.3 | Simulator inputs: tilt, shake, temperature, light, pin values | ⬜ |
+| R4.4 | Pin capability metadata (PRD B9, ADR-0011): physical pad identity, aliases, roles, ADC, input-only, pull-up/pull-down, boot/strapping, shared functions, voltage/current limits, power/ground pads and drawing anchors, shared by palette, extension pin arguments, board drawing and code generation | ⬜ not started |
+| R4.5 | Explicit pin state and project format v4 (PRD B9–B10, ADR-0011): digital, PWM, servo, tone, analog, source, stale and unknown state kept separate; v3 projects migrate to an empty component list, wiring round-trips through autosave and `.kbk`, older apps reject v4 clearly | ⬜ not started |
+| R4.6 | Guided components simulator (PRD B10–B12, ADR-0011): Components/Komponen panel, curated MVP catalog (LED, relay, low-voltage lamp, active/passive buzzer, button, potentiometer, LDR, MQ2, PIR; maximum 12 per project), suggested pins, conflict explanations, automatic labelled wires, always-visible bench with the Console on desktop, electrical validation and a teacher wiring checklist; first simulator proof is ESP8266 MQ2 + LED, without claiming ESP8266 upload or detection | ⬜ not started |
+| R4.7 | Board identity check (PRD B14, ADR-0011), after the live protocol in R4.1–R4.2: probe the connected board, compare it with the project board, ask before changing anything, keep Disconnect available while a link is open; first real-board proof is ESP32 | ⬜ not started |
+| R4.8 | I2C device suggestions (PRD B14, ADR-0011), after R4.1–R4.2 and R4.7: scan only when the student or teacher asks, show answering addresses as **Possible** device suggestions with ambiguity explained, add a component only after confirmation, never claim passive components were detected | ⬜ not started |
+| R4.9 | Digital twin (PRD B14, ADR-0011), after R4.1–R4.2 and R4.7: versioned pin reports drive component drawings, with source, stale and disconnected states; start with the most mature driver instead of promising every board at once | ⬜ not started |
+
+R4.4–R4.6 are the manual simulator path and do not depend on the live protocol. R4.7–R4.9 must wait for R4.1–R4.2.
+Adding R4.4–R4.9 does not change the exit criteria of earlier phases.
 
 ## R5 — Pico + Arduino
 
@@ -104,7 +113,7 @@ board" until someone tests them (HARDWARE.md §6).
 
 | # | Work | Status |
 | --- | --- | --- |
-| R6.1 | Common modules: ultrasonic, servo, DHT, I2C LCD/OLED, buzzer, relay | 🟡 as extensions in the simulator (R0.12) |
+| R6.1 | Common modules: ultrasonic, servo, DHT, I2C LCD/OLED, buzzer, relay; map existing extensions onto guided component cards (PRD B13, ADR-0011) while extensions remain data-only block categories and old projects keep opening | 🟡 extensions in the simulator (R0.12); ⬜ component-card integration not started |
 | R6.2 | Robot kits the class owns, as a layer on top of the board drivers | 🟡 Cytron kits in the simulator (R0.12); more kits by priority in docs/KITS.md; event blocks in extensions next |
 | R6.3 | micro:bit Bluetooth (UART service) for tablets | ⬜ |
 | R6.4 | Lesson packs and interactive tutorials for boards | ⬜ |
