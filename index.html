@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FFC400">
 <title>EduBlock – Block coding for micro:bit and ESP32</title>
-  <script type="module" crossorigin src="./assets/index-BuDyFYXs.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-D7ECXpxY.css">
+  <script type="module" crossorigin src="./assets/index-3VH4ma_o.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-ByHRH_sa.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -69,6 +69,7 @@
     <button data-ex="tune" role="menuitem">A little tune</button>
     <button data-ex="thermo" role="menuitem">Thermometer</button>
     <button data-ex="blink" role="menuitem">Blinking light (ESP32)</button>
+    <button data-ex="mq2led" role="menuitem">MQ2 gas sensor and LED (ESP8266)</button>
     <b id="oldHead" hidden>Old EduBlock</b>
     <button data-act="old" id="oldItem" role="menuitem" hidden>Download old project (stage and sprites)</button>
    </div>
@@ -147,7 +148,7 @@
   <section class="consolebox" id="consoleBox" aria-label="Output">
    <div class="conshead">
     <div class="constabs" role="tablist" aria-label="Output">
-     <button role="tab" class="constab" id="partsTab" aria-selected="false" aria-controls="partsPane" hidden>Parts</button>
+     <button role="tab" class="constab" id="partsTab" data-testid="components-tab" aria-selected="false" aria-controls="partsPane">Components</button>
      <button role="tab" class="constab on" id="consTab" aria-selected="true" aria-controls="consPane"><span id="consLbl">Console</span><i class="unread" id="consUnread" hidden></i></button>
      <button role="tab" class="constab" id="pyTab" aria-selected="false" aria-controls="pyPane" hidden>MicroPython</button>
     </div>
@@ -155,6 +156,7 @@
     <button class="tbtn" id="copyPy" hidden>Copy</button>
    </div>
    <div class="conspane" id="partsPane" role="tabpanel" aria-labelledby="partsTab" hidden>
+    <div id="compHost"></div>
     <section class="modhost" id="modHost" aria-label="Modules" hidden></section>
    </div>
    <div class="conspane" id="consPane" role="tabpanel" aria-labelledby="consTab">
