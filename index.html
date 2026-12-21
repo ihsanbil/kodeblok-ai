@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FFC400">
 <title>EduBlock – Block coding for micro:bit and ESP32</title>
-  <script type="module" crossorigin src="./assets/index-L6EWP_R6.js"></script>
+  <script type="module" crossorigin src="./assets/index-B0uIRL3j.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-OwU6FZPY.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
@@ -133,6 +133,7 @@
     <button class="tbtn" id="connectBtn" disabled><svg><use href="#i-usb"/></svg><span id="connectLbl">Connect</span></button>
     <button class="tbtn devsave" id="saveDevBtn" hidden><svg><use href="#i-save"/></svg>Save to board</button>
     <button class="tbtn devsave" id="hexBtn" hidden><svg><use href="#i-save"/></svg><span id="hexLbl">Download .hex</span></button>
+    <button class="tbtn devsave" id="installFwBtn" hidden><svg><use href="#i-save"/></svg><span id="installFwLbl">Install MicroPython</span></button>
    </div>
    <p class="boardnote" id="boardNote"></p>
    <progress id="flashProg" max="100" value="0" hidden aria-label="Flashing progress"></progress>
@@ -235,6 +236,14 @@
   <p>EduBlock now programs boards like micro:bit and ESP32, so the stage and sprites are gone.</p>
   <p>Your old project is kept safe on this computer. Download it to keep a copy; you can open it later in File → Download old project too.</p>
   <div class="row"><button class="tbtn" id="oldLater">Later</button><button class="tbtn run" id="oldGet">Download old project</button></div>
+ </div>
+</div>
+<div class="modal" id="fwModal" role="dialog" aria-modal="true" aria-labelledby="fwTitle">
+ <div class="sheet oldnote">
+  <button class="ibtn x" id="fwClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="fwTitle">Install MicroPython?</h2>
+  <p id="fwBody">This first saves a backup file of everything on the board, then erases the board, including the program saved on it, and installs MicroPython. Your blocks in EduBlock stay safe. Keep the cable plugged in until it finishes.</p>
+  <div class="row"><button class="tbtn" id="fwCancel">Cancel</button><button class="tbtn danger" id="fwOk">Erase and install</button></div>
  </div>
 </div>
 <div id="spot"></div>
