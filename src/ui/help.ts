@@ -22,6 +22,8 @@ export const CREDITS: readonly (readonly [string, string])[] = [
   ['fflate', 'MIT'],
   ['@microbit/microbit-connection, @microbit/microbit-fs © Micro:bit Educational Foundation', 'MIT'],
   ['MicroPython for micro:bit V1 and V2 (firmware in the .hex file)', 'MIT'],
+  ['MicroPython for ESP8266, ESP32, ESP32-S3 and ESP32-C3 (firmware installed on the board)', 'MIT'],
+  ['esptool-js © Espressif Systems (installs MicroPython on ESP boards)', 'Apache-2.0'],
   ['Bricolage Grotesque, DM Sans, JetBrains Mono', 'SIL OFL 1.1']
 ];
 

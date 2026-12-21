@@ -1,5 +1,6 @@
-/* A real ESP32 over a USB cable: Web Serial (navigator.serial, 115200 baud) and the MicroPython raw REPL
-   (docs/adr/0010-esp32-micropython.md). Everything runs in the browser; nothing goes to a server.
+/* A real MicroPython board over a USB cable (ESP32 family, ESP8266/D1 mini, Pico/Pico W): Web Serial
+   (navigator.serial, 115200 baud) and the MicroPython raw REPL (docs/adr/0010, docs/adr/0013). The raw
+   REPL protocol is the same on all of them; only the generator's pin code differs per chip. Everything runs in the browser; nothing goes to a server.
    Run:   Ctrl-C Ctrl-C (stop the old program) → Ctrl-A (raw REPL) → the program → Ctrl-D (run it) → Ctrl-B (back to
           the normal REPL once it ends).
    Stop:  Ctrl-C Ctrl-C.
@@ -42,7 +43,7 @@ export function serialSupport(
 }
 
 /** why a step failed, in words the app turns into a friendly message */
-export type LinkError = 'cancelled' | 'busy' | 'denied' | 'no-answer' | 'lost' | 'not-open';
+export type LinkError = 'cancelled' | 'busy' | 'denied' | 'no-answer' | 'needs-firmware' | 'lost' | 'not-open';
 export class EspError extends Error {
   constructor(readonly code: LinkError) {
     super(code);
@@ -61,6 +62,8 @@ export interface LinkOptions {
   chunkDelay?: number;
   /** how long to wait for the board to answer (ms) */
   timeout?: number;
+  /** how long the connect handshake waits for the raw REPL (ms) */
+  handshakeTimeout?: number;
 }
 
 type State = 'idle' | 'entering' | 'sending' | 'running' | 'error' | 'ending';
@@ -90,11 +93,13 @@ export class EspLink {
   private errText = '';
   /** the board's answers this run: the raw REPL prompt, and "OK" when it took the program */
   private seen = { ready: false, ok: false };
-  private waiters: { want: 'ready' | 'ok'; resolve: () => void }[] = [];
+  private waiters: { want: 'ready' | 'ok'; resolve: () => void; reject: (e: Error) => void }[] = [];
   private closing = false;
   /** a run is under way (from Run until the program ends or is stopped) */
   running = false;
   private savedSeen = false;
+  /** the handshake found no MicroPython on the board: it prints, but Run cannot reach it */
+  needsFirmware = false;
 
   constructor(
     private readonly port: PortLike,
@@ -155,6 +160,9 @@ export class EspLink {
       switch (this.state) {
         case 'entering':
           this.acc += ch;
+          /* tee to the monitor: a board without MicroPython keeps printing while we ask,
+             and its words belong in the Serial Monitor; the banner and prompt are filtered */
+          this.out(ch);
           if (this.acc.endsWith(RAW_PROMPT)) {
             this.go('idle');
             this.mark('ready');
@@ -234,11 +242,14 @@ export class EspLink {
     for (const w of this.waiters.filter((x) => x.want === s)) w.resolve();
     this.waiters = this.waiters.filter((x) => x.want !== s);
   }
-  private until(s: 'ready' | 'ok'): Promise<void> {
+  private until(s: 'ready' | 'ok', ms = this.opts.timeout ?? 3000): Promise<void> {
     if (this.seen[s]) return Promise.resolve();
-    const ms = this.opts.timeout ?? 3000;
     return new Promise<void>((resolve, reject) => {
-      const w = { want: s, resolve: () => (clearTimeout(timer), resolve()) };
+      const w = {
+        want: s,
+        resolve: () => (clearTimeout(timer), resolve()),
+        reject: (e: Error) => (clearTimeout(timer), reject(e))
+      };
       const timer = setTimeout(() => {
         this.waiters = this.waiters.filter((x) => x !== w);
         reject(new EspError('no-answer'));
@@ -270,8 +281,36 @@ export class EspLink {
     }
   }
 
+  /**
+   * Ask the board for the MicroPython raw REPL, right after the port opens. A board that answers
+   * is 'connected'. A board that only prints (another program, no MicroPython) or stays silent is
+   * 'needs-firmware': the port stays open and its serial text keeps reaching the monitor, but Run
+   * is refused until MicroPython is installed. Losing the cable throws 'lost'.
+   */
+  async handshake(): Promise<'connected' | 'needs-firmware'> {
+    if (!this.writer) throw new EspError('not-open');
+    await this.write('\r' + CTRL_C + CTRL_C);
+    await sleep(this.opts.chunkDelay ?? 10);
+    this.seen = { ready: false, ok: false };
+    this.go('entering');
+    await this.write(CTRL_A);
+    try {
+      await this.until('ready', this.opts.handshakeTimeout ?? 2500);
+    } catch (e) {
+      this.go('idle');
+      if (e instanceof EspError && e.code === 'lost') throw e;
+      this.needsFirmware = true;
+      return 'needs-firmware';
+    }
+    this.needsFirmware = false;
+    /* back to the normal REPL, so the board is as we found it */
+    await this.write(CTRL_B).catch(() => {});
+    return 'connected';
+  }
+
   /** stop what runs, enter the raw REPL and start the program; resolves once the board has taken it */
   async run(code: string): Promise<void> {
+    if (this.needsFirmware) throw new EspError('needs-firmware');
     await this.write('\r' + CTRL_C + CTRL_C);
     await sleep(this.opts.chunkDelay ?? 10);
     this.line = '';
@@ -332,6 +371,8 @@ export class EspLink {
     this.opts.onClose?.('closed');
   }
   private drop(): void {
+    for (const w of this.waiters) w.reject(new EspError('lost'));
+    this.waiters = [];
     try {
       this.reader?.releaseLock();
     } catch {

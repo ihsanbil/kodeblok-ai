@@ -69,10 +69,10 @@ board" until someone tests them (HARDWARE.md §6).
 
 | # | Work | Status |
 | --- | --- | --- |
-| R2.1 | Install MicroPython with `esptool-js` (Web Serial) from a self-hosted firmware file | ⬜ |
-| R2.2 | Raw REPL: upload `main.py`, run, stop, read serial into the Console | 🟡 built for ESP32 and ESP32-S3/C3 (ADR-0010): Run, Stop, Save to board, Serial Monitor, MicroPython tab; waits for R2.5 |
+| R2.1 | Install MicroPython with `esptool-js` (Web Serial) from a self-hosted firmware file | 🟡 built for ESP8266 NodeMCU, Wemos D1 mini, ESP32, ESP32-S3 and ESP32-C3 (ADR-0014): chip must match the chosen board, backup of the whole flash downloaded before erase, official MicroPython v1.29.0 per chip at its offset (ESP32 0x1000, others 0x0), REPL check after, ESP8266 ROM-bootloader fallback; the §6 physical test still owed |
+| R2.2 | Raw REPL: upload `main.py`, run, stop, read serial into the Console | 🟡 built for ESP32, ESP32-S3/C3, ESP8266 NodeMCU and Wemos D1 mini (ADR-0010, ADR-0013): Connect handshake, Run, Stop, Save to board, Serial Monitor, MicroPython tab; waits for R2.5 and the §6 checklist on ESP8266/D1 mini |
 | R2.3 | ESP32 blocks: GPIO, PWM/servo, ADC, touch, built-in LED, NeoPixel | ✅ blocks, simulator and MicroPython (safe output pins, buttons with pull-up, ADC1 0–4095, servo at 50 Hz); NeoPixel extension code next |
-| R2.4 | ESP32-S3/C3 and ESP8266 profiles (pins, firmware address) | ⬜ |
+| R2.4 | ESP32-S3/C3 and ESP8266 profiles (pins, firmware address) | 🟡 pin profiles and metadata done (R4.4), ESP8266/D1 mini connect over Web Serial (ADR-0013); MicroPython install from the browser for ESP8266/D1 mini at 0x0 and ESP32 at 0x1000, ESP32-S3/C3 at 0x0 (ADR-0014), physical test still owed |
 | R2.5 | Physical test on the owner's ESP32 | ⬜ |
 
 ## R3 — IoT
@@ -105,7 +105,7 @@ Adding R4.4–R4.9 does not change the exit criteria of earlier phases.
 
 | # | Work | Status |
 | --- | --- | --- |
-| R5.1 | Raspberry Pi Pico / Pico W with the MicroPython driver (UF2 install help) | ⬜ |
+| R5.1 | Raspberry Pi Pico / Pico W with the MicroPython driver (UF2 install help) | 🟡 built (ADR-0013): Connect, Run, Stop, Save to board, Serial Monitor, MicroPython tab, UF2 guidance when the board does not answer; waits for the §6 checklist on a real Pico/Pico W |
 | R5.2 | Arduino Uno/Nano live with StandardFirmata | ⬜ |
 | R5.3 | Arduino C++ generator; compile server with `arduino-cli` **only as a plan** until the owner approves a server (K4) | ⬜ |
 

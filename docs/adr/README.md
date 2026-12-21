@@ -22,6 +22,8 @@ Write a new ADR when a change is hard to reverse or affects many modules
 | [0010](0010-esp32-micropython.md) | Run block programs on a real ESP32 as MicroPython over Web Serial | Proposed |
 | [0011](0011-guided-components-wiring.md) | Guided components and wiring | Accepted |
 | [0012](0012-microbit-usb.md) | Connect a real micro:bit over WebUSB and flash MicroPython | Accepted |
+| [0013](0013-esp8266-pico-serial.md) | Connect ESP8266, D1 mini, Pico and Pico W over Web Serial | Accepted |
+| [0014](0014-esp8266-install-micropython.md) | Install MicroPython on ESP8266 from the browser, backup first | Accepted |
 
 Template:
 

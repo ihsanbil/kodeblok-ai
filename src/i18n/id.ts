@@ -739,6 +739,44 @@ export const ID: Readonly<Record<string, string>> = {
     'Blok ini belum bisa jalan di papan asli dan dilewati: {names}',
   'The board did not answer. Check that it has MicroPython on it, press its EN (reset) button, then try again.':
     'Papan tidak menjawab. Pastikan papan sudah berisi MicroPython, tekan tombol EN (reset) di papan, lalu coba lagi.',
+  'This board does not have MicroPython yet, so Run cannot reach it. Press Install MicroPython to put it on the board, then connect again.':
+    'Papan ini belum berisi MicroPython, jadi Jalankan tidak bisa menjangkaunya. Tekan Pasang MicroPython untuk memasangnya di papan, lalu sambungkan lagi.',
+  'Board needs MicroPython': 'Papan butuh MicroPython',
+  'Install MicroPython': 'Pasang MicroPython',
+  'Install MicroPython?': 'Pasang MicroPython?',
+  'Install MicroPython on {board}?': 'Pasang MicroPython di {board}?',
+  'This first saves a backup file of everything on the board, then erases the board, including the program saved on it, and installs MicroPython. Your blocks in EduBlock stay safe. Keep the cable plugged in until it finishes.':
+    'Ini pertama-tama menyimpan file cadangan berisi semua isi papan, lalu menghapus isi papan, termasuk program yang tersimpan di papan, dan memasang MicroPython. Blokmu di EduBlock tetap aman. Biarkan kabel terpasang sampai selesai.',
+  'Erase and install': 'Hapus dan pasang',
+  'Installing MicroPython {version} on {board}…': 'Memasang MicroPython {version} di {board}…',
+  'Backup saved as {name}. Now the board is erased.': 'Cadangan tersimpan sebagai {name}. Sekarang isi papan dihapus.',
+  'MicroPython is installed. The backup of the old program is in {name}. Press Connect to run your program on the board.':
+    'MicroPython sudah terpasang. Cadangan program lama ada di {name}. Tekan Sambungkan untuk menjalankan programmu di papan.',
+  'MicroPython is installed. Press Connect.': 'MicroPython sudah terpasang. Tekan Sambungkan.',
+  'Saving a backup of the board… {pct}% Do not unplug the cable yet.':
+    'Menyimpan cadangan papan… {pct}% Jangan cabut kabelnya dulu.',
+  'Erasing the board… Do not unplug the cable yet.': 'Menghapus isi papan… Jangan cabut kabelnya dulu.',
+  'Installing MicroPython… {pct}% Do not unplug the cable yet.':
+    'Memasang MicroPython… {pct}% Jangan cabut kabelnya dulu.',
+  'Checking the board…': 'Memeriksa papan…',
+  'No board was chosen. Press Install MicroPython and pick your board from the list. If it is not in the list, try another cable. Some cables only charge.':
+    'Belum ada papan yang dipilih. Tekan Pasang MicroPython lalu pilih papanmu dari daftar. Kalau tidak ada di daftar, coba kabel lain. Ada kabel yang hanya bisa mengisi daya.',
+  'The board did not answer. It may be in use by another app (for example Thonny or Arduino IDE). Close that app, check the USB cable, press the RST button, then try again.':
+    'Papan tidak menjawab. Mungkin papan sedang dipakai aplikasi lain (misalnya Thonny atau Arduino IDE). Tutup aplikasi itu, periksa kabel USB, tekan tombol RST, lalu coba lagi.',
+  'That does not look like the board you chose. Nothing was erased. Check the board you chose at the top, then try again.':
+    'Itu sepertinya bukan papan yang kamu pilih. Tidak ada yang dihapus. Periksa papan yang kamu pilih di atas, lalu coba lagi.',
+  'That board reported {detail}, not the board you chose with enough flash. Nothing was erased. Check the board you chose at the top, then try again.':
+    'Papan itu melaporkan {detail}, bukan papan yang kamu pilih dengan flash yang cukup. Tidak ada yang dihapus. Periksa papan yang kamu pilih di atas, lalu coba lagi.',
+  'The backup of the board could not be saved, so nothing was erased. Check the USB cable, then try again.':
+    'Cadangan papan tidak bisa disimpan, jadi tidak ada yang dihapus. Periksa kabel USB, lalu coba lagi.',
+  'The MicroPython file in EduBlock could not be read. Nothing was erased. Reload the page, then try again.':
+    'File MicroPython di EduBlock tidak bisa dibaca. Tidak ada yang dihapus. Muat ulang halamannya, lalu coba lagi.',
+  'Installing did not finish. The board is not broken: keep the cable plugged in, press the RST button, and press Install MicroPython again.':
+    'Pemasangan belum selesai. Papannya tidak rusak: biarkan kabel terpasang, tekan tombol RST, lalu tekan Pasang MicroPython lagi.',
+  'MicroPython was written, but the board did not answer yet. Press the RST button, then press Connect. If it still does not answer, install again.':
+    'MicroPython sudah ditulis, tetapi papan belum menjawab. Tekan tombol RST, lalu tekan Sambungkan. Kalau tetap tidak menjawab, pasang lagi.',
+  'The board did not answer. Check the USB cable, then try again. If it still does not answer, it may not have MicroPython yet. Ask a teacher to hold the BOOTSEL button while plugging it in, then copy the official MicroPython UF2 file for {board} onto the RPI-RP2 drive. Connect again after the board restarts.':
+    'Papan tidak menjawab. Periksa kabel USB, lalu coba lagi. Kalau tetap tidak menjawab, mungkin papan belum berisi MicroPython. Minta guru menahan tombol BOOTSEL sambil mencolokkan kabel, lalu menyalin file UF2 MicroPython resmi untuk {board} ke drive RPI-RP2. Sambungkan lagi sesudah papan memulai ulang.',
   'The board is in use by another app (for example Thonny or Arduino IDE). Close that app, then try again.':
     'Papan sedang dipakai aplikasi lain (misalnya Thonny atau Arduino IDE). Tutup aplikasi itu, lalu coba lagi.',
   'The board restarted with your program. Connect again to see what it prints.':

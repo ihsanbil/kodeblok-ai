@@ -49,8 +49,9 @@ export interface BoardProfile {
   volt: 3.3 | 5;
   /** the main chip, as printed on it */
   chip: string;
-  /** a real board of this kind can run the program over a USB cable: 'micropython' = ESP raw REPL
-      (docs/adr/0010), 'microbit-flash' = WebUSB flash of a MicroPython .hex (docs/adr/0012) */
+  /** a real board of this kind can run the program over a USB cable: 'micropython' = MicroPython raw REPL
+      over Web Serial (docs/adr/0010, docs/adr/0013), 'microbit-flash' = WebUSB flash of a MicroPython
+      .hex (docs/adr/0012) */
   device?: 'micropython' | 'microbit-flash';
 }
 /** pins a program may switch on and off */
@@ -64,9 +65,13 @@ export const touchPinsOf = (b: BoardProfile): readonly string[] => b.touchPins;
 /** exposed pins that can be read digitally, including analog pins that also read digitally */
 export const digitalInPinsOf = (b: BoardProfile): readonly string[] =>
   b.pinProfiles.filter((p) => p.exposed && p.roles.includes('digital-in')).map((p) => p.id);
-/** exposed pins with an internal pull resistor, for the set-pull block */
+/** exposed pins with an internal pull resistor, for the set-pull block; pull-up pins first, so the
+    block's default "up" starts on a pin that has one (ESP8266 D0 is pull-down only) */
 export const pullPinsOf = (b: BoardProfile): readonly string[] =>
-  b.pinProfiles.filter((p) => p.exposed && p.roles.includes('digital-in') && (p.pullUp || p.pullDown)).map((p) => p.id);
+  b.pinProfiles
+    .filter((p) => p.exposed && p.roles.includes('digital-in') && (p.pullUp || p.pullDown))
+    .sort((a, c) => Number(c.pullUp ?? false) - Number(a.pullUp ?? false))
+    .map((p) => p.id);
 /** child-safe PWM pins: PWM-capable and recommended as outputs */
 export const pwmPinsOf = (b: BoardProfile): readonly string[] =>
   b.pinProfiles.filter((p) => p.exposed && p.recommendedOutput && p.roles.includes('pwm')).map((p) => p.id);
@@ -200,7 +205,8 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     touchOrder: [],
     analogMax: 1023,
     ledPin: 'D4',
-    ledActiveLow: true
+    ledActiveLow: true,
+    device: 'micropython'
   },
   {
     id: 'd1mini',
@@ -216,7 +222,8 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     touchOrder: [],
     analogMax: 1023,
     ledPin: 'D4',
-    ledActiveLow: true
+    ledActiveLow: true,
+    device: 'micropython'
   },
 
   {
@@ -232,7 +239,8 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     caps: ['temp', 'led'],
     touchOrder: [],
     analogMax: 1023,
-    ledPin: 'GP25'
+    ledPin: 'GP25',
+    device: 'micropython'
   },
   {
     id: 'picow',
@@ -246,7 +254,8 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     phase: 'R5',
     caps: ['wifi', 'ble', 'temp', 'led'],
     touchOrder: [],
-    analogMax: 1023
+    analogMax: 1023,
+    device: 'micropython'
   },
 
   {

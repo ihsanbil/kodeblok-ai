@@ -1,9 +1,13 @@
 /* The "micropython" target generator: blocks -> MicroPython for a real board. This file holds the shared program
-   assembly and the ESP target (docs/adr/0010-esp32-micropython.md); the micro:bit target lives in
-   micropython-microbit.ts and installs its handlers over these for one run.
+   assembly and the Web Serial targets (ESP32 family, ESP8266/D1 mini, Pico/Pico W; docs/adr/0010 and
+   docs/adr/0013); the micro:bit target lives in micropython-microbit.ts and installs its handlers over these
+   for one run.
    It is built on Blockly's pythonGenerator: the standard blocks (if, compare, and/or, numbers, text, repeat) use its
-   own code; EduBlock's blocks get MicroPython code here. On the ESP, pins become objects set up once at the top of
+   own code; EduBlock's blocks get MicroPython code here. Pins become objects set up once at the top of
    the program (machine.Pin, ADC, PWM), so the code reads the way students see it in MicroPython lessons.
+   Pin names resolve through the board's pin metadata (R4.4): D1 on an ESP8266 is GPIO5, GP26 on a Pico is
+   Pin(26), A0 is the ESP8266 ADC. A pin the board does not have, or cannot do the job, becomes a stand-in
+   with a note instead of wrong code.
    Like the browser runtime, the program is made ONLY by this generator, never from text inside a project. */
 import * as Blockly from 'blockly/core';
 import { pythonGenerator as gen, Order } from 'blockly/python';
@@ -16,13 +20,16 @@ import {
   buttonPinsOf,
   digitalInPinsOf,
   outPinsOf,
+  pinProfileOf,
   pinsOf,
   pinsWithRole,
   pullPinsOf,
   pwmPinsOf,
   touchPinsOf,
   type BoardProfile,
-  type PinChoiceRole
+  type PinChoiceRole,
+  type PinProfile,
+  type PinRole
 } from '../hardware/boards';
 import { t } from '../i18n';
 import { MICROBIT_HATS, MICROBIT_RESERVED, installMicrobit, type MicrobitTarget } from './micropython-microbit';
@@ -55,6 +62,14 @@ export const gpio = (pin: string): number => {
   const m = /^GPIO(\d+)$/.exec(pin);
   return m ? Number(m[1]) : NaN;
 };
+/* which chip family the target is: the MicroPython pin APIs differ between them */
+const isEsp8266 = () => target.id === 'esp8266' || target.id === 'd1mini';
+const isRp2 = () => target.family === 'rp2';
+/** the pad a pin name means on the target board, when it is exposed and can do one of the jobs */
+const resolvePin = (name: string, jobs: readonly PinRole[]): PinProfile | undefined => {
+  const p = pinProfileOf(target, name);
+  return p && p.exposed && jobs.some((j) => p.roles.includes(j)) ? p : undefined;
+};
 const use = (name: string, line: string) => {
   if (!setup.has(name)) setup.set(name, line);
   return name;
@@ -67,27 +82,56 @@ const inPin = (n: number, pull = '') => (
 );
 const button = (n: number) => (machine.add('Pin'), use(`button${n}`, `button${n} = Pin(${n}, Pin.IN, Pin.PULL_UP)`));
 const adc = (n: number) => {
-  machine.add('Pin');
   machine.add('ADC');
+  if (isEsp8266()) {
+    /* the ESP8266 has one ADC channel, read as ADC(0); there is no atten() on this chip */
+    return use('adc0', 'adc0 = ADC(0)');
+  }
+  machine.add('Pin');
+  if (isRp2()) return use(`adc${n}`, `adc${n} = ADC(Pin(${n}))`);
   /* 11 dB attenuation: the pin reads the whole 0–3.3 V range as 0–4095 */
   return use(`adc${n}`, `adc${n} = ADC(Pin(${n}))\nadc${n}.atten(ADC.ATTN_11DB)`);
 };
+/** an analog reading in the block's range: 0–1023 on ESP8266/Pico, 0–4095 on the ESP32 family */
+const adcRead = (n: number) => (isRp2() ? `${adc(n)}.read_u16() // 64` : `${adc(n)}.read()`);
+/** an analog reading as volts at the pad */
+const adcVolts = (n: number) =>
+  isEsp8266()
+    ? `round(${adc(n)}.read() * 3.2 / 1023, 2)` /* the board divider makes A0 full scale about 3.2 V */
+    : isRp2()
+      ? `round(${adc(n)}.read_u16() * 3.3 / 65535, 2)`
+      : `round(${adc(n)}.read() * 3.3 / 4095, 2)`;
 const pwm = (n: number) => {
   machine.add('Pin');
   machine.add('PWM');
   return use(`pwm${n}`, `pwm${n} = PWM(Pin(${n}), freq=1000)`);
+};
+/** set a PWM duty from the block's 0–1023 value: duty() on ESP chips, duty_u16() on the RP2040 */
+const pwmDuty = (n: number, code: string) => {
+  if (!isRp2()) return `${pwm(n)}.duty(${clamp(code, 0, 1023)})`;
+  const duty = NUM.test(code)
+    ? String(Math.round((Math.max(0, Math.min(1023, Number(code))) * 65535) / 1023))
+    : `max(0, min(65535, int((${code}) * 65535 / 1023)))`;
+  return `${pwm(n)}.duty_u16(${duty})`;
 };
 const servo = (n: number) => {
   machine.add('Pin');
   machine.add('PWM');
   helpers.set(
     'servo_angle',
-    [
-      'def servo_angle(servo, angle):',
-      '    # 0° = 0.5 ms, 180° = 2.5 ms of every 20 ms (50 Hz)',
-      '    angle = max(0, min(180, angle))',
-      '    servo.duty(int(26 + angle * 102 / 180))'
-    ].join('\n')
+    isRp2()
+      ? [
+          'def servo_angle(servo, angle):',
+          '    # 0° = 0.5 ms, 180° = 2.5 ms of every 20 ms (50 Hz)',
+          '    angle = max(0, min(180, angle))',
+          '    servo.duty_u16(int(1638 + angle * 6554 / 180))'
+        ].join('\n')
+      : [
+          'def servo_angle(servo, angle):',
+          '    # 0° = 0.5 ms, 180° = 2.5 ms of every 20 ms (50 Hz)',
+          '    angle = max(0, min(180, angle))',
+          '    servo.duty(int(26 + angle * 102 / 180))'
+        ].join('\n')
   );
   return use(`servo${n}`, `servo${n} = PWM(Pin(${n}), freq=50)`);
 };
@@ -140,12 +184,18 @@ for (const type of [
   'procedures_ifreturn'
 ])
   gen.forBlock[type] = standIn;
-type PinGen = (b: B, g: Gen, n: number) => string | [string, number];
-/** a block with a pin field: a pin that isn't a GPIO gets the stand-in */
-const withPin = (fn: PinGen) => (b: B, g: Gen) => {
-  const n = gpio(f(b, 'P'));
-  return Number.isFinite(n) ? fn(b, g, n) : standIn(b);
-};
+type PinGen = (b: B, g: Gen, n: number, p: PinProfile) => string | [string, number];
+/** a block with a pin field: the pin must exist on the target board and be able to do the job,
+    otherwise the block gets the stand-in (a pin from another board's project is never guessed) */
+const withPin =
+  (jobs: readonly PinRole[], fn: PinGen) =>
+  (b: B, g: Gen): string | [string, number] => {
+    const p = resolvePin(f(b, 'P'), jobs);
+    if (!p) return standIn(b);
+    /* the ESP8266 A0 pad has no GPIO number: its ADC is channel 0 */
+    const n = p.gpio ?? (isEsp8266() && jobs.includes('analog-in') ? 0 : NaN);
+    return Number.isFinite(n) ? fn(b, g, n, p) : standIn(b);
+  };
 for (const type of Object.keys(HAT_KINDS)) gen.forBlock[type] = (b: B, g: Gen) => g.statementToCode(b, 'DO');
 
 /* ---------- time ---------- */
@@ -156,7 +206,14 @@ const runMs = () => [`time.ticks_diff(time.ticks_ms(), ${ticks()})`, Order.FUNCT
 gen.forBlock['mb_runtime'] = runMs;
 gen.forBlock['bd_ms'] = runMs;
 gen.forBlock['bd_sec'] = () => [`time.ticks_diff(time.ticks_ms(), ${ticks()}) // 1000`, Order.MULTIPLICATIVE];
-gen.forBlock['dv_temp'] = () => {
+gen.forBlock['dv_temp'] = (b: B) => {
+  if (!target.caps.includes('temp')) return standIn(b);
+  if (isRp2()) {
+    /* the RP2040 temperature sensor is ADC channel 4 (the Pico datasheet formula) */
+    machine.add('ADC');
+    const sensor = use('temp_adc', 'temp_adc = ADC(4)');
+    return [`round(27 - (${sensor}.read_u16() * 3.3 / 65535 - 0.706) / 0.001721)`, Order.FUNCTION_CALL];
+  }
   modules.add('esp32');
   /* the first ESP32 reports °F; the newer chips report °C */
   return target.id === 'esp32'
@@ -167,53 +224,87 @@ gen.forBlock['dv_temp'] = () => {
 /* ---------- pins ---------- */
 gen.forBlock['bd_level'] = (b: B) => [f(b, 'L') === '0' ? '0' : '1', Order.ATOMIC];
 gen.forBlock['pn_led'] = (b: B) => {
-  const n = gpio(target.ledPin ?? '');
-  if (!Number.isFinite(n)) return (unsupported(b), 'pass  # pn_led\n');
   const on = f(b, 'S') === '1';
-  return `${outPin(n)}.value(${target.ledActiveLow ? (on ? 0 : 1) : on ? 1 : 0})\n`;
+  const value = target.ledActiveLow ? (on ? 0 : 1) : on ? 1 : 0;
+  if (target.id === 'picow') {
+    /* on the Pico W the LED hangs on the wireless chip: Pin('LED'), never GP25 */
+    machine.add('Pin');
+    return `${use('pin_led', "pin_led = Pin('LED', Pin.OUT)")}.value(${value})\n`;
+  }
+  const p = target.ledPin ? pinProfileOf(target, target.ledPin) : undefined;
+  if (!p || p.gpio === undefined) return (unsupported(b), 'pass  # pn_led\n');
+  return `${outPin(p.gpio)}.value(${value})\n`;
 };
-gen.forBlock['pn_dwrite'] = withPin((b, g, n) => `${outPin(n)}.value(${v(b, g, 'V', '0')})\n`);
-gen.forBlock['bd_toggle'] = withPin((_b, _g, n) => `${outPin(n)}.value(not ${outPin(n)}.value())\n`);
-gen.forBlock['pn_dread'] = withPin((_b, _g, n) => [`${inPin(n)}.value()`, Order.FUNCTION_CALL]);
-gen.forBlock['bd_pull'] = withPin((b, _g, n) => {
-  const pull = { up: 'PULL_UP', down: 'PULL_DOWN' }[f(b, 'U')] ?? '';
+gen.forBlock['pn_dwrite'] = withPin(['digital-out'], (b, g, n) => `${outPin(n)}.value(${v(b, g, 'V', '0')})\n`);
+gen.forBlock['bd_toggle'] = withPin(['digital-out'], (_b, _g, n) => `${outPin(n)}.value(not ${outPin(n)}.value())\n`);
+gen.forBlock['pn_dread'] = withPin(['digital-in'], (_b, _g, n) => [`${inPin(n)}.value()`, Order.FUNCTION_CALL]);
+gen.forBlock['bd_pull'] = withPin(['digital-in'], (b, _g, n, p) => {
+  const want = f(b, 'U');
+  /* a pull resistor the chip does not have on this pin (D0 has no pull-up) is a stand-in, not wrong code */
+  if ((want === 'up' && !p.pullUp) || (want === 'down' && !p.pullDown)) return standIn(b);
+  const pull = { up: 'PULL_UP', down: 'PULL_DOWN' }[want] ?? '';
   machine.add('Pin');
   setup.delete(`pin_in${n}`);
   return `pin_in${n} = Pin(${n}, Pin.IN${pull ? ', Pin.' + pull : ''})\n`;
 });
-gen.forBlock['bd_button'] = withPin((_b, _g, n) => [`${button(n)}.value() == 0`, Order.RELATIONAL]);
-gen.forBlock['pn_aread'] = withPin((_b, _g, n) => [`${adc(n)}.read()`, Order.FUNCTION_CALL]);
-gen.forBlock['ad_volts'] = withPin((_b, _g, n) => [`round(${adc(n)}.read() * 3.3 / 4095, 2)`, Order.FUNCTION_CALL]);
-gen.forBlock['pw_write'] = withPin((b, g, n) => `${pwm(n)}.duty(${clamp(v(b, g, 'V', '0'), 0, 1023)})\n`);
+gen.forBlock['bd_button'] = withPin(['digital-in'], (b, _g, n, p) =>
+  p.pullUp ? [`${button(n)}.value() == 0`, Order.RELATIONAL] : standIn(b)
+);
+gen.forBlock['pn_aread'] = withPin(['analog-in'], (_b, _g, n) => [adcRead(n), Order.FUNCTION_CALL]);
+gen.forBlock['ad_volts'] = withPin(['analog-in'], (_b, _g, n) => [adcVolts(n), Order.FUNCTION_CALL]);
+gen.forBlock['pw_write'] = withPin(['pwm'], (b, g, n) => `${pwmDuty(n, v(b, g, 'V', '0'))}\n`);
 gen.forBlock['pn_awrite'] = gen.forBlock['pw_write'];
-gen.forBlock['pw_freq'] = withPin((b, g, n) => `${pwm(n)}.freq(${int(v(b, g, 'F', '1000'))})\n`);
-const servoWrite = withPin((b, g, n) => `servo_angle(${servo(n)}, ${v(b, g, 'V', '90')})\n`);
+gen.forBlock['pw_freq'] = withPin(['pwm'], (b, g, n) => {
+  /* the ESP8266 PWM clock only goes to 1000 Hz; asking for more is an error on the board */
+  const hz = isEsp8266() ? clamp(v(b, g, 'F', '1000'), 1, 1000) : int(v(b, g, 'F', '1000'));
+  return `${pwm(n)}.freq(${hz})\n`;
+});
+const servoWrite = withPin(['pwm'], (b, g, n) => `servo_angle(${servo(n)}, ${v(b, g, 'V', '90')})\n`);
 gen.forBlock['pw_servo'] = servoWrite;
 gen.forBlock['pn_servo'] = servoWrite;
-gen.forBlock['pw_tone'] = withPin((b, g, n) => {
+gen.forBlock['pw_tone'] = withPin(['pwm'], (b, g, n) => {
   machine.add('Pin');
   machine.add('PWM');
   modules.add('time');
   helpers.set(
     'play_tone',
-    [
-      'def play_tone(pin, hz, ms):',
-      '    buzzer = PWM(Pin(pin), freq=max(1, int(hz)), duty=512)',
-      '    time.sleep(ms / 1000)',
-      '    buzzer.deinit()'
-    ].join('\n')
+    isRp2()
+      ? [
+          'def play_tone(pin, hz, ms):',
+          '    buzzer = PWM(Pin(pin), freq=max(1, int(hz)), duty_u16=32768)',
+          '    time.sleep(ms / 1000)',
+          '    buzzer.deinit()'
+        ].join('\n')
+      : isEsp8266()
+        ? [
+            'def play_tone(pin, hz, ms):',
+            '    buzzer = PWM(Pin(pin), freq=max(1, min(1000, int(hz))), duty=512)',
+            '    time.sleep(ms / 1000)',
+            '    buzzer.deinit()'
+          ].join('\n')
+        : [
+            'def play_tone(pin, hz, ms):',
+            '    buzzer = PWM(Pin(pin), freq=max(1, int(hz)), duty=512)',
+            '    time.sleep(ms / 1000)',
+            '    buzzer.deinit()'
+          ].join('\n')
   );
   return `play_tone(${n}, ${v(b, g, 'F', '440')}, ${v(b, g, 'MS', '500')})\n`;
 });
-gen.forBlock['tc_read'] = withPin((_b, _g, n) => [`${touch(n)}.read()`, Order.FUNCTION_CALL]);
-gen.forBlock['tc_is'] = withPin((_b, _g, n) => [`${touch(n)}.read() < 200`, Order.RELATIONAL]);
+const touchRead = (expr: (n: number) => [string, number]) =>
+  withPin(['touch'], (b, _g, n) => (target.caps.includes('touch') ? expr(n) : standIn(b)));
+gen.forBlock['tc_read'] = touchRead((n) => [`${touch(n)}.read()`, Order.FUNCTION_CALL]);
+gen.forBlock['tc_is'] = touchRead((n) => [`${touch(n)}.read() < 200`, Order.RELATIONAL]);
 
 /* ---------- WiFi (the student's own network, from their own board) ---------- */
 const wlan = () => {
   modules.add('network');
   return use('wlan', 'wlan = network.WLAN(network.STA_IF)');
 };
-gen.forBlock['wf_connect'] = (b: B, g: Gen) => {
+/* a board without WiFi (the Pico without W) has no network module: stand-in, not wrong code */
+const wifi = (fn: (b: B, g: Gen) => string | [string, number]) => (b: B, g: Gen) =>
+  target.caps.includes('wifi') ? fn(b, g) : standIn(b);
+gen.forBlock['wf_connect'] = wifi((b, g) => {
   const w = wlan();
   modules.add('time');
   helpers.set(
@@ -229,15 +320,15 @@ gen.forBlock['wf_connect'] = (b: B, g: Gen) => {
     ].join('\n')
   );
   return `wifi_connect(${v(b, g, 'S', "''")}, ${v(b, g, 'K', "''")})\n`;
-};
-gen.forBlock['wf_ok'] = () => [`${wlan()}.isconnected()`, Order.FUNCTION_CALL];
-gen.forBlock['wf_ip'] = () => [`${wlan()}.ifconfig()[0]`, Order.MEMBER];
-gen.forBlock['wf_off'] = () => `${wlan()}.disconnect()\n`;
-gen.forBlock['wf_ap'] = (b: B, g: Gen) => {
+});
+gen.forBlock['wf_ok'] = wifi(() => [`${wlan()}.isconnected()`, Order.FUNCTION_CALL]);
+gen.forBlock['wf_ip'] = wifi(() => [`${wlan()}.ifconfig()[0]`, Order.MEMBER]);
+gen.forBlock['wf_off'] = wifi(() => `${wlan()}.disconnect()\n`);
+gen.forBlock['wf_ap'] = wifi((b, g) => {
   modules.add('network');
   const ap = use('hotspot', 'hotspot = network.WLAN(network.AP_IF)');
   return `${ap}.active(True)\n${ap}.config(essid=${v(b, g, 'S', "''")}, password=${v(b, g, 'K', "''")})\n`;
-};
+});
 
 /* ---------- serial: print() goes to the Serial Monitor ---------- */
 gen.forBlock['sr_line'] = (b: B, g: Gen) => `print(${v(b, g, 'T', "''")})\n`;
@@ -487,12 +578,12 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
             gen.prefixLines(code || gen.INDENT + 'pass\n', gen.INDENT)
         );
       } else if (kind === 'touch') {
-        const p = gpio(String(b.getFieldValue('P')));
-        if (!Number.isFinite(p)) {
+        const profile = target.caps.includes('touch') ? resolvePin(String(b.getFieldValue('P')), ['touch']) : undefined;
+        if (!profile || profile.gpio === undefined) {
           unsupported(b);
           continue;
         }
-        const pad = touch(p);
+        const pad = touch(profile.gpio);
         const was = `${pad}_was`;
         loopState.set(was, `${was} = False`);
         loop.push(
