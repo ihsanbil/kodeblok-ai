@@ -1,0 +1,1 @@
+var e=new URL(`microbit-micropython-v2-BBJQffT8.hex`,import.meta.url).href;export{e as default};
