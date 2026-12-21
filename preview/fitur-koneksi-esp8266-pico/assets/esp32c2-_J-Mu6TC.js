@@ -1,0 +1,1 @@
+export{c as ESP32C2ROM}from"./lib-CuZn2wcQ.js";
