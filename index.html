@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FFC400">
 <title>EduBlock – Block coding for micro:bit and ESP32</title>
-  <script type="module" crossorigin src="./assets/index-3VH4ma_o.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-ByHRH_sa.css">
+  <script type="module" crossorigin src="./assets/index-L6EWP_R6.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-OwU6FZPY.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -132,8 +132,10 @@
     <select id="boardSel"></select>
     <button class="tbtn" id="connectBtn" disabled><svg><use href="#i-usb"/></svg><span id="connectLbl">Connect</span></button>
     <button class="tbtn devsave" id="saveDevBtn" hidden><svg><use href="#i-save"/></svg>Save to board</button>
+    <button class="tbtn devsave" id="hexBtn" hidden><svg><use href="#i-save"/></svg><span id="hexLbl">Download .hex</span></button>
    </div>
    <p class="boardnote" id="boardNote"></p>
+   <progress id="flashProg" max="100" value="0" hidden aria-label="Flashing progress"></progress>
   </section>
   <div class="err" id="err"></div>
   <section class="bench" id="bench">
