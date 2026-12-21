@@ -140,7 +140,7 @@ export function microbitMessage(code: MicrobitLinkError | string): string {
 }
 
 /** a message a student can act on, for each way installing MicroPython can fail */
-export function installMessage(code: InstallErrorCode | string): string {
+export function installMessage(code: InstallErrorCode | string, detail = ''): string {
   switch (code) {
     case 'cancelled':
       return t(
@@ -153,7 +153,12 @@ export function installMessage(code: InstallErrorCode | string): string {
     case 'denied':
       return t('The browser did not allow access to the USB port.');
     case 'wrong-chip':
-      return t('That does not look like an ESP8266 board. Nothing was erased. Check the board, then try again.');
+      return detail
+        ? t(
+            'That board reported {detail}, not an ESP8266 with enough flash. Nothing was erased. Check the board, then try again.',
+            { detail }
+          )
+        : t('That does not look like an ESP8266 board. Nothing was erased. Check the board, then try again.');
     case 'backup-failed':
       return t(
         'The backup of the board could not be saved, so nothing was erased. Check the USB cable, then try again.'
@@ -410,6 +415,7 @@ async function installFirmware(): Promise<void> {
         download(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }), name);
         printLine(t('Backup saved as {name}. Now the board is erased.', { name }), 'info');
       },
+      onLog: (line) => printLine(line, 'info'),
       onProgress: (stage, pct) => {
         if (stage !== installStage || pct !== flashPct) {
           installStage = stage;
@@ -429,11 +435,12 @@ async function installFirmware(): Promise<void> {
     toast(t('MicroPython is installed. Press Connect.'));
   } catch (e) {
     const code = e instanceof InstallError ? e.code : 'flash-failed';
-    stickyNote = installMessage(code);
+    const detail = e instanceof InstallError ? e.detail : '';
+    stickyNote = installMessage(code, detail);
     stickyBoard = board().id;
     note(stickyNote, true);
     printLine(stickyNote, 'err');
-    if (code !== 'cancelled') toast(installMessage(code));
+    if (code !== 'cancelled') toast(installMessage(code, detail));
   } finally {
     busy = false;
     installStage = null;

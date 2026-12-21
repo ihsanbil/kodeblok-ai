@@ -765,6 +765,8 @@ export const ID: Readonly<Record<string, string>> = {
     'Papan tidak menjawab. Mungkin papan sedang dipakai aplikasi lain (misalnya Thonny atau Arduino IDE). Tutup aplikasi itu, periksa kabel USB, tekan tombol RST, lalu coba lagi.',
   'That does not look like an ESP8266 board. Nothing was erased. Check the board, then try again.':
     'Itu sepertinya bukan papan ESP8266. Tidak ada yang dihapus. Periksa papannya, lalu coba lagi.',
+  'That board reported {detail}, not an ESP8266 with enough flash. Nothing was erased. Check the board, then try again.':
+    'Papan itu melaporkan {detail}, bukan ESP8266 dengan flash yang cukup. Tidak ada yang dihapus. Periksa papannya, lalu coba lagi.',
   'The backup of the board could not be saved, so nothing was erased. Check the USB cable, then try again.':
     'Cadangan papan tidak bisa disimpan, jadi tidak ada yang dihapus. Periksa kabel USB, lalu coba lagi.',
   'The MicroPython file in EduBlock could not be read. Nothing was erased. Reload the page, then try again.':

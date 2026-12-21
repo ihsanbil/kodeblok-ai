@@ -31,7 +31,11 @@ export type InstallErrorCode =
   | 'verify-failed'
   | 'not-open';
 export class InstallError extends Error {
-  constructor(readonly code: InstallErrorCode) {
+  constructor(
+    readonly code: InstallErrorCode,
+    /** what the board actually reported, for the message (for example the detected chip) */
+    readonly detail = ''
+  ) {
     super(code);
   }
 }
@@ -56,9 +60,11 @@ export interface InstallOptions {
   /** hand the backup of the old flash to the user as a file; must finish before anything is erased */
   saveBackup: (file: { name: string; bytes: Uint8Array }) => Promise<void> | void;
   onProgress?: (stage: InstallStage, pct: number) => void;
+  /** installer log lines for the Serial Monitor, so a failure says what the board reported */
+  onLog?: (line: string) => void;
   /** seams for tests */
   serial?: { requestPort(): Promise<PortLike> };
-  createLoader?: (port: PortLike) => Promise<EspLoaderLike>;
+  createLoader?: (port: PortLike, onLog?: (line: string) => void) => Promise<EspLoaderLike>;
   loadFirmware?: () => Promise<Uint8Array>;
   verifyRepl?: (port: PortLike) => Promise<boolean>;
   now?: () => Date;
@@ -127,7 +133,7 @@ export async function installMicroPythonEsp8266(opts: InstallOptions): Promise<{
     await loader.disconnect().catch(() => {});
   };
   try {
-    loader = await (opts.createLoader ?? createEspToolLoader)(port);
+    loader = await (opts.createLoader ?? createEspToolLoader)(port, opts.onLog);
     let chip: string, flashSize: number, flashSizeLabel: string;
     try {
       ({ chip, flashSize, flashSizeLabel } = await loader.main());
@@ -137,7 +143,8 @@ export async function installMicroPythonEsp8266(opts: InstallOptions): Promise<{
       throw new InstallError('busy');
     }
     /* never write ESP8266 firmware to another chip, and never guess the flash size */
-    if (chip !== 'ESP8266' || !(flashSize >= 2 * 1024 * 1024)) throw new InstallError('wrong-chip');
+    if (chip !== 'ESP8266' || !(flashSize >= 2 * 1024 * 1024))
+      throw new InstallError('wrong-chip', flashSizeLabel ? `${chip}, flash ${flashSizeLabel}` : chip);
 
     let firmware: Uint8Array;
     try {
@@ -196,14 +203,14 @@ export async function installMicroPythonEsp8266(opts: InstallOptions): Promise<{
 }
 
 /** the real esptool-js adapter, loaded only when a student installs firmware */
-export async function createEspToolLoader(port: PortLike): Promise<EspLoaderLike> {
+export async function createEspToolLoader(port: PortLike, onLog?: (line: string) => void): Promise<EspLoaderLike> {
   const { ESPLoader, Transport } = await import('esptool-js');
   const transport = new Transport(port as never, false);
   const loader = new ESPLoader({
     transport,
     baudrate: 460800,
     romBaudrate: 115200,
-    terminal: { clean: () => {}, writeLine: () => {}, write: () => {} }
+    terminal: { clean: () => {}, writeLine: (line: string) => onLog?.(line), write: () => {} }
   });
   return {
     async main() {
