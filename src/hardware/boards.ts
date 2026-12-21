@@ -49,8 +49,9 @@ export interface BoardProfile {
   volt: 3.3 | 5;
   /** the main chip, as printed on it */
   chip: string;
-  /** a real board of this kind can run the program over a USB cable, as MicroPython (docs/adr/0010) */
-  device?: 'micropython';
+  /** a real board of this kind can run the program over a USB cable: 'micropython' = ESP raw REPL
+      (docs/adr/0010), 'microbit-flash' = WebUSB flash of a MicroPython .hex (docs/adr/0012) */
+  device?: 'micropython' | 'microbit-flash';
 }
 /** pins a program may switch on and off */
 export const outPinsOf = (b: BoardProfile): readonly string[] => b.outPins;
@@ -126,7 +127,8 @@ const BOARD_SEEDS: readonly BoardSeed[] = [
     phase: 'R1',
     caps: [],
     touchOrder: [],
-    analogMax: 1023
+    analogMax: 1023,
+    device: 'microbit-flash'
   },
   {
     id: 'esp32',

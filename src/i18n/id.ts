@@ -685,6 +685,40 @@ export const ID: Readonly<Record<string, string>> = {
     'Menyambungkan papan ini hadir di pembaruan berikutnya. Untuk sekarang, coba programmu di sini.',
   'Could not copy the code.': 'Kode tidak bisa disalin.',
   'Could not reach the board. Connect it again.': 'Papan tidak bisa dihubungi. Sambungkan lagi.',
+  'Connect your micro:bit with a USB cable, then press Connect.':
+    'Sambungkan micro:bit-mu dengan kabel USB, lalu tekan Sambungkan.',
+  'Connected to micro:bit. Run puts your program on the board.':
+    'Tersambung ke micro:bit. Jalankan memasukkan programmu ke papan.',
+  'Connecting a micro:bit only works when EduBlock is opened from an https address. You can still download the .hex file.':
+    'Menyambungkan micro:bit hanya bisa kalau EduBlock dibuka dari alamat https. Kamu tetap bisa mengunduh file .hex.',
+  'Could not reach the micro:bit. Connect it again.': 'micro:bit tidak bisa dihubungi. Sambungkan lagi.',
+  'Done! Your program is on the micro:bit and runs by itself.':
+    'Selesai! Programmu sudah ada di micro:bit dan berjalan sendiri.',
+  'Download .hex': 'Unduh .hex',
+  'Flashing progress': 'Kemajuan memasukkan program',
+  'iPhone and iPad cannot connect to a micro:bit over a cable. Use Chrome or Edge on a laptop, or download the .hex file instead.':
+    'iPhone dan iPad belum bisa tersambung ke micro:bit lewat kabel. Pakai Chrome atau Edge di laptop, atau unduh file .hex saja.',
+  'micro:bit is connected. Run puts your program on the board, and it stays there.':
+    'micro:bit tersambung. Jalankan memasukkan programmu ke papan, dan program itu tetap di sana.',
+  'No micro:bit was chosen. Press Connect and pick your micro:bit from the list. If it is not in the list, try another cable. Some cables only charge.':
+    'Belum ada micro:bit yang dipilih. Tekan Sambungkan lalu pilih micro:bit-mu dari daftar. Kalau tidak ada di daftar, coba kabel lain. Ada kabel yang hanya bisa mengisi daya.',
+  'Putting the program on the board did not finish. Keep the cable plugged in and press Run again.':
+    'Program belum selesai dimasukkan ke papan. Biarkan kabel terpasang lalu tekan Jalankan lagi.',
+  'Putting your program on the micro:bit…': 'Memasukkan programmu ke micro:bit…',
+  'Putting your program on the micro:bit… {pct}% Do not unplug the cable yet.':
+    'Memasukkan programmu ke micro:bit… {pct}% Jangan cabut kabelnya dulu.',
+  'That does not look like a micro:bit. Unplug it, then connect your micro:bit.':
+    'Itu sepertinya bukan micro:bit. Cabut, lalu sambungkan micro:bit-mu.',
+  'The .hex file could not be made. Try again.': 'File .hex tidak bisa dibuat. Coba lagi.',
+  '.hex file downloaded. Drag it onto the MICROBIT drive.': 'File .hex terunduh. Seret file itu ke drive MICROBIT.',
+  'The micro:bit is in use by another app or tab. Close it, then try again.':
+    'micro:bit sedang dipakai aplikasi atau tab lain. Tutup dulu, lalu coba lagi.',
+  'The micro:bit stopped answering. Check the cable, press its reset button, then connect again.':
+    'micro:bit tidak menjawab lagi. Periksa kabelnya, tekan tombol reset di papan, lalu sambungkan lagi.',
+  'The program on the micro:bit was stopped. It will run again if you press the reset button.':
+    'Program di micro:bit dihentikan. Program berjalan lagi kalau kamu menekan tombol reset.',
+  'This browser cannot connect to a micro:bit over a cable. Use Chrome or Edge on a laptop, or download the .hex file instead.':
+    'Browser ini belum bisa tersambung ke micro:bit lewat kabel. Pakai Chrome atau Edge di laptop, atau unduh file .hex saja.',
   Disconnect: 'Putuskan',
   'EduBlock program for {board} (MicroPython)': 'Program EduBlock untuk {board} (MicroPython)',
   HIGH: 'HIGH',

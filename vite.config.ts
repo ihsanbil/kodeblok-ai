@@ -26,7 +26,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,woff2,png,svg,mp3,ogg,wav,cur,json}'],
+        globPatterns: ['**/*.{js,css,html,woff2,png,svg,mp3,ogg,wav,cur,json,hex}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: 'index.html',
         /* the production service worker (site root) must not serve staging pages under preview/<branch>/ */

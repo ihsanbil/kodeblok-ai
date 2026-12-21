@@ -20,6 +20,8 @@ export const CREDITS: readonly (readonly [string, string])[] = [
   ['pxt-microbit © Microsoft (micro:bit font, icons, category colours)', 'MIT'],
   ['pxt-rekabit, pxt-zoombit, pxt-edubit © Cytron Technologies (kit block words and pins)', 'MIT'],
   ['fflate', 'MIT'],
+  ['@microbit/microbit-connection, @microbit/microbit-fs © Micro:bit Educational Foundation', 'MIT'],
+  ['MicroPython for micro:bit V1 and V2 (firmware in the .hex file)', 'MIT'],
   ['Bricolage Grotesque, DM Sans, JetBrains Mono', 'SIL OFL 1.1']
 ];
 

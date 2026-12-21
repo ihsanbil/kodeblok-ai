@@ -1,13 +1,16 @@
-/* The "micropython" target generator: blocks -> MicroPython for a real ESP32 (docs/adr/0010-esp32-micropython.md).
+/* The "micropython" target generator: blocks -> MicroPython for a real board. This file holds the shared program
+   assembly and the ESP target (docs/adr/0010-esp32-micropython.md); the micro:bit target lives in
+   micropython-microbit.ts and installs its handlers over these for one run.
    It is built on Blockly's pythonGenerator: the standard blocks (if, compare, and/or, numbers, text, repeat) use its
-   own code; EduBlock's blocks get MicroPython code here. Pins become objects set up once at the top of the program
-   (machine.Pin, ADC, PWM), so the code reads the way students see it in MicroPython lessons.
+   own code; EduBlock's blocks get MicroPython code here. On the ESP, pins become objects set up once at the top of
+   the program (machine.Pin, ADC, PWM), so the code reads the way students see it in MicroPython lessons.
    Like the browser runtime, the program is made ONLY by this generator, never from text inside a project. */
 import * as Blockly from 'blockly/core';
 import { pythonGenerator as gen, Order } from 'blockly/python';
 import { HAT_KINDS, ROWS, dynamicOptions, withLegacyPinOptions } from '../blocks/catalog';
 import { argsOf, partsOf, proccodeOf } from '../blocks/myblocks';
 import {
+  BOARDS,
   analogPinsOf,
   boardById,
   buttonPinsOf,
@@ -22,6 +25,7 @@ import {
   type PinChoiceRole
 } from '../hardware/boards';
 import { t } from '../i18n';
+import { MICROBIT_HATS, MICROBIT_RESERVED, installMicrobit, type MicrobitTarget } from './micropython-microbit';
 import '../blocks/register';
 
 type Gen = typeof gen;
@@ -116,10 +120,26 @@ const clamp = (code: string, lo: number, hi: number) =>
 const standIn = (b: B): string | [string, number] => {
   unsupported(b);
   const row = ROWS.find((r) => r[0] === b.type);
-  if (!row || row[5] === 's') return `pass  # ${b.type}\n`;
-  return [row[5] === 'b' ? 'False' : row[6] === 'String' ? "''" : '0', Order.ATOMIC];
+  if (row) {
+    if (row[5] === 's') return `pass  # ${b.type}\n`;
+    return [row[5] === 'b' ? 'False' : row[6] === 'String' ? "''" : '0', Order.ATOMIC];
+  }
+  /* a block outside the catalog (an extension block x_*, a procedure): a reporter stands in as 0 */
+  return b.outputConnection ? ['0', Order.ATOMIC] : `pass  # ${b.type}\n`;
 };
 for (const [type] of ROWS) gen.forBlock[type] = standIn;
+/* the two screen blocks outside ROWS, and Blockly procedures (EduBlock's own My Blocks are supported):
+   on a board without them they are a stand-in with a note, never an error or a call to a missing function */
+for (const type of [
+  'mb_showleds',
+  'mb_showicon',
+  'procedures_defnoreturn',
+  'procedures_defreturn',
+  'procedures_callnoreturn',
+  'procedures_callreturn',
+  'procedures_ifreturn'
+])
+  gen.forBlock[type] = standIn;
 type PinGen = (b: B, g: Gen, n: number) => string | [string, number];
 /** a block with a pin field: a pin that isn't a GPIO gets the stand-in */
 const withPin = (fn: PinGen) => (b: B, g: Gen) => {
@@ -352,6 +372,13 @@ gen.INDENT = '    ';
 gen.addReservedWords(
   'machine,Pin,ADC,PWM,TouchPad,time,random,math,esp32,network,wlan,hotspot,start_ms,servo_angle,play_tone,wifi_connect,inputs,now'
 );
+/* The handlers above are the ESP target. The micro:bit target (micropython-microbit.ts) installs its own over
+   them for one run; this snapshot puts the ESP handlers back, so the targets never leak into each other.
+   The reserved words work the same way: the micro:bit names (display, sleep, pin0, ...) are only reserved
+   for a micro:bit run, so a student's variable keeps its name on the ESP32. */
+const espHandlers = { ...gen.forBlock };
+const espReserved = (gen as unknown as { RESERVED_WORDS_: string }).RESERVED_WORDS_;
+const ESP_HATS: ReadonlySet<string> = new Set(['start', 'forever', 'every', 'touch']);
 
 export interface MicroPython {
   /** the program, ready to send to the board */
@@ -363,12 +390,26 @@ export interface MicroPython {
 /** Turn a project's blocks (the saved workspace JSON) into a MicroPython program for the board. */
 export function toMicroPython(blocks: object | null, boardId: string): MicroPython {
   target = boardById(boardId);
+  const isMicrobit = target.family === 'microbit';
   for (const s of [machine, modules, notes]) s.clear();
   for (const m of [setup, helpers, loopState]) m.clear();
-  /* the pin lists of the board, so the project's pin names load as they were saved */
+  /* the pin lists of the board, so the project's pin names load as they were saved. The general list also
+     carries every other board's pin names: loading widens the dropdowns to the union (withLegacyPinOptions),
+     so a pin from another board's project (GPIO2 on a micro:bit, P0 on an ESP32) survives loading and is then
+     reported as unsupported, instead of being silently rewritten to this board's first pin. */
   const saved = { ...dynamicOptions };
+  const otherPins = BOARDS.flatMap((b) => [
+    ...pinsOf(b),
+    ...analogPinsOf(b),
+    ...touchPinsOf(b),
+    ...outPinsOf(b),
+    ...buttonPinsOf(b),
+    ...digitalInPinsOf(b),
+    ...pullPinsOf(b),
+    ...pwmPinsOf(b)
+  ]);
   Object.assign(dynamicOptions, {
-    pins: () => [...pinsOf(target)],
+    pins: () => [...pinsOf(target), ...otherPins],
     analogPins: () => [...analogPinsOf(target)],
     touchPins: () => [...touchPinsOf(target)],
     outPins: () => [...outPinsOf(target)],
@@ -390,9 +431,26 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
         /* unreadable code was already reported when it was loaded */
       }
     }
+    /* the target's handlers and reserved words for this run only (see espHandlers above) */
+    for (const type of Object.keys(gen.forBlock))
+      if (!(type in espHandlers)) Reflect.deleteProperty(gen.forBlock, type);
+    Object.assign(gen.forBlock, espHandlers);
+    const mb: MicrobitTarget | null = isMicrobit
+      ? installMicrobit(
+          { gen, v, f, clamp, int, standIn, unsupported, use, helpers, modules, loopState },
+          hw.getTopBlocks(true)
+        )
+      : null;
+    /* a block type with no handler at all (an extension block x_*): a stand-in, never an error */
+    for (const b of hw.getAllBlocks(false)) if (!gen.forBlock[b.type]) gen.forBlock[b.type] = standIn;
+    const genState = gen as unknown as { RESERVED_WORDS_: string; nameDB_?: unknown };
+    genState.RESERVED_WORDS_ = isMicrobit ? `${espReserved},${MICROBIT_RESERVED}` : espReserved;
+    genState.nameDB_ = undefined; /* so init() rebuilds it from this run's reserved words */
     gen.init(hw);
     const vars = hw.getVariableMap().getAllVariables();
     const plain = vars.filter((x) => x.getType() !== 'List').map((x) => gen.getVariableName(x.getId()));
+    /* a My Block that sets the tempo assigns the program's _tempo, not a local of its own */
+    if (mb?.tempoAssigned) plain.push('_tempo');
     globalsLine = plain.length ? `global ${plain.join(', ')}` : '';
     const defs = gen as unknown as { definitions_: Record<string, string> };
     /* variables start at 0 (like in the simulator), arrays start empty */
@@ -401,17 +459,24 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
       .join('\n');
     let n = 0;
     for (const b of hw.getTopBlocks(true)) {
-      if (!b.isEnabled()) continue;
+      if (!b.isEnabled() || b.isShadow()) continue;
       if (b.type === 'my_define') {
         gen.blockToCode(b);
         continue;
       }
       const kind = HAT_KINDS[b.type];
-      if (!kind) continue;
+      /* a loose block (or a Blockly procedure definition) runs nowhere: say so instead of dropping it quietly */
+      if (!kind || !(isMicrobit ? MICROBIT_HATS.has(kind) : ESP_HATS.has(kind))) {
+        unsupported(b);
+        continue;
+      }
       const code = gen.statementToCode(b, 'DO');
       if (kind === 'start') start.push(code.replace(/^ {4}/gm, ''));
       else if (kind === 'forever') loop.push(code || gen.INDENT + 'pass\n');
-      else if (kind === 'every') {
+      else if (mb) {
+        const entry = mb.loopEntry(kind, b, code);
+        if (entry) loop.push(entry);
+      } else if (kind === 'every') {
         const name = `every${n++}`;
         modules.add('time');
         const ms = v(b, gen, 'MS', '500');
@@ -438,6 +503,8 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
         );
       } else unsupported(b);
     }
+    /* radio receive is checked first in every round of the loop */
+    if (mb) loop.unshift(...mb.loopPrefix(loop.length > 0));
   } finally {
     Blockly.Events.enable();
     hw.dispose();
@@ -452,7 +519,8 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
     out.push(
       `# ${t('Some blocks do not run on the real board yet and are skipped: {names}', { names: blockNames([...notes]) })}`
     );
-  if (machine.size) out.push(`from machine import ${[...machine].sort().join(', ')}`);
+  if (isMicrobit) out.push('from microbit import *');
+  else if (machine.size) out.push(`from machine import ${[...machine].sort().join(', ')}`);
   for (const m of [...modules].sort()) out.push(`import ${m}`);
   const sec = (lines: string[]) => {
     if (lines.length) out.push('', ...lines);
@@ -463,13 +531,14 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
   sec(myDefs.flatMap((d, i) => (i ? ['', String(d).trimEnd()] : [String(d).trimEnd()])));
   if (start.some(Boolean)) sec([`# ${t('on start')}`, ...start.map((s) => s.trimEnd()).filter(Boolean)]);
   if (loop.length) {
-    modules.add('time');
+    if (!isMicrobit) modules.add('time');
     sec([
       ...loopState.values(),
       `# ${t('forever')}`,
       'while True:',
       ...loop.map((s) => s.trimEnd()),
-      `${gen.INDENT}time.sleep(0.02)`
+      /* one round every 20 ms, as in the simulator; sleep() takes milliseconds on the micro:bit */
+      isMicrobit ? `${gen.INDENT}sleep(20)` : `${gen.INDENT}time.sleep(0.02)`
     ]);
   }
   return { code: fixImports(out).join('\n') + '\n', unsupported: [...notes] };
@@ -487,7 +556,9 @@ export const blockNames = (types: readonly string[]): string =>
 /** the import of time can be needed only once the loop is known: put every import in its place */
 function fixImports(lines: string[]): string[] {
   const rest = lines.filter((l) => !l.startsWith('import '));
-  const head = rest.findIndex((l) => !l.startsWith('#') && !l.startsWith('from machine'));
+  const head = rest.findIndex(
+    (l) => !l.startsWith('#') && !l.startsWith('from machine') && !l.startsWith('from microbit')
+  );
   const imports = [...modules].sort().map((m) => `import ${m}`);
   const at = head < 0 ? rest.length : head;
   return [...rest.slice(0, at), ...imports, ...rest.slice(at)];

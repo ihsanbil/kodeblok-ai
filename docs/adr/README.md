@@ -21,6 +21,7 @@ Write a new ADR when a change is hard to reverse or affects many modules
 | [0009](0009-extensions-and-board-palettes.md) | Extensions as data-only manifests; a palette per board | Accepted |
 | [0010](0010-esp32-micropython.md) | Run block programs on a real ESP32 as MicroPython over Web Serial | Proposed |
 | [0011](0011-guided-components-wiring.md) | Guided components and wiring | Accepted |
+| [0012](0012-microbit-usb.md) | Connect a real micro:bit over WebUSB and flash MicroPython | Accepted |
 
 Template:
 

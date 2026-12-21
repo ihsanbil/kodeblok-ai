@@ -130,8 +130,10 @@
     <select id="boardSel"></select>
     <button class="tbtn" id="connectBtn" disabled><svg><use href="#i-usb"/></svg><span id="connectLbl">Connect</span></button>
     <button class="tbtn devsave" id="saveDevBtn" hidden><svg><use href="#i-save"/></svg>Save to board</button>
+    <button class="tbtn devsave" id="hexBtn" hidden><svg><use href="#i-save"/></svg><span id="hexLbl">Download .hex</span></button>
    </div>
    <p class="boardnote" id="boardNote"></p>
+   <progress id="flashProg" max="100" value="0" hidden aria-label="Flashing progress"></progress>
   </section>
   <div class="err" id="err"></div>
   <section class="bench" id="bench">

@@ -164,13 +164,41 @@ describe('MicroPython for the ESP32', () => {
   });
 
   it('every block of the ESP32 palette has MicroPython (only network services wait)', async () => {
-    const { catsFor } = await import('../../src/blocks/catalog');
+    const { catsFor, HAT_KINDS, ROW_BY_TYPE } = await import('../../src/blocks/catalog');
     const b = boardById('esp32');
     const types = catsFor('other', b.caps)
       .flatMap((c) => c.items)
       .flatMap((x) => (x.startsWith('<') ? [...x.matchAll(/<block type="([^"]+)"/g)].map((m) => m[1] ?? '') : [x]));
     const waits = /^(ht_|mq_|bt_)/;
-    const { unsupported } = py(xml(...types.filter((t) => !waits.test(t)).map((t) => blk(t))));
+    /* hats stand alone, statements chain inside "forever", reporters print: a loose block runs nowhere and
+       is reported, so the palette is checked the way a student would place the blocks */
+    const statements = new Set([
+      'controls_repeat_ext',
+      'lp_while',
+      'lp_for',
+      'lp_foreach',
+      'controls_flow_statements',
+      'controls_if'
+    ]);
+    const reporters = new Set([
+      'logic_compare',
+      'logic_operation',
+      'logic_negate',
+      'logic_boolean',
+      'math_arithmetic',
+      'math_number',
+      'text'
+    ]);
+    const hats: string[] = [];
+    const body: string[] = [];
+    for (const t of new Set(types.filter((x) => !waits.test(x)))) {
+      if (t === 'controls_flow_statements') continue; /* no next connection: it goes last, below */
+      if (HAT_KINDS[t]) hats.push(top(t, ''));
+      else if (statements.has(t) || ROW_BY_TYPE[t]?.[5] === 's') body.push(blk(t));
+      else if (reporters.has(t) || ROW_BY_TYPE[t]) body.push(blk('sr_line', val('T', blk(t))));
+      else throw new Error(`unclassified palette block ${t}`);
+    }
+    const { unsupported } = py(xml(...hats, top('mb_forever', chain(...body, blk('controls_flow_statements')))));
     expect(unsupported).toEqual([]);
   });
 });
