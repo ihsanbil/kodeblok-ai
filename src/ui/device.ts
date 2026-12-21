@@ -21,6 +21,7 @@ import { t } from '../i18n';
 import { $, bindModal, toast } from './dom';
 import { clearConsole, printLine } from './board';
 import { onPane, openPane, setPaneAvailable, showPane } from './dock';
+import { registerDeviceGuard } from '../app/safety';
 
 let link: EspLink | MicrobitLink | null = null;
 /** flashing progress (micro:bit program or MicroPython install), 0-100, or null when not flashing */
@@ -38,6 +39,19 @@ let listener: () => void = () => {};
 /** told when the board starts or ends a program, or connects or disconnects (the status chip follows it) */
 export function setDeviceListener(fn: () => void): void {
   listener = fn;
+}
+
+/** One board operation at a time: Run, Stop, Save, Install, Connect and Disconnect share this lock,
+ *  so two clicks can never interleave bytes on the wire. Returns false when busy. */
+function takeBusy(): boolean {
+  if (busy) return false;
+  busy = true;
+  render();
+  return true;
+}
+function giveBusy(): void {
+  busy = false;
+  render();
 }
 
 const board = () => boardById(app.proj?.board ?? '');
@@ -195,10 +209,9 @@ async function connectMicrobit(): Promise<void> {
     toast(usbSupportMessage(s.reason));
     return;
   }
-  busy = true;
+  if (!takeBusy()) return;
   stickyNote = null;
   stickyBoard = board().id;
-  render();
   try {
     link = await MicrobitLink.request({
       onOutput: (text) => printLine(text, 'out'),
@@ -224,8 +237,7 @@ async function connectMicrobit(): Promise<void> {
     note(stickyNote, true);
     if (code !== 'cancelled') toast(microbitMessage(code));
   } finally {
-    busy = false;
-    render();
+    giveBusy();
   }
 }
 
@@ -237,10 +249,9 @@ async function connect(): Promise<void> {
     toast(supportMessage(s.reason));
     return;
   }
-  busy = true;
+  if (!takeBusy()) return;
   stickyNote = null;
   stickyBoard = board().id;
-  render();
   try {
     link = await EspLink.request({
       onOutput: output,
@@ -277,11 +288,11 @@ async function connect(): Promise<void> {
       toast(linkMessage(code));
     }
   } finally {
-    busy = false;
-    render();
+    giveBusy();
   }
 }
-async function disconnect(): Promise<void> {
+/** close the link; the caller already holds the busy lock */
+async function closeLink(): Promise<void> {
   const l = link;
   link = null;
   try {
@@ -289,17 +300,41 @@ async function disconnect(): Promise<void> {
   } catch {
     /* already closed */
   }
-  render();
+}
+async function disconnect(): Promise<void> {
+  if (!takeBusy()) return;
+  try {
+    await closeLink();
+  } finally {
+    giveBusy();
+  }
+}
+
+/** The project or its board is changing: stop the program and let go of the physical board first,
+ *  with a note, so nothing is ever sent to the previous project's board. */
+export async function disconnectForProjectChange(): Promise<boolean> {
+  if (!link?.isOpen) return true;
+  if (busy) return false;
+  const name = board().name;
+  await disconnect();
+  const gone = !link;
+  if (gone)
+    toast(
+      t('The board was disconnected because the project changed. Connect {board} again when you are ready.', {
+        board: name
+      })
+    );
+  return gone;
 }
 
 /** Run with a board connected: the blocks as MicroPython, sent to the board. Returns false to use the simulator. */
 export async function runOnDevice(): Promise<boolean> {
-  if (!onDevice() || !link || busy) return onDevice();
+  if (!onDevice() || !link) return onDevice();
+  if (!takeBusy()) return true; /* already sending: a second Run must not interleave bytes */
   const { code, unsupported } = toMicroPython(saveJson(), board().id);
   clearConsole();
   showPane('console');
   if (link instanceof MicrobitLink) {
-    busy = true;
     flashPct = 0;
     render();
     printLine(t('Putting your program on the micro:bit…'), 'info');
@@ -311,9 +346,8 @@ export async function runOnDevice(): Promise<boolean> {
     } catch (e) {
       printLine(microbitMessage(e instanceof MicrobitError ? e.code : 'flash-failed'), 'err');
     } finally {
-      busy = false;
       flashPct = null;
-      render();
+      giveBusy();
     }
     return true;
   }
@@ -324,13 +358,15 @@ export async function runOnDevice(): Promise<boolean> {
     await link.run(code);
   } catch (e) {
     printLine(linkMessage(e instanceof EspError ? e.code : 'not-open'), 'err');
+  } finally {
+    giveBusy();
   }
-  render();
   return true;
 }
 /** Stop: the program on the board stops too */
 export async function stopDevice(): Promise<void> {
-  if (!onDevice() || !link || busy) return;
+  if (!onDevice() || !link) return;
+  if (!takeBusy()) return; /* Run/Stop/Save/Install never overlap on the wire */
   try {
     await link.stop();
     if (link instanceof MicrobitLink)
@@ -345,15 +381,14 @@ export async function stopDevice(): Promise<void> {
         : linkMessage(e instanceof EspError ? e.code : 'not-open'),
       'err'
     );
+  } finally {
+    giveBusy();
   }
-  render();
 }
 
 /** Download .hex: the universal file a student drags onto the MICROBIT drive (any browser) */
 async function downloadHexFile(): Promise<void> {
-  if (!isMicrobit() || busy) return;
-  busy = true;
-  render();
+  if (!isMicrobit() || !takeBusy()) return;
   try {
     const { code, unsupported } = toMicroPython(saveJson(), board().id);
     const hex = await downloadHex(code);
@@ -366,15 +401,13 @@ async function downloadHexFile(): Promise<void> {
   } catch {
     note(t('The .hex file could not be made. Try again.'), true);
   } finally {
-    busy = false;
-    render();
+    giveBusy();
   }
 }
 async function saveToDevice(): Promise<void> {
-  if (!onDevice() || !(link instanceof EspLink) || busy) return;
+  if (!onDevice() || !(link instanceof EspLink)) return;
   const { code } = toMicroPython(saveJson(), board().id);
-  busy = true;
-  render();
+  if (!takeBusy()) return;
   printLine(t('Saving your program to the board as main.py…'), 'info');
   try {
     savedAt = Date.now();
@@ -384,8 +417,7 @@ async function saveToDevice(): Promise<void> {
     savedAt = 0;
     printLine(linkMessage(e instanceof EspError ? e.code : 'not-open'), 'err');
   } finally {
-    busy = false;
-    render();
+    giveBusy();
   }
 }
 
@@ -398,7 +430,7 @@ async function installFirmware(): Promise<void> {
     toast(supportMessage(s.reason));
     return;
   }
-  busy = true;
+  if (!takeBusy()) return;
   stickyNote = null;
   stickyBoard = board().id;
   installStage = 'backup';
@@ -406,7 +438,7 @@ async function installFirmware(): Promise<void> {
   render();
   try {
     /* the installer opens the port itself, so let go of the monitor connection first */
-    if (link) await disconnect();
+    if (link) await closeLink();
     showPane('console');
     printLine(
       t('Installing MicroPython {version} on {board}…', {
@@ -448,10 +480,9 @@ async function installFirmware(): Promise<void> {
     printLine(stickyNote, 'err');
     if (code !== 'cancelled') toast(installMessage(code, detail));
   } finally {
-    busy = false;
     installStage = null;
     flashPct = null;
-    render();
+    giveBusy();
   }
 }
 
@@ -500,7 +531,8 @@ export function render(): void {
   const prog = $<HTMLProgressElement>('flashProg');
   prog.hidden = flashPct === null;
   if (flashPct !== null) prog.value = flashPct;
-  $<HTMLSelectElement>('boardSel').disabled = on || needsFw || busy;
+  /* changing board disconnects the physical board first (ui/board.ts), so the picker stays usable */
+  $<HTMLSelectElement>('boardSel').disabled = busy;
   setPaneAvailable('py', dev);
   $('consLbl').textContent = dev ? t('Serial Monitor') : t('Console');
   document.body.classList.toggle('ondevice', on);
@@ -548,6 +580,11 @@ export function render(): void {
 }
 
 export function initDevice(): void {
+  registerDeviceGuard({
+    busy: () => busy || flashPct !== null || installStage !== null,
+    connected: () => !!link?.isOpen,
+    disconnectForProjectChange
+  });
   $('connectBtn').onclick = () => void (onDevice() || deviceNeedsFirmware() ? disconnect() : connect());
   $('saveDevBtn').onclick = () => void saveToDevice();
   $('hexBtn').onclick = () => void downloadHexFile();

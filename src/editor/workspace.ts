@@ -16,8 +16,8 @@ export let ws: Blockly.WorkspaceSvg;
 export interface EditorEvents {
   /** a change made by the user (not a UI event, not while loading) */
   changed(): void;
-  /** some code couldn't be read while loading */
-  unreadable(): void;
+  /** some code couldn't be read while loading; dropped = unknown blocks left out */
+  unreadable(dropped: number): void;
 }
 
 /** normal block size (0.8 of Blockly's size, big enough for fingers on a tablet). On a narrow phone screen blocks stay a bit bigger, so they are still
@@ -77,7 +77,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(el);
   addEventListener('resize', () => resize());
 }
-let unreadable: () => void = () => {};
+let unreadable: (dropped: number) => void = () => {};
 
 export const resize = (): void => {
   Blockly.svgResize(ws);
@@ -269,15 +269,19 @@ export function dropUnknownBlocks(json: object): number {
   return dropped;
 }
 
-/** Load the program. Returns false if some of the code could not be read (it is skipped). */
-export function loadJson(json: object | null): boolean {
+export interface LoadResult {
+  ok: boolean;
+  /** unknown blocks left out (with what hung under them) */
+  dropped: number;
+}
+/** Load the program. Unknown blocks are left out and counted, so the caller can ask before saving. */
+export function loadJson(json: object | null): LoadResult {
   let ok = true;
+  let dropped = 0;
   if (json) {
     json = structuredClone(json);
-    if (dropUnknownBlocks(json)) {
-      ok = false;
-      unreadable();
-    }
+    dropped = dropUnknownBlocks(json);
+    if (dropped) ok = false;
   }
   /* events off: loading code is not a user change (no undo entry, doesn't clear the "unchanged example" state) */
   Blockly.Events.disable();
@@ -289,7 +293,6 @@ export function loadJson(json: object | null): boolean {
       } catch (e) {
         console.warn('Some code could not be read', e);
         ok = false;
-        unreadable();
       }
     }
     /* blocks the board can't run are switched off and marked; they come back on another board */
@@ -299,7 +302,8 @@ export function loadJson(json: object | null): boolean {
   }
   ws.clearUndo();
   showStart();
-  return ok;
+  if (!ok) unreadable(dropped);
+  return { ok, dropped };
 }
 
 /** every block type in the program (for missions) */

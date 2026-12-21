@@ -22,7 +22,7 @@ import {
 import { helpAction, initHelp } from './ui/help';
 import { markChoice } from './ui/menubar';
 import { done, evalMissions, initMissions } from './ui/missions';
-import { downloadOld, fileAction, initFileMenu, openFile } from './ui/filemenu';
+import { downloadOld, downloadUnreadable, fileAction, initFileMenu, openFile } from './ui/filemenu';
 import { initMenubar } from './ui/menubar';
 import { initMakeBlock } from './ui/makeblock';
 import { editAction } from './editor/workspace';
@@ -32,13 +32,37 @@ import { initComponents } from './ui/components';
 import { initDevice } from './ui/device';
 import { initDock } from './ui/dock';
 import { sim } from './ui/simulator';
-import { checkEmpty, loadExample, loadSaved, replaceProject, saveNow, scheduleSave, serialize } from './app/project';
+import {
+  checkEmpty,
+  loadExample,
+  loadSaved,
+  replaceProject,
+  saveNow,
+  savesHeld,
+  scheduleSave,
+  serialize,
+  startNewAfterUnreadable
+} from './app/project';
+import { deviceBusy } from './app/safety';
 import { app } from './app/state';
 import { t } from './i18n';
 import { initLang, switchLang, translatePage } from './ui/lang';
 import { bindModal } from './ui/dom';
 
 /** a project from the old EduBlock was found: tell the student it is kept and can be downloaded */
+/** the saved project could not be read: it is kept, autosave is held, the student chooses */
+function showUnreadableNotice() {
+  const close = bindModal('unreadableModal', 'unreadableClose');
+  $('unreadableLater').onclick = close;
+  $('unreadableGet').onclick = () => downloadUnreadable();
+  $('unreadableNew').onclick = () => {
+    close();
+    startNewAfterUnreadable();
+    toast(t('New project started. The kept copy is still in the File menu.'));
+  };
+  $('unreadableModal').classList.add('on');
+}
+
 function showOldNotice() {
   const close = bindModal('oldModal', 'oldClose');
   $('oldLater').onclick = close;
@@ -65,7 +89,7 @@ function boot() {
       scheduleSave();
       codeChanged();
     },
-    unreadable: () => toast(t('Some code could not be read and was skipped.'))
+    unreadable: () => {} /* app/project asks before saving the smaller program */
   });
   initControls();
   initComponents(scheduleSave);
@@ -95,21 +119,37 @@ function boot() {
   evalMissions();
   setTimeout(() => {
     hookCats();
-    if (loaded.old) showOldNotice();
+    if (loaded.unreadable) showUnreadableNotice();
+    else if (loaded.old) showOldNotice();
     else if (!tourSeen() && !loaded.saved) showStep(0);
   }, 300);
 }
 
 /* When a new version of the app has taken over (the service worker updated), reload once so the page runs the new
-   version, not the copy that was cached before. The project is saved first. */
+   version, not the copy that was cached before. Never reload while a board is being flashed or a
+   program is being sent, and never before the project is safely saved: wait until it is safe. */
 if ('serviceWorker' in navigator) {
   const hadController = !!navigator.serviceWorker.controller;
+  let updateWaiting = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     const last = Number(sessionStorage.getItem('kb-sw-reload') ?? 0);
-    if (!hadController || Date.now() - last < 15000) return;
-    sessionStorage.setItem('kb-sw-reload', String(Date.now()));
-    saveNow();
-    location.reload();
+    if (!hadController || Date.now() - last < 15000 || updateWaiting) return;
+    updateWaiting = true;
+    let told = false;
+    const tryReload = () => {
+      if (deviceBusy() || savesHeld() || !saveNow()) {
+        if (!told) {
+          told = true;
+          toast(t('A new EduBlock is ready. It will load when the board is done and your project is saved.'));
+        }
+        setTimeout(tryReload, 1000);
+        return;
+      }
+      sessionStorage.setItem('kb-sw-reload', String(Date.now()));
+      toast(t('Loading the new EduBlock…'));
+      location.reload();
+    };
+    tryReload();
   });
 }
 

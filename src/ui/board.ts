@@ -29,6 +29,7 @@ import { boardChanged, consoleWrote } from './dock';
 import { componentsFitBoard } from '../project/components';
 import { boardFacts } from './boardart';
 import { renderComponents } from './components';
+import { disconnectDeviceForProjectChange } from '../app/safety';
 
 let lines = 0;
 /** add a line to the Console; the oldest lines go when there are too many */
@@ -128,9 +129,17 @@ export function initBoard(): void {
       return o;
     })
   );
-  sel.onchange = () => {
+  sel.onchange = async () => {
     if (!app.proj) return;
+    const prev = app.proj.board;
     const next = boardById(sel.value);
+    if (next.id === prev) return;
+    /* a connected board belongs to the old board choice: let go of it before switching */
+    if (!(await disconnectDeviceForProjectChange())) {
+      sel.value = prev;
+      toast(t('The board could not be disconnected, so the board was not changed.'));
+      return;
+    }
     /* Stored wiring must stay valid: never autosave a v4 project the next load would refuse. */
     if (app.proj.components.length && !componentsFitBoard(app.proj.components, next)) {
       sel.value = app.proj.board;

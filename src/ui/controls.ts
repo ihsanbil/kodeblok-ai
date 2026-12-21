@@ -16,6 +16,7 @@ import { storage } from '../storage/local';
 import { t } from '../i18n';
 import { $, toast } from './dom';
 import { scheduleSave } from '../app/project';
+import { deviceBusy } from '../app/safety';
 import { evalMissions } from './missions';
 import { markChoice } from './menubar';
 import { clearConsole, print } from './board';
@@ -78,7 +79,8 @@ export function status(): void {
   if (onDevice()) {
     const r = deviceRunning();
     document.body.classList.toggle('running', r);
-    document.querySelectorAll<HTMLButtonElement>('.stopBtn').forEach((b) => (b.disabled = false));
+    /* while bytes are being sent, Run and Stop are locked so they cannot interleave */
+    document.querySelectorAll<HTMLButtonElement>('.flagBtn,.stopBtn').forEach((b) => (b.disabled = deviceBusy()));
     $('chip').className = 'chip' + (r ? ' run' : '');
     $('chipT').textContent = r ? t('Running on the board') : t('Board connected');
     return;

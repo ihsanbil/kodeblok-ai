@@ -9,7 +9,7 @@ import { t } from '../i18n';
 import { BOARD_IDS, DEFAULT_BOARD, boardById } from '../hardware/boards';
 import { cleanProject, isObj, type CleanResult, type ProjectDef } from './validate';
 import { cleanComponents, type ComponentInstance } from './components';
-import { addManifest, allExtensions, extById } from '../extensions/registry';
+import { addManifest, allExtensions, clearCustomManifests, extById } from '../extensions/registry';
 
 export const SCHEMA_VERSION = 4;
 export const MIN_SCHEMA_VERSION = 3;
@@ -97,6 +97,8 @@ export function readProject(raw: unknown): CleanResult {
         boardById(typeof raw.board === 'string' ? raw.board : DEFAULT_BOARD)
       );
     }
+    /* only this project's own extensions may be known: forget any an earlier project loaded */
+    clearCustomManifests();
     /* the project's own extensions: each is checked like any manifest; a bad one is skipped */
     const custom: object[] = [];
     const problems: string[] = [];

@@ -1096,6 +1096,39 @@ export const ID: Readonly<Record<string, string>> = {
     'AO MQ2 bisa naik mendekati {volts} V, tetapi bacaan analog pin {pin} berakhir sekitar {limit} V. Guru harus memeriksa pembagi atau batas modul sebelum memberi daya rangkaian asli.',
   'Many PIR modules give a 3.3V signal, which a 5V board may not read as HIGH. Ask a teacher to check the module.':
     'Banyak modul PIR memberi sinyal 3,3V, yang mungkin tidak terbaca HIGH oleh papan 5V. Minta guru memeriksa modulnya.',
+  'This project has {n} blocks this EduBlock does not know, so they were left out. Your project is not saved yet. Keep this project only if that is okay.':
+    'Proyek ini punya {n} blok yang tidak dikenal EduBlock ini, jadi blok itu ditinggalkan. Proyekmu belum disimpan. Simpan proyek ini hanya kalau itu tidak apa-apa.',
+  'Some code in this project could not be read, so it was left out. Your project is not saved yet. Keep this project only if that is okay.':
+    'Sebagian kode di proyek ini tidak bisa dibaca, jadi ditinggalkan. Proyekmu belum disimpan. Simpan proyek ini hanya kalau itu tidak apa-apa.',
+  'The board could not be disconnected, so the project was not changed.':
+    'Papan tidak bisa diputuskan, jadi proyek tidak diubah.',
+  'The board could not be disconnected, so the board was not changed.':
+    'Papan tidak bisa diputuskan, jadi pilihan papan tidak diubah.',
+  'The board was disconnected because the project changed.': 'Papan diputuskan karena proyek berubah.',
+  'The board was disconnected because the project changed. Connect {board} again when you are ready.':
+    'Papan diputuskan karena proyek berubah. Hubungkan {board} lagi kalau kamu siap.',
+  'There is no kept project copy on this computer.': 'Tidak ada salinan proyek tersimpan di komputer ini.',
+  'Kept project copy saved to file {file}': 'Salinan proyek tersimpan ke berkas {file}',
+  'Delete the kept project copy? This cannot be undone.': 'Hapus salinan proyek tersimpan? Ini tidak bisa dibatalkan.',
+  'The kept project copy was deleted.': 'Salinan proyek tersimpan sudah dihapus.',
+  'New project started. The kept copy is still in the File menu.':
+    'Proyek baru dimulai. Salinan tersimpan masih ada di menu Berkas.',
+  'A new EduBlock is ready. It will load when the board is done and your project is saved.':
+    'EduBlock baru sudah siap. Itu akan dimuat sesudah papan selesai dan proyekmu tersimpan.',
+  'Loading the new EduBlock…': 'Memuat EduBlock baru…',
+  'Project that could not be read': 'Proyek yang tidak bisa dibaca',
+  'Download the kept project copy': 'Unduh salinan proyek tersimpan',
+  'Delete the kept project copy': 'Hapus salinan proyek tersimpan',
+  'Your saved project could not be opened': 'Proyek tersimpanmu tidak bisa dibuka',
+  'It may have been made with a newer EduBlock. Nothing has been erased: a copy is kept safe on this computer, and EduBlock will not save over it.':
+    'Mungkin proyek itu dibuat dengan EduBlock yang lebih baru. Tidak ada yang dihapus: salinannya disimpan aman di komputer ini, dan EduBlock tidak akan menimpanya.',
+  'Download the copy to keep it. Start a new project only when you are ready; the kept copy stays until you delete it yourself in the File menu.':
+    'Unduh salinannya untuk menyimpannya. Mulai proyek baru hanya kalau kamu siap; salinan tersimpan tetap ada sampai kamu menghapusnya sendiri di menu Berkas.',
+  'Download the kept copy': 'Unduh salinan tersimpan',
+  'Start a new project': 'Mulai proyek baru',
+  'Some blocks were left out': 'Sebagian blok ditinggalkan',
+  'Decide later': 'Putuskan nanti',
+  'Keep this project': 'Simpan proyek ini',
   val: 'nilai',
   GND: 'GND',
   VCC: 'VCC'

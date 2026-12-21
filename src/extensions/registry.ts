@@ -91,6 +91,11 @@ export function addManifest(raw: unknown, builtin = false): Manifest {
 export const removeManifest = (id: string): void => {
   if (!known.get(id)?.builtin) known.delete(id);
 };
+/** Forget every extension a previous project brought along. Built-ins stay. A project must only
+ *  ever see its own custom extensions, never ones an earlier project in this session loaded. */
+export function clearCustomManifests(): void {
+  for (const [id, m] of known) if (!m.builtin) known.delete(id);
+}
 /** (re)make the built-in extensions, e.g. after the language changed */
 export function registerBuiltins(): void {
   for (const raw of [...BUILTIN, ...KITS]) addManifest(raw, true);

@@ -3,7 +3,15 @@ import { toProject, ProjectError } from '../project/format';
 import { KBK_EXT, MAX_KBK_BYTES, packKbk, projectFileName, unpackProject } from '../project/kbk';
 import { $, $in, toast } from './dom';
 import { t } from '../i18n';
-import { currentDef, loadExample, oldProject, releaseSaves, replaceProject } from '../app/project';
+import {
+  currentDef,
+  deleteUnreadable,
+  loadExample,
+  oldProject,
+  releaseSaves,
+  replaceProject,
+  unreadableProject
+} from '../app/project';
 
 const errText = (e: unknown, dflt: string) => (e instanceof ProjectError && e.message) || dflt;
 
@@ -35,7 +43,7 @@ export async function openFile(file: File | undefined): Promise<void> {
     return;
   }
   try {
-    replaceProject(
+    await replaceProject(
       unpackProject(new Uint8Array(await file.arrayBuffer())),
       t('Project opened: {file}', { file: file.name })
     );
@@ -65,13 +73,40 @@ export function downloadOld(): void {
   toast(t('Old project saved to file {file}', { file }));
 }
 
+/** the kept copy of a project this version could not read, exactly as it was saved */
+export function downloadUnreadable(): void {
+  const text = unreadableProject();
+  if (!text) {
+    toast(t('There is no kept project copy on this computer.'));
+    return;
+  }
+  let name = 'project';
+  try {
+    const raw = JSON.parse(text) as { name?: unknown };
+    if (typeof raw.name === 'string' && raw.name.trim()) name = raw.name;
+  } catch {
+    /* keep the default name */
+  }
+  const file = download(
+    new Blob([text], { type: 'application/json' }),
+    projectFileName(name + ' (kept copy)', '.json')
+  );
+  toast(t('Kept project copy saved to file {file}', { file }));
+}
+
 /** an item of the File menu was chosen */
 export function fileAction(b: HTMLElement): void {
   const act = b.dataset.act;
   if (b.dataset.ex) loadExample(b.dataset.ex);
   else if (act === 'save') saveFile();
   else if (act === 'old') downloadOld();
-  else if (act === 'open') {
+  else if (act === 'unreadable') downloadUnreadable();
+  else if (act === 'unreadable-delete') {
+    if (confirm(t('Delete the kept project copy? This cannot be undone.'))) {
+      deleteUnreadable();
+      toast(t('The kept project copy was deleted.'));
+    }
+  } else if (act === 'open') {
     $in('fileIn').value = '';
     $in('fileIn').click();
   }
@@ -84,6 +119,10 @@ export function initFileMenu(): void {
     const old = !!oldProject();
     $('oldHead').hidden = !old;
     $('oldItem').hidden = !old;
+    const kept = !!unreadableProject();
+    $('unreadableHead').hidden = !kept;
+    $('unreadableItem').hidden = !kept;
+    $('unreadableDeleteItem').hidden = !kept;
   };
   showOld();
   $('fileBtn').addEventListener('click', showOld);
