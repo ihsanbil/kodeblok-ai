@@ -317,10 +317,13 @@ test('a second LED sees D1 as used, is told who uses it, and can take a free pin
   await expect(conflict).toBeHidden();
   await page.locator('[data-testid="component-confirm-add"]').click();
   await expect(card(page, 'led')).toHaveCount(2);
-  const wirePins = await page
-    .locator('[data-testid="component-wire"][data-terminal-id="signal"]')
-    .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.fromPin ?? '').sort());
-  expect(wirePins).toEqual(['D1', freePin].sort());
+  await expect
+    .poll(async () =>
+      page
+        .locator('[data-testid="component-wire"][data-terminal-id="signal"]')
+        .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.fromPin ?? '').sort())
+    )
+    .toEqual(['D1', freePin].sort());
   expect(errors).toEqual([]);
 });
 
