@@ -60,11 +60,17 @@ touch · speaker & melodies (V2) · touch logo (V2) · microphone sound level (V
 
 - **ESP32:** install MicroPython once via `esptool-js` (official Espressif, Apache-2.0). Live: KSP `main.py`. Upload:
   write `main.py` via the raw REPL. Blocks: GPIO, PWM/servo, ADC, capacitive touch, NeoPixel, basic Wi-Fi (P2).
+- **ESP8266 NodeMCU / Wemos D1 mini and Raspberry Pi Pico / Pico W (implemented, ADR-0013; physical test §6
+  still owed for all four):** the same Web Serial raw REPL link as the ESP32 (Connect, Run, Stop, Save to board,
+  Serial Monitor, MicroPython tab). The generator resolves pin names through the pin metadata (D1 = GPIO5,
+  A0 = `ADC(0)`, GP26 = `ADC(Pin(26))` read with `read_u16()`, Pico W LED = `Pin('LED')`). MicroPython itself is
+  **not** installed by EduBlock yet: when a board does not answer, the message tells a teacher to install the
+  official ESP8266 firmware with Thonny/esptool, or to copy the official Pico/Pico W UF2 onto the RPI-RP2 drive
+  while holding BOOTSEL. Installing ESP firmware from the browser stays R2.1 (`esptool-js`).
 - **Arduino Uno/Nano:** Live uses **Firmata** (standard protocol, StandardFirmata sketch). Upload needs C++ compilation
   on a **server** (`arduino-cli`), then STK500 flashing from the browser. The existing JS libraries (`stk500`,
   `avrgirl-arduino`, `firmata-io`) were last updated in 2022 and target Node.js → a **[spike]** is required; fallback:
   `.hex` download + instructions.
-- **Pico:** reuses the MicroPython driver (KSP + raw REPL); MicroPython is installed by downloading the UF2.
 
 ## 5. Robot kits (Phase 5)
 
@@ -111,10 +117,11 @@ Pin capability metadata (R4.4) is implemented in `src/hardware/pins.ts` and driv
 Guided components in the simulator (R4.6) are also implemented: the MVP catalog in `src/components/catalog.ts`
 carries the electrical data below, validation runs in the Components/Komponen panel and on the simulator bench, and
 every component is labelled **Chosen manually** (manual origin). The rest of this section still records planned
-rules for R4.7–R4.9 and R6.1. In particular, EduBlock cannot yet upload to a real ESP8266, identify a connected
-ESP8266, scan its I2C bus or mirror its pins, and the components are not yet tested on real hardware: passing
-simulator validation is not proof that a physical circuit is safe. The first ESP8266 proof is the simulator
-(`mq2led` starter, MQ2 on A0 + LED on D1); the first real-board proof is ESP32, subject to the §6 checklist.
+rules for R4.7–R4.9 and R6.1. In particular, EduBlock can now run and save programs on a real ESP8266 over Web Serial (ADR-0013), but it
+cannot yet identify a connected ESP8266, scan its I2C bus or mirror its pins, and the components are not yet
+tested on real hardware: passing simulator validation is not proof that a physical circuit is safe. The first
+ESP8266 proof is the simulator (`mq2led` starter, MQ2 on A0 + LED on D1); the real-board proofs (ESP32,
+ESP8266, D1 mini, Pico, Pico W) are all subject to the §6 checklist.
 
 ### 8.1 Electrical validation rules
 

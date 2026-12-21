@@ -1,5 +1,5 @@
-/* A real board on a USB cable: ESP32 over Web Serial (docs/adr/0010) and micro:bit over WebUSB
-   (docs/adr/0012). Connect/Disconnect, Run and Stop on the board, Save to board (ESP main.py) or
+/* A real board on a USB cable: ESP32 family, ESP8266/D1 mini and Pico/Pico W over Web Serial
+   (docs/adr/0010, docs/adr/0013) and micro:bit over WebUSB (docs/adr/0012). Connect/Disconnect, Run and Stop on the board, Save to board (ESP main.py) or
    Download .hex (micro:bit), the MicroPython code panel that follows the blocks, and the board's
    print() lines in the Serial Monitor. Everything stays in the browser. Browsers that can't reach a
    board over a cable get a plain message and the simulator keeps working. */
@@ -20,6 +20,8 @@ let link: EspLink | MicrobitLink | null = null;
 let flashPct: number | null = null;
 /** an error note that stays until the next try, so render() does not wipe it */
 let stickyNote: string | null = null;
+/** the board the sticky note belongs to, so it never shows for another board */
+let stickyBoard = '';
 /** the board restarts after Save: losing the port then is expected */
 let savedAt = 0;
 let busy = false;
@@ -47,6 +49,16 @@ export function linkMessage(code: LinkError | string): string {
     case 'denied':
       return t('The browser did not allow access to the USB port.');
     case 'no-answer':
+      /* the next step depends on the board: how MicroPython gets onto it differs per family */
+      if (board().id === 'esp8266' || board().id === 'd1mini')
+        return t(
+          'The board did not answer. Check the USB cable, press its RST button, then try again. If it still does not answer, it may not have MicroPython yet. Ask a teacher to install the official MicroPython firmware for ESP8266 with Thonny or esptool, then connect again.'
+        );
+      if (board().family === 'rp2')
+        return t(
+          'The board did not answer. Check the USB cable, then try again. If it still does not answer, it may not have MicroPython yet. Ask a teacher to hold the BOOTSEL button while plugging it in, then copy the official MicroPython UF2 file for {board} onto the RPI-RP2 drive. Connect again after the board restarts.',
+          { board: board().name }
+        );
       return t(
         'The board did not answer. Check that it has MicroPython on it, press its EN (reset) button, then try again.'
       );
@@ -127,6 +139,7 @@ async function connectMicrobit(): Promise<void> {
   }
   busy = true;
   stickyNote = null;
+  stickyBoard = board().id;
   render();
   try {
     link = await MicrobitLink.request({
@@ -149,6 +162,7 @@ async function connectMicrobit(): Promise<void> {
     link = null;
     const code = e instanceof MicrobitError ? e.code : 'not-open';
     stickyNote = microbitMessage(code);
+    stickyBoard = board().id;
     note(stickyNote, true);
     if (code !== 'cancelled') toast(microbitMessage(code));
   } finally {
@@ -166,6 +180,8 @@ async function connect(): Promise<void> {
     return;
   }
   busy = true;
+  stickyNote = null;
+  stickyBoard = board().id;
   render();
   try {
     link = await EspLink.request({
@@ -188,7 +204,12 @@ async function connect(): Promise<void> {
   } catch (e) {
     link = null;
     const code = e instanceof EspError ? e.code : 'not-open';
-    if (code !== 'cancelled') toast(linkMessage(code));
+    if (code !== 'cancelled') {
+      stickyNote = linkMessage(code);
+      stickyBoard = board().id;
+      note(stickyNote, true);
+      toast(linkMessage(code));
+    }
   } finally {
     busy = false;
     render();
@@ -273,6 +294,7 @@ async function downloadHexFile(): Promise<void> {
     const name = (app.proj?.name ?? 'edublock').replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'edublock';
     download(new Blob([hex], { type: 'text/plain' }), `${name}.hex`);
     stickyNote = t('.hex file downloaded. Drag it onto the MICROBIT drive.');
+    stickyBoard = board().id;
     if (unsupported.length)
       toast(t('Some blocks do not run on the real board yet and are skipped. See the MicroPython tab.'));
   } catch {
@@ -362,13 +384,14 @@ export function render(): void {
       note(t('Putting your program on the micro:bit… {pct}% Do not unplug the cable yet.', { pct: flashPct }));
     else if (!s.ok) note(usbSupportMessage(s.reason), true);
     else if (on) note(t('micro:bit is connected. Run puts your program on the board, and it stays there.'));
-    else if (stickyNote) note(stickyNote);
+    else if (stickyNote && stickyBoard === board().id) note(stickyNote);
     else note(t('Connect your micro:bit with a USB cable, then press Connect.'));
   } else {
     const s = serialSupport();
     if (!s.ok) note(supportMessage(s.reason), true);
     else if (on)
       note(t('{board} is connected. Run runs your program on the board; Stop stops it.', { board: board().name }));
+    else if (stickyNote && stickyBoard === board().id) note(stickyNote);
     else
       note(
         t('Connect an {board} with MicroPython over a USB cable to run your program on the real board.', {

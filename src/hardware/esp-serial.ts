@@ -1,5 +1,6 @@
-/* A real ESP32 over a USB cable: Web Serial (navigator.serial, 115200 baud) and the MicroPython raw REPL
-   (docs/adr/0010-esp32-micropython.md). Everything runs in the browser; nothing goes to a server.
+/* A real MicroPython board over a USB cable (ESP32 family, ESP8266/D1 mini, Pico/Pico W): Web Serial
+   (navigator.serial, 115200 baud) and the MicroPython raw REPL (docs/adr/0010, docs/adr/0013). The raw
+   REPL protocol is the same on all of them; only the generator's pin code differs per chip. Everything runs in the browser; nothing goes to a server.
    Run:   Ctrl-C Ctrl-C (stop the old program) → Ctrl-A (raw REPL) → the program → Ctrl-D (run it) → Ctrl-B (back to
           the normal REPL once it ends).
    Stop:  Ctrl-C Ctrl-C.

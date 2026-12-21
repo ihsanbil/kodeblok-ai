@@ -739,6 +739,10 @@ export const ID: Readonly<Record<string, string>> = {
     'Blok ini belum bisa jalan di papan asli dan dilewati: {names}',
   'The board did not answer. Check that it has MicroPython on it, press its EN (reset) button, then try again.':
     'Papan tidak menjawab. Pastikan papan sudah berisi MicroPython, tekan tombol EN (reset) di papan, lalu coba lagi.',
+  'The board did not answer. Check the USB cable, press its RST button, then try again. If it still does not answer, it may not have MicroPython yet. Ask a teacher to install the official MicroPython firmware for ESP8266 with Thonny or esptool, then connect again.':
+    'Papan tidak menjawab. Periksa kabel USB, tekan tombol RST di papan, lalu coba lagi. Kalau tetap tidak menjawab, mungkin papan belum berisi MicroPython. Minta guru memasang firmware MicroPython resmi untuk ESP8266 dengan Thonny atau esptool, lalu sambungkan lagi.',
+  'The board did not answer. Check the USB cable, then try again. If it still does not answer, it may not have MicroPython yet. Ask a teacher to hold the BOOTSEL button while plugging it in, then copy the official MicroPython UF2 file for {board} onto the RPI-RP2 drive. Connect again after the board restarts.':
+    'Papan tidak menjawab. Periksa kabel USB, lalu coba lagi. Kalau tetap tidak menjawab, mungkin papan belum berisi MicroPython. Minta guru menahan tombol BOOTSEL sambil mencolokkan kabel, lalu menyalin file UF2 MicroPython resmi untuk {board} ke drive RPI-RP2. Sambungkan lagi sesudah papan memulai ulang.',
   'The board is in use by another app (for example Thonny or Arduino IDE). Close that app, then try again.':
     'Papan sedang dipakai aplikasi lain (misalnya Thonny atau Arduino IDE). Tutup aplikasi itu, lalu coba lagi.',
   'The board restarted with your program. Connect again to see what it prints.':
