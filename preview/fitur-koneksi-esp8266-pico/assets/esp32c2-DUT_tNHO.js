@@ -1,1 +1,0 @@
-export{c as ESP32C2ROM}from"./lib-CUJr2VU_.js";
