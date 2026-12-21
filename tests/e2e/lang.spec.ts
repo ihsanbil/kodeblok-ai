@@ -35,7 +35,8 @@ test('English by default; switch to Indonesian and back without losing the proje
   /* blocks are in Indonesian too */
   await cat(page, 'Dasar').click();
   await expect(page.locator('.blocklyFlyout:visible').getByText('saat mulai', { exact: true })).toBeVisible();
-  await expect(page.locator('#consLbl')).toHaveText('Konsol');
+  /* the default board is a micro:bit, which now connects over USB: Serial Monitor in both languages */
+  await expect(page.locator('#consLbl')).toHaveText('Serial Monitor');
 
   await expect(page.locator('#fileBtn')).toContainText('Berkas');
   await page.click('#setBtn');

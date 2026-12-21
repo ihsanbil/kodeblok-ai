@@ -1,9 +1,12 @@
-/* A real ESP32 on a USB cable (docs/adr/0010-esp32-micropython.md): Connect/Disconnect, Run and Stop on the board,
-   Save to board (main.py), the MicroPython code panel that follows the blocks, and the board's print() lines in the
-   Serial Monitor. Everything stays in the browser. Browsers that can't reach a board over a cable get a plain
-   message and the simulator keeps working. */
+/* A real board on a USB cable: ESP32 over Web Serial (docs/adr/0010) and micro:bit over WebUSB
+   (docs/adr/0012). Connect/Disconnect, Run and Stop on the board, Save to board (ESP main.py) or
+   Download .hex (micro:bit), the MicroPython code panel that follows the blocks, and the board's
+   print() lines in the Serial Monitor. Everything stays in the browser. Browsers that can't reach a
+   board over a cable get a plain message and the simulator keeps working. */
 import { toMicroPython } from '../codegen/micropython';
 import { EspError, EspLink, serialSupport, type LinkError, type OutputKind } from '../hardware/esp-serial';
+import { downloadHex, MicrobitError, MicrobitLink, usbSupport, type MicrobitLinkError } from '../hardware/microbit-usb';
+import { download } from './filemenu';
 import { boardById } from '../hardware/boards';
 import { saveJson } from '../editor/workspace';
 import { app } from '../app/state';
@@ -12,7 +15,11 @@ import { $, toast } from './dom';
 import { clearConsole, printLine } from './board';
 import { onPane, openPane, setPaneAvailable, showPane } from './dock';
 
-let link: EspLink | null = null;
+let link: EspLink | MicrobitLink | null = null;
+/** flashing progress for the micro:bit, 0-100, or null when not flashing */
+let flashPct: number | null = null;
+/** an error note that stays until the next try, so render() does not wipe it */
+let stickyNote: string | null = null;
 /** the board restarts after Save: losing the port then is expected */
 let savedAt = 0;
 let busy = false;
@@ -23,7 +30,9 @@ export function setDeviceListener(fn: () => void): void {
 }
 
 const board = () => boardById(app.proj?.board ?? '');
-const canDevice = () => board().device === 'micropython';
+const isEsp = () => board().device === 'micropython';
+const isMicrobit = () => board().device === 'microbit-flash';
+const canDevice = () => isEsp() || isMicrobit();
 /** the program runs on the real board (connected, and the project's board can run MicroPython from here) */
 export const onDevice = (): boolean => !!link?.isOpen && canDevice();
 export const deviceRunning = (): boolean => onDevice() && !!link?.running;
@@ -65,12 +74,91 @@ export function supportMessage(reason: 'insecure' | 'android' | 'ios' | 'browser
   }
 }
 
+/** why this browser can't reach a micro:bit over WebUSB, and what to do instead */
+export function usbSupportMessage(reason: 'insecure' | 'ios' | 'browser'): string {
+  switch (reason) {
+    case 'ios':
+      return t(
+        'iPhone and iPad cannot connect to a micro:bit over a cable. Use Chrome or Edge on a laptop, or download the .hex file instead.'
+      );
+    case 'insecure':
+      return t(
+        'Connecting a micro:bit only works when EduBlock is opened from an https address. You can still download the .hex file.'
+      );
+    default:
+      return t(
+        'This browser cannot connect to a micro:bit over a cable. Use Chrome or Edge on a laptop, or download the .hex file instead.'
+      );
+  }
+}
+/** a message a student can act on, for each way a micro:bit step can fail */
+export function microbitMessage(code: MicrobitLinkError | string): string {
+  switch (code) {
+    case 'cancelled':
+      return t(
+        'No micro:bit was chosen. Press Connect and pick your micro:bit from the list. If it is not in the list, try another cable. Some cables only charge.'
+      );
+    case 'busy':
+      return t('The micro:bit is in use by another app or tab. Close it, then try again.');
+    case 'wrong-board':
+      return t('That does not look like a micro:bit. Unplug it, then connect your micro:bit.');
+    case 'lost':
+      return t('The micro:bit stopped answering. Check the cable, press its reset button, then connect again.');
+    case 'flash-failed':
+      return t('Putting the program on the board did not finish. Keep the cable plugged in and press Run again.');
+    case 'unsupported':
+      return usbSupportMessage('browser');
+    default:
+      return t('Could not reach the micro:bit. Connect it again.');
+  }
+}
+
 function output(text: string, kind: OutputKind): void {
   if (kind === 'info') printLine(t('The program on the board was stopped.'), 'info');
   else printLine(text, kind);
 }
 
+async function connectMicrobit(): Promise<void> {
+  const s = usbSupport();
+  if (!s.ok) {
+    note(usbSupportMessage(s.reason), true);
+    toast(usbSupportMessage(s.reason));
+    return;
+  }
+  busy = true;
+  stickyNote = null;
+  render();
+  try {
+    link = await MicrobitLink.request({
+      onOutput: (text) => printLine(text, 'out'),
+      onState: () => listener(),
+      onProgress: (pct) => {
+        flashPct = pct;
+        render();
+      },
+      onClose: (why) => {
+        link = null;
+        flashPct = null;
+        render();
+        if (why === 'lost') toast(microbitMessage('lost'));
+      }
+    });
+    clearConsole();
+    printLine(t('Connected to micro:bit. Run puts your program on the board.'), 'info');
+  } catch (e) {
+    link = null;
+    const code = e instanceof MicrobitError ? e.code : 'not-open';
+    stickyNote = microbitMessage(code);
+    note(stickyNote, true);
+    if (code !== 'cancelled') toast(microbitMessage(code));
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
 async function connect(): Promise<void> {
+  if (isMicrobit()) return connectMicrobit();
   const s = serialSupport();
   if (!s.ok) {
     note(supportMessage(s.reason), true);
@@ -119,10 +207,29 @@ async function disconnect(): Promise<void> {
 
 /** Run with a board connected: the blocks as MicroPython, sent to the board. Returns false to use the simulator. */
 export async function runOnDevice(): Promise<boolean> {
-  if (!onDevice() || !link) return false;
+  if (!onDevice() || !link || busy) return onDevice();
   const { code, unsupported } = toMicroPython(saveJson(), board().id);
   clearConsole();
   showPane('console');
+  if (link instanceof MicrobitLink) {
+    busy = true;
+    flashPct = 0;
+    render();
+    printLine(t('Putting your program on the micro:bit…'), 'info');
+    if (unsupported.length)
+      printLine(t('Some blocks do not run on the real board yet and are skipped. See the MicroPython tab.'), 'info');
+    try {
+      await link.flashProgram(code);
+      printLine(t('Done! Your program is on the micro:bit and runs by itself.'), 'info');
+    } catch (e) {
+      printLine(microbitMessage(e instanceof MicrobitError ? e.code : 'flash-failed'), 'err');
+    } finally {
+      busy = false;
+      flashPct = null;
+      render();
+    }
+    return true;
+  }
   printLine(t('Running on {board}…', { board: board().name }), 'info');
   if (unsupported.length)
     printLine(t('Some blocks do not run on the real board yet and are skipped. See the MicroPython tab.'), 'info');
@@ -136,15 +243,47 @@ export async function runOnDevice(): Promise<boolean> {
 }
 /** Stop: the program on the board stops too */
 export async function stopDevice(): Promise<void> {
-  if (!onDevice() || !link) return;
+  if (!onDevice() || !link || busy) return;
   try {
     await link.stop();
+    if (link instanceof MicrobitLink)
+      printLine(
+        t('The program on the micro:bit was stopped. It will run again if you press the reset button.'),
+        'info'
+      );
   } catch (e) {
-    printLine(linkMessage(e instanceof EspError ? e.code : 'not-open'), 'err');
+    printLine(
+      link instanceof MicrobitLink
+        ? microbitMessage(e instanceof MicrobitError ? e.code : 'lost')
+        : linkMessage(e instanceof EspError ? e.code : 'not-open'),
+      'err'
+    );
+  }
+  render();
+}
+
+/** Download .hex: the universal file a student drags onto the MICROBIT drive (any browser) */
+async function downloadHexFile(): Promise<void> {
+  if (!isMicrobit() || busy) return;
+  busy = true;
+  render();
+  try {
+    const { code, unsupported } = toMicroPython(saveJson(), board().id);
+    const hex = await downloadHex(code);
+    const name = (app.proj?.name ?? 'edublock').replace(/[^A-Za-z0-9 _-]/g, '').trim() || 'edublock';
+    download(new Blob([hex], { type: 'text/plain' }), `${name}.hex`);
+    stickyNote = t('.hex file downloaded. Drag it onto the MICROBIT drive.');
+    if (unsupported.length)
+      toast(t('Some blocks do not run on the real board yet and are skipped. See the MicroPython tab.'));
+  } catch {
+    note(t('The .hex file could not be made. Try again.'), true);
+  } finally {
+    busy = false;
+    render();
   }
 }
 async function saveToDevice(): Promise<void> {
-  if (!onDevice() || !link || busy) return;
+  if (!onDevice() || !(link instanceof EspLink) || busy) return;
   const { code } = toMicroPython(saveJson(), board().id);
   busy = true;
   render();
@@ -192,8 +331,16 @@ export function render(): void {
   c.classList.toggle('on', on);
   $('connectLbl').textContent = on ? t('Disconnect') : t('Connect');
   const save = $<HTMLButtonElement>('saveDevBtn');
-  save.hidden = !on;
+  save.hidden = !on || isMicrobit();
   save.disabled = busy;
+  const hex = $<HTMLButtonElement>('hexBtn');
+  hex.hidden = !isMicrobit();
+  hex.disabled = busy;
+  $('hexLbl').textContent = t('Download .hex');
+  const prog = $<HTMLProgressElement>('flashProg');
+  prog.hidden = flashPct === null;
+  if (flashPct !== null) prog.value = flashPct;
+  $<HTMLSelectElement>('boardSel').disabled = on || busy;
   setPaneAvailable('py', dev);
   $('consLbl').textContent = dev ? t('Serial Monitor') : t('Console');
   document.body.classList.toggle('ondevice', on);
@@ -209,22 +356,33 @@ export function render(): void {
     else note(t('Connecting this board comes in a later update. For now, try your program here.'));
     return;
   }
-  const s = serialSupport();
-  if (!s.ok) note(supportMessage(s.reason), true);
-  else if (on)
-    note(t('{board} is connected. Run runs your program on the board; Stop stops it.', { board: board().name }));
-  else
-    note(
-      t('Connect an {board} with MicroPython over a USB cable to run your program on the real board.', {
-        board: board().name
-      })
-    );
+  if (isMicrobit()) {
+    const s = usbSupport();
+    if (flashPct !== null)
+      note(t('Putting your program on the micro:bit… {pct}% Do not unplug the cable yet.', { pct: flashPct }));
+    else if (!s.ok) note(usbSupportMessage(s.reason), true);
+    else if (on) note(t('micro:bit is connected. Run puts your program on the board, and it stays there.'));
+    else if (stickyNote) note(stickyNote);
+    else note(t('Connect your micro:bit with a USB cable, then press Connect.'));
+  } else {
+    const s = serialSupport();
+    if (!s.ok) note(supportMessage(s.reason), true);
+    else if (on)
+      note(t('{board} is connected. Run runs your program on the board; Stop stops it.', { board: board().name }));
+    else
+      note(
+        t('Connect an {board} with MicroPython over a USB cable to run your program on the real board.', {
+          board: board().name
+        })
+      );
+  }
   if (pyOpen()) refreshCode();
 }
 
 export function initDevice(): void {
   $('connectBtn').onclick = () => void (onDevice() ? disconnect() : connect());
   $('saveDevBtn').onclick = () => void saveToDevice();
+  $('hexBtn').onclick = () => void downloadHexFile();
   onPane((p) => {
     if (p === 'py') refreshCode();
   });

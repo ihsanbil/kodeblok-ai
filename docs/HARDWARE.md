@@ -40,10 +40,13 @@ Consequences:
    ±10–20 s).
 4. Once `ready`: subscribe to buttons & accelerometer, forward events to the runtime.
 
-**Upload (Phase 2):** MicroPython generator → `microbit-fs` builds a universal hex (V1+V2) → flash over WebUSB, or
-download the `.hex` to drag onto the `MICROBIT` drive. Official Micro:bit Educational Foundation libraries:
-`@microbit/microbit-connection`, `@microbit/microbit-fs`, `@microbit/microbit-universal-hex` (check the license of
-`microbit-connection` during the spike: its npm metadata doesn't list one).
+**Upload (implemented, ADR-0012; physical test §6 still owed):** the MicroPython generator
+(`src/codegen/micropython-microbit.ts`) → `@microbit/microbit-fs` builds the hex from the vendored official
+MicroPython firmware (`src/assets/microbit/`, V1 1.1.1 + V2 2.1.2, MIT with LICENSE files) → Run flashes it
+over WebUSB with `@microbit/microbit-connection` 1.0.3 (MIT; the empty `license` field in its package.json is
+a metadata gap, the tarball ships an MIT `LICENSE.md`), or Download .hex gives the universal hex (V1+V2) to
+drag onto the `MICROBIT` drive. Serial `print()` lines arrive over the same USB connection. Stop sends
+Ctrl-C; the program stays on the board and runs again after a reset. Live mode above is still planned.
 
 **Bluetooth (Phase 2) [spike]:** MicroPython on the micro:bit does **not** support Bluetooth. The path to test:
 MakeCode/CODAL-based firmware with the Bluetooth UART service speaking the same KSP protocol. Firmware is still

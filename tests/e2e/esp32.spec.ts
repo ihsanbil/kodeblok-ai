@@ -76,11 +76,12 @@ test('ESP32: the MicroPython tab shows the blocks as code, and follows them', as
   await expect(code).toContainText("print('Blinking!')");
   /* read only */
   expect(await code.getAttribute('contenteditable')).toBeNull();
-  /* micro:bit: no MicroPython tab here (its code goes another way) */
+  /* micro:bit: its own MicroPython tab, with micro:bit code */
   await page.selectOption('#boardSel', 'microbit');
   await page.waitForTimeout(300);
-  await expect(page.locator('#pyTab')).toBeHidden();
-  await expect(page.locator('#consPane')).toBeVisible();
+  await expect(page.locator('#pyTab')).toBeVisible();
+  await page.locator('#pyTab').click();
+  await expect(page.locator('#pyCode')).toContainText('from microbit import *');
   expect(errors).toEqual([]);
 });
 

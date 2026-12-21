@@ -172,6 +172,8 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .boardnote.warn{color:var(--ink);background:var(--panel2);border-left:4px solid var(--brand);padding:6px 10px;border-radius:8px}
 #connectBtn.on{background:var(--brand);color:var(--brandInk);border-color:var(--blue2)}
 .devsave[hidden]{display:none}
+#flashProg{width:100%;height:10px}
+#flashProg[hidden]{display:none}
 .oldnote p{margin:0 0 10px;line-height:1.5}
 
 /* ===== modal ===== */
