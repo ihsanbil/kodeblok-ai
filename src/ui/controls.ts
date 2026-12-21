@@ -1,5 +1,6 @@
 /* Main controls: Run/Stop, status, theme, block size, Turbo, phone layout. */
 import { boardLed, modulesChanged } from './modules';
+import { componentsChanged } from './components';
 import { compile, isActive, run, setHost, start, stopAll, type RuntimeHost } from '../runtime/engine';
 import {
   editAction,
@@ -94,6 +95,7 @@ const host: RuntimeHost = {
   modules() {
     modulesChanged();
     boardLed();
+    componentsChanged();
   },
   changed() {
     status();

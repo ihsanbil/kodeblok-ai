@@ -197,7 +197,8 @@ function build(): void {
   }
   host.replaceChildren(...parts);
   host.hidden = !parts.length;
-  setPaneAvailable('parts', parts.length > 0);
+  /* the Components panel lives in this pane too, so the tab is always available (R4.6) */
+  setPaneAvailable('parts', true);
 }
 
 function sensorControl(ext: string, key: string): HTMLElement {

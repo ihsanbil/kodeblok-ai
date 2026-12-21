@@ -20,15 +20,17 @@ is **not tested on real hardware**; the blocks work in the simulator.
 Not yet in the kits: EDU:BIT's event blocks ("on IR sensor triggered", "on potentiometer…"); they need event
 blocks in extensions (next step).
 
-## Planned guided component catalog (ADR-0011, not built yet)
+## Guided component catalog (ADR-0011, implemented in the simulator, R4.6)
 
-The owner accepted guided components and wiring on 2026-12-21. This catalog is planned for roadmap R4.6 and is not in
-the app yet. It is separate from the extensions above: an extension is a data-only block category, while a component
-is a stored device instance with terminals, wiring, settings and status. Existing servo, NeoPixel, ultrasonic, DHT,
-LCD, OLED, robot-motor and kit extensions are planned to map onto the same component cards in R6.1, without giving
-extensions a way to run code and without breaking old projects.
+The owner accepted guided components and wiring on 2026-12-21, and the MVP catalog below is implemented in the
+simulator (roadmap R4.6): Components/Komponen panel with gallery and cards, pin picker, labelled wires on the bench,
+electrical validation and a printable wiring checklist, with manual origin on every instance. It is separate from
+the extensions above: an extension is a data-only block category, while a component is a stored device instance
+with terminals, wiring, settings and status. Existing servo, NeoPixel, ultrasonic, DHT, LCD, OLED, robot-motor and
+kit extensions are planned to map onto the same component cards in R6.1, without giving extensions a way to run code
+and without breaking old projects. There is no board detection and no ESP8266 upload yet.
 
-| Planned component | Simulator role | Hardware test status |
+| Component | Simulator role | Hardware test status |
 | --- | --- | --- |
 | External LED | Digital/PWM output with a series resistor always drawn | not tested as a component; needs the class LED and resistor |
 | Relay | Control signal, active level and contact state shown separately; teacher warning | not tested; needs the exact relay module |
@@ -41,9 +43,10 @@ extensions a way to run code and without breaking old projects.
 | MQ2 | Analog AO control, optional DO, raw value only, voltage and warm-up warnings | not tested; needs the exact MQ2 module and teacher voltage check |
 | PIR | Motion/no-motion switch with settling-time note | not tested; needs the exact PIR module |
 
-A project is limited to 12 component instances in the MVP. The first simulator proof is ESP8266 with MQ2 + LED; that
-does not claim ESP8266 upload or detection. The first real-board proof is ESP32. Every component above stays "not yet
-tested on a real board" until the exact module is tried and the HARDWARE.md §6 checklist is recorded.
+A project is limited to 12 component instances in the MVP. The first simulator proof is the `mq2led` starter:
+ESP8266 with MQ2 on A0 + LED on D1; that does not claim ESP8266 upload or detection. The first real-board proof is
+ESP32. Every component above stays "not yet tested on a real board" until the exact module is tried and the
+HARDWARE.md §6 checklist is recorded.
 
 ## Next, by priority (used in schools in Indonesia and the region)
 

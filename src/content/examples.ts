@@ -130,5 +130,70 @@ export const EXAMPLES: Record<string, () => Example> = {
         chain(blk('pn_led', fld('S', '1')), pause(500), blk('pn_led', fld('S', '0')), pause(500))
       )
     )
-  })
+  }),
+  /* Guided components starter (R4.6): MQ2 on A0 and an LED on D1, chosen manually in the simulator.
+     The threshold decides the LED; the raw MQ2 value goes to the Console. Not a gas safety alarm. */
+  mq2led: () => {
+    const n = t('val');
+    const dwrite = (v: number) => blk('pn_dwrite', fld('P', 'D1') + val('V', nb(v)));
+    const compare = blk('logic_compare', fld('OP', 'GT') + val('A', getv('vval', n)) + val('B', nb(600)));
+    const decide = blk(
+      'controls_if',
+      `<mutation else="1"></mutation>` +
+        val('IF0', compare) +
+        `<statement name="DO0">${dwrite(1)}</statement><statement name="ELSE">${dwrite(0)}</statement>`
+    );
+    return {
+      name: t('MQ2 gas sensor and LED'),
+      board: 'esp8266',
+      components: [
+        {
+          id: 'mq2-1',
+          type: 'mq2',
+          label: 'MQ2 gas sensor',
+          origin: 'manual',
+          terminals: [
+            { id: 'ao', role: 'analog-in', physicalId: 'A0' },
+            { id: 'vcc', role: 'power', physicalId: 'VIN-1' },
+            { id: 'gnd', role: 'ground', physicalId: 'GND-1' }
+          ],
+          settings: { threshold: 614, doActiveLevel: 'low', voltageDivider: false } as Record<
+            string,
+            string | number | boolean
+          >,
+          position: { column: 0, row: 0 }
+        },
+        {
+          id: 'led-1',
+          type: 'led',
+          label: 'LED',
+          origin: 'manual',
+          terminals: [
+            { id: 'signal', role: 'digital-out', physicalId: 'D1' },
+            { id: 'gnd', role: 'ground', physicalId: 'GND-1' }
+          ],
+          settings: { resistorOhms: 220, forwardVolts: 2, color: 'red', activeLow: false } as Record<
+            string,
+            string | number | boolean
+          >,
+          position: { column: 1, row: 0 }
+        }
+      ],
+      xml: xml(
+        [['vval', n]],
+        top('mb_onstart', 30, 30, ''),
+        top(
+          'mb_forever',
+          280,
+          30,
+          chain(
+            blk('variables_set', v('vval', n) + val('VALUE', blk('pn_aread', fld('P', 'A0')))),
+            line(getv('vval', n)),
+            decide,
+            pause(500)
+          )
+        )
+      )
+    };
+  }
 };

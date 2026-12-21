@@ -6,6 +6,7 @@ import { ID } from '../../src/i18n/id';
 import { ALL_CATS, ROWS } from '../../src/blocks/catalog';
 import { MISSIONS } from '../../src/content/missions';
 import { STEPS } from '../../src/content/tour';
+import { COMPONENT_CATALOG } from '../../src/components/catalog';
 
 /* Every English text shown to the user must have an Indonesian translation. */
 const missing = (keys: Iterable<string>) => [...new Set(keys)].filter((k) => !Object.hasOwn(ID, k));
@@ -91,6 +92,18 @@ describe('translations', () => {
     );
     const ignore = new Set(['EduBlock', 'x', 'y', 'EN', '0/8', '1', '–', '▾', '−', '+']);
     expect(missing(keys.filter((k) => !ignore.has(k)))).toEqual([]);
+  });
+
+  it('component catalog texts are translated', () => {
+    const keys: string[] = [];
+    for (const d of COMPONENT_CATALOG) {
+      keys.push(d.name, d.description, d.categoryLabel, d.supply.note, d.variantNote);
+      for (const t of d.terminals) keys.push(t.label, ...(t.preferred ? [t.preferred] : []));
+      for (const w of d.warnings) keys.push(w.text);
+      for (const s of d.settings) keys.push(s.label);
+      if (d.suggestedBlock) keys.push(d.suggestedBlock.label);
+    }
+    expect(missing(keys)).toEqual([]);
   });
 
   it('translations keep the same placeholders', () => {
