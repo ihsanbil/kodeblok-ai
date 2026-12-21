@@ -12,7 +12,20 @@ import { app, project } from './state';
 import { applyBoard, renderBoard } from '../ui/board';
 import { resetMissionHint } from '../ui/missions';
 import { EXAMPLES } from '../content/examples';
-import { withLegacyPinOptions } from '../blocks/catalog';
+import { dynamicOptions, withLegacyPinOptions } from '../blocks/catalog';
+import {
+  analogPinsOf,
+  boardById,
+  buttonPinsOf,
+  digitalInPinsOf,
+  outPinsOf,
+  pinsOf,
+  pinsWithRole,
+  pullPinsOf,
+  pwmPinsOf,
+  touchPinsOf,
+  type PinChoiceRole
+} from '../hardware/boards';
 
 export const KEY_STORE = 'kb3-project',
   /** the last project from the Scratch-style EduBlock (v0.2 and older), kept so it can be downloaded */
@@ -104,14 +117,30 @@ export function replaceProject(raw: unknown, msg: string): void {
 }
 
 /** Blockly XML (examples) -> Blockly JSON, through a workspace that is not shown */
-function xmlToJson(xml: string): object | null {
+function xmlToJson(xml: string, boardId?: string): object | null {
   if (!xml) return null;
   const ws = new Blockly.Workspace();
   Blockly.Events.disable();
+  /* Pin dropdowns follow the example's board, not the board open right now: without this an ESP8266
+     example loaded from a micro:bit project loses A0/D1 to the first micro:bit pin. */
+  const saved = { ...dynamicOptions };
+  if (boardId) {
+    const b = boardById(boardId);
+    dynamicOptions.pins = () => [...pinsOf(b)];
+    dynamicOptions.analogPins = () => [...analogPinsOf(b)];
+    dynamicOptions.touchPins = () => [...touchPinsOf(b)];
+    dynamicOptions.outPins = () => [...outPinsOf(b)];
+    dynamicOptions.buttonPins = () => [...buttonPinsOf(b)];
+    dynamicOptions.inputPins = () => [...digitalInPinsOf(b)];
+    dynamicOptions.pullPins = () => [...pullPinsOf(b)];
+    dynamicOptions.pwmPins = () => [...pwmPinsOf(b)];
+    dynamicOptions.pinRole = (role: string) => [...pinsWithRole(b, role as PinChoiceRole)];
+  }
   try {
     withLegacyPinOptions(() => Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), ws));
     return Blockly.serialization.workspaces.save(ws);
   } finally {
+    Object.assign(dynamicOptions, saved);
     Blockly.Events.enable();
     ws.dispose();
   }
@@ -127,7 +156,7 @@ export function exampleProject(k: string): Record<string, unknown> | null {
     extensions: ex.extensions ?? [],
     ...(ex.components?.length ? { components: structuredClone(ex.components) } : {}),
     pristine: true,
-    blocks: xmlToJson(ex.xml)
+    blocks: xmlToJson(ex.xml, ex.board)
   };
 }
 export function loadExample(k: string): void {

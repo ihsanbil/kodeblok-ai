@@ -105,19 +105,22 @@ Run on: Windows 10/11 + Chrome, Windows + Edge, Chromebook, Android tablet (Blue
 ## 8. Guided components: electrical validation and honest detection (ADR-0011)
 
 Pin capability metadata (R4.4) is implemented in `src/hardware/pins.ts` and drives the palette's pin choices.
-The component feature itself is not implemented yet; this section records the planned rules for R4.5–R4.9 and
-R6.1. In particular,
-EduBlock cannot yet upload to a real ESP8266, identify a connected ESP8266, scan its I2C bus or mirror its pins. The
-first ESP8266 proof is the simulator; the first real-board proof is ESP32, subject to the §6 checklist.
+Guided components in the simulator (R4.6) are also implemented: the MVP catalog in `src/components/catalog.ts`
+carries the electrical data below, validation runs in the Components/Komponen panel and on the simulator bench, and
+every component is labelled **Chosen manually** (manual origin). The rest of this section still records planned
+rules for R4.7–R4.9 and R6.1. In particular, EduBlock cannot yet upload to a real ESP8266, identify a connected
+ESP8266, scan its I2C bus or mirror its pins, and the components are not yet tested on real hardware: passing
+simulator validation is not proof that a physical circuit is safe. The first ESP8266 proof is the simulator
+(`mq2led` starter, MQ2 on A0 + LED on D1); the first real-board proof is ESP32, subject to the §6 checklist.
 
 ### 8.1 Electrical validation rules
 
-Component catalog data, not hand-written warning text alone, will drive validation. Each definition records supply
+Component catalog data, not hand-written warning text alone, drives validation in the simulator. Each definition records supply
 voltage, maximum signal voltage, estimated current, active level, series-resistor or driver needs, warm-up or settling
 time, possible detection method, variant uncertainty and teacher warnings. Board pin metadata records roles, ADC range,
 input-only pins, pulls, boot/strapping requirements, shared functions, voltage/current limits and power/ground pads.
 
-Hard blocks in the planned UI:
+Hard blocks in the simulator UI:
 
 - a component signal can exceed the pin or ADC limit and no divider or level shifter is declared;
 - output is assigned to an input-only pin, or a forbidden flash/system pin is used;
@@ -143,7 +146,7 @@ A typical MQ2 module needs a supply of about 5 V and its heater draws a substant
 0–1.0 V; NodeMCU and D1 mini boards commonly add a divider so board pin A0 is full-scale at roughly 3.2 V, not 5 V and
 not exactly 3.3 V. Clone boards can differ.
 
-Therefore AO must never be declared automatically safe for ESP8266 A0. The planned UI warns the teacher to check the
+Therefore AO must never be declared automatically safe for ESP8266 A0. The simulator UI warns the teacher to check the
 class module and divider, caps the simulator at the board ADC scale, shows saturation instead of an ever-rising value,
 and reports a raw value or estimated voltage rather than ppm. An MQ2 in EduBlock is a learning sensor, not a gas-safety
 detector. The optional digital output DO has a teacher-changeable active level because module clones differ.
@@ -165,7 +168,7 @@ detector. The optional digital output DO has a teacher-changeable active level b
 
 ### 8.4 Honest detection and safe probing
 
-| Target | Planned label | Reason |
+| Target | Label (manual row implemented in R4.6; detection rows still planned) | Reason |
 | --- | --- | --- |
 | Board unit identified by firmware | Detected as a unit | A unique identifier can be read when firmware supports it |
 | Board model from MicroPython build info or USB VID/PID | Possible | Firmware build and USB-serial chips are shared across boards and adapters |

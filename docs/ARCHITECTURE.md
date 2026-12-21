@@ -174,15 +174,22 @@ The full specification is written in `firmware/PROTOCOL.md` during Phase 1.
 | ESP32 / Pico | MicroPython | Write `main.py` through the raw REPL (Web Serial); MicroPython firmware installed once | `esptool-js` (install ESP32 firmware) |
 | Arduino Uno/Nano | C++ | Compile on a server (`arduino-cli`) → flash STK500 over Web Serial or download `.hex` | Phase 4 spike |
 
-### 5.4 Guided components model (ADR-0011; pin metadata, pin state and format v4 done, gallery planned)
+### 5.4 Guided components model (ADR-0011; R4.4–R4.6 implemented in the simulator)
 
 The owner accepted guided components and wiring on 2026-12-21. Roadmap R4.4 is implemented: physical pin metadata
 in `src/hardware/pins.ts` (unique pad identity, aliases, roles, ADC, input-only, pulls, boot/strapping, shared
 functions, voltage/current limits, power/ground pads and drawing anchors) is the shared source for palette pin
 choices, extension pin argument roles, board drawings and code generation, and the board pin lists are derived
 from it. Roadmap R4.5 is also implemented: explicit pin state in `src/hardware/pin-state.ts` and stored component
-instances with wiring in project format v4 (§7.1), validated by `src/project/components.ts`. There is still no
-component gallery or bench (R4.6), no board identity check, no I2C suggestion flow and no digital twin. Saved blocks keep pins that are no longer offered: loading widens the dropdown options first, so
+instances with wiring in project format v4 (§7.1), validated by `src/project/components.ts`. Roadmap R4.6 is
+implemented on top of that: the MVP catalog and electrical validation in `src/components/catalog.ts` (10 components,
+manual origin only), pure component status derivation in `src/components/state.ts`, and the Components/Komponen
+panel in `src/ui/components.ts` — gallery, cards, pin picker, printable wiring checklist, delete with confirmation
+and undo, block insertion — together with the simulator bench whose automatic labelled wires are drawn from the
+registered pin anchors, visible next to the Console on desktop. The `mq2led` starter example (ESP8266, MQ2 on A0,
+LED on D1) exercises the path end to end, and stored wiring uses format v4. There is still no board detection, no
+ESP8266 upload, no board identity check, no I2C suggestion flow and no digital twin, and the components are not yet
+tested on real hardware. Saved blocks keep pins that are no longer offered: loading widens the dropdown options first, so
 Blockly cannot silently replace a student's pin.
 
 A component is a stored device instance, separate from an extension:
@@ -200,19 +207,17 @@ interface ComponentInstance {
 }
 ```
 
-Planned module boundaries:
+Module boundaries (implemented rows keep the same limits; the device layer is still planned):
 
 | Module | Responsibility |
 | --- | --- |
 | `src/hardware/pins.ts` + `src/hardware/boards.ts` (done, R4.4) | Physical pin metadata: unique pad identity, aliases, roles, ADC, input-only, pulls, boot/strapping, shared functions, voltage/current limits, power/ground pads and drawing anchors |
-| `src/components/catalog.ts` | Static component definitions: terminals, allowed settings, electrical limits, detection method, variant uncertainty and text keys; data only, no runtime or UI imports |
+| `src/components/catalog.ts` (done, R4.6) | Static component definitions for the 10-component MVP catalog: terminals, allowed settings, electrical limits and validation, pin suggestions, detection method, variant uncertainty and text keys; data and pure functions only, no runtime, editor or UI imports |
 | `src/project/components.ts` (done, R4.5) | Stored instance validation, pin-role checks, physical-pad conflicts, links and limits; used by project validation |
-| `src/components/state.ts` | Pure derivation of component status from pin state and settings, without UI |
+| `src/components/state.ts` (done, R4.6) | Pure derivation of component status from pin state and settings, without UI or runtime imports |
 | `src/hardware/pin-state.ts` + `src/runtime/engine.ts` (done, R4.5) | Explicit pin state, simulator inputs and program outputs |
-| `src/ui/components.ts` | Gallery, component list and cards, large pin picker, warnings and wiring checklist |
-| `src/ui/wiring.ts` | Automatic labelled wires on the simulator bench, drawn from registered pin anchors |
-| `src/ui/componentart.ts` or `src/ui/parts.ts` | Generic component drawings driven by component status |
-| device layer beside `src/ui/device.ts` | Board identity, user-requested I2C scans, versioned pin reports and stale/disconnected state |
+| `src/ui/components.ts` (done, R4.6) | Components/Komponen panel (gallery, component list and cards, pin picker, warnings, printable wiring checklist, delete confirmation with undo, block insertion) and the simulator bench: component drawings driven by component status, with automatic labelled wires drawn from registered pin anchors |
+| device layer beside `src/ui/device.ts` (planned, R4.7–R4.9) | Board identity, user-requested I2C scans, versioned pin reports and stale/disconnected state |
 
 Extensions remain data-only block categories under ADR-0009. A component definition may refer to an extension for
 specialised blocks, and R6.1 maps existing extensions onto the same component cards. Component definitions and

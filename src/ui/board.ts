@@ -28,6 +28,7 @@ import { render as renderDevice } from './device';
 import { boardChanged, consoleWrote } from './dock';
 import { componentsFitBoard } from '../project/components';
 import { boardFacts } from './boardart';
+import { renderComponents } from './components';
 
 let lines = 0;
 /** add a line to the Console; the oldest lines go when there are too many */
@@ -111,6 +112,7 @@ export function renderBoard(): void {
   facts.textContent = boardFacts(b).join(' · ');
   cap.append(name, facts);
   sim.prepend(cap);
+  renderComponents();
   renderDevice();
   boardChanged();
 }

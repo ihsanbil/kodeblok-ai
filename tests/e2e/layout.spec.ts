@@ -73,13 +73,16 @@ test('phone and tablet portrait: the code area is the whole width', async ({ pag
   }
 });
 
-test('the panel under the simulator has tabs: Parts for the ESP32, the Console, MicroPython', async ({ page }) => {
+test('the panel under the simulator has tabs: Components, the Console, MicroPython', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await boot(page);
   await page.evaluate(() => KB.__test.loadExample('blink'));
   await page.waitForTimeout(300);
-  /* an ESP32 opens on its parts: buttons and analog sliders */
-  await expect(page.locator('#partsTab')).toHaveAttribute('aria-selected', 'true');
+  /* no components yet: the Console opens first, as before R4.6; Components is one tap away */
+  await expect(page.locator('#partsTab')).toHaveText('Components');
+  await expect(page.locator('#consTab')).toHaveAttribute('aria-selected', 'true');
+  await page.locator('#partsTab').click();
+  await expect(page.locator('[data-testid="components-panel"]')).toBeVisible();
   await expect(page.locator('#partsPane .modpad').first()).toBeVisible();
   /* a line from the program shows a dot on the Console tab while another tab is open */
   await page.locator('#flagBtn').click();
@@ -88,10 +91,14 @@ test('the panel under the simulator has tabs: Parts for the ESP32, the Console, 
   await expect(page.locator('#console')).toContainText('Blinking!');
   await expect(page.locator('#consUnread')).toBeHidden();
   await page.locator('#stopBtn').click();
-  /* the micro:bit has no extra parts: the Console opens, no Parts tab */
+  /* the Components tab is always there, micro:bit included (R4.6) */
   await page.selectOption('#boardSel', 'microbit');
   await page.waitForTimeout(300);
-  await expect(page.locator('#partsTab')).toBeHidden();
+  await expect(page.locator('#partsTab')).toBeVisible();
+  await expect(page.locator('#partsTab')).toHaveText('Components');
+  await page.locator('#partsTab').click();
+  await expect(page.locator('[data-testid="components-panel"]')).toBeVisible();
+  await page.locator('#consTab').click();
   await expect(page.locator('#consTab')).toHaveAttribute('aria-selected', 'true');
   expect(errors).toEqual([]);
 });

@@ -721,5 +721,310 @@ export const ID: Readonly<Record<string, string>> = {
   '{board} is connected. Run runs your program on the board; Stop stops it.':
     '{board} tersambung. Jalankan menjalankan programmu di papan; Berhenti menghentikannya.',
   Parts: 'Komponen',
-  'Old EduBlock': 'EduBlock lama'
+  'Old EduBlock': 'EduBlock lama',
+  Components: 'Komponen',
+  Motion: 'Gerakan',
+  Pressed: 'Ditekan',
+  Released: 'Dilepas',
+  Stopped: 'Berhenti',
+  Environment: 'Lingkungan',
+  Button: 'Tombol',
+  Potentiometer: 'Potensiometer',
+  Colour: 'Warna',
+  Terminal: 'Terminal',
+  Component: 'Komponen',
+  'MQ2 gas sensor and LED (ESP8266)': 'Sensor gas MQ2 dan LED (ESP8266)',
+  'MQ2 gas sensor and LED': 'Sensor gas MQ2 dan LED',
+  'Raw value (not ppm)': 'Nilai mentah (bukan ppm)',
+  'Analog value': 'Nilai analog',
+  '{name} value': 'Nilai {name}',
+  'Press and hold': 'Tekan dan tahan',
+  'Chosen manually': 'Dipilih manual',
+  'Series resistor: {ohms} ohms': 'Resistor seri: {ohms} ohm',
+  'Teacher check': 'Periksa guru',
+  'Add block': 'Tambah blok',
+  'Change pin': 'Ganti pin',
+  'The lamp has no board pin. It follows its relay.': 'Lampu tidak punya pin papan. Ia mengikuti relay-nya.',
+  'Add component': 'Tambah komponen',
+  'Used by {name}. Choose a free pin or swap pins.': 'Dipakai {name}. Pilih pin bebas atau tukar pin.',
+  'This pin can only read.': 'Pin ini hanya bisa membaca.',
+  'This pin cannot do what this terminal needs.': 'Pin ini tidak bisa melakukan yang dibutuhkan terminal ini.',
+  'Boot pin: it must be {level} while the board starts.': 'Pin boot: harus {level} saat papan menyala.',
+  'Suggested pin': 'Pin yang disarankan',
+  'Free pin': 'Pin bebas',
+  'Ask a teacher to check this pin.': 'Minta guru memeriksa pin ini.',
+  'Pin {pin} is already used by {name}. Choose a free pin or swap pins.':
+    'Pin {pin} sudah dipakai {name}. Pilih pin bebas atau tukar pin.',
+  'Swap pins': 'Tukar pin',
+  'Choose a pin for {name}': 'Pilih pin untuk {name}',
+  'Use this pin': 'Pakai pin ini',
+  'Wiring checklist': 'Checklist kabel',
+  'Board: {board}': 'Papan: {board}',
+  'Unplug USB before changing real wiring. This checklist does not prove a physical circuit is safe. A lit simulator is not proof either.':
+    'Cabut USB sebelum mengubah kabel asli. Checklist ini tidak membuktikan rangkaian fisik aman. Simulator yang menyala juga bukan bukti.',
+  'Board pin': 'Pin papan',
+  'Print checklist': 'Cetak checklist',
+  'Remove component': 'Hapus komponen',
+  'Remove {name}?': 'Hapus {name}?',
+  'Its blocks stay in your program. You can undo this.': 'Bloknya tetap ada di programmu. Kamu bisa membatalkan ini.',
+  'At most {max} components fit in one project. Remove one first.':
+    'Maksimum {max} komponen dalam satu proyek. Hapus satu dulu.',
+  'Components are chosen manually. EduBlock cannot detect these parts, and a lit simulator does not prove a real circuit is safe.':
+    'Komponen dipilih manual. EduBlock tidak bisa mendeteksi komponen ini, dan simulator yang menyala tidak membuktikan rangkaian asli aman.',
+  '{name} added on {pin}.': '{name} ditambahkan di {pin}.',
+  'the relay': 'relay',
+  'That component cannot be added here.': 'Komponen itu tidak bisa ditambahkan di sini.',
+  'That pin cannot do what this terminal needs.': 'Pin itu tidak bisa melakukan yang dibutuhkan terminal ini.',
+  'Those pins cannot be swapped. Choose a free pin.': 'Pin itu tidak bisa ditukar. Pilih pin bebas.',
+  'Block added. Drag it into your program.': 'Blok ditambahkan. Seret ke programmu.',
+  '{name} removed.': '{name} dihapus.',
+  'Needs a relay': 'Butuh relay',
+  'Lamp on': 'Lampu menyala',
+  'Lamp off': 'Lampu mati',
+  'Lamp state unknown': 'Keadaan lampu belum diketahui',
+  'Not set': 'Belum diatur',
+  'No motion': 'Tidak ada gerakan',
+  'Waiting for the program': 'Menunggu program',
+  'LED on': 'LED menyala',
+  'LED off': 'LED mati',
+  'Relay on (contact closed)': 'Relay menyala (kontak tertutup)',
+  'Relay off (contact open)': 'Relay mati (kontak terbuka)',
+  'Buzzer on': 'Buzzer menyala',
+  'Buzzer off': 'Buzzer mati',
+  'Active level': 'Level aktif',
+  'A small light that turns on and off with a pin.': 'Lampu kecil yang menyala dan mati mengikuti pin.',
+  'Light and sound': 'Cahaya dan suara',
+  'LED + (through a resistor)': 'LED + (lewat resistor)',
+  'A free output pin, for example D1 on ESP8266': 'Pin output bebas, misalnya D1 di ESP8266',
+  'LED - to GND': 'LED - ke GND',
+  'Powered by the signal pin through a series resistor.': 'Diberi daya pin sinyal lewat resistor seri.',
+  'Write digital pin': 'Tulis pin digital',
+  'Series resistor': 'Resistor seri',
+  'LED forward voltage': 'Tegangan maju LED',
+  'Lights when the pin is LOW': 'Menyala saat pin LOW',
+  'An LED always needs a resistor in series. Without one it can damage the LED or the pin.':
+    'LED selalu butuh resistor seri. Tanpa resistor, LED atau pin bisa rusak.',
+  'The long leg of the LED goes towards the pin through the resistor. The short leg goes to GND.':
+    'Kaki panjang LED menuju pin lewat resistor. Kaki pendek ke GND.',
+  'LED colours have different forward voltages; blue and white LEDs need more voltage than red ones.':
+    'Warna LED punya tegangan maju berbeda; LED biru dan putih butuh tegangan lebih besar daripada merah.',
+  'Relay module': 'Modul relay',
+  'A switch the program can turn on and off to control a lamp.':
+    'Sakelar yang bisa dinyalakan program untuk mengendalikan lampu.',
+  'Relay signal (IN)': 'Sinyal relay (IN)',
+  'A free output pin, never a boot pin': 'Pin output bebas, jangan pin boot',
+  'The supply the module label asks for, often 5V': 'Suplai sesuai label modul, sering 5V',
+  'Contact COM (to the lamp supply)': 'Kontak COM (ke suplai lampu)',
+  'Contact NO (to the lamp)': 'Kontak NO (ke lampu)',
+  'The coil is powered from VCC through the module driver, never from a signal pin.':
+    'Koil diberi daya dari VCC lewat driver modul, jangan dari pin sinyal.',
+  'Module has a driver transistor': 'Modul punya transistor driver',
+  'Module supply voltage': 'Tegangan suplai modul',
+  'Lamp contact': 'Kontak lampu',
+  'Ask a teacher to check the relay wiring before powering a real circuit.':
+    'Minta guru memeriksa kabel relay sebelum memberi daya rangkaian asli.',
+  'Use a relay module with a driver. A pin must never power the relay coil by itself.':
+    'Pakai modul relay dengan driver. Pin tidak boleh memberi daya koil relay sendiri.',
+  'Only switch a low-voltage lamp in class. Never switch mains electricity with this component.':
+    'Di kelas hanya sakelar lampu tegangan rendah. Jangan pernah menyakelar listrik rumah dengan komponen ini.',
+  'Relay modules differ: some turn on with LOW and some with HIGH, and 5V modules may not trigger reliably from 3.3V logic.':
+    'Modul relay berbeda: ada yang menyala dengan LOW dan ada yang HIGH, dan modul 5V mungkin tidak andal dipicu logika 3,3V.',
+  'Low-voltage lamp': 'Lampu tegangan rendah',
+  'A small lamp switched by a relay. Not a mains lamp.': 'Lampu kecil yang disakelar relay. Bukan lampu listrik rumah.',
+  'Lamp supply (through the relay contact)': 'Suplai lampu (lewat kontak relay)',
+  'Lamp return to its supply': 'Jalur balik lampu ke suplainya',
+  'Powered by its own low-voltage supply through the relay contact, never by a board pin.':
+    'Diberi daya suplai tegangan rendah sendiri lewat kontak relay, jangan dari pin papan.',
+  'Lamp supply voltage': 'Tegangan suplai lampu',
+  'Mains lamp': 'Lampu listrik rumah',
+  'This is a low-voltage lamp only. A mains lamp is not a classroom component.':
+    'Ini hanya lampu tegangan rendah. Lampu listrik rumah bukan komponen kelas.',
+  'The lamp is switched by a relay contact. It is never powered by a board pin.':
+    'Lampu disakelar kontak relay. Jangan diberi daya pin papan.',
+  'Lamp voltage and current depend on the lamp; check its label against the relay contact rating.':
+    'Tegangan dan arus lampu tergantung lampunya; periksa labelnya terhadap rating kontak relay.',
+  'Active buzzer': 'Buzzer aktif',
+  'A buzzer with one fixed sound. Turn the pin on to hear it.':
+    'Buzzer dengan satu suara tetap. Nyalakan pin untuk mendengarnya.',
+  'Buzzer +': 'Buzzer +',
+  'Buzzer - to GND': 'Buzzer - ke GND',
+  'Powered by the signal pin; larger buzzers need a driver module.':
+    'Diberi daya pin sinyal; buzzer besar butuh modul driver.',
+  'An active buzzer has a + and a - side. Check the marks on the buzzer.':
+    'Buzzer aktif punya sisi + dan -. Periksa tanda di buzzer.',
+  'Some buzzers draw more current than a pin should give. Ask a teacher to check the module.':
+    'Sebagian buzzer menarik arus lebih besar daripada yang boleh diberikan pin. Minta guru memeriksa modulnya.',
+  'Active buzzers differ in voltage, current and whether they turn on with HIGH or LOW.':
+    'Buzzer aktif berbeda tegangan, arus, dan menyala dengan HIGH atau LOW.',
+  'Passive buzzer': 'Buzzer pasif',
+  'A buzzer that plays the note the program asks for.': 'Buzzer yang memainkan nada yang diminta program.',
+  'Buzzer signal': 'Sinyal buzzer',
+  'A free PWM pin, never a boot pin': 'Pin PWM bebas, jangan pin boot',
+  'Driven by a tone or PWM signal, not by a steady HIGH.': 'Digertakkan sinyal nada atau PWM, bukan HIGH tetap.',
+  'Play tone on pin': 'Mainkan nada di pin',
+  'Test note frequency': 'Frekuensi nada uji',
+  'A passive buzzer needs a tone or PWM block. A steady HIGH makes only a click.':
+    'Buzzer pasif butuh blok nada atau PWM. HIGH tetap hanya membuat bunyi klik.',
+  'Passive buzzers and small speakers differ in resistance and current; some need a series resistor or driver.':
+    'Buzzer pasif dan speaker kecil berbeda hambatan dan arus; sebagian butuh resistor seri atau driver.',
+  'A push button the program can read.': 'Tombol tekan yang bisa dibaca program.',
+  'Touch and motion': 'Sentuh dan gerakan',
+  'Button signal': 'Sinyal tombol',
+  'A free input pin with a pull-up resistor': 'Pin input bebas dengan resistor pull-up',
+  'Button other side to GND': 'Sisi lain tombol ke GND',
+  'Read with the board pull-up resistor; the button pulls the pin to GND when pressed.':
+    'Dibaca dengan resistor pull-up papan; tombol menarik pin ke GND saat ditekan.',
+  'Read digital pin': 'Baca pin digital',
+  'Pull resistor': 'Resistor pull',
+  'Wire the button between the pin and GND and use the pull-up resistor, so the pin is HIGH until pressed.':
+    'Pasang tombol antara pin dan GND dan pakai resistor pull-up, agar pin HIGH sampai ditekan.',
+  'Without a pull resistor the pin value floats and the program reads random presses.':
+    'Tanpa resistor pull, nilai pin mengambang dan program membaca tekanan acak.',
+  'Button modules may already include a pull resistor and may read HIGH when pressed instead.':
+    'Modul tombol mungkin sudah punya resistor pull dan bisa terbaca HIGH saat ditekan.',
+  'A knob that gives a changing analog value.': 'Kenop yang memberi nilai analog berubah.',
+  'Board logic voltage, so the value stays inside the analog pin limit':
+    'Tegangan logika papan, agar nilai tetap di dalam batas pin analog',
+  'Middle pin (wiper)': 'Pin tengah (wiper)',
+  'A free analog pin, for example A0': 'Pin analog bebas, misalnya A0',
+  'The outer pins go to logic voltage and GND; the middle pin goes to an analog pin.':
+    'Pin luar ke tegangan logika dan GND; pin tengah ke pin analog.',
+  'Read analog pin': 'Baca pin analog',
+  'Potentiometer resistance': 'Hambatan potensiometer',
+  'Connect the outer pins to the board logic voltage and GND, not to a higher voltage than the analog pin allows.':
+    'Sambungkan pin luar ke tegangan logika papan dan GND, bukan tegangan lebih tinggi daripada batas pin analog.',
+  'Potentiometer resistance and pin order vary; the middle pin is usually the wiper.':
+    'Hambatan dan urutan pin potensiometer bervariasi; pin tengah biasanya wiper.',
+  'Light sensor (LDR)': 'Sensor cahaya (LDR)',
+  'A sensor whose analog value changes with light.': 'Sensor yang nilai analognya berubah mengikuti cahaya.',
+  'Board logic voltage': 'Tegangan logika papan',
+  'Divider middle point': 'Titik tengah pembagi',
+  'The LDR and a fixed resistor form a voltage divider between logic voltage and GND.':
+    'LDR dan resistor tetap membentuk pembagi tegangan antara tegangan logika dan GND.',
+  'Fixed divider resistor': 'Resistor tetap pembagi',
+  'Brighter light gives a higher value': 'Cahaya lebih terang memberi nilai lebih besar',
+  'An LDR needs a fixed resistor as a voltage divider. The middle point goes to the analog pin.':
+    'LDR butuh resistor tetap sebagai pembagi tegangan. Titik tengahnya ke pin analog.',
+  'LDR resistance in light and dark varies a lot, and swapping the divider order flips the reading.':
+    'Hambatan LDR saat terang dan gelap sangat bervariasi, dan menukar urutan pembagi membalik bacaannya.',
+  'MQ2 gas sensor': 'Sensor gas MQ2',
+  'A gas sensor module with an analog value. For learning, not for safety.':
+    'Modul sensor gas dengan nilai analog. Untuk belajar, bukan untuk keselamatan.',
+  'AO analog output': 'Output analog AO',
+  'A0 on ESP8266': 'A0 di ESP8266',
+  'DO digital output (optional)': 'Output digital DO (opsional)',
+  'A free input pin, if DO is used': 'Pin input bebas, bila DO dipakai',
+  'About 5V for the sensor heater': 'Sekitar 5V untuk pemanas sensor',
+  'The heater needs about 5V and draws a large current for a small board.':
+    'Pemanas butuh sekitar 5V dan menarik arus besar untuk papan kecil.',
+  'Alarm threshold (raw value)': 'Ambang alarm (nilai mentah)',
+  'DO active level': 'Level aktif DO',
+  'AO divider or level check done by a teacher': 'Pembagi AO atau pemeriksaan level oleh guru',
+  'MQ2 AO can rise towards 5V. A teacher must check it against the analog pin limit before powering a real circuit.':
+    'AO MQ2 bisa naik mendekati 5V. Guru harus memeriksanya terhadap batas pin analog sebelum memberi daya rangkaian asli.',
+  'A real MQ2 needs warm-up time and its raw value is not a calibrated gas level. It is not a gas safety detector.':
+    'MQ2 asli butuh waktu pemanasan dan nilai mentahnya bukan kadar gas terkalibrasi. Ini bukan detektor gas keselamatan.',
+  'The MQ2 heater draws about 160 mA. Check the board supply can give that current.':
+    'Pemanas MQ2 menarik sekitar 160 mA. Periksa suplai papan bisa memberi arus itu.',
+  'MQ2 modules differ in AO range, DO active level and the small adjustment knob; board A0 dividers also vary.':
+    'Modul MQ2 berbeda rentang AO, level aktif DO, dan kenop penyesuai kecilnya; pembagi A0 papan juga bervariasi.',
+  'PIR motion sensor': 'Sensor gerakan PIR',
+  'A sensor that reports when something moves in front of it.':
+    'Sensor yang melaporkan saat ada yang bergerak di depannya.',
+  'PIR output': 'Output PIR',
+  'A free input pin': 'Pin input bebas',
+  'Most PIR modules need about 5V and give a 3.3V output signal.':
+    'Kebanyakan modul PIR butuh sekitar 5V dan memberi sinyal output 3,3V.',
+  'Settling time after power on': 'Waktu stabil sesudah menyala',
+  'A real PIR needs settling time after power on and can report motion by itself at first.':
+    'PIR asli butuh waktu stabil sesudah menyala dan bisa melaporkan gerakan sendiri pada awalnya.',
+  'Check the module supply voltage and output level; clones differ.':
+    'Periksa tegangan suplai dan level output modul; klon berbeda.',
+  'PIR modules differ in supply range, output level, delay and sensitivity adjustments.':
+    'Modul PIR berbeda rentang suplai, level output, tunda, dan penyesuaian sensitivitas.',
+  'This component type is not in the catalog.': 'Jenis komponen ini tidak ada di katalog.',
+  'At most {max} components fit in one project.': 'Maksimum {max} komponen dalam satu proyek.',
+  'Two components share the same id.': 'Dua komponen memakai id yang sama.',
+  'This part has no digital identity, so it must stay labelled as chosen manually.':
+    'Komponen ini tidak punya identitas digital, jadi harus tetap berlabel dipilih manual.',
+  'The {terminal} terminal is not wired yet.': 'Terminal {terminal} belum terpasang kabel.',
+  'This component has no terminal called {terminal}.': 'Komponen ini tidak punya terminal bernama {terminal}.',
+  'The {terminal} terminal is wired twice.': 'Terminal {terminal} terpasang dua kali.',
+  'The {terminal} terminal connects outside the board, not to a board pin.':
+    'Terminal {terminal} tersambung ke luar papan, bukan ke pin papan.',
+  'A passive buzzer needs a tone or PWM pin. A steady digital output makes only a click.':
+    'Buzzer pasif butuh pin nada atau PWM. Output digital tetap hanya membuat bunyi klik.',
+  'The {terminal} terminal needs a different kind of pin.': 'Terminal {terminal} butuh jenis pin lain.',
+  'Pin {pin} does not exist on this board.': 'Pin {pin} tidak ada di papan ini.',
+  'Pin {pin} cannot do what the {terminal} terminal needs.':
+    'Pin {pin} tidak bisa melakukan yang dibutuhkan terminal {terminal}.',
+  'Pin {pin} is a system or flash pin. Never wire a component to it.':
+    'Pin {pin} adalah pin sistem atau flash. Jangan pasang komponen ke pin itu.',
+  'Pin {pin} can only read. It cannot drive the {name}.':
+    'Pin {pin} hanya bisa membaca. Ia tidak bisa menggerakkan {name}.',
+  'Pin {pin} is used while the board starts and must be {level} then. Choose another pin if you can.':
+    'Pin {pin} dipakai saat papan menyala dan harus {level} saat itu. Pilih pin lain bila bisa.',
+  'Pin {pin} analog reading stops while WiFi is on. Choose an ADC1 pin if you can.':
+    'Bacaan analog pin {pin} berhenti saat WiFi menyala. Pilih pin ADC1 bila bisa.',
+  'Pin {pin} is shared with {shared}. It may not behave as a plain pin.':
+    'Pin {pin} berbagi dengan {shared}. Ia mungkin tidak berperilaku seperti pin biasa.',
+  'Pin {pin} is not in the recommended output list. Ask a teacher to check it.':
+    'Pin {pin} tidak ada di daftar output yang disarankan. Minta guru memeriksanya.',
+  'Pin {pin} is wired to two terminals of this component.': 'Pin {pin} terpasang ke dua terminal komponen ini.',
+  'Pin {pin} is already used by {other}. Choose a free pin or swap pins.':
+    'Pin {pin} sudah dipakai {other}. Pilih pin bebas atau tukar pin.',
+  'The {name} supply should be {min} to {max} V, but pin {pin} gives {volts} V. Ask a teacher to check the module.':
+    'Suplai {name} seharusnya {min} sampai {max} V, tetapi pin {pin} memberi {volts} V. Minta guru memeriksa modulnya.',
+  'Setting {setting} is not part of this component.': 'Pengaturan {setting} bukan bagian komponen ini.',
+  'Setting {setting} has a value this component does not use.':
+    'Pengaturan {setting} punya nilai yang tidak dipakai komponen ini.',
+  'Setting {setting} should be on or off.': 'Pengaturan {setting} seharusnya menyala atau mati.',
+  'Setting {setting} should be a number.': 'Pengaturan {setting} seharusnya angka.',
+  'Setting {setting} is outside the range this component uses.':
+    'Pengaturan {setting} di luar rentang yang dipakai komponen ini.',
+  'The {name} may draw about {ma} mA from pin {pin}, more than the recommended {limit} mA. Ask a teacher to check the module.':
+    '{name} mungkin menarik sekitar {ma} mA dari pin {pin}, lebih dari {limit} mA yang disarankan. Minta guru memeriksa modulnya.',
+  'An LED always needs a resistor in series. Add the resistor value before powering a real circuit.':
+    'LED selalu butuh resistor seri. Tambahkan nilai resistor sebelum memberi daya rangkaian asli.',
+  'The resistor is too small: the LED current would be about {ma} mA. Use a larger resistor.':
+    'Resistor terlalu kecil: arus LED akan sekitar {ma} mA. Pakai resistor lebih besar.',
+  'The LED current would be about {ma} mA, more than the recommended {limit} mA for this pin.':
+    'Arus LED akan sekitar {ma} mA, lebih dari {limit} mA yang disarankan untuk pin ini.',
+  'The relay module is set to {volts} V but pin {pin} gives {padVolts} V. Ask a teacher to check the module.':
+    'Modul relay diatur {volts} V tetapi pin {pin} memberi {padVolts} V. Minta guru memeriksa modulnya.',
+  'A 5V relay module may not switch reliably from 3.3V logic. Ask a teacher to check the exact module.':
+    'Modul relay 5V mungkin tidak andal disakelar logika 3,3V. Minta guru memeriksa modul persisnya.',
+  'Use the normally-open contact so the lamp is off when the board starts.':
+    'Pakai kontak normally-open agar lampu mati saat papan menyala.',
+  'This is a low-voltage lamp only, switched by a relay. A mains lamp is not a classroom component.':
+    'Ini hanya lampu tegangan rendah, disakelar relay. Lampu listrik rumah bukan komponen kelas.',
+  'A mains lamp is not a classroom component. Use a low-voltage lamp through a relay.':
+    'Lampu listrik rumah bukan komponen kelas. Pakai lampu tegangan rendah lewat relay.',
+  'This lamp is set to {volts} V. The classroom lamp must stay low-voltage.':
+    'Lampu ini diatur {volts} V. Lampu kelas harus tetap tegangan rendah.',
+  'Add a relay module first. The lamp is switched by the relay contact, never by a board pin.':
+    'Tambahkan modul relay dulu. Lampu disakelar kontak relay, jangan oleh pin papan.',
+  'The relay that switches this lamp is missing from the project.':
+    'Relay yang menyakelar lampu ini hilang dari proyek.',
+  'The lamp must be switched by a relay module, not by another component.':
+    'Lampu harus disakelar modul relay, bukan komponen lain.',
+  'An active buzzer has one fixed sound. Use a digital write block, not PWM.':
+    'Buzzer aktif punya satu suara tetap. Pakai blok tulis digital, bukan PWM.',
+  'Without a pull resistor the button pin floats and the program reads random presses.':
+    'Tanpa resistor pull, pin tombol mengambang dan program membaca tekanan acak.',
+  'Pin {pin} has no internal pull-up resistor. Choose another pin or add an external resistor.':
+    'Pin {pin} tidak punya resistor pull-up internal. Pilih pin lain atau tambahkan resistor eksternal.',
+  'Pin {pin} has no internal pull-down resistor. Choose another pin or add an external resistor.':
+    'Pin {pin} tidak punya resistor pull-down internal. Pilih pin lain atau tambahkan resistor eksternal.',
+  'An LDR needs a fixed divider resistor. Add the resistor value before powering a real circuit.':
+    'LDR butuh resistor tetap pembagi. Tambahkan nilai resistor sebelum memberi daya rangkaian asli.',
+  'The {name} is powered from {volts} V, but pin {pin} analog reading ends at {limit} V. Power it from the board logic voltage.':
+    '{name} diberi daya {volts} V, tetapi bacaan analog pin {pin} berakhir di {limit} V. Beri daya dari tegangan logika papan.',
+  'MQ2 AO can rise towards {volts} V, but pin {pin} analog reading ends at about {limit} V. A teacher must check the divider or module limit before powering a real circuit.':
+    'AO MQ2 bisa naik mendekati {volts} V, tetapi bacaan analog pin {pin} berakhir sekitar {limit} V. Guru harus memeriksa pembagi atau batas modul sebelum memberi daya rangkaian asli.',
+  'Many PIR modules give a 3.3V signal, which a 5V board may not read as HIGH. Ask a teacher to check the module.':
+    'Banyak modul PIR memberi sinyal 3,3V, yang mungkin tidak terbaca HIGH oleh papan 5V. Minta guru memeriksa modulnya.',
+  val: 'nilai',
+  GND: 'GND',
+  VCC: 'VCC'
 };

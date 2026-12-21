@@ -8,8 +8,6 @@ const IDS: Record<Pane, [tab: string, pane: string]> = {
 };
 const el = (id: string) => document.getElementById(id);
 let current: Pane = 'console';
-/** the student picked a tab since the board was chosen: keep it */
-let picked = false;
 const listeners: ((p: Pane) => void)[] = [];
 
 export const openPane = (): Pane => current;
@@ -21,7 +19,7 @@ const available = (p: Pane) => !(el(IDS[p][0])?.hidden ?? true);
 
 export function showPane(p: Pane, byStudent = false): void {
   if (!available(p)) p = 'console';
-  if (byStudent) picked = true;
+  void byStudent;
   current = p;
   for (const [k, [tab, pane]] of Object.entries(IDS) as [Pane, [string, string]][]) {
     const on = k === p;
@@ -45,14 +43,13 @@ export function setPaneAvailable(p: Pane, on: boolean): void {
   if (!tab || tab.hidden === !on) return;
   tab.hidden = !on;
   if (!on && current === p) showPane('console');
-  /* a board with inputs opens on its parts, unless the student chose another tab */
-  if (on && p === 'parts' && !picked) showPane('parts');
 }
 
 /** the board changed: open the parts again if there are any */
 export function boardChanged(): void {
-  picked = false;
-  showPane(available('parts') ? 'parts' : 'console');
+  /* Components first only when the project has some; otherwise the Console, as before R4.6 */
+  const hasComponents = !!document.querySelector('[data-testid="component-card"]');
+  showPane(hasComponents && available('parts') ? 'parts' : 'console');
 }
 
 /** a new Console line while another tab is open: a dot on the Console tab */

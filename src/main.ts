@@ -28,6 +28,7 @@ import { initMakeBlock } from './ui/makeblock';
 import { editAction } from './editor/workspace';
 import { initTour, showStep, tourSeen } from './ui/tour';
 import { initBoard } from './ui/board';
+import { initComponents } from './ui/components';
 import { initDevice } from './ui/device';
 import { initDock } from './ui/dock';
 import { sim } from './ui/simulator';
@@ -67,6 +68,7 @@ function boot() {
     unreadable: () => toast(t('Some code could not be read and was skipped.'))
   });
   initControls();
+  initComponents(scheduleSave);
   initBoard();
   initDock();
   initDevice();
