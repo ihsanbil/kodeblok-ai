@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#FFC400">
+<title>EduBlock – Block coding for micro:bit and ESP32</title>
+  <script type="module" crossorigin src="./assets/index-BuDyFYXs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D7ECXpxY.css">
+<link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
+<body data-view="code">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1-1.5 2M12 17v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 2.5l1.6 2.3 2.8-.6.6 2.8 2.3 1.6-1.2 2.4 1.2 2.4-2.3 1.6-.6 2.8-2.8-.6L12 21.5l-1.6-2.3-2.8.6-.6-2.8-2.3-1.6 1.2-2.4-1.2-2.4L7 6.9l.6-2.8 2.8.6zM15.2 12a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0z" fill="currentColor" fill-rule="evenodd"/></symbol>
+ <symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-zout" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21M7.5 10.5h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-zreset" viewBox="0 0 24 24"><path d="M7 9h10M7 15h10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="currentColor"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 3v14M12 3l-3 4h6zM12 17a2.5 2.5 0 110 5 2.5 2.5 0 010-5zM12 13l-5-3V7M12 11l5-3V5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 16v3h14v-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-restart" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19 4v4.5h-4.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4.5 11.5 9 16M5 11.5h9.5a5 5 0 010 10H12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 7l4.5 4.5L15 16M19 11.5H9.5a5 5 0 000 10H12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top">
+ <div class="brand">
+  <svg width="36" height="36" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFC400"/><g stroke="#1F2328" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><ellipse class="ear l" cx="22" cy="47" rx="14.5" ry="18" fill="#FFFFFF"/><ellipse class="ear r" cx="78" cy="47" rx="14.5" ry="18" fill="#FFFFFF"/><g class="trunk"><path d="M50 56v18q0 10 9 10q7 0 8-7" fill="none" stroke-width="15"/><path d="M50 56v18q0 10 9 10q7 0 8-7" fill="none" stroke="#FFFFFF" stroke-width="8"/></g><circle cx="50" cy="44" r="20" fill="#FFFFFF"/><path d="M46 58h8v8h-8z" fill="#FFFFFF" stroke="none"/><circle cx="42" cy="42" r="3" fill="#1F2328" stroke="none"/><circle cx="58" cy="42" r="3" fill="#1F2328" stroke="none"/></g></svg>
+  <span class="bt">EduBlock</span>
+ </div>
+ <nav class="mbar" aria-label="Menu">
+  <div class="menu" id="setMenu">
+   <button class="mbtn" id="setBtn" aria-haspopup="true" aria-expanded="false" aria-label="Settings"><svg><use href="#i-gear"/></svg><span class="lbl">Settings</span><span class="car">▾</span></button>
+   <div class="dd" id="setDD" role="menu">
+    <b>Language</b>
+    <button data-lang="en" role="menuitemradio" translate="no" lang="en">English</button>
+    <button data-lang="id" role="menuitemradio" translate="no" lang="id">Bahasa Indonesia</button>
+    <b>Colours</b>
+    <button data-look="light" role="menuitemradio">Light</button>
+    <button data-look="dark" role="menuitemradio">Dark</button>
+    <b>Block size</b>
+    <button data-size="normal" role="menuitemradio">Normal</button>
+    <button data-size="large" role="menuitemradio">Large</button>
+   </div>
+  </div>
+  <div class="menu" id="fileMenu">
+   <button class="mbtn" id="fileBtn" aria-haspopup="true" aria-expanded="false"><span>File</span><span class="car">▾</span></button>
+   <input type="file" id="fileIn" accept=".kbk,application/zip,application/x-kodeblok" hidden>
+   <div class="dd" id="fileDD" role="menu">
+    <button data-ex="blank" role="menuitem">New project</button>
+    <button data-act="open" role="menuitem">Open from your computer…</button>
+    <button data-act="save" role="menuitem">Save to your computer</button>
+    <b>Example projects</b>
+    <button data-ex="hello" role="menuitem">Hello, World!</button>
+    <button data-ex="count" role="menuitem">Counting with buttons</button>
+    <button data-ex="dice" role="menuitem">Roll a dice</button>
+    <button data-ex="tune" role="menuitem">A little tune</button>
+    <button data-ex="thermo" role="menuitem">Thermometer</button>
+    <button data-ex="blink" role="menuitem">Blinking light (ESP32)</button>
+    <b id="oldHead" hidden>Old EduBlock</b>
+    <button data-act="old" id="oldItem" role="menuitem" hidden>Download old project (stage and sprites)</button>
+   </div>
+  </div>
+  <div class="menu" id="editMenu">
+   <button class="mbtn" id="editBtn" aria-haspopup="true" aria-expanded="false"><span>Edit</span><span class="car">▾</span></button>
+   <div class="dd" id="editDD" role="menu">
+    <button data-edit="clean" role="menuitem">Tidy up blocks</button>
+    <button data-edit="collapse" role="menuitem">Fold all blocks</button>
+    <button data-edit="expand" role="menuitem">Unfold all blocks</button>
+    <b>Speed</b>
+    <button data-turbo="1" id="turboItem" role="menuitemcheckbox" aria-checked="false">Turbo mode</button>
+   </div>
+  </div>
+  <div class="menu" id="helpMenu">
+   <button class="mbtn" id="helpMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Help"><svg><use href="#i-help"/></svg><span class="lbl">Help</span><span class="car">▾</span></button>
+   <div class="dd" id="helpDD" role="menu">
+    <button id="helpBtn" role="menuitem">Tutorial</button>
+    <button data-help="keys" role="menuitem">Keyboard shortcuts</button>
+    <button data-help="about" role="menuitem">About EduBlock</button>
+   </div>
+  </div>
+ </nav>
+ <label class="pbox"><span class="vh">Project name</span><input class="pname" id="pname" value="My first project" aria-label="Project name" maxlength="40"></label>
+ <span class="saved" id="saveState" role="status">Saved</span>
+ <span class="sp"></span>
+ <button class="mbtn" id="missionBtn"><svg><use href="#i-star"/></svg><span class="lbl">Missions</span><span class="badge" id="mBadge">0/8</span></button>
+ <div class="runwrap mobile-run">
+  <button class="tbtn run flagBtn" aria-label="Run"><svg><use href="#i-play"/></svg></button>
+  <button class="tbtn stopb stopBtn" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>
+ </div>
+</header>
+
+<main class="work">
+ <section class="edit" id="editPane">
+  <div class="ebody">
+   <div class="view on" id="codeView">
+    <div id="blocklyDiv"></div>
+    <div class="zoombar" role="group" aria-label="Zoom">
+     <button id="undoBtn" aria-label="Undo" title="Undo"><svg><use href="#i-undo"/></svg></button>
+     <button id="redoBtn" aria-label="Redo" title="Redo"><svg><use href="#i-redo"/></svg></button>
+     <span class="zsep" aria-hidden="true"></span>
+     <button id="zOut" aria-label="Zoom out" title="Zoom out"><svg><use href="#i-zout"/></svg></button>
+     <button id="zReset" aria-label="Normal size" title="Normal size"><svg><use href="#i-zreset"/></svg></button>
+     <button id="zIn" aria-label="Zoom in" title="Zoom in"><svg><use href="#i-zin"/></svg></button>
+    </div>
+    <div class="empty" id="emptyHint"><div><b>Your code area is empty</b><span data-t-html>Open the <b class="hl">Basic</b> category and drag “on start” or “forever” here, then put other blocks inside it.</span></div></div>
+   </div>
+  </div>
+ </section>
+
+ <aside class="right" id="rightPane">
+  <section class="boardpick" aria-labelledby="boardLbl">
+   <div class="pickhead">
+    <label id="boardLbl" for="boardSel">Board</label>
+    <span class="chip" id="chip" role="status"><i></i><span id="chipT">Ready</span></span>
+    <span class="chip turbo" id="turboChip" hidden>Turbo</span>
+   </div>
+   <div class="row">
+    <select id="boardSel"></select>
+    <button class="tbtn" id="connectBtn" disabled><svg><use href="#i-usb"/></svg><span id="connectLbl">Connect</span></button>
+    <button class="tbtn devsave" id="saveDevBtn" hidden><svg><use href="#i-save"/></svg>Save to board</button>
+   </div>
+   <p class="boardnote" id="boardNote"></p>
+  </section>
+  <div class="err" id="err"></div>
+  <section class="bench" id="bench">
+   <section class="simhost" id="simHost" aria-label="Simulator"></section>
+   <div class="boardhead simbar" role="toolbar" aria-label="Simulator controls">
+    <button class="tbtn run flagBtn" id="flagBtn" aria-label="Run"><svg><use href="#i-play"/></svg><span class="runlbl">Run</span></button>
+    <button class="tbtn stopb stopBtn" id="stopBtn" aria-label="Stop" title="Stop"><svg><use href="#i-stop"/></svg></button>
+    <button class="simtool" id="muteBtn" aria-label="Sound off" title="Sound off" aria-pressed="false"><svg><use href="#i-sound"/></svg></button>
+    <button class="simtool" id="fullBtn" aria-label="Bigger simulator" title="Bigger simulator" aria-pressed="false"><svg><use href="#i-full"/></svg></button>
+   </div>
+  </section>
+  <section class="consolebox" id="consoleBox" aria-label="Output">
+   <div class="conshead">
+    <div class="constabs" role="tablist" aria-label="Output">
+     <button role="tab" class="constab" id="partsTab" aria-selected="false" aria-controls="partsPane" hidden>Parts</button>
+     <button role="tab" class="constab on" id="consTab" aria-selected="true" aria-controls="consPane"><span id="consLbl">Console</span><i class="unread" id="consUnread" hidden></i></button>
+     <button role="tab" class="constab" id="pyTab" aria-selected="false" aria-controls="pyPane" hidden>MicroPython</button>
+    </div>
+    <button class="tbtn" id="clearConsole">Clear</button>
+    <button class="tbtn" id="copyPy" hidden>Copy</button>
+   </div>
+   <div class="conspane" id="partsPane" role="tabpanel" aria-labelledby="partsTab" hidden>
+    <section class="modhost" id="modHost" aria-label="Modules" hidden></section>
+   </div>
+   <div class="conspane" id="consPane" role="tabpanel" aria-labelledby="consTab">
+    <p class="consempty" id="consoleEmpty">Lines from the Serial blocks show up here.</p>
+    <div class="console" id="console" role="log" aria-live="polite"></div>
+   </div>
+   <div class="conspane" id="pyPane" role="tabpanel" aria-labelledby="pyTab" hidden>
+    <pre class="pycode" id="pyCode" tabindex="0" aria-label="MicroPython code (read only)"></pre>
+   </div>
+  </section>
+ </aside>
+</main>
+
+<nav class="bnav"><button data-v="code">Code</button><button data-v="board">Board</button></nav>
+
+<div class="modal" id="mModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+ <div class="sheet">
+  <button class="ibtn x" id="mClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="mTitle">Coding Missions</h2>
+  <p class="sub" id="mSub">Finish challenges, collect stars.</p>
+  <div class="bar"><i id="mBar"></i></div>
+  <div id="mList"></div>
+ </div>
+</div>
+<div class="modal" id="mbModal" role="dialog" aria-modal="true" aria-labelledby="mbTitle">
+ <div class="sheet">
+  <button class="ibtn x" id="mbClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="mbTitle">Make a Function</h2>
+  <p class="sub">Type your block's name. Add inputs to give it values when you use it.</p>
+  <div class="mbstage" id="mbStage"><button type="button" class="mbdel" id="mbDel" aria-label="Remove"><svg><use href="#i-trash"/></svg></button><div class="mbprev" id="mbPrev"></div></div>
+  <div class="mbadd">
+   <button data-add="s"><span class="mbico"><span class="shp rnd"></span></span><b>Add an input</b><small>number or text</small></button>
+   <button data-add="b"><span class="mbico"><span class="shp hex"></span></span><b>Add an input</b><small>yes or no</small></button>
+   <button data-add="l"><span class="mbico"><span class="shp lbl">text</span></span><b>Add a label</b><small>words between inputs</small></button>
+  </div>
+  <label class="mbwarp"><input type="checkbox" id="mbWarp"><span><b>Run without pauses</b><small>Faster: loops inside the block don't pause to keep the page responsive.</small></span></label>
+  <div class="mbfoot"><button class="tbtn" id="mbCancel">Cancel</button><button class="tbtn run" id="mbOk">OK</button></div>
+ </div>
+</div>
+<div class="modal" id="txtModal" role="dialog" aria-modal="true" aria-labelledby="txtTitle">
+ <div class="sheet wide">
+  <button class="ibtn x" id="txtClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="txtTitle">Text</h2>
+  <p class="sub" id="txtSub"></p>
+  <textarea id="txtArea" spellcheck="false"></textarea>
+  <div class="row"><button class="tbtn" id="txtCopy">Copy</button><button class="tbtn run" id="txtOk">Import</button></div>
+ </div>
+</div>
+<div class="modal" id="extModal" role="dialog" aria-modal="true" aria-labelledby="extTitle">
+ <div class="sheet wide">
+  <button class="ibtn x" id="extClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="extTitle">Extensions</h2>
+  <p class="sub" id="extSub"></p>
+  <input class="extfield extsearch" id="extSearch" type="search" placeholder="Search: servo, robot, screen…" aria-label="Search extensions">
+  <div class="extlist" id="extList"></div>
+  <details class="extmore">
+   <summary>Add an extension from a file or a link</summary>
+   <p>It only adds blocks. It can't run its own code.</p>
+   <form class="extlink" id="extLinkForm"><input class="extfield" id="extLink" type="url" placeholder="https://…/extension.json" aria-label="Link to an extension"><button class="tbtn" type="submit">Load link</button><button class="tbtn" id="extFileBtn" type="button">Open file</button><input type="file" id="extFile" accept=".json,application/json" hidden></form>
+  </details>
+ </div>
+</div>
+<div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+ <div class="sheet">
+  <button class="ibtn x" id="infoClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="infoTitle">Help</h2>
+  <div class="info" id="infoBody"></div>
+ </div>
+</div>
+<div class="modal" id="oldModal" role="dialog" aria-modal="true" aria-labelledby="oldTitle">
+ <div class="sheet oldnote">
+  <button class="ibtn x" id="oldClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="oldTitle">EduBlock is now for boards</h2>
+  <p>EduBlock now programs boards like micro:bit and ESP32, so the stage and sprites are gone.</p>
+  <p>Your old project is kept safe on this computer. Download it to keep a copy; you can open it later in File → Download old project too.</p>
+  <div class="row"><button class="tbtn" id="oldLater">Later</button><button class="tbtn run" id="oldGet">Download old project</button></div>
+ </div>
+</div>
+<div id="spot"></div>
+<div id="tip" role="dialog" aria-live="polite"><h3 id="tipT"></h3><p id="tipP"></p><div class="row"><small id="tipN"></small><button class="link" id="tipSkip">Skip</button><button class="tbtn run" id="tipNext" style="min-height:36px">Next</button></div></div>
+<div class="toast" id="toast"></div>
+
+</body>
+</html>
