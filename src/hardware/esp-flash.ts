@@ -208,7 +208,9 @@ export async function createEspToolLoader(port: PortLike, onLog?: (line: string)
   const transport = new Transport(port as never, false);
   const loader = new ESPLoader({
     transport,
-    baudrate: 460800,
+    /* 460800 lost the flash chip on a real NodeMCU (Flash ID: 0 after the baud change),
+       so stay at a rate the USB-serial bridges on these boards actually hold */
+    baudrate: 230400,
     romBaudrate: 115200,
     terminal: { clean: () => {}, writeLine: (line: string) => onLog?.(line), write: () => {} }
   });
