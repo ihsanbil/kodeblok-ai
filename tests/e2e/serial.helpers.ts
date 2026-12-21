@@ -5,14 +5,17 @@ import type { Page } from '@playwright/test';
 declare global {
   interface Window {
     __sent: string;
+    __portRequests: number;
   }
 }
 
-export async function fakeSerialBoard(page: Page) {
-  await page.addInitScript(() => {
+/** mode 'serial-text' is a board with another program on it: it prints, but has no MicroPython */
+export async function fakeSerialBoard(page: Page, mode: 'micropython' | 'serial-text' = 'micropython') {
+  await page.addInitScript((kind) => {
     const enc = new TextEncoder();
     const dec = new TextDecoder();
     window.__sent = '';
+    window.__portRequests = 0;
     let push: (s: string) => void = () => {};
     let raw = false,
       running = false,
@@ -26,6 +29,10 @@ export async function fakeSerialBoard(page: Page) {
           write(chunk) {
             const s = dec.decode(chunk);
             window.__sent += s;
+            if (kind === 'serial-text') {
+              push('Raw: 13 | Level air: 2% | Pompa: OFF | Fault: YA\r\n');
+              return;
+            }
             for (const ch of s) {
               if (ch === '\x03') {
                 if (running) {
@@ -55,6 +62,14 @@ export async function fakeSerialBoard(page: Page) {
       },
       async close() {}
     };
-    Object.defineProperty(navigator, 'serial', { value: { requestPort: async () => port }, configurable: true });
-  });
+    Object.defineProperty(navigator, 'serial', {
+      value: {
+        requestPort: async () => {
+          window.__portRequests++;
+          return port;
+        }
+      },
+      configurable: true
+    });
+  }, mode);
 }

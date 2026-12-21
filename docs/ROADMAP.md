@@ -69,10 +69,10 @@ board" until someone tests them (HARDWARE.md §6).
 
 | # | Work | Status |
 | --- | --- | --- |
-| R2.1 | Install MicroPython with `esptool-js` (Web Serial) from a self-hosted firmware file | ⬜ |
-| R2.2 | Raw REPL: upload `main.py`, run, stop, read serial into the Console | 🟡 built for ESP32, ESP32-S3/C3, ESP8266 NodeMCU and Wemos D1 mini (ADR-0010, ADR-0013): Run, Stop, Save to board, Serial Monitor, MicroPython tab; waits for R2.5 and the §6 checklist on ESP8266/D1 mini |
+| R2.1 | Install MicroPython with `esptool-js` (Web Serial) from a self-hosted firmware file | 🟡 built for ESP8266 NodeMCU and Wemos D1 mini (ADR-0014): backup of the whole flash downloaded before erase, official MicroPython v1.29.0, REPL check after; ESP32 family and the §6 physical test still owed |
+| R2.2 | Raw REPL: upload `main.py`, run, stop, read serial into the Console | 🟡 built for ESP32, ESP32-S3/C3, ESP8266 NodeMCU and Wemos D1 mini (ADR-0010, ADR-0013): Connect handshake, Run, Stop, Save to board, Serial Monitor, MicroPython tab; waits for R2.5 and the §6 checklist on ESP8266/D1 mini |
 | R2.3 | ESP32 blocks: GPIO, PWM/servo, ADC, touch, built-in LED, NeoPixel | ✅ blocks, simulator and MicroPython (safe output pins, buttons with pull-up, ADC1 0–4095, servo at 50 Hz); NeoPixel extension code next |
-| R2.4 | ESP32-S3/C3 and ESP8266 profiles (pins, firmware address) | 🟡 pin profiles and metadata done (R4.4), ESP8266/D1 mini connect over Web Serial (ADR-0013); firmware install address waits for R2.1 |
+| R2.4 | ESP32-S3/C3 and ESP8266 profiles (pins, firmware address) | 🟡 pin profiles and metadata done (R4.4), ESP8266/D1 mini connect over Web Serial (ADR-0013) and install MicroPython at 0x0 from the browser (ADR-0014); ESP32-family firmware install still owed |
 | R2.5 | Physical test on the owner's ESP32 | ⬜ |
 
 ## R3 — IoT

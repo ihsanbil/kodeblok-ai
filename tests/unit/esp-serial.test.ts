@@ -17,6 +17,11 @@ class FakeBoard implements PortLike {
   forever = false;
   error = '';
   busy = false;
+  /** 'micropython' answers the raw REPL; 'serial-text' only prints; 'silent' says nothing */
+  kind: 'micropython' | 'serial-text' | 'silent' = 'micropython';
+  emit(s: string) {
+    this.push(s);
+  }
   private push: (s: string) => void = () => {};
   private end: () => void = () => {};
   async open(o: { baudRate: number }) {
@@ -40,6 +45,12 @@ class FakeBoard implements PortLike {
   }
   private take(s: string) {
     this.sent += s;
+    if (this.kind === 'silent') return;
+    if (this.kind === 'serial-text') {
+      /* another program on the board: it prints its own lines and ignores the REPL keys */
+      this.push('Raw: 13 | Level air: 2% | Pompa: OFF | Fault: YA\r\n');
+      return;
+    }
     for (const ch of s) {
       if (ch === '\x03') {
         if (this.running) {
@@ -81,7 +92,8 @@ async function linked(board = new FakeBoard()) {
     onOutput: (t, k) => out.push([k, t]),
     onClose: (w) => (closed = w),
     chunkDelay: 0,
-    timeout: 300
+    timeout: 300,
+    handshakeTimeout: 120
   });
   await link.open();
   return { board, link, out, closed: () => closed };
@@ -145,6 +157,56 @@ describe('ESP32 over Web Serial: the MicroPython raw REPL', () => {
     const writes = [...p.matchAll(/^f\.write\((.*)\)$/gm)].map((m) => JSON.parse(m[1] ?? '""') as string);
     expect(writes.join('')).toBe(code);
     expect(writes.length).toBe(3);
+  });
+
+  it('the handshake connects a MicroPython board, and Run still works afterwards', async () => {
+    const { board, link, out } = await linked();
+    expect(await link.handshake()).toBe('connected');
+    expect(link.needsFirmware).toBe(false);
+    expect(board.sent).toBe('\r\x03\x03\x01\x02');
+    await tick();
+    expect(out.some(([, t]) => t.includes('MicroPython v') || t.includes('raw REPL'))).toBe(false);
+    await link.run("print('hello')\n");
+    await tick();
+    expect(out).toContainEqual(['out', 'hello']);
+  });
+
+  it('a board that prints non-MicroPython serial text needs firmware, and its text reaches the monitor', async () => {
+    const board = new FakeBoard();
+    board.kind = 'serial-text';
+    const { link, out } = await linked(board);
+    expect(await link.handshake()).toBe('needs-firmware');
+    expect(link.needsFirmware).toBe(true);
+    expect(link.isOpen).toBe(true);
+    await tick();
+    expect(out.some(([, t]) => t.includes('Level air: 2%'))).toBe(true);
+    /* the serial monitor keeps working after the handshake */
+    board.emit('Raw: 20 | Level air: 4% | Pompa: OFF | Fault: YA\r\n');
+    await tick();
+    expect(out.some(([, t]) => t.includes('Level air: 4%'))).toBe(true);
+    /* Run is refused honestly instead of being sent into the void */
+    await expect(link.run('print(1)\n')).rejects.toEqual(new EspError('needs-firmware'));
+  });
+
+  it('a silent board needs firmware instead of waiting forever', async () => {
+    const board = new FakeBoard();
+    board.kind = 'silent';
+    const { link, out } = await linked(board);
+    expect(await link.handshake()).toBe('needs-firmware');
+    expect(link.isOpen).toBe(true);
+    expect(out).toEqual([]);
+  });
+
+  it('losing the cable during the handshake is lost, not needs-firmware', async () => {
+    const board = new FakeBoard();
+    board.kind = 'silent';
+    const { link, closed } = await linked(board);
+    const shaking = link.handshake();
+    await tick(20);
+    board.unplug();
+    await expect(shaking).rejects.toEqual(new EspError('lost'));
+    expect(closed()).toBe('lost');
+    expect(link.isOpen).toBe(false);
   });
 
   it('a board that does not answer gives a clear error instead of waiting forever', async () => {

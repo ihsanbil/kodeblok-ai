@@ -1,0 +1,243 @@
+import { describe, expect, it } from 'vitest';
+import {
+  InstallError,
+  installMicroPythonEsp8266,
+  type EspLoaderLike,
+  type InstallOptions
+} from '../../src/hardware/esp-flash';
+import type { PortLike } from '../../src/hardware/esp-serial';
+
+/* A fake ESP8266 behind a fake esptool loader: it records the order of every step, so the tests
+   can prove the backup is saved before anything is erased (docs/adr/0014). */
+class FakeLoader implements EspLoaderLike {
+  calls: string[] = [];
+  chip = 'ESP8266';
+  flashSize = 4 * 1024 * 1024;
+  backup = new Uint8Array(4 * 1024 * 1024).fill(0x5a);
+  failAt: '' | 'main' | 'readFlash' | 'eraseFlash' | 'writeFlash' = '';
+  written: { data: Uint8Array; address: number; flashSizeLabel: string } | null = null;
+  disconnects = 0;
+  async main() {
+    this.calls.push('main');
+    if (this.failAt === 'main') throw new Error('no sync');
+    return { chip: this.chip, flashSize: this.flashSize, flashSizeLabel: '4MB' };
+  }
+  async readFlash(address: number, size: number, onPacket?: (w: number, t: number) => void) {
+    this.calls.push(`readFlash:${address}:${size}`);
+    if (this.failAt === 'readFlash') throw new Error('read failed');
+    onPacket?.(size / 2, size);
+    onPacket?.(size, size);
+    return this.backup.slice(0, size);
+  }
+  async eraseFlash() {
+    this.calls.push('eraseFlash');
+    if (this.failAt === 'eraseFlash') throw new Error('erase failed');
+  }
+  async writeFlash(options: {
+    data: Uint8Array;
+    address: number;
+    flashSizeLabel: string;
+    onProgress?: (w: number, t: number) => void;
+  }) {
+    this.calls.push('writeFlash');
+    this.written = options;
+    options.onProgress?.(options.data.length / 2, options.data.length);
+    if (this.failAt === 'writeFlash') throw new Error('write failed');
+    options.onProgress?.(options.data.length, options.data.length);
+  }
+  async hardReset() {
+    this.calls.push('hardReset');
+  }
+  async disconnect() {
+    this.disconnects++;
+    this.calls.push('disconnect');
+  }
+}
+
+const port = {} as PortLike;
+const firmware = new Uint8Array([0xe9, 3, 0, 0x20, 1, 2, 3]);
+
+function setup(loader = new FakeLoader(), extra: Partial<InstallOptions> = {}) {
+  const saved: { name: string; bytes: Uint8Array }[] = [];
+  const progress: [string, number][] = [];
+  const opts: InstallOptions = {
+    serial: { requestPort: async () => port },
+    createLoader: async () => loader,
+    loadFirmware: async () => {
+      loader.calls.push('loadFirmware');
+      return firmware;
+    },
+    saveBackup: (file) => {
+      loader.calls.push('saveBackup');
+      saved.push(file);
+    },
+    verifyRepl: async () => {
+      loader.calls.push('verifyRepl');
+      return true;
+    },
+    onProgress: (stage, pct) => progress.push([stage, pct]),
+    now: () => new Date(2026, 11, 21, 14, 16),
+    ...extra
+  };
+  return { loader, opts, saved, progress };
+}
+const code = async (p: Promise<unknown>) => {
+  try {
+    await p;
+    return 'ok';
+  } catch (e) {
+    return e instanceof InstallError ? e.code : String(e);
+  }
+};
+
+describe('installing MicroPython on an ESP8266 from the browser', () => {
+  it('backs up the whole flash and saves the backup file before erasing anything', async () => {
+    const { loader, opts, saved, progress } = setup();
+    const { backupName } = await installMicroPythonEsp8266(opts);
+    expect(loader.calls).toEqual([
+      'main',
+      'loadFirmware',
+      'readFlash:0:4194304',
+      'saveBackup',
+      'eraseFlash',
+      'writeFlash',
+      'hardReset',
+      'disconnect',
+      'verifyRepl'
+    ]);
+    expect(backupName).toBe('esp8266-backup-20261221-1416.bin');
+    expect(saved[0]?.bytes.length).toBe(4 * 1024 * 1024);
+    expect(saved[0]?.bytes[0]).toBe(0x5a);
+    expect(loader.written?.address).toBe(0);
+    expect(loader.written?.data).toBe(firmware);
+    expect(loader.written?.flashSizeLabel).toBe('4MB');
+    expect(loader.disconnects).toBe(1);
+    expect(progress).toContainEqual(['backup', 100]);
+    expect(progress).toContainEqual(['writing', 100]);
+    expect(progress.at(-1)).toEqual(['verifying', 100]);
+  });
+
+  it('does not erase while the backup file is still being saved', async () => {
+    const loader = new FakeLoader();
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    const { opts } = setup(loader, {
+      saveBackup: async () => {
+        loader.calls.push('saveBackup');
+        await gate;
+      }
+    });
+    const done = installMicroPythonEsp8266(opts);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(loader.calls).toContain('saveBackup');
+    expect(loader.calls).not.toContain('eraseFlash');
+    release();
+    await done;
+    expect(loader.calls).toContain('eraseFlash');
+  });
+
+  it('does not erase or write when reading the backup fails', async () => {
+    const loader = new FakeLoader();
+    loader.failAt = 'readFlash';
+    const { opts, saved } = setup(loader);
+    expect(await code(installMicroPythonEsp8266(opts))).toBe('backup-failed');
+    expect(saved).toEqual([]);
+    expect(loader.calls).not.toContain('eraseFlash');
+    expect(loader.calls).not.toContain('writeFlash');
+    expect(loader.disconnects).toBe(1);
+  });
+
+  it('does not erase when saving the backup file fails, or the backup is short', async () => {
+    const a = setup(new FakeLoader(), {
+      saveBackup: () => {
+        throw new Error('disk full');
+      }
+    });
+    expect(await code(installMicroPythonEsp8266(a.opts))).toBe('backup-failed');
+    expect(a.loader.calls).not.toContain('eraseFlash');
+
+    const loader = new FakeLoader();
+    loader.backup = new Uint8Array(10);
+    const b = setup(loader);
+    /* readFlash returns only what the fake holds when it is shorter than the flash */
+    loader.readFlash = async () => {
+      loader.calls.push('readFlash');
+      return new Uint8Array(10);
+    };
+    expect(await code(installMicroPythonEsp8266(b.opts))).toBe('backup-failed');
+    expect(loader.calls).not.toContain('eraseFlash');
+    expect(loader.calls).not.toContain('writeFlash');
+  });
+
+  it('rejects a non-ESP8266 chip before reading, erasing, or writing', async () => {
+    for (const chip of ['ESP32', 'ESP32-S3', 'ESP32-C3', '']) {
+      const loader = new FakeLoader();
+      loader.chip = chip;
+      const { opts } = setup(loader);
+      expect(await code(installMicroPythonEsp8266(opts))).toBe('wrong-chip');
+      expect(loader.calls).toEqual(['main', 'disconnect']);
+    }
+    const small = new FakeLoader();
+    small.flashSize = 1024 * 1024;
+    const { opts } = setup(small);
+    expect(await code(installMicroPythonEsp8266(opts))).toBe('wrong-chip');
+    expect(small.calls).not.toContain('eraseFlash');
+  });
+
+  it('does not erase when the firmware cannot be loaded', async () => {
+    const { loader, opts } = setup(new FakeLoader(), {
+      loadFirmware: async () => {
+        throw new Error('missing asset');
+      }
+    });
+    expect(await code(installMicroPythonEsp8266(opts))).toBe('firmware-failed');
+    expect(loader.calls).not.toContain('eraseFlash');
+    expect(loader.calls.some((c) => c.startsWith('readFlash'))).toBe(false);
+  });
+
+  it('a flash failure halfway keeps the backup, skips reset and verify, and reports flash-failed', async () => {
+    const loader = new FakeLoader();
+    loader.failAt = 'writeFlash';
+    const { opts, saved } = setup(loader);
+    expect(await code(installMicroPythonEsp8266(opts))).toBe('flash-failed');
+    expect(saved.length).toBe(1);
+    expect(loader.calls).not.toContain('hardReset');
+    expect(loader.calls).not.toContain('verifyRepl');
+    expect(loader.disconnects).toBe(1);
+  });
+
+  it('an erase failure reports erase-failed and never writes', async () => {
+    const loader = new FakeLoader();
+    loader.failAt = 'eraseFlash';
+    const { opts, saved } = setup(loader);
+    expect(await code(installMicroPythonEsp8266(opts))).toBe('erase-failed');
+    expect(saved.length).toBe(1);
+    expect(loader.calls).not.toContain('writeFlash');
+  });
+
+  it('a board that does not answer the REPL after flashing reports verify-failed without flashing again', async () => {
+    const { loader, opts } = setup(new FakeLoader(), { verifyRepl: async () => false });
+    expect(await code(installMicroPythonEsp8266(opts))).toBe('verify-failed');
+    expect(loader.calls.filter((c) => c === 'eraseFlash').length).toBe(1);
+    expect(loader.calls.filter((c) => c === 'writeFlash').length).toBe(1);
+  });
+
+  it('a cancelled picker and a busy port get their own codes, and nothing is touched', async () => {
+    const cancelled = setup(new FakeLoader(), {
+      serial: {
+        requestPort: async () => {
+          throw Object.assign(new Error('no port'), { name: 'NotFoundError' });
+        }
+      }
+    });
+    expect(await code(installMicroPythonEsp8266(cancelled.opts))).toBe('cancelled');
+    expect(cancelled.loader.calls).toEqual([]);
+
+    const loader = new FakeLoader();
+    loader.failAt = 'main';
+    const busy = setup(loader);
+    expect(await code(installMicroPythonEsp8266(busy.opts))).toBe('busy');
+    expect(loader.calls).not.toContain('eraseFlash');
+    expect(loader.disconnects).toBe(1);
+  });
+});

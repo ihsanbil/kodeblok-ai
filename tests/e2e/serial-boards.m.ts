@@ -13,6 +13,8 @@ test('phone: Connect shows for ESP8266, D1 mini, Pico and Pico W on the board vi
     await expect(page.locator('#connectBtn')).toBeEnabled();
     await expect(page.locator('#connectLbl')).toHaveText('Connect');
     await expect(page.locator('#hexBtn')).toBeHidden();
+    if (id === 'esp8266' || id === 'd1mini') await expect(page.locator('#installFwBtn')).toBeVisible();
+    else await expect(page.locator('#installFwBtn')).toBeHidden();
     await expect(page.locator('#boardNote')).not.toContainText('later update');
   }
   const overflow = await page.evaluate(

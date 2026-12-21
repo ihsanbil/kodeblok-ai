@@ -20,6 +20,7 @@
     "@microbit/microbit-connection": "1.0.3",
     "@microbit/microbit-fs": "0.11.0",
     "blockly": "13.5.1",
+    "esptool-js": "0.7.1",
     "fflate": "0.8.4"
   },
   "devDependencies": {

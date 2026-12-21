@@ -5,19 +5,28 @@
    board over a cable get a plain message and the simulator keeps working. */
 import { toMicroPython } from '../codegen/micropython';
 import { EspError, EspLink, serialSupport, type LinkError, type OutputKind } from '../hardware/esp-serial';
+import {
+  ESP8266_FIRMWARE,
+  InstallError,
+  installMicroPythonEsp8266,
+  type InstallErrorCode,
+  type InstallStage
+} from '../hardware/esp-flash';
 import { downloadHex, MicrobitError, MicrobitLink, usbSupport, type MicrobitLinkError } from '../hardware/microbit-usb';
 import { download } from './filemenu';
 import { boardById } from '../hardware/boards';
 import { saveJson } from '../editor/workspace';
 import { app } from '../app/state';
 import { t } from '../i18n';
-import { $, toast } from './dom';
+import { $, bindModal, toast } from './dom';
 import { clearConsole, printLine } from './board';
 import { onPane, openPane, setPaneAvailable, showPane } from './dock';
 
 let link: EspLink | MicrobitLink | null = null;
-/** flashing progress for the micro:bit, 0-100, or null when not flashing */
+/** flashing progress (micro:bit program or MicroPython install), 0-100, or null when not flashing */
 let flashPct: number | null = null;
+/** which install step is running, for the note under the buttons */
+let installStage: InstallStage | null = null;
 /** an error note that stays until the next try, so render() does not wipe it */
 let stickyNote: string | null = null;
 /** the board the sticky note belongs to, so it never shows for another board */
@@ -34,9 +43,13 @@ export function setDeviceListener(fn: () => void): void {
 const board = () => boardById(app.proj?.board ?? '');
 const isEsp = () => board().device === 'micropython';
 const isMicrobit = () => board().device === 'microbit-flash';
+/** boards EduBlock can install MicroPython on from the browser (docs/adr/0014) */
+const canInstall = () => board().id === 'esp8266' || board().id === 'd1mini';
 const canDevice = () => isEsp() || isMicrobit();
-/** the program runs on the real board (connected, and the project's board can run MicroPython from here) */
-export const onDevice = (): boolean => !!link?.isOpen && canDevice();
+/** the port is open, but the board has no MicroPython: it prints, yet Run cannot reach it */
+export const deviceNeedsFirmware = (): boolean => link instanceof EspLink && link.isOpen && link.needsFirmware;
+/** the program runs on the real board (connected with MicroPython, ready for Run) */
+export const onDevice = (): boolean => !!link?.isOpen && canDevice() && !deviceNeedsFirmware();
 export const deviceRunning = (): boolean => onDevice() && !!link?.running;
 
 /** a message a student can act on, for each way a step can fail */
@@ -49,10 +62,11 @@ export function linkMessage(code: LinkError | string): string {
     case 'denied':
       return t('The browser did not allow access to the USB port.');
     case 'no-answer':
+    case 'needs-firmware':
       /* the next step depends on the board: how MicroPython gets onto it differs per family */
       if (board().id === 'esp8266' || board().id === 'd1mini')
         return t(
-          'The board did not answer. Check the USB cable, press its RST button, then try again. If it still does not answer, it may not have MicroPython yet. Ask a teacher to install the official MicroPython firmware for ESP8266 with Thonny or esptool, then connect again.'
+          'This board does not have MicroPython yet, so Run cannot reach it. Press Install MicroPython to put it on the board, then connect again.'
         );
       if (board().family === 'rp2')
         return t(
@@ -122,6 +136,43 @@ export function microbitMessage(code: MicrobitLinkError | string): string {
       return usbSupportMessage('browser');
     default:
       return t('Could not reach the micro:bit. Connect it again.');
+  }
+}
+
+/** a message a student can act on, for each way installing MicroPython can fail */
+export function installMessage(code: InstallErrorCode | string): string {
+  switch (code) {
+    case 'cancelled':
+      return t(
+        'No board was chosen. Press Install MicroPython and pick your board from the list. If it is not in the list, try another cable. Some cables only charge.'
+      );
+    case 'busy':
+      return t(
+        'The board did not answer. It may be in use by another app (for example Thonny or Arduino IDE). Close that app, check the USB cable, press the RST button, then try again.'
+      );
+    case 'denied':
+      return t('The browser did not allow access to the USB port.');
+    case 'wrong-chip':
+      return t('That does not look like an ESP8266 board. Nothing was erased. Check the board, then try again.');
+    case 'backup-failed':
+      return t(
+        'The backup of the board could not be saved, so nothing was erased. Check the USB cable, then try again.'
+      );
+    case 'firmware-failed':
+      return t(
+        'The MicroPython file in EduBlock could not be read. Nothing was erased. Reload the page, then try again.'
+      );
+    case 'erase-failed':
+    case 'flash-failed':
+      return t(
+        'Installing did not finish. The board is not broken: keep the cable plugged in, press the RST button, and press Install MicroPython again.'
+      );
+    case 'verify-failed':
+      return t(
+        'MicroPython was written, but the board did not answer yet. Press the RST button, then press Connect. If it still does not answer, install again.'
+      );
+    default:
+      return t('Could not reach the board. Connect it again.');
   }
 }
 
@@ -200,7 +251,15 @@ async function connect(): Promise<void> {
       }
     });
     clearConsole();
-    printLine(t('Connected to {board}. Run now runs your program on the board.', { board: board().name }), 'info');
+    /* ask for the MicroPython REPL before claiming the board is ready: a board with another
+       program on it prints to the monitor, but Run cannot reach it (docs/adr/0014) */
+    const esp = link as EspLink;
+    if ((await esp.handshake()) === 'needs-firmware') {
+      showPane('console');
+      printLine(linkMessage('needs-firmware'), 'info');
+    } else {
+      printLine(t('Connected to {board}. Run now runs your program on the board.', { board: board().name }), 'info');
+    }
   } catch (e) {
     link = null;
     const code = e instanceof EspError ? e.code : 'not-open';
@@ -323,6 +382,66 @@ async function saveToDevice(): Promise<void> {
   }
 }
 
+/** Install MicroPython on an ESP8266 board: backup file first, then erase and flash (docs/adr/0014) */
+async function installFirmware(): Promise<void> {
+  if (!canInstall() || busy) return;
+  const s = serialSupport();
+  if (!s.ok) {
+    note(supportMessage(s.reason), true);
+    toast(supportMessage(s.reason));
+    return;
+  }
+  busy = true;
+  stickyNote = null;
+  stickyBoard = board().id;
+  installStage = 'backup';
+  flashPct = 0;
+  render();
+  try {
+    /* the installer opens the port itself, so let go of the monitor connection first */
+    if (link) await disconnect();
+    showPane('console');
+    printLine(
+      t('Installing MicroPython {version} on {board}…', { version: ESP8266_FIRMWARE.version, board: board().name }),
+      'info'
+    );
+    const { backupName } = await installMicroPythonEsp8266({
+      saveBackup: ({ name, bytes }) => {
+        download(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }), name);
+        printLine(t('Backup saved as {name}. Now the board is erased.', { name }), 'info');
+      },
+      onProgress: (stage, pct) => {
+        if (stage !== installStage || pct !== flashPct) {
+          installStage = stage;
+          flashPct = pct;
+          render();
+        }
+      }
+    });
+    stickyNote = t(
+      'MicroPython is installed. The backup of the old program is in {name}. Press Connect to run your program on the board.',
+      {
+        name: backupName
+      }
+    );
+    stickyBoard = board().id;
+    printLine(stickyNote, 'info');
+    toast(t('MicroPython is installed. Press Connect.'));
+  } catch (e) {
+    const code = e instanceof InstallError ? e.code : 'flash-failed';
+    stickyNote = installMessage(code);
+    stickyBoard = board().id;
+    note(stickyNote, true);
+    printLine(stickyNote, 'err');
+    if (code !== 'cancelled') toast(installMessage(code));
+  } finally {
+    busy = false;
+    installStage = null;
+    flashPct = null;
+    render();
+  }
+}
+
 function note(text: string, warn = false): void {
   const el = $('boardNote');
   el.textContent = text;
@@ -348,10 +467,11 @@ export function codeEdited(): void {
 export function render(): void {
   const dev = canDevice();
   const on = onDevice();
+  const needsFw = deviceNeedsFirmware();
   const c = $<HTMLButtonElement>('connectBtn');
   c.disabled = !dev || busy;
   c.classList.toggle('on', on);
-  $('connectLbl').textContent = on ? t('Disconnect') : t('Connect');
+  $('connectLbl').textContent = on || needsFw ? t('Disconnect') : t('Connect');
   const save = $<HTMLButtonElement>('saveDevBtn');
   save.hidden = !on || isMicrobit();
   save.disabled = busy;
@@ -359,10 +479,15 @@ export function render(): void {
   hex.hidden = !isMicrobit();
   hex.disabled = busy;
   $('hexLbl').textContent = t('Download .hex');
+  const install = $<HTMLButtonElement>('installFwBtn');
+  install.hidden = !canInstall() || on;
+  install.disabled = busy;
+  install.classList.toggle('run', needsFw);
+  $('installFwLbl').textContent = t('Install MicroPython');
   const prog = $<HTMLProgressElement>('flashProg');
   prog.hidden = flashPct === null;
   if (flashPct !== null) prog.value = flashPct;
-  $<HTMLSelectElement>('boardSel').disabled = on || busy;
+  $<HTMLSelectElement>('boardSel').disabled = on || needsFw || busy;
   setPaneAvailable('py', dev);
   $('consLbl').textContent = dev ? t('Serial Monitor') : t('Console');
   document.body.classList.toggle('ondevice', on);
@@ -388,7 +513,14 @@ export function render(): void {
     else note(t('Connect your micro:bit with a USB cable, then press Connect.'));
   } else {
     const s = serialSupport();
-    if (!s.ok) note(supportMessage(s.reason), true);
+    if (installStage === 'backup')
+      note(t('Saving a backup of the board… {pct}% Do not unplug the cable yet.', { pct: flashPct ?? 0 }));
+    else if (installStage === 'erasing') note(t('Erasing the board… Do not unplug the cable yet.'));
+    else if (installStage === 'writing')
+      note(t('Installing MicroPython… {pct}% Do not unplug the cable yet.', { pct: flashPct ?? 0 }));
+    else if (installStage === 'verifying') note(t('Checking the board…'));
+    else if (!s.ok) note(supportMessage(s.reason), true);
+    else if (needsFw) note(linkMessage('needs-firmware'), true);
     else if (on)
       note(t('{board} is connected. Run runs your program on the board; Stop stops it.', { board: board().name }));
     else if (stickyNote && stickyBoard === board().id) note(stickyNote);
@@ -403,9 +535,26 @@ export function render(): void {
 }
 
 export function initDevice(): void {
-  $('connectBtn').onclick = () => void (onDevice() ? disconnect() : connect());
+  $('connectBtn').onclick = () => void (onDevice() || deviceNeedsFirmware() ? disconnect() : connect());
   $('saveDevBtn').onclick = () => void saveToDevice();
   $('hexBtn').onclick = () => void downloadHexFile();
+  const closeFw = bindModal('fwModal', 'fwClose');
+  $('fwCancel').onclick = closeFw;
+  $('installFwBtn').onclick = () => {
+    if (busy) return;
+    const s = serialSupport();
+    if (!s.ok) {
+      note(supportMessage(s.reason), true);
+      toast(supportMessage(s.reason));
+      return;
+    }
+    $('fwTitle').textContent = t('Install MicroPython on {board}?', { board: board().name });
+    $('fwModal').classList.add('on');
+  };
+  $('fwOk').onclick = () => {
+    closeFw();
+    void installFirmware();
+  };
   onPane((p) => {
     if (p === 'py') refreshCode();
   });

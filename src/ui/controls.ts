@@ -21,7 +21,15 @@ import { markChoice } from './menubar';
 import { clearConsole, print } from './board';
 import { showLeds } from './simulator';
 import { isMuted, setMuted, tone } from './audio';
-import { codeEdited, deviceRunning, onDevice, runOnDevice, setDeviceListener, stopDevice } from './device';
+import {
+  codeEdited,
+  deviceNeedsFirmware,
+  deviceRunning,
+  onDevice,
+  runOnDevice,
+  setDeviceListener,
+  stopDevice
+} from './device';
 
 const KEY_THEME = 'kb3-theme';
 const stored = storage.get(KEY_THEME);
@@ -61,6 +69,12 @@ export function setTurbo(on: boolean): void {
 }
 
 export function status(): void {
+  if (deviceNeedsFirmware()) {
+    document.body.classList.toggle('running', false);
+    $('chip').className = 'chip wait';
+    $('chipT').textContent = t('Board needs MicroPython');
+    return;
+  }
   if (onDevice()) {
     const r = deviceRunning();
     document.body.classList.toggle('running', r);
