@@ -1,0 +1,1 @@
+var e=new URL(`edublock-firmata-nano-BX85N8ME.hex`,import.meta.url).href;export{e as default};

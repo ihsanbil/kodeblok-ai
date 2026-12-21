@@ -1,0 +1,1 @@
+var e=new URL(`edublock-firmata-mega-CQh2Cga5.hex`,import.meta.url).href;export{e as default};
