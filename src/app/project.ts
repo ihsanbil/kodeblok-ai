@@ -12,6 +12,7 @@ import { app, project } from './state';
 import { applyBoard, renderBoard } from '../ui/board';
 import { resetMissionHint } from '../ui/missions';
 import { EXAMPLES } from '../content/examples';
+import { withLegacyPinOptions } from '../blocks/catalog';
 
 export const KEY_STORE = 'kb3-project',
   /** the last project from the Scratch-style EduBlock (v0.2 and older), kept so it can be downloaded */
@@ -108,7 +109,7 @@ function xmlToJson(xml: string): object | null {
   const ws = new Blockly.Workspace();
   Blockly.Events.disable();
   try {
-    Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), ws);
+    withLegacyPinOptions(() => Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), ws));
     return Blockly.serialization.workspaces.save(ws);
   } finally {
     Blockly.Events.enable();

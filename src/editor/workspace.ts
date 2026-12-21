@@ -5,6 +5,7 @@ import { registerRenderer } from './renderer';
 import { themeDark, themeLight } from './theme';
 import { blockXml, buildToolbox, paletteBoard } from './toolbox';
 import { markUnsupported } from '../blocks/support';
+import { withLegacyPinOptions } from '../blocks/catalog';
 import { attachSearch } from './search';
 import { t } from '../i18n';
 import '../codegen/js-runtime';
@@ -284,7 +285,7 @@ export function loadJson(json: object | null): boolean {
     ws.clear();
     if (json) {
       try {
-        Blockly.serialization.workspaces.load(json as Record<string, unknown>, ws);
+        withLegacyPinOptions(() => Blockly.serialization.workspaces.load(json as Record<string, unknown>, ws));
       } catch (e) {
         console.warn('Some code could not be read', e);
         ok = false;

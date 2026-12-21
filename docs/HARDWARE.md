@@ -102,9 +102,11 @@ Run on: Windows 10/11 + Chrome, Windows + Edge, Chromebook, Android tablet (Blue
 | --- | --- | --- | --- |
 | – | – | – | – |
 
-## 8. Planned guided components: electrical validation and honest detection (ADR-0011)
+## 8. Guided components: electrical validation and honest detection (ADR-0011)
 
-This section records planned rules for roadmap R4.4–R4.9 and R6.1. The feature is not implemented yet. In particular,
+Pin capability metadata (R4.4) is implemented in `src/hardware/pins.ts` and drives the palette's pin choices.
+The component feature itself is not implemented yet; this section records the planned rules for R4.5–R4.9 and
+R6.1. In particular,
 EduBlock cannot yet upload to a real ESP8266, identify a connected ESP8266, scan its I2C bus or mirror its pins. The
 first ESP8266 proof is the simulator; the first real-board proof is ESP32, subject to the §6 checklist.
 

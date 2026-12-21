@@ -48,13 +48,60 @@ export const dynamicOptions = {
   /** pins a program may switch on and off (ESP32: only the pins that are safe to drive) */
   outPins: (): string[] => ['P0', 'P1', 'P2'],
   /** pins for a push button wired to ground */
-  buttonPins: (): string[] => ['P0', 'P1', 'P2']
+  buttonPins: (): string[] => ['P0', 'P1', 'P2'],
+  /** pins that can be read digitally */
+  inputPins: (): string[] => ['P0', 'P1', 'P2'],
+  /** pins with an internal pull resistor */
+  pullPins: (): string[] => ['P0', 'P1', 'P2'],
+  /** child-safe PWM pins */
+  pwmPins: (): string[] => ['P0', 'P1', 'P2'],
+  /** pin choices for an extension argument role; absent role means the general list */
+  pinRole: (() => ['P0', 'P1', 'P2']) as (role: string) => string[]
 };
-const pinOpts = (): DropdownOptions => dynamicOptions.pins().map((p) => [p, p]);
+/**
+ * Load saved blocks with every pin the board ever offered, then restore the child-safe lists.
+ * Blockly silently replaces a dropdown value that is not in its options, so loading an old project
+ * (say digital write on ESP8266 D8) under the narrowed lists would rewrite the student's pin.
+ */
+export function withLegacyPinOptions<T>(load: () => T): T {
+  const wide = [
+    ...new Set([
+      ...dynamicOptions.pins(),
+      ...dynamicOptions.analogPins(),
+      ...dynamicOptions.touchPins(),
+      ...dynamicOptions.outPins(),
+      ...dynamicOptions.buttonPins(),
+      ...dynamicOptions.inputPins(),
+      ...dynamicOptions.pullPins(),
+      ...dynamicOptions.pwmPins()
+    ])
+  ];
+  const saved = { ...dynamicOptions };
+  const all = () => [...wide];
+  Object.assign(dynamicOptions, {
+    pins: all,
+    analogPins: all,
+    touchPins: all,
+    outPins: all,
+    buttonPins: all,
+    inputPins: all,
+    pullPins: all,
+    pwmPins: all,
+    pinRole: all
+  });
+  try {
+    return load();
+  } finally {
+    Object.assign(dynamicOptions, saved);
+  }
+}
 const analogOpts = (): DropdownOptions => dynamicOptions.analogPins().map((p) => [p, p]);
 export const touchOpts = (): DropdownOptions => dynamicOptions.touchPins().map((p) => [p, p]);
 const outOpts = (): DropdownOptions => dynamicOptions.outPins().map((p) => [p, p]);
 const buttonOpts = (): DropdownOptions => dynamicOptions.buttonPins().map((p) => [p, p]);
+const inputOpts = (): DropdownOptions => dynamicOptions.inputPins().map((p) => [p, p]);
+const pullOpts = (): DropdownOptions => dynamicOptions.pullPins().map((p) => [p, p]);
+const pwmOpts = (): DropdownOptions => dynamicOptions.pwmPins().map((p) => [p, p]);
 
 /* ---------- music: notes and beats ---------- */
 const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
@@ -261,10 +308,10 @@ export const ROWS: Row[] = [
   ['ls_has', '%1 contains %2', [LV(), T('T', '')], 'arrays', 'listContains', 'b', 'Boolean'],
   /* Pins (every board; the pin list follows the board) */
   ['pn_dwrite', 'digital write pin %1 to %2', [DD('P', outOpts), N('V', 0)], 'pins', 'digitalWrite', 's'],
-  ['pn_dread', 'digital read pin %1', [DD('P', pinOpts)], 'pins', 'digitalRead', 'r', 'Number'],
-  ['pn_awrite', 'analog write pin %1 to %2', [DD('P', pinOpts), N('V', 1023)], 'pins', 'analogWrite', 's'],
+  ['pn_dread', 'digital read pin %1', [DD('P', inputOpts)], 'pins', 'digitalRead', 'r', 'Number'],
+  ['pn_awrite', 'analog write pin %1 to %2', [DD('P', pwmOpts), N('V', 1023)], 'pins', 'analogWrite', 's'],
   ['pn_aread', 'analog read pin %1', [DD('P', analogOpts)], 'pins', 'analogRead', 'r', 'Number'],
-  ['pn_servo', 'servo write pin %1 to %2', [DD('P', pinOpts), N('V', 180)], 'pins', 'servoWrite', 's'],
+  ['pn_servo', 'servo write pin %1 to %2', [DD('P', pwmOpts), N('V', 180)], 'pins', 'servoWrite', 's'],
   [
     'pn_led',
     'set built-in LED %1',
@@ -289,24 +336,24 @@ export const ROWS: Row[] = [
         ['down', 'down'],
         ['none', 'none']
       ]),
-      DD('P', pinOpts)
+      DD('P', pullOpts)
     ],
     'pins',
     'pinPull',
     's'
   ],
   ['ad_volts', 'voltage (V) of pin %1', [DD('P', analogOpts)], 'pins', 'analogVolts', 'r', 'Number'],
-  ['pw_write', 'PWM write pin %1 duty %2', [DD('P', outOpts), N('V', 512)], 'pwm', 'pwmWrite', 's'],
-  ['pw_freq', 'PWM frequency of pin %1 to %2 Hz', [DD('P', outOpts), N('F', 1000)], 'pwm', 'pwmFreq', 's'],
+  ['pw_write', 'PWM write pin %1 duty %2', [DD('P', pwmOpts), N('V', 512)], 'pwm', 'pwmWrite', 's'],
+  ['pw_freq', 'PWM frequency of pin %1 to %2 Hz', [DD('P', pwmOpts), N('F', 1000)], 'pwm', 'pwmFreq', 's'],
   [
     'pw_tone',
     'play tone on pin %1 at %2 Hz for %3 ms',
-    [DD('P', outOpts), N('F', 440), N('MS', 500)],
+    [DD('P', pwmOpts), N('F', 440), N('MS', 500)],
     'pwm',
     'pinTone',
     's'
   ],
-  ['pw_servo', 'servo write pin %1 to %2', [DD('P', outOpts), N('V', 90)], 'pwm', 'servoWrite', 's'],
+  ['pw_servo', 'servo write pin %1 to %2', [DD('P', pwmOpts), N('V', 90)], 'pwm', 'servoWrite', 's'],
   [
     'bd_level',
     '%1',

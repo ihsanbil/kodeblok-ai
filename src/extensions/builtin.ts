@@ -19,7 +19,10 @@ export const BUILTIN: readonly unknown[] = [
         id: 'init',
         kind: 'statement',
         text: { en: 'NeoPixel at pin %1 with %2 LEDs', id: 'NeoPixel di pin %1 dengan %2 LED' },
-        args: [{ type: 'pin' }, { type: 'number', default: 8 }],
+        args: [
+          { type: 'pin', pinRole: 'digital-out' },
+          { type: 'number', default: 8 }
+        ],
         sim: { action: 'stripInit', args: [1] },
         python: 'np = neopixel.NeoPixel(%1, %2)'
       },
@@ -60,14 +63,17 @@ export const BUILTIN: readonly unknown[] = [
         id: 'angle',
         kind: 'statement',
         text: { en: 'servo pin %1 to angle %2', id: 'servo pin %1 ke sudut %2' },
-        args: [{ type: 'pin' }, { type: 'number', default: 90 }],
+        args: [
+          { type: 'pin', pinRole: 'pwm' },
+          { type: 'number', default: 90 }
+        ],
         sim: { action: 'servo' }
       },
       {
         id: 'stop',
         kind: 'statement',
         text: { en: 'stop servo pin %1', id: 'hentikan servo pin %1' },
-        args: [{ type: 'pin' }],
+        args: [{ type: 'pin', pinRole: 'pwm' }],
         sim: { action: 'none' }
       }
     ]
@@ -86,7 +92,10 @@ export const BUILTIN: readonly unknown[] = [
         id: 'distance',
         kind: 'reporter',
         text: { en: 'distance (cm) trig %1 echo %2', id: 'jarak (cm) trig %1 echo %2' },
-        args: [{ type: 'pin' }, { type: 'pin' }],
+        args: [
+          { type: 'pin', pinRole: 'digital-out' },
+          { type: 'pin', pinRole: 'digital-in' }
+        ],
         sim: { action: 'sensor', sensor: 'distance', value: 50 }
       }
     ]
@@ -105,14 +114,14 @@ export const BUILTIN: readonly unknown[] = [
         id: 'temp',
         kind: 'reporter',
         text: { en: 'DHT temperature (°C) pin %1', id: 'suhu DHT (°C) pin %1' },
-        args: [{ type: 'pin' }],
+        args: [{ type: 'pin', pinRole: 'digital' }],
         sim: { action: 'sensor', sensor: 'dht-temp', value: 27 }
       },
       {
         id: 'hum',
         kind: 'reporter',
         text: { en: 'DHT humidity (%) pin %1', id: 'kelembapan DHT (%) pin %1' },
-        args: [{ type: 'pin' }],
+        args: [{ type: 'pin', pinRole: 'digital' }],
         sim: { action: 'sensor', sensor: 'humidity', value: 65 }
       }
     ]

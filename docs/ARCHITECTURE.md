@@ -174,11 +174,16 @@ The full specification is written in `firmware/PROTOCOL.md` during Phase 1.
 | ESP32 / Pico | MicroPython | Write `main.py` through the raw REPL (Web Serial); MicroPython firmware installed once | `esptool-js` (install ESP32 firmware) |
 | Arduino Uno/Nano | C++ | Compile on a server (`arduino-cli`) → flash STK500 over Web Serial or download `.hex` | Phase 4 spike |
 
-### 5.4 Planned guided components model (ADR-0011, not implemented yet)
+### 5.4 Guided components model (ADR-0011; pin metadata done, components planned)
 
-The owner accepted guided components and wiring on 2026-12-21. This subsection is the planned model for roadmap
-R4.4–R4.9 and R6.1. It does not describe current behaviour: today there are no stored component instances, no wiring,
-no pin-capability metadata, no explicit pin state, no board identity check, no I2C suggestion flow and no digital twin.
+The owner accepted guided components and wiring on 2026-12-21. Roadmap R4.4 is implemented: physical pin metadata
+in `src/hardware/pins.ts` (unique pad identity, aliases, roles, ADC, input-only, pulls, boot/strapping, shared
+functions, voltage/current limits, power/ground pads and drawing anchors) is the shared source for palette pin
+choices, extension pin argument roles, board drawings and code generation, and the board pin lists are derived
+from it. The rest of this subsection is still the planned model for R4.5–R4.9 and R6.1: today there are no stored
+component instances, no wiring, no explicit pin state, no board identity check, no I2C suggestion flow and no
+digital twin. Saved blocks keep pins that are no longer offered: loading widens the dropdown options first, so
+Blockly cannot silently replace a student's pin.
 
 A component is a stored device instance, separate from an extension:
 
@@ -199,7 +204,7 @@ Planned module boundaries:
 
 | Module | Responsibility |
 | --- | --- |
-| `src/hardware/boards.ts` or a pin-capability module beside it | Physical pin metadata: unique pad identity, aliases, roles, ADC, input-only, pulls, boot/strapping, shared functions, voltage/current limits, power/ground pads and drawing anchors |
+| `src/hardware/pins.ts` + `src/hardware/boards.ts` (done, R4.4) | Physical pin metadata: unique pad identity, aliases, roles, ADC, input-only, pulls, boot/strapping, shared functions, voltage/current limits, power/ground pads and drawing anchors |
 | `src/components/catalog.ts` | Static component definitions: terminals, allowed settings, electrical limits, detection method, variant uncertainty and text keys; data only, no runtime or UI imports |
 | `src/components/validate.ts` | Instance validation, pin-role checks, alias-aware conflicts, links and catalog limits; used by project validation |
 | `src/components/state.ts` | Pure derivation of component status from pin state and settings, without UI |

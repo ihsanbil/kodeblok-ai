@@ -3,7 +3,7 @@
    pins on the real board: an ESP32 DevKit with its 3.3 V GPIO pins and WiFi module, a NodeMCU with D0–D8, a Pico
    with GP0–GP28, an Uno with digital 0–13, analog A0–A5 and its 5 V header. Drawn here from shapes and text; no
    maker's logo, artwork or brand name is copied. A pin a program drives lights up, and so does the built-in LED. */
-import type { BoardProfile } from '../hardware/boards';
+import { pinProfileOf, type BoardProfile, type PinProfile } from '../hardware/boards';
 import { board } from '../runtime/engine';
 import { t } from '../i18n';
 
@@ -22,6 +22,29 @@ function mk(parent: Element, tag: string, a: Attrs, text?: string): SVGElement {
  * a row of header pins with their labels
  * @param id turns a printed label into the pin's name in the blocks, or '' for a power or system pin
  */
+const padCounts = new WeakMap<Element, Map<string, number>>();
+/** unique physical identity for one drawn pad; repeated GND/3V3 pads get numbered identities */
+function physicalId(svg: Element, label: string, pin: string): string {
+  if (pin) return pin;
+  if (label === 'TX 1' || label === 'TX1') return 'D1';
+  if (label === 'RX 0' || label === 'RX0') return 'D0';
+  if (['TX', 'RX', 'VP', 'VN', 'SD0', 'SD1', 'SD2', 'SD3', 'CMD', 'CLK'].includes(label)) return label;
+  const counts = padCounts.get(svg) ?? new Map<string, number>();
+  padCounts.set(svg, counts);
+  const n = (counts.get(label) ?? 0) + 1;
+  counts.set(label, n);
+  return `${label}-${n}`;
+}
+const NETS: Record<string, string> = {
+  GND: 'GND',
+  '3V3': '3V3',
+  '3.3V': '3V3',
+  '5V': '5V',
+  VIN: 'VIN',
+  VBUS: 'VBUS',
+  VSYS: 'VSYS'
+};
+
 function header(
   svg: Element,
   o: { x: number; y: number; pitch: number; labels: readonly string[]; id: (l: string) => string; above: boolean },
@@ -34,6 +57,9 @@ function header(
     const pin = o.id(label);
     const g = mk(svg, 'g', { class: pin ? 'hp io' : 'hp pwr' });
     if (pin) g.setAttribute('data-pin', pin);
+    g.setAttribute('data-physical-id', physicalId(svg, label, pin));
+    g.setAttribute('data-side', o.above ? 'bottom' : 'top');
+    if (NETS[label]) g.setAttribute('data-net', NETS[label]);
     if (opt.castellated) mk(g, 'circle', { cx: x, cy: o.y, r: 4.6, class: 'hpad' });
     else mk(g, 'rect', { x: x - 4.6, y: o.y - 4.6, width: 9.2, height: 9.2, rx: 1.5, class: 'hpad' });
     mk(g, 'circle', { cx: x, cy: o.y, r: 2.2, class: 'hhole' });
@@ -76,10 +102,12 @@ function wifiModule(svg: Element, x: number, y: number, w: number, h: number, ch
     chip
   );
 }
-function button(svg: Element, x: number, y: number, label: string, under = true): void {
-  mk(svg, 'rect', { x: x - 8, y: y - 8, width: 16, height: 16, rx: 2, class: 'btnbody' });
-  mk(svg, 'circle', { cx: x, cy: y, r: 4.6, class: 'btntop' });
-  mk(svg, 'text', { x, y: under ? y + 17 : y - 11, class: 'silk', 'text-anchor': 'middle' }, label);
+function button(svg: Element, x: number, y: number, label: string, under = true): SVGElement {
+  const g = mk(svg, 'g', { class: 'boardbtn' });
+  mk(g, 'rect', { x: x - 8, y: y - 8, width: 16, height: 16, rx: 2, class: 'btnbody' });
+  mk(g, 'circle', { cx: x, cy: y, r: 4.6, class: 'btntop' });
+  mk(g, 'text', { x, y: under ? y + 17 : y - 11, class: 'silk', 'text-anchor': 'middle' }, label);
+  return g;
 }
 function led(svg: Element, x: number, y: number, label: string, cls: string, builtIn = false): void {
   const a: Attrs = { x: x - 4.5, y: y - 3, width: 9, height: 6, rx: 1, class: `smd ${cls}` };
@@ -101,7 +129,12 @@ function esp32(): SVGSVGElement {
   chip(svg, 222, 74, 34, 32, 'USB');
   chip(svg, 272, 80, 22, 20);
   button(svg, 340, 52, 'EN');
-  button(svg, 340, 128, 'BOOT', false);
+  const boot = button(svg, 340, 128, 'BOOT', false);
+  // GPIO0 has no header pad on this drawing; the BOOT button is its anchor.
+  boot.setAttribute('class', 'hp io bootpad');
+  boot.setAttribute('data-pin', 'GPIO0');
+  boot.setAttribute('data-physical-id', 'GPIO0');
+  boot.setAttribute('data-side', 'right');
   led(svg, 300, 120, 'ON', 'red power');
   led(svg, 300, 62, 'IO2', 'blue', true);
   const top = ['23', '22', 'TX', 'RX', '21', '19', '18', '5', '17', '16', '4', '2', '15', 'GND', '3V3'];
@@ -426,7 +459,12 @@ function mega(): SVGSVGElement {
       [560, even[i]],
       [574, odd[i]]
     ] as const) {
-      const g = mk(svg, 'g', { class: 'hp io', 'data-pin': 'D' + l });
+      const g = mk(svg, 'g', {
+        class: 'hp io',
+        'data-pin': 'D' + l,
+        'data-physical-id': 'D' + l,
+        'data-side': 'right'
+      });
       mk(g, 'rect', { x: col - 4.6, y: y - 4.6, width: 9.2, height: 9.2, rx: 1.5, class: 'hpad' });
       mk(g, 'circle', { cx: col, cy: y, r: 2.2, class: 'hhole' });
     }
@@ -476,7 +514,9 @@ const ART: Record<string, () => SVGSVGElement> = {
 
 /** our drawing of a board other than the micro:bit */
 export function drawBoardArt(b: BoardProfile): SVGSVGElement {
-  const svg = (ART[b.id] ?? esp32)();
+  const draw = ART[b.id];
+  if (!draw) throw new Error(`no board drawing for ${b.id}`);
+  const svg = draw();
   svg.dataset.board = b.id;
   svg.setAttribute('aria-label', t('{name} simulator', { name: b.name }));
   return svg;
@@ -499,4 +539,29 @@ export function boardFacts(b: BoardProfile): string[] {
   if (b.caps.includes('ble') || b.family === 'microbit') facts.push('Bluetooth');
   facts.push(b.upload === 'micropython' ? 'MicroPython' : t('C++ (compiled)'));
   return facts;
+}
+
+export interface BoardAnchor {
+  physicalId: string;
+  pin: string;
+  side: string;
+  x: number;
+  y: number;
+  profile?: PinProfile;
+}
+/** every drawn pad with its viewBox anchor, joined to the pin metadata by physical identity */
+export function boardAnchors(b: BoardProfile): BoardAnchor[] {
+  const svg = drawBoardArt(b);
+  return [...svg.querySelectorAll<SVGGElement>('[data-physical-id]')].map((g) => {
+    const hole = g.querySelector('.hhole, .btntop');
+    const physicalId = g.dataset.physicalId ?? '';
+    return {
+      physicalId,
+      pin: g.dataset.pin ?? '',
+      side: g.dataset.side ?? '',
+      x: +(+(hole?.getAttribute('cx') ?? 0)).toFixed(2),
+      y: +(+(hole?.getAttribute('cy') ?? 0)).toFixed(2),
+      profile: pinProfileOf(b, physicalId)
+    };
+  });
 }

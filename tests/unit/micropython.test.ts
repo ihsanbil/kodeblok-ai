@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 import * as Blockly from 'blockly/core';
 import { gpio, toMicroPython } from '../../src/codegen/micropython';
 import { dynamicOptions } from '../../src/blocks/catalog';
-import { boardById, buttonPinsOf, outPinsOf } from '../../src/hardware/boards';
+import {
+  boardById,
+  buttonPinsOf,
+  digitalInPinsOf,
+  outPinsOf,
+  pinsWithRole,
+  pullPinsOf,
+  pwmPinsOf,
+  type PinChoiceRole
+} from '../../src/hardware/boards';
 
 /* the app sets the pin lists of the chosen board (ui/board.ts applyBoard) */
 const esp = boardById('esp32');
@@ -11,7 +20,11 @@ Object.assign(dynamicOptions, {
   analogPins: () => [...esp.analogPins],
   touchPins: () => [...esp.touchPins],
   outPins: () => [...outPinsOf(esp)],
-  buttonPins: () => [...buttonPinsOf(esp)]
+  buttonPins: () => [...buttonPinsOf(esp)],
+  inputPins: () => [...digitalInPinsOf(esp)],
+  pullPins: () => [...pullPinsOf(esp)],
+  pwmPins: () => [...pwmPinsOf(esp)],
+  pinRole: (role: string) => [...pinsWithRole(esp, role as PinChoiceRole)]
 });
 
 /* The MicroPython the board gets from the blocks (docs/adr/0010-esp32-micropython.md). */
