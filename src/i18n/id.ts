@@ -763,10 +763,10 @@ export const ID: Readonly<Record<string, string>> = {
     'Belum ada papan yang dipilih. Tekan Pasang MicroPython lalu pilih papanmu dari daftar. Kalau tidak ada di daftar, coba kabel lain. Ada kabel yang hanya bisa mengisi daya.',
   'The board did not answer. It may be in use by another app (for example Thonny or Arduino IDE). Close that app, check the USB cable, press the RST button, then try again.':
     'Papan tidak menjawab. Mungkin papan sedang dipakai aplikasi lain (misalnya Thonny atau Arduino IDE). Tutup aplikasi itu, periksa kabel USB, tekan tombol RST, lalu coba lagi.',
-  'That does not look like an ESP8266 board. Nothing was erased. Check the board, then try again.':
-    'Itu sepertinya bukan papan ESP8266. Tidak ada yang dihapus. Periksa papannya, lalu coba lagi.',
-  'That board reported {detail}, not an ESP8266 with enough flash. Nothing was erased. Check the board, then try again.':
-    'Papan itu melaporkan {detail}, bukan ESP8266 dengan flash yang cukup. Tidak ada yang dihapus. Periksa papannya, lalu coba lagi.',
+  'That does not look like the board you chose. Nothing was erased. Check the board you chose at the top, then try again.':
+    'Itu sepertinya bukan papan yang kamu pilih. Tidak ada yang dihapus. Periksa papan yang kamu pilih di atas, lalu coba lagi.',
+  'That board reported {detail}, not the board you chose with enough flash. Nothing was erased. Check the board you chose at the top, then try again.':
+    'Papan itu melaporkan {detail}, bukan papan yang kamu pilih dengan flash yang cukup. Tidak ada yang dihapus. Periksa papan yang kamu pilih di atas, lalu coba lagi.',
   'The backup of the board could not be saved, so nothing was erased. Check the USB cable, then try again.':
     'Cadangan papan tidak bisa disimpan, jadi tidak ada yang dihapus. Periksa kabel USB, lalu coba lagi.',
   'The MicroPython file in EduBlock could not be read. Nothing was erased. Reload the page, then try again.':

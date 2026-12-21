@@ -6,9 +6,9 @@
 import { toMicroPython } from '../codegen/micropython';
 import { EspError, EspLink, serialSupport, type LinkError, type OutputKind } from '../hardware/esp-serial';
 import {
-  ESP8266_FIRMWARE,
   InstallError,
-  installMicroPythonEsp8266,
+  installMicroPython,
+  installTargetOf,
   type InstallErrorCode,
   type InstallStage
 } from '../hardware/esp-flash';
@@ -44,7 +44,7 @@ const board = () => boardById(app.proj?.board ?? '');
 const isEsp = () => board().device === 'micropython';
 const isMicrobit = () => board().device === 'microbit-flash';
 /** boards EduBlock can install MicroPython on from the browser (docs/adr/0014) */
-const canInstall = () => board().id === 'esp8266' || board().id === 'd1mini';
+const canInstall = () => !!installTargetOf(board().id);
 const canDevice = () => isEsp() || isMicrobit();
 /** the port is open, but the board has no MicroPython: it prints, yet Run cannot reach it */
 export const deviceNeedsFirmware = (): boolean => link instanceof EspLink && link.isOpen && link.needsFirmware;
@@ -64,7 +64,7 @@ export function linkMessage(code: LinkError | string): string {
     case 'no-answer':
     case 'needs-firmware':
       /* the next step depends on the board: how MicroPython gets onto it differs per family */
-      if (board().id === 'esp8266' || board().id === 'd1mini')
+      if (canInstall())
         return t(
           'This board does not have MicroPython yet, so Run cannot reach it. Press Install MicroPython to put it on the board, then connect again.'
         );
@@ -155,10 +155,12 @@ export function installMessage(code: InstallErrorCode | string, detail = ''): st
     case 'wrong-chip':
       return detail
         ? t(
-            'That board reported {detail}, not an ESP8266 with enough flash. Nothing was erased. Check the board, then try again.',
+            'That board reported {detail}, not the board you chose with enough flash. Nothing was erased. Check the board you chose at the top, then try again.',
             { detail }
           )
-        : t('That does not look like an ESP8266 board. Nothing was erased. Check the board, then try again.');
+        : t(
+            'That does not look like the board you chose. Nothing was erased. Check the board you chose at the top, then try again.'
+          );
     case 'backup-failed':
       return t(
         'The backup of the board could not be saved, so nothing was erased. Check the USB cable, then try again.'
@@ -387,7 +389,7 @@ async function saveToDevice(): Promise<void> {
   }
 }
 
-/** Install MicroPython on an ESP8266 board: backup file first, then erase and flash (docs/adr/0014) */
+/** Install MicroPython on the chosen board: backup file first, then erase and flash (docs/adr/0014) */
 async function installFirmware(): Promise<void> {
   if (!canInstall() || busy) return;
   const s = serialSupport();
@@ -407,10 +409,14 @@ async function installFirmware(): Promise<void> {
     if (link) await disconnect();
     showPane('console');
     printLine(
-      t('Installing MicroPython {version} on {board}…', { version: ESP8266_FIRMWARE.version, board: board().name }),
+      t('Installing MicroPython {version} on {board}…', {
+        version: installTargetOf(board().id)?.version ?? '',
+        board: board().name
+      }),
       'info'
     );
-    const { backupName } = await installMicroPythonEsp8266({
+    const { backupName } = await installMicroPython({
+      boardId: board().id,
       saveBackup: ({ name, bytes }) => {
         download(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }), name);
         printLine(t('Backup saved as {name}. Now the board is erased.', { name }), 'info');

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   InstallError,
+  installMicroPython,
   installMicroPythonEsp8266,
   type EspLoaderLike,
   type InstallOptions
@@ -20,16 +21,40 @@ class FakeLoader implements EspLoaderLike {
     return b;
   })();
   failAt: '' | 'main' | 'readFlash' | 'eraseFlash' | 'writeFlash' = '';
+  /* the stub sees no flash chip (Flash ID 0), as on the owner's NodeMCU V3 */
+  stubFlashDetected = true;
+  romFlashDetected = true;
+  failReadIn: '' | 'stub' | 'rom' | 'both' = '';
+  mode: 'stub' | 'rom' = 'stub';
   written: { data: Uint8Array; address: number; flashSizeLabel: string } | null = null;
   disconnects = 0;
   async main() {
     this.calls.push('main');
+    this.mode = 'stub';
     if (this.failAt === 'main') throw new Error('no sync');
-    return { chip: this.chip, flashSize: this.flashSize, flashSizeLabel: '4MB' };
+    return {
+      chip: this.chip,
+      flashSize: this.stubFlashDetected ? this.flashSize : 0,
+      flashSizeLabel: this.stubFlashDetected ? '4MB' : '',
+      flashDetected: this.stubFlashDetected,
+      mode: 'stub' as const
+    };
+  }
+  async mainRom() {
+    this.calls.push('mainRom');
+    this.mode = 'rom';
+    return {
+      chip: this.chip,
+      flashSize: this.romFlashDetected ? this.flashSize : 0,
+      flashSizeLabel: this.romFlashDetected ? '4MB' : '',
+      flashDetected: this.romFlashDetected,
+      mode: 'rom' as const
+    };
   }
   async readFlash(address: number, size: number, onPacket?: (w: number, t: number) => void) {
     this.calls.push(`readFlash:${address}:${size}`);
-    if (this.failAt === 'readFlash') throw new Error('read failed');
+    if (this.failAt === 'readFlash' || this.failReadIn === 'both' || this.failReadIn === this.mode)
+      throw new Error('read failed');
     onPacket?.(size / 2, size);
     onPacket?.(size, size);
     return this.backup.slice(0, size);
@@ -254,5 +279,105 @@ describe('installing MicroPython on an ESP8266 from the browser', () => {
     expect(await code(installMicroPythonEsp8266(busy.opts))).toBe('busy');
     expect(loader.calls).not.toContain('eraseFlash');
     expect(loader.disconnects).toBe(1);
+  });
+
+  it('falls back to the ROM bootloader when the stub cannot see the flash chip, and finishes there', async () => {
+    const loader = new FakeLoader();
+    loader.stubFlashDetected = false;
+    const { opts, saved } = setup(loader);
+    const { backupName } = await installMicroPythonEsp8266(opts);
+    expect(backupName).toBe('esp8266-backup-20261221-1416.bin');
+    expect(saved[0]?.bytes.length).toBe(4 * 1024 * 1024);
+    expect(loader.calls).toEqual([
+      'main',
+      'mainRom',
+      'loadFirmware',
+      'readFlash:0:4194304',
+      'saveBackup',
+      'eraseFlash',
+      'writeFlash',
+      'hardReset',
+      'disconnect',
+      'verifyRepl'
+    ]);
+  });
+
+  it('falls back to the ROM bootloader when the stub backup read fails, still before any erase', async () => {
+    const loader = new FakeLoader();
+    loader.failReadIn = 'stub';
+    const { opts, saved } = setup(loader);
+    await installMicroPythonEsp8266(opts);
+    expect(saved.length).toBe(1);
+    expect(loader.calls.indexOf('mainRom')).toBeLessThan(loader.calls.indexOf('saveBackup'));
+    expect(loader.calls.indexOf('saveBackup')).toBeLessThan(loader.calls.indexOf('eraseFlash'));
+  });
+
+  it('does not erase when the ROM backup also fails', async () => {
+    const loader = new FakeLoader();
+    loader.stubFlashDetected = false;
+    loader.failReadIn = 'rom';
+    const { opts, saved } = setup(loader);
+    expect(await code(installMicroPythonEsp8266(opts))).toBe('backup-failed');
+    expect(saved).toEqual([]);
+    expect(loader.calls).toContain('mainRom');
+    expect(loader.calls).not.toContain('eraseFlash');
+    expect(loader.calls).not.toContain('writeFlash');
+  });
+
+  it('does not erase when neither the stub nor the ROM can see the flash chip', async () => {
+    const loader = new FakeLoader();
+    loader.stubFlashDetected = false;
+    loader.romFlashDetected = false;
+    const { opts, saved } = setup(loader);
+    expect(await code(installMicroPythonEsp8266(opts))).toBe('wrong-chip');
+    expect(saved).toEqual([]);
+    expect(loader.calls).not.toContain('eraseFlash');
+    expect(loader.calls).not.toContain('writeFlash');
+  });
+
+  it.each([
+    ['esp32', 'ESP32', 0x1000, 'esp32-backup-20261221-1416.bin'],
+    ['esp32s3', 'ESP32-S3', 0, 'esp32s3-backup-20261221-1416.bin'],
+    ['esp32c3', 'ESP32-C3', 0, 'esp32c3-backup-20261221-1416.bin']
+  ])('%s installs at its chip offset after a verified backup', async (boardId, chip, offset, backupName) => {
+    const loader = new FakeLoader();
+    loader.chip = chip;
+    /* a classic ESP32 flash starts with erased bytes; its bootloader image sits at 0x1000 */
+    if (boardId === 'esp32') {
+      loader.backup[0] = 0xff;
+      loader.backup[0x1000] = 0xe9;
+    }
+    const { opts, saved } = setup(loader, { boardId });
+    const result = await installMicroPython(opts);
+    expect(result.backupName).toBe(backupName);
+    expect(saved[0]?.bytes.length).toBe(4 * 1024 * 1024);
+    expect(loader.written?.address).toBe(offset);
+    expect(loader.calls.indexOf('saveBackup')).toBeLessThan(loader.calls.indexOf('eraseFlash'));
+    expect(loader.calls).not.toContain('mainRom');
+  });
+
+  it.each([
+    ['esp32', 'ESP32-S3'],
+    ['esp32s3', 'ESP32'],
+    ['esp32c3', 'ESP8266']
+  ])('%s refuses a board that reports %s before reading or erasing', async (boardId, chip) => {
+    const loader = new FakeLoader();
+    loader.chip = chip;
+    const { opts, saved } = setup(loader, { boardId });
+    expect(await code(installMicroPython(opts))).toBe('wrong-chip');
+    expect(saved).toEqual([]);
+    expect(loader.calls).toEqual(['main', 'disconnect']);
+  });
+
+  it.each(['esp32', 'esp32s3', 'esp32c3'])('%s does not erase when the backup read fails', async (boardId) => {
+    const loader = new FakeLoader();
+    loader.chip = boardId === 'esp32' ? 'ESP32' : boardId === 'esp32s3' ? 'ESP32-S3' : 'ESP32-C3';
+    loader.failAt = 'readFlash';
+    const { opts, saved } = setup(loader, { boardId });
+    expect(await code(installMicroPython(opts))).toBe('backup-failed');
+    expect(saved).toEqual([]);
+    expect(loader.calls).not.toContain('eraseFlash');
+    expect(loader.calls).not.toContain('writeFlash');
+    expect(loader.calls).not.toContain('mainRom');
   });
 });

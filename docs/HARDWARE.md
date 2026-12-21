@@ -66,15 +66,22 @@ touch · speaker & melodies (V2) · touch logo (V2) · microphone sound level (V
   another program on it is shown as needing MicroPython, its serial text still reaches the monitor, and Run is
   refused honestly. The generator resolves pin names through the pin metadata (D1 = GPIO5, A0 = `ADC(0)`,
   GP26 = `ADC(Pin(26))` read with `read_u16()`, Pico W LED = `Pin('LED')`).
-- **Installing MicroPython on ESP8266 (implemented, ADR-0014; physical test §6 still owed):** "Install
-  MicroPython" (ESP8266 NodeMCU and Wemos D1 mini only) uses `esptool-js` 0.7.1 (Apache-2.0) over Web Serial.
-  The chip must identify as ESP8266 with at least 2 MB flash, the whole flash is read and downloaded as a
-  backup `.bin` **before** anything is erased, then the self-hosted official MicroPython v1.29.0
-  `ESP8266_GENERIC` image (643,424 bytes, SHA-256 pinned in `src/hardware/esp-flash.ts`, MIT) is written at
-  `0x0` (`dio`, `40m`, detected flash size), the board resets, and EduBlock checks it answers the REPL. A
+- **Installing MicroPython on ESP8266 and ESP32 family (implemented, ADR-0014; physical test §6 still
+  owed):** "Install MicroPython" (ESP8266 NodeMCU, Wemos D1 mini, ESP32 DevKit, ESP32-S3 DevKit and
+  ESP32-C3 SuperMini) uses `esptool-js` 0.7.1 (Apache-2.0) over Web Serial. The detected chip must match
+  the chosen board with at least 2 MB flash, the whole flash is read and downloaded as a backup `.bin`
+  **before** anything is erased, then the self-hosted official MicroPython v1.29.0 generic image for
+  that chip (SHA-256 pinned in `src/hardware/esp-flash.ts`, MIT) is written at its offset (`0x1000` for
+  the classic ESP32, `0x0` for ESP8266, ESP32-S3 and ESP32-C3; `dio`, `40m`, detected flash size), the
+  board resets, and EduBlock checks it answers the REPL. A
   failed backup stops the install before erase; a failed flash can be retried because the ROM bootloader
-  cannot be overwritten. Pico/Pico W still get MicroPython from a teacher copying the official UF2 onto the
-  RPI-RP2 drive while holding BOOTSEL, and the ESP32 family installer is not built yet.
+  cannot be overwritten. If the stub cannot see the flash chip (the owner's NodeMCU V3 reported
+  `Flash ID: 0` at every baud rate; an esptool-js 0.7.1 ESP8266 SPI-offset bug, worked around in the
+  adapter) or the stub backup read fails, the installer falls back to the ROM bootloader without the
+  stub: flash detection there, backup read slowly through the SPI flash registers (the ESP8266 ROM has
+  no read-flash command), erase via `FLASH_BEGIN`, uncompressed 1 KB-block write, REPL check after
+  reset (ADR-0014 decision 6). The ROM fallback is not yet tested on a real board. Pico/Pico W still get MicroPython from a teacher copying the official UF2 onto the
+  RPI-RP2 drive while holding BOOTSEL.
 - **Arduino Uno/Nano:** Live uses **Firmata** (standard protocol, StandardFirmata sketch). Upload needs C++ compilation
   on a **server** (`arduino-cli`), then STK500 flashing from the browser. The existing JS libraries (`stk500`,
   `avrgirl-arduino`, `firmata-io`) were last updated in 2022 and target Node.js → a **[spike]** is required; fallback:

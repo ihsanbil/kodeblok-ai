@@ -1,12 +1,12 @@
-/* Installing MicroPython on an ESP8266 board from the browser (docs/adr/0014): the Install button
-   shows only for ESP8266 NodeMCU and Wemos D1 mini, erasing asks first, and a board without
+/* Installing MicroPython on an ESP board from the browser (docs/adr/0014): the Install button
+   shows for ESP8266 NodeMCU, Wemos D1 mini, ESP32, ESP32-S3 and ESP32-C3, erasing asks first, and a board without
    MicroPython is offered the install instead of being called connected. The flash itself is
    proven by unit tests with a fake loader; the real board is not yet tested (HARDWARE.md §6). */
 import { test, expect } from '@playwright/test';
 import { boot } from './palette.helpers';
 import { fakeSerialBoard } from './serial.helpers';
 
-for (const id of ['esp8266', 'd1mini']) {
+for (const id of ['esp8266', 'd1mini', 'esp32', 'esp32s3', 'esp32c3']) {
   test(`${id} shows Install MicroPython next to Connect`, async ({ page }) => {
     await fakeSerialBoard(page);
     const errors = await boot(page);
@@ -19,7 +19,7 @@ for (const id of ['esp8266', 'd1mini']) {
   });
 }
 
-for (const id of ['pico', 'picow', 'microbit', 'esp32', 'uno', 'nano', 'mega']) {
+for (const id of ['pico', 'picow', 'microbit', 'uno', 'nano', 'mega']) {
   test(`${id} does not show Install MicroPython`, async ({ page }) => {
     await fakeSerialBoard(page);
     const errors = await boot(page);
