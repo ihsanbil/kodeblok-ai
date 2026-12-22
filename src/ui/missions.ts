@@ -18,11 +18,14 @@ import {
 } from '../content/missions';
 import { COLORS, ROW_BY_TYPE } from '../blocks/catalog';
 import { boardById } from '../hardware/boards';
+import { allExtensions, extById, tx } from '../extensions/registry';
+import { extBlockType } from '../extensions/manifest';
 import { resetStats, run } from '../runtime/engine';
 import { app } from '../app/state';
 import { activeBlockTypes } from '../editor/workspace';
 import { storage } from '../storage/local';
 import { $, bindModal, esc, icon, toast } from './dom';
+import type { Manifest } from '../extensions/manifest';
 
 /* a new key: progress from the Scratch-style missions doesn't count for these missions */
 const KEY_MISSIONS = 'kb4-missions';
@@ -69,14 +72,23 @@ export function blockChip(type: string, values: readonly string[] = []): { text:
   const row = ROW_BY_TYPE[type];
   const msg = own?.[0] ?? row?.[1];
   const cat = own?.[1] ?? row?.[3];
-  if (!msg || !cat) return null;
-  const text = t(msg)
+  if (!msg || !cat) return extChip(type, values);
+  return { text: fill(t(msg), values), color: COLORS[cat] ?? '#888888' };
+}
+/** a kit's block (x_zoombit_move): its words in the current language and the kit's colour */
+function extChip(type: string, values: readonly string[]): { text: string; color: string } | null {
+  for (const m of allExtensions())
+    for (const b of m.blocks)
+      if (extBlockType(m.id, b.id) === type) return { text: fill(tx(b.text), values), color: m.color };
+  return null;
+}
+function fill(msg: string, values: readonly string[]): string {
+  return msg
     .replace(/%(\d)/g, (m, n: string) => values[Number(n) - 1]?.trim() || m)
     .replace(/\s*%\d\s*/g, ' … ')
     .replace(/(\s*…\s*)+$/, ' …')
     .replace(/\s+/g, ' ')
     .trim();
-  return { text, color: COLORS[cat] ?? '#888888' };
 }
 /** a step's text as HTML: escaped words, block names as chips ([mb_onbutton:A] fills the block's gap with A) */
 function stepHtml(s: string): string {
@@ -109,7 +121,9 @@ const CAT_ART: Readonly<Record<string, string>> = {
   microbit: `<rect x="3" y="6" width="26" height="20" rx="5"/><circle cx="9" cy="16" r="2.2"/><circle cx="23" cy="16" r="2.2"/><path d="M13 12h1.5M17.5 12H19M13 16h1.5M17.5 16H19M13 20h6"/>`,
   esp32: `<rect x="8" y="8" width="16" height="16" rx="3"/><path d="M12 4v4M16 4v4M20 4v4M12 24v4M16 24v4M20 24v4M4 12h4M4 16h4M4 20h4M24 12h4M24 16h4M24 20h4"/>`,
   uno: `<rect x="3" y="7" width="26" height="18" rx="3"/><path d="M7 7V4M11 7V4M15 7V4M19 7V4M23 7V4"/><circle cx="11" cy="17" r="3"/><rect x="18" y="14" width="6" height="6" rx="1"/>`,
-  iot: `<path d="M5 13a15 15 0 0 1 22 0M9 17a9 9 0 0 1 14 0M13 21a3.5 3.5 0 0 1 6 0"/><circle cx="16" cy="25" r="1.8"/>`
+  iot: `<path d="M5 13a15 15 0 0 1 22 0M9 17a9 9 0 0 1 14 0M13 21a3.5 3.5 0 0 1 6 0"/><circle cx="16" cy="25" r="1.8"/>`,
+  zoombit: `<rect x="3" y="9" width="5" height="10" rx="2"/><rect x="24" y="9" width="5" height="10" rx="2"/><rect x="8" y="5" width="16" height="22" rx="6"/><circle cx="12.5" cy="9.5" r="1.6"/><circle cx="19.5" cy="9.5" r="1.6"/><path d="M12 21h8"/>`,
+  edubit: `<rect x="10" y="3" width="12" height="26" rx="6"/><circle cx="16" cy="9" r="2.3"/><circle cx="16" cy="16" r="2.3"/><circle cx="16" cy="23" r="2.3"/>`
 };
 const catArt = (id: string) =>
   `<svg class="mcatart" viewBox="0 0 32 32" aria-hidden="true">${CAT_ART[id] ?? CAT_ART.microbit}</svg>`;
@@ -135,6 +149,15 @@ const nextAfter = (p: MissionPack, m: Mission) => {
   return [...p.missions.slice(i + 1), ...p.missions.slice(0, i)].find((x) => !done.has(x.id));
 };
 const boardOk = (m: Mission) => !!app.proj && m.boards.includes(app.proj.board);
+/** the kits whose blocks the mission needs and the project doesn't have yet */
+const missingExts = (m: Mission) => m.exts.filter((e) => !(app.proj?.extensions ?? []).includes(e));
+const kitNames = (ids: readonly string[]) =>
+  ids
+    .map((id) => extById(id))
+    .filter((x) => !!x)
+    .map((x) => tx(x.name))
+    .join(' + ');
+const projectPack = () => packForBoard(app.proj?.board ?? '', app.proj?.extensions ?? []);
 
 function context(): MissionContext {
   const used = activeBlockTypes();
@@ -143,7 +166,7 @@ function context(): MissionContext {
 }
 
 function badge() {
-  const p = packForBoard(app.proj?.board ?? '');
+  const p = projectPack();
   $('mBadge').textContent = p ? `${packDone(p)}/${p.missions.length}` : `${done.size}/${MISSIONS.length}`;
 }
 
@@ -256,7 +279,7 @@ function drawDetail(m: Mission) {
   const q = <T extends HTMLElement = HTMLElement>(s: string) => host.querySelector(s) as T;
   q('.mback span:last-child').textContent = t('All missions');
   q('.mchip.lv').textContent = lv ? L(lv.title) : '';
-  q('.mchip.bd span').textContent = board.name;
+  q('.mchip.bd span').textContent = m.exts.length ? `${board.name} + ${kitNames(m.exts)}` : board.name;
   q('h3').textContent = L(m.title);
   q('.mdgoal').textContent = L(m.goal);
   const ol = q('.msteps');
@@ -299,8 +322,7 @@ function drawWindow() {
 }
 
 function openWindow() {
-  const board = app.proj?.board ?? '';
-  viewPack = (active ? packOf(active) : packForBoard(board)) ?? (PACKS[0] as MissionPack);
+  viewPack = (active ? packOf(active) : projectPack()) ?? (PACKS[0] as MissionPack);
   const first = active && packOf(active) === viewPack ? active : (nextOf(viewPack) ?? viewPack.missions[0]);
   viewLevel = first?.level ?? viewPack.levels[0]?.id ?? '';
   viewMission = null;
@@ -324,10 +346,21 @@ export function startMission(m: Mission): void {
   /* only what happens from now on counts for the mission's run steps */
   resetStats();
   if (!boardOk(m)) switchBoard(packOf(m).board);
+  addKits(m);
   $('mModal').classList.remove('on');
   coachOpen = true;
   drawCoach();
   badge();
+}
+
+/** adds extensions to the project (the gallery's, given by initMissions so this module stays free of the UI
+ *  around it) */
+let useExtensions: (ids: readonly string[]) => Manifest[] = () => [];
+/** the mission's kit blocks go into the palette, so the student finds them where the steps say */
+function addKits(m: Mission) {
+  const added = useExtensions(m.exts);
+  if (added.length)
+    toast(t('The {name} blocks are in the palette now.', { name: added.map((x) => tx(x.name)).join(' + ') }));
 }
 
 let coachOpen = true;
@@ -365,7 +398,9 @@ function drawCoach() {
       .join('');
     const wrong = !boardOk(m)
       ? `<p class="mcwarn"><span></span><button type="button" class="tbtn" id="mcBoard"></button></p>`
-      : '';
+      : missingExts(m).length
+        ? `<p class="mcwarn"><span></span><button type="button" class="tbtn" id="mcKit"></button></p>`
+        : '';
     const foot = finished
       ? `<div class="mcwin"><b></b><button type="button" class="tbtn run" id="mcNext">${icon('play')}<span></span></button></div>`
       : `<p class="mctest"><span aria-hidden="true">${icon('play')}</span><span></span></p>`;
@@ -393,6 +428,14 @@ function drawCoach() {
     q('.mcwarn span').textContent = t('This mission is for {board}.', { board: boardById(p.board).name });
     q('#mcBoard').textContent = t('Use {board}', { board: boardById(p.board).name });
     $('mcBoard').onclick = () => switchBoard(p.board);
+  } else if (missingExts(m).length) {
+    const name = kitNames(missingExts(m));
+    q('.mcwarn span').textContent = t('This mission uses the {name} blocks.', { name });
+    q('#mcKit').textContent = t('Add {name}', { name });
+    $('mcKit').onclick = () => {
+      addKits(m);
+      drawCoach();
+    };
   }
   if (finished) {
     q('.mcwin b').textContent = t('Mission complete!');
@@ -475,7 +518,8 @@ export const missionCodeChanged = (): void => {
   if (active) evalMissions();
 };
 
-export function initMissions(): void {
+export function initMissions(addExtensions: (ids: readonly string[]) => Manifest[]): void {
+  useExtensions = addExtensions;
   try {
     migrateDoneList(JSON.parse(storage.get(KEY_MISSIONS) || '[]'), MISSIONS).forEach((i) => done.add(i));
   } catch {

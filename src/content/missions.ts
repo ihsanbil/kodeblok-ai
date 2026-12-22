@@ -1,5 +1,5 @@
 /* Missions as data (content/missions/*.json): teachers/content writers can add missions without changing code.
-   One file is one mission category (micro:bit, ESP32, Arduino Uno, IoT): its missions never mix with another
+   One file is one mission category (micro:bit, ESP32, Arduino Uno, IoT, ZOOM:BIT, EDU:BIT): its missions never mix with another
    category's (owner 2026-12-22: "kategorikan misal misi esp32, misi microbit, uno, iot dll, jadi jangan dicampur").
    A category has levels in order (Starter → Expert); a mission has a goal, steps and how to check it in the
    simulator. Texts carry both languages. Conditions are declarative; no code from a mission file is ever run. */
@@ -7,6 +7,8 @@ import microbit from '../../content/missions/microbit.json';
 import esp32 from '../../content/missions/esp32.json';
 import uno from '../../content/missions/uno.json';
 import iot from '../../content/missions/iot.json';
+import zoombit from '../../content/missions/zoombit.json';
+import edubit from '../../content/missions/edubit.json';
 
 export const STATS = ['printed', 'shown', 'tones', 'events', 'pinOut', 'sensed', 'sent'] as const;
 export type StatName = (typeof STATS)[number];
@@ -43,6 +45,8 @@ export interface Mission {
   adapted?: LText;
   /** boards this mission counts on (default: its category's boards) */
   boards: string[];
+  /** extensions (kit blocks) the mission needs: its category's and its own; starting it adds them to the project */
+  exts: string[];
   /** every condition of every step */
   all: Condition[];
 }
@@ -60,6 +64,8 @@ export interface MissionPack {
   /** the board a student switches to when starting a mission of this category */
   board: string;
   boards: string[];
+  /** extensions every mission of this category needs (a robot kit's blocks) */
+  exts: string[];
   levels: Level[];
   missions: Mission[];
 }
@@ -112,6 +118,7 @@ export function parseMissionPack(raw: unknown): MissionPack {
   const packId = raw.id;
   const boards = strList(raw.boards, packId + ' boards');
   if (typeof raw.board !== 'string' || !boards.includes(raw.board)) throw new Error('Invalid board: ' + packId);
+  const packExts = raw.exts === undefined ? [] : strList(raw.exts, packId + ' extensions');
   if (!Array.isArray(raw.levels) || !raw.levels.length) throw new Error('Invalid levels: ' + packId);
   const levels: Level[] = raw.levels.map((l) => {
     if (!isObj(l) || typeof l.id !== 'string' || !ID_RE.test(l.id)) throw new Error('Invalid level: ' + packId);
@@ -142,6 +149,7 @@ export function parseMissionPack(raw: unknown): MissionPack {
     if (!all.length) throw new Error('A mission needs at least one check: ' + id);
     const mb = m.boards === undefined ? boards : strList(m.boards, id + ' boards');
     if (!mb.every((b) => boards.includes(b))) throw new Error('A mission board outside its category: ' + id);
+    const own = m.exts === undefined ? [] : strList(m.exts, id + ' extensions');
     return {
       id,
       level: m.level,
@@ -153,6 +161,7 @@ export function parseMissionPack(raw: unknown): MissionPack {
       ...(typeof m.ref === 'string' ? { ref: m.ref } : {}),
       ...(m.adapted !== undefined ? { adapted: ltext(m.adapted, id + ' adapted') } : {}),
       boards: mb,
+      exts: [...new Set([...packExts, ...own])],
       all
     };
   });
@@ -162,6 +171,7 @@ export function parseMissionPack(raw: unknown): MissionPack {
     about: ltext(raw.about, packId + ' about'),
     board: raw.board,
     boards,
+    exts: packExts,
     levels,
     missions
   };
@@ -202,7 +212,7 @@ export function migrateDoneList(raw: unknown, missions: readonly Mission[]): str
   return [...out];
 }
 
-export const PACKS: MissionPack[] = [microbit, esp32, uno, iot].map(parseMissionPack);
+export const PACKS: MissionPack[] = [microbit, esp32, uno, iot, zoombit, edubit].map(parseMissionPack);
 export const MISSIONS: Mission[] = PACKS.flatMap((p) => p.missions);
 
 (() => {
@@ -213,7 +223,10 @@ export const MISSIONS: Mission[] = PACKS.flatMap((p) => p.missions);
   }
 })();
 
-/** the category whose missions count on this board (the one that starts on it, else the first that lists it) */
-export const packForBoard = (board: string): MissionPack | undefined =>
-  PACKS.find((p) => p.board === board) ?? PACKS.find((p) => p.boards.includes(board));
+/** the category whose missions count on this board (the one that starts on it, else the first that lists it).
+ *  A project that uses a kit's blocks belongs to that kit's category. */
+export const packForBoard = (board: string, exts: readonly string[] = []): MissionPack | undefined =>
+  PACKS.find((p) => p.exts.length && p.boards.includes(board) && p.exts.every((e) => exts.includes(e))) ??
+  PACKS.find((p) => p.board === board && !p.exts.length) ??
+  PACKS.find((p) => p.boards.includes(board));
 export const packOf = (m: Mission): MissionPack => PACKS.find((p) => p.missions.includes(m)) as MissionPack;

@@ -44,12 +44,12 @@ const buildBadge = (page: Page) =>
     }
   });
 
-test('missions: four categories, levels in order, a mission page in both steps and checks', async ({ page }) => {
+test('missions: six categories, levels in order, a mission page in both steps and checks', async ({ page }) => {
   const errors = await boot(page);
   await page.selectOption('#boardSel', 'microbit');
   await page.locator('#missionBtn').click();
   await expect(page.locator('#mModal')).toHaveClass(/on/);
-  await expect(page.locator('#mCats .mcat')).toHaveCount(4);
+  await expect(page.locator('#mCats .mcat')).toHaveCount(6);
   await expect(page.locator('#mCats [aria-selected=true]')).toHaveAttribute('data-pack', 'microbit');
   await expect(page.locator('#mLevels .mlevel')).toHaveCount(5);
   await expect(page.locator('#mList .mcard').first()).toHaveClass(/next/);
@@ -138,5 +138,33 @@ test('missions: the window fits a tablet in landscape', async ({ page }) => {
   await page.setViewportSize({ width: 960, height: 600 });
   await page.locator('#mList .mcard').first().click();
   await expect(page.locator('#mGo')).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
+test('missions: a kit category adds its kit blocks when a mission starts', async ({ page }) => {
+  const errors = await boot(page);
+  await page.selectOption('#boardSel', 'esp32');
+  await page.locator('#missionBtn').click();
+  await page.locator('#mCats [data-pack=zoombit]').click();
+  await expect(page.locator('#mLevels .mlevel')).toHaveCount(4);
+  await expect(page.locator('#mList [data-mission^=mb-]')).toHaveCount(0);
+  await page.locator('#mList [data-mission=zb-get-moving]').click();
+  /* the steps name the kit's blocks as chips in the kit's words */
+  await expect(page.locator('#mDetail .bchip', { hasText: 'move forward at speed 128' })).toBeVisible();
+  await expect(page.locator('#mDetail .mchip.bd')).toContainText('ZOOM:BIT');
+  await page.locator('#mGo').click();
+  /* the project moves to the micro:bit and gets the ZOOM:BIT blocks and the car in the board panel */
+  await expect(page.locator('#boardSel')).toHaveValue('microbit');
+  await expect(page.locator('#modHost [data-ext=zoombit]')).toHaveCount(1);
+  await expect(page.locator('#mCoach .mcwarn')).toHaveCount(0);
+  /* the badge and the window follow the kit's category */
+  await page.locator('#mcClose').click();
+  await page.locator('#missionBtn').click();
+  await expect(page.locator('#mCats [aria-selected=true]')).toHaveAttribute('data-pack', 'zoombit');
+  /* a gate mission also brings the REKA:BIT servo blocks */
+  await page.locator('#mLevels [data-level=advance]').click();
+  await page.locator('#mList [data-mission=zb-auto-door]').click();
+  await page.locator('#mGo').click();
+  await expect(page.locator('#modHost [data-ext=rekabit]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });

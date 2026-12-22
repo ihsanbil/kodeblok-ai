@@ -6,6 +6,7 @@ import {
   migrateDoneList,
   newStats,
   packForBoard,
+  packOf,
   parseMissionPack,
   stepDone,
   type Condition,
@@ -18,6 +19,7 @@ import { BOARDS } from '../../src/hardware/boards';
 import { COMPONENT_CATALOG } from '../../src/components/catalog';
 import { blockChip } from '../../src/ui/missions';
 import { ID } from '../../src/i18n/id';
+import { extById } from '../../src/extensions/registry';
 
 const byId = (id: string) => {
   const m = MISSIONS.find((x) => x.id === id);
@@ -53,8 +55,8 @@ const minimal = (extra: Record<string, unknown> = {}, mission: Record<string, un
 });
 
 describe('mission categories from data files', () => {
-  it('four categories, never mixed: micro:bit, ESP32, Arduino Uno, IoT', () => {
-    expect(PACKS.map((p) => p.id)).toEqual(['microbit', 'esp32', 'uno', 'iot']);
+  it('six categories, never mixed: micro:bit, ESP32, Arduino Uno, IoT, ZOOM:BIT, EDU:BIT', () => {
+    expect(PACKS.map((p) => p.id)).toEqual(['microbit', 'esp32', 'uno', 'iot', 'zoombit', 'edubit']);
     expect(new Set(MISSIONS.map((m) => m.id)).size).toBe(MISSIONS.length);
   });
   it('micro:bit follows the curriculum levels Starter → Expert', () => {
@@ -103,6 +105,44 @@ describe('mission categories from data files', () => {
       if (row) expect(Object.hasOwn(ID, row[1]), b).toBe(true);
     }
   });
+  it('kit categories add their kit blocks, and every kit block a mission names is in the blocks it adds', () => {
+    const zb = PACKS.find((p) => p.id === 'zoombit') as MissionPack;
+    const eb = PACKS.find((p) => p.id === 'edubit') as MissionPack;
+    expect(zb.exts).toEqual(['zoombit']);
+    expect(eb.exts).toEqual(['edubit']);
+    expect(zb.levels.map((l) => l.id)).toEqual(['starter', 'beginner', 'intermediate', 'advance']);
+    expect(zb.missions.length).toBeGreaterThanOrEqual(40);
+    expect(eb.missions.length).toBeGreaterThanOrEqual(25);
+    for (const p of [zb, eb]) {
+      expect(p.boards).toEqual(['microbit']);
+      const order = p.missions.map((m) => p.levels.findIndex((l) => l.id === m.level));
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+    }
+    for (const m of MISSIONS) {
+      const texts = m.steps.flatMap((s) => [s.text.en, s.text.id]).join(' ');
+      const named = new Set([
+        ...m.all.flatMap((c) => ('usesBlock' in c ? [c.usesBlock] : 'anyBlock' in c ? c.anyBlock : [])),
+        ...[...texts.matchAll(/\[([a-z_0-9]+)/g)].map((x) => x[1] ?? '')
+      ]);
+      for (const b of named) {
+        const kit = /^x_([a-z0-9]+)_/.exec(b)?.[1];
+        if (kit) expect(m.exts, `${m.id}: ${b}`).toContain(kit);
+      }
+      expect(
+        m.exts.every((e) => extById(e)?.boards.includes(packOf(m).board)),
+        m.id
+      ).toBe(true);
+    }
+    /* a kit mission may bring a second kit: the gate on the REKA:BIT servo */
+    expect(byId('zb-auto-door').exts).toEqual(['zoombit', 'rekabit']);
+    expect(byId('mb-intro').exts).toEqual([]);
+  });
+  it('a kit block becomes a chip in the kit colour', () => {
+    expect(blockChip('x_zoombit_move', ['forward', '128'])?.text).toBe('move forward at speed 128');
+    expect(blockChip('x_edubit_led', ['red', 'on'])?.text).toBe('set LED red to on');
+    expect(blockChip('x_zoombit_move')?.color).toBe(extById('zoombit')?.color);
+    expect(blockChip('x_nokit_move')).toBeNull();
+  });
   it('a chip can fill the gaps of its block', () => {
     expect(blockChip('mb_onbutton', ['A'])?.text).toBe('on button A pressed');
     expect(blockChip('mt_random', ['1', '6'])?.text).toBe('pick random 1 to 6');
@@ -126,6 +166,10 @@ describe('mission categories from data files', () => {
     expect(packForBoard('nano')?.id).toBe('uno');
     expect(packForBoard('esp8266')?.id).toBe('iot');
     expect(packForBoard('pico')).toBeUndefined();
+    /* a micro:bit project with a kit's blocks belongs to the kit's category */
+    expect(packForBoard('microbit', ['zoombit'])?.id).toBe('zoombit');
+    expect(packForBoard('microbit', ['edubit', 'servo'])?.id).toBe('edubit');
+    expect(packForBoard('esp32', ['zoombit'])?.id).toBe('esp32');
   });
   it('saved progress keeps missions that exist and moves the old ones over', () => {
     expect(migrateDoneList([0, 99, 'musik', 'palsu', 'mb-dice'], MISSIONS)).toEqual([
@@ -145,5 +189,11 @@ describe('mission categories from data files', () => {
     expect(() => parseMissionPack(minimal({}, { icon: ['#####'] }))).toThrow();
     expect(() => parseMissionPack(minimal({}, { boards: ['esp32'] }))).toThrow();
     expect(() => parseMissionPack(minimal({ board: 'uno' }))).toThrow();
+    expect(() => parseMissionPack(minimal({ exts: ['Bad Name'] }))).toThrow();
+    expect(() => parseMissionPack(minimal({}, { exts: 'zoombit' }))).toThrow();
+    expect(parseMissionPack(minimal({ exts: ['zoombit'] }, { exts: ['rekabit'] })).missions[0]?.exts).toEqual([
+      'zoombit',
+      'rekabit'
+    ]);
   });
 });

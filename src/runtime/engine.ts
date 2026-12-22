@@ -915,6 +915,19 @@ function channels(ext: string, block: string, arg: number): string[] {
   const a = extBlock(ext, block)?.args[arg];
   return (a?.options ?? []).map(([, v]) => v).filter((v) => v !== 'all' && v !== 'none');
 }
+const EXT_OUTPUTS: ReadonlySet<string> = new Set([
+  'pinWrite',
+  'servo',
+  'motor',
+  'drive',
+  'light',
+  'stripInit',
+  'stripPixel',
+  'stripFill',
+  'stripClear',
+  'stripRainbow',
+  'stripBrightness'
+]);
 function extAction(extId: string, blockId: string, vals: unknown[], serial: (t: string) => void): unknown {
   const m = extById(extId),
     b = extBlock(extId, blockId);
@@ -938,6 +951,9 @@ function extAction(extId: string, blockId: string, vals: unknown[], serial: (t: 
       (c) => `${extId}:${c}`
     );
   let out: unknown = undefined;
+  /* missions count a kit's outputs (lights, motors, servos, colour LEDs) and sensor reads like the board's own */
+  if (EXT_OUTPUTS.has(sim.action)) run.stats.pinOut++;
+  else if (sim.action === 'sensor' || sim.action === 'pinRead') run.stats.sensed++;
   switch (sim.action) {
     case 'print': {
       const line = (sim.format ?? '%1').replace(/%(\d)/g, (_, d: string) => String(vals[Number(d) - 1] ?? ''));

@@ -720,7 +720,7 @@ body.pyopen .zoombar,body.pyopen #emptyHint{display:none!important}
 /* ---------- missions: categories, levels, cards, a mission's page (owner 2026-12-22: "misi bertahap", per category) ---------- */
 .msheet{width:min(1060px,100%);max-height:min(92vh,760px);display:flex;flex-direction:column;gap:12px;padding:20px 22px 18px}
 .msheet h2{font-size:26px}
-.mcats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mcats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mcat{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;min-height:56px;padding:8px 12px;border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:800 15px/1.1 var(--fd);text-align:left;cursor:pointer;overflow:hidden}
 .mcat::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:calc(var(--prog,0) * 100%);background:#2FBF71;transition:width .4s}
 .mcat[aria-selected=true]{background:#FFC400;border-color:#E6AE00;color:#1F2328;box-shadow:0 4px 0 #CC9A00}

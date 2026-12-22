@@ -44,6 +44,7 @@ board" until someone tests them (HARDWARE.md §6).
 | R0.8 | New missions and example projects for the Console; unit and e2e tests rewritten | ✅ |
 | R0.9 | Docs: README, AGENTS.md, ROADMAP, ADR-0007 | ✅ |
 | R0.14 | Staged missions (PRD E1b): `content/missions/{microbit,esp32,uno,iot}.json`, mission window with categories and levels, coach card, micro:bit light/temperature/compass sliders | ✅ |
+| R0.15 | Kit missions (owner 2026-12-22: "Buat misi Zoombit Edubit"): `content/missions/{zoombit,edubit}.json` from the teachers' curriculum sheet, own categories; starting a mission adds the kit's blocks; kit outputs and sensor reads count for mission checks (docs/KITS.md) | ✅ |
 | R0.10 | Blocks in the pattern of the micro:bit block editor (owner's request after the first preview, ADR-0008): Basic, Input, Music, LED, Radio, Loops, Logic, Variables, Math, Advanced; "on start" and "forever"; LED, buttons, logo, pins and music drive the simulator; ESP32 and other boards get Pins and Serial | ✅ |
 | R0.12 | Extensions (owner: "fitur wajib"): data-only manifests, gallery under the palette, load from a file or an https link with safety limits; built in: NeoPixel, servo, ultrasonic, DHT, LCD, OLED, motors, Cytron REKA:BIT, ZOOM:BIT, EDU:BIT (ADR-0009, docs/KITS.md) | ✅ |
 | R0.13 | A palette per board (ESP32: GPIO, ADC, PWM, touch, WiFi, web, MQTT, Bluetooth, time; the same for ESP32-S3, ESP8266, Pico, Uno by what each can do); blocks a board can't run are switched off, not deleted; simulated network | ✅ |

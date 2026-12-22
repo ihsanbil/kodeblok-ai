@@ -20,6 +20,32 @@ is **not tested on real hardware**; the blocks work in the simulator.
 Not yet in the kits: EDU:BIT's event blocks ("on IR sensor triggered", "on potentiometer…"); they need event
 blocks in extensions (next step).
 
+## Kit missions (owner 2026-12-22: "Buat misi Zoombit Edubit")
+
+`content/missions/zoombit.json` (41 missions) and `content/missions/edubit.json` (26 missions) are their own mission
+categories, written in our own words from the lesson list of the teachers' curriculum sheet ("Materi Zoombit 2023",
+"Materi Zoombit", "Materi Edubit 2024"); the sheet's project links were only read as ideas. A category lists the
+extensions it needs (`exts`), a mission may add more (the gate and lift missions add REKA:BIT for the servo).
+Starting a mission adds them to the project, so the steps' blocks are in the palette.
+
+The "Materi Edubit 2024" tab repeats the ZOOM:BIT lesson titles, so each lesson was fitted to what EDU:BIT has
+(traffic light, sound sensor, potentiometer, IR sensor, motors, servos, colour LEDs); the mission says so in its
+"adapted" note where a part is replaced.
+
+Lessons left out, and why:
+
+| Kit | Lesson (sheet code) | Why |
+| --- | --- | --- |
+| ZOOM:BIT | Moving With Clap (RZ-STR-STEAM-011) | needs the micro:bit microphone, which has no block yet |
+| ZOOM:BIT | Wall Followers 2 Sensor (RZ-INT-STEAM-006) | needs a second distance sensor |
+| ZOOM:BIT | Roger, Roger (RZ-ADV-STEAM-002), Remote Auto and change modes (RZ-ADV-STEAM-005), Remote Audio (RZ-ADV-STEAM-006), remote skip car (RZ-ADV-STEAM-012) | need a second micro:bit as a radio remote; the button versions are "Two modes with buttons" and "Drive it or let it drive" |
+| ZOOM:BIT | Alarm Clock, Weather, Time Machine, Remote bluetooth (older "Materi Zoombit" tab) | micro:bit lessons without the car, or a phone app over Bluetooth |
+| EDU:BIT | Maze solving, Line follower simple and smooth, Car Following, Stay on Track, Wall follower, Wall Followers 2 Sensor, Human Following, Fall arrest, Line following Obstacle | need line or distance sensors that EDU:BIT does not have |
+| EDU:BIT | Roger roger, Remote Bluetooth Auto, Remote Auto and change modes, Remote Audio, Remote bluetooth and obstacle avoidance random | need a radio or Bluetooth remote |
+
+Rows of the sheet without a title (RZ-BEG-STEAM-012 and RZ-INT-STEAM-002 for ZOOM:BIT, RZ-INT-STEAM-012 and
+RZ-ADV-STEAM-004 for EDU:BIT) have no mission. No kit mission has been tried on a real kit.
+
 ## Guided component catalog (ADR-0011, implemented in the simulator, R4.6)
 
 The owner accepted guided components and wiring on 2026-12-21, and the MVP catalog below is implemented in the

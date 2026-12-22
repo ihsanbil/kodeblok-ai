@@ -1,0 +1,2897 @@
+{
+  "id": "zoombit",
+  "title": {
+    "en": "ZOOM:BIT",
+    "id": "ZOOM:BIT"
+  },
+  "about": {
+    "en": "Robot car: drive, headlights, distance and line sensors",
+    "id": "Mobil robot: jalan, lampu depan, sensor jarak dan garis"
+  },
+  "board": "microbit",
+  "boards": ["microbit"],
+  "exts": ["zoombit"],
+  "levels": [
+    {
+      "id": "starter",
+      "title": {
+        "en": "Starter",
+        "id": "Starter"
+      }
+    },
+    {
+      "id": "beginner",
+      "title": {
+        "en": "Beginner",
+        "id": "Beginner"
+      }
+    },
+    {
+      "id": "intermediate",
+      "title": {
+        "en": "Intermediate",
+        "id": "Intermediate"
+      }
+    },
+    {
+      "id": "advance",
+      "title": {
+        "en": "Advance",
+        "id": "Advance"
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "zb-hello",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-001",
+      "icon": [".....", ".#.#.", ".....", "#...#", ".###."],
+      "title": {
+        "en": "Hello, ZOOM:BIT",
+        "id": "Halo, ZOOM:BIT"
+      },
+      "goal": {
+        "en": "Say hi on the screen and turn both headlights on.",
+        "id": "Sapa di layar dan nyalakan kedua lampu depan."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart], put [mb_showstr:\"Hi\"].",
+            "id": "Di [mb_onstart], taruh [mb_showstr:\"Hai\"]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onstart"
+            },
+            {
+              "usesBlock": "mb_showstr"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Add [x_zoombit_headlight:all|on].",
+            "id": "Tambahkan [x_zoombit_headlight:semua|nyala]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_headlight"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "shown",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The screen says Hi and both headlights light up in the Components tab.",
+        "id": "Layar menulis Hai dan kedua lampu depan menyala di tab Komponen."
+      }
+    },
+    {
+      "id": "zb-song",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-002",
+      "icon": ["..##.", "..#.#", "..#..", "###..", "###.."],
+      "title": {
+        "en": "Sing us a song",
+        "id": "Nyanyikan lagu"
+      },
+      "goal": {
+        "en": "Button A plays a short song while the headlights blink.",
+        "id": "Tombol A memainkan lagu pendek sambil lampu depan berkedip."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add [mb_onbutton:A] with three [mu_tone] blocks.",
+            "id": "Tambahkan [mb_onbutton:A] berisi tiga blok [mu_tone]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Between the notes, put [x_zoombit_toggle:all].",
+            "id": "Di sela nada, taruh [x_zoombit_toggle:semua]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_toggle"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A.",
+            "id": "Tekan Jalankan, lalu tekan A."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "tones",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "You hear the song and the lights blink with it.",
+        "id": "Lagu terdengar dan lampu berkedip mengikutinya."
+      }
+    },
+    {
+      "id": "zb-ice-cream",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-003",
+      "icon": [".###.", "#####", "#.#.#", "#####", ".#.#."],
+      "title": {
+        "en": "Ice cream truck",
+        "id": "Mobil es krim"
+      },
+      "goal": {
+        "en": "Drive slowly and play the ice cream tune again and again.",
+        "id": "Berjalan pelan sambil memutar lagu es krim berulang-ulang."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart], add [x_zoombit_move:forward|60].",
+            "id": "Di [mb_onstart], tambahkan [x_zoombit_move:maju|60]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onstart"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever], play a tune with [mu_tone] and [mu_rest].",
+            "id": "Di [mb_forever], mainkan lagu dengan [mu_tone] dan [mu_rest]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "tones",
+              "min": 4
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The wheels turn slowly and the tune keeps playing.",
+        "id": "Roda berputar pelan dan lagunya terus berbunyi."
+      }
+    },
+    {
+      "id": "zb-lights-on",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-004",
+      "icon": [".###.", "#...#", "#...#", ".###.", ".###."],
+      "title": {
+        "en": "Turn those lights on",
+        "id": "Nyalakan lampunya"
+      },
+      "goal": {
+        "en": "Button A turns the headlights on, button B turns them off.",
+        "id": "Tombol A menyalakan lampu depan, tombol B mematikannya."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add [mb_onbutton:A] with [x_zoombit_headlight:all|on].",
+            "id": "Tambahkan [mb_onbutton:A] berisi [x_zoombit_headlight:semua|nyala]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_zoombit_headlight"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Add [mb_onbutton:B] with [x_zoombit_headlight:all|off].",
+            "id": "Tambahkan [mb_onbutton:B] berisi [x_zoombit_headlight:semua|mati]."
+          }
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A and B.",
+            "id": "Tekan Jalankan, lalu tekan A dan B."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A lights both headlights, B puts them out.",
+        "id": "A menyalakan kedua lampu depan, B mematikannya."
+      }
+    },
+    {
+      "id": "zb-auto-headlights",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-005",
+      "icon": ["#.#.#", ".###.", "##.##", ".###.", "#.#.#"],
+      "title": {
+        "en": "Headlights by themselves",
+        "id": "Lampu depan otomatis"
+      },
+      "goal": {
+        "en": "The headlights come on by themselves when it gets dark.",
+        "id": "Lampu depan menyala sendiri saat hari mulai gelap."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] that checks [mb_light] is less than 50.",
+            "id": "Di [mb_forever], tambahkan [controls_if] yang mengecek [mb_light] kurang dari 50."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "mb_light"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If dark: [x_zoombit_headlight:all|on]. Else: [x_zoombit_headlight:all|off].",
+            "id": "Kalau gelap: [x_zoombit_headlight:semua|nyala]. Kalau tidak: [x_zoombit_headlight:semua|mati]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_headlight"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then slide the light slider to the left.",
+            "id": "Tekan Jalankan, lalu geser penggeser cahaya ke kiri."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Dark turns the headlights on, bright turns them off.",
+        "id": "Gelap menyalakan lampu depan, terang mematikannya."
+      }
+    },
+    {
+      "id": "zb-get-moving",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-006",
+      "icon": ["..#..", ".###.", "#.#.#", "..#..", "..#.."],
+      "title": {
+        "en": "Let's get moving",
+        "id": "Ayo bergerak"
+      },
+      "goal": {
+        "en": "Drive forward for 2 seconds, then stop.",
+        "id": "Maju selama 2 detik, lalu berhenti."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A], add [x_zoombit_move:forward|128].",
+            "id": "Di [mb_onbutton:A], tambahkan [x_zoombit_move:maju|128]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [mb_pause:2000] and [x_zoombit_brake].",
+            "id": "Lalu [mb_pause:2000] dan [x_zoombit_brake]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_pause"
+            },
+            {
+              "usesBlock": "x_zoombit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A.",
+            "id": "Tekan Jalankan, lalu tekan A."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Both wheels turn for 2 seconds, then stop.",
+        "id": "Kedua roda berputar 2 detik, lalu berhenti."
+      }
+    },
+    {
+      "id": "zb-square",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-007",
+      "icon": ["#####", "#...#", "#...#", "#...#", "#####"],
+      "title": {
+        "en": "Let's get moving 2: a square",
+        "id": "Ayo bergerak 2: kotak"
+      },
+      "goal": {
+        "en": "Drive a square: forward and turn, four times.",
+        "id": "Berjalan membentuk kotak: maju dan belok, empat kali."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A], add [controls_repeat_ext:4].",
+            "id": "Di [mb_onbutton:A], tambahkan [controls_repeat_ext:4]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "controls_repeat_ext"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Inside: [x_zoombit_move:forward|128], [mb_pause:1000], [x_zoombit_turn:right|128], [mb_pause:400].",
+            "id": "Di dalamnya: [x_zoombit_move:maju|128], [mb_pause:1000], [x_zoombit_turn:kanan|128], [mb_pause:400]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_move"
+            },
+            {
+              "usesBlock": "x_zoombit_turn"
+            },
+            {
+              "usesBlock": "mb_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "After the loop, [x_zoombit_brake]. Press Run, then press A.",
+            "id": "Setelah perulangan, [x_zoombit_brake]. Tekan Jalankan, lalu tekan A."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_brake"
+            },
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 8
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The wheels go forward, then turn opposite ways, four times.",
+        "id": "Roda maju, lalu berputar berlawanan arah, empat kali."
+      }
+    },
+    {
+      "id": "zb-custom-move",
+      "level": "starter",
+      "icon": ["..###", ".#...", "#....", "#....", "#...."],
+      "title": {
+        "en": "Your own moves",
+        "id": "Gerakan sendiri"
+      },
+      "goal": {
+        "en": "Give each wheel its own speed to drive in a curve.",
+        "id": "Beri tiap roda kecepatan sendiri untuk berjalan melengkung."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A], add [x_zoombit_speeds:200|80].",
+            "id": "Di [mb_onbutton:A], tambahkan [x_zoombit_speeds:200|80]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_zoombit_speeds"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_onbutton:B], add [x_zoombit_speeds:80|200]. In [mb_onlogo:pressed], add [x_zoombit_brake].",
+            "id": "Di [mb_onbutton:B], tambahkan [x_zoombit_speeds:80|200]. Di [mb_onlogo:ditekan], tambahkan [x_zoombit_brake]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onlogo"
+            },
+            {
+              "usesBlock": "x_zoombit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A, B and the logo.",
+            "id": "Tekan Jalankan, lalu tekan A, B, dan logo."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 3
+            },
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A curves right, B curves left, the logo stops the car.",
+        "id": "A melengkung ke kanan, B ke kiri, logo menghentikan mobil."
+      }
+    },
+    {
+      "id": "zb-dance",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-008",
+      "icon": ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
+      "title": {
+        "en": "Let's dance",
+        "id": "Ayo menari"
+      },
+      "goal": {
+        "en": "Wiggle left and right with colours and music.",
+        "id": "Bergoyang ke kiri dan kanan dengan warna dan musik."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A], add [controls_repeat_ext:4].",
+            "id": "Di [mb_onbutton:A], tambahkan [controls_repeat_ext:4]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "controls_repeat_ext"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Inside: [x_zoombit_turn:left|150], [mb_pause:300], [x_zoombit_turn:right|150], [mb_pause:300].",
+            "id": "Di dalamnya: [x_zoombit_turn:kiri|150], [mb_pause:300], [x_zoombit_turn:kanan|150], [mb_pause:300]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_turn"
+            },
+            {
+              "usesBlock": "mb_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Add [x_zoombit_rgbfill] and [mu_tone] to the moves.",
+            "id": "Tambahkan [x_zoombit_rgbfill] dan [mu_tone] ke gerakannya."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_rgbfill"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "End with [x_zoombit_brake]. Press Run, then press A.",
+            "id": "Akhiri dengan [x_zoombit_brake]. Tekan Jalankan, lalu tekan A."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_brake"
+            },
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "tones",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 4
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The car wiggles, the colour LEDs change and music plays.",
+        "id": "Mobil bergoyang, LED warna berganti, dan musik berbunyi."
+      }
+    },
+    {
+      "id": "zb-table-edge",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-009",
+      "icon": ["#####", "#####", ".....", "#.#.#", "....."],
+      "title": {
+        "en": "Don't fall off!",
+        "id": "Jangan jatuh!"
+      },
+      "goal": {
+        "en": "Stop and back up at the edge of the table.",
+        "id": "Berhenti dan mundur di tepi meja."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [x_zoombit_line:all].",
+            "id": "Di [mb_forever], tambahkan [controls_if] [x_zoombit_line:semua]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_line"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If yes: [x_zoombit_move:backward|100] and [mb_pause:500]. Else: [x_zoombit_move:forward|100].",
+            "id": "Kalau ya: [x_zoombit_move:mundur|100] dan [mb_pause:500]. Kalau tidak: [x_zoombit_move:maju|100]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_move"
+            },
+            {
+              "usesBlock": "mb_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run. In the Components tab, tick the line sensor box.",
+            "id": "Tekan Jalankan. Di tab Komponen, centang kotak sensor garis."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "When the sensors see the edge, the car backs away.",
+        "id": "Saat sensor melihat tepi, mobil mundur menjauh."
+      },
+      "adapted": {
+        "en": "Past the table edge the line sensors see nothing, which reads like a dark line, so they find the edge.",
+        "id": "Di luar tepi meja sensor garis tidak melihat apa-apa, terbaca seperti garis gelap, jadi sensor itu menemukan tepinya."
+      }
+    },
+    {
+      "id": "zb-distance",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-010",
+      "icon": [".#...", "#.#..", ".#.#.", "..#.#", "...#."],
+      "title": {
+        "en": "Distance sensor",
+        "id": "Sensor jarak"
+      },
+      "goal": {
+        "en": "Show how far away things are on the screen.",
+        "id": "Tampilkan jarak benda di layar."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [mb_shownum] with [x_zoombit_distance].",
+            "id": "Di [mb_forever], tambahkan [mb_shownum] berisi [x_zoombit_distance]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "mb_shownum"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run. In the Components tab, change the distance number.",
+            "id": "Tekan Jalankan. Di tab Komponen, ubah angka jaraknya."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "shown",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The screen shows the new distance in cm.",
+        "id": "Layar menampilkan jarak yang baru dalam cm."
+      }
+    },
+    {
+      "id": "zb-pivot",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-012",
+      "icon": [".###.", "#...#", "#.#.#", "#...#", ".##.."],
+      "title": {
+        "en": "Pivot",
+        "id": "Berputar di tempat"
+      },
+      "goal": {
+        "en": "Spin on the spot, then turn around one wheel.",
+        "id": "Berputar di tempat, lalu berputar dengan satu roda."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [x_zoombit_turn:left|128], [mb_pause:800], [x_zoombit_brake].",
+            "id": "Di [mb_onbutton:A]: [x_zoombit_turn:kiri|128], [mb_pause:800], [x_zoombit_brake]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_zoombit_turn"
+            },
+            {
+              "usesBlock": "x_zoombit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_onbutton:B]: [x_zoombit_speeds:0|128], [mb_pause:800], [x_zoombit_brake].",
+            "id": "Di [mb_onbutton:B]: [x_zoombit_speeds:0|128], [mb_pause:800], [x_zoombit_brake]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_speeds"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A and B.",
+            "id": "Tekan Jalankan, lalu tekan A dan B."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A turns the wheels opposite ways. B turns only the right wheel.",
+        "id": "A memutar roda berlawanan arah. B hanya memutar roda kanan."
+      }
+    },
+    {
+      "id": "zb-hi-coming",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-001",
+      "icon": [".....", ".#.#.", ".....", "#...#", ".###."],
+      "title": {
+        "en": "Hi there, I'm coming!",
+        "id": "Halo, aku datang!"
+      },
+      "goal": {
+        "en": "Drive toward someone and greet them when close.",
+        "id": "Mendekati seseorang dan menyapanya saat sudah dekat."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [x_zoombit_distance] is less than 15.",
+            "id": "Di [mb_forever], tambahkan [controls_if] [x_zoombit_distance] kurang dari 15."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If close: [x_zoombit_brake], [mb_showstr:\"Hi\"] and [mu_tone]. Else: [x_zoombit_move:forward|100].",
+            "id": "Kalau dekat: [x_zoombit_brake], [mb_showstr:\"Hai\"] dan [mu_tone]. Kalau tidak: [x_zoombit_move:maju|100]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_brake"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run. In the Components tab, set the distance to 10.",
+            "id": "Tekan Jalankan. Di tab Komponen, ubah jarak menjadi 10."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "tones",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Far away it drives; close up it stops, beeps and says Hi.",
+        "id": "Saat jauh mobil maju; saat dekat berhenti, berbunyi, dan menyapa."
+      }
+    },
+    {
+      "id": "zb-circle-head",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-002",
+      "icon": [".###.", "#...#", "#.#.#", "#...#", ".###."],
+      "title": {
+        "en": "Circle with a moving head",
+        "id": "Lingkaran dengan kepala bergerak"
+      },
+      "goal": {
+        "en": "Drive in a circle while the eyes on the screen look left and right.",
+        "id": "Berjalan melingkar sambil mata di layar melirik kiri dan kanan."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart], add [x_zoombit_speeds:180|90].",
+            "id": "Di [mb_onstart], tambahkan [x_zoombit_speeds:180|90]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onstart"
+            },
+            {
+              "usesBlock": "x_zoombit_speeds"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever], show two [mb_showleds] of eyes looking left and right, with [mb_pause:300].",
+            "id": "Di [mb_forever], tampilkan dua [mb_showleds] mata melirik kiri dan kanan, dengan [mb_pause:300]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "mb_showleds"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "shown",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The car goes round and round and the eyes move.",
+        "id": "Mobil berputar melingkar dan matanya bergerak."
+      }
+    },
+    {
+      "id": "zb-maze",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-003",
+      "icon": ["#.###", "#...#", "###.#", "#...#", "#.###"],
+      "title": {
+        "en": "Maze solver",
+        "id": "Pemecah labirin"
+      },
+      "goal": {
+        "en": "Go forward, and turn right whenever a wall is close.",
+        "id": "Maju terus, dan belok kanan setiap kali dinding sudah dekat."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [x_zoombit_distance] is less than 12.",
+            "id": "Di [mb_forever], tambahkan [controls_if] [x_zoombit_distance] kurang dari 12."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If a wall: [x_zoombit_turn:right|128] and [mb_pause:400]. Else: [x_zoombit_move:forward|128].",
+            "id": "Kalau ada dinding: [x_zoombit_turn:kanan|128] dan [mb_pause:400]. Kalau tidak: [x_zoombit_move:maju|128]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_turn"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then change the distance in the Components tab.",
+            "id": "Tekan Jalankan, lalu ubah jarak di tab Komponen."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A small distance makes it turn; a big one sends it forward.",
+        "id": "Jarak kecil membuatnya belok; jarak besar membuatnya maju."
+      }
+    },
+    {
+      "id": "zb-turn-light",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-004",
+      "icon": ["..#..", ".#...", "#####", ".#...", "..#.."],
+      "title": {
+        "en": "Turn signals",
+        "id": "Lampu sein"
+      },
+      "goal": {
+        "en": "Blink the left headlight before turning left.",
+        "id": "Kedipkan lampu depan kiri sebelum belok kiri."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A], add [controls_repeat_ext:3] with [x_zoombit_toggle:left] and [mb_pause:300].",
+            "id": "Di [mb_onbutton:A], tambahkan [controls_repeat_ext:3] berisi [x_zoombit_toggle:kiri] dan [mb_pause:300]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "controls_repeat_ext"
+            },
+            {
+              "usesBlock": "x_zoombit_toggle"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [x_zoombit_turn:left|128], [mb_pause:500], [x_zoombit_brake].",
+            "id": "Lalu [x_zoombit_turn:kiri|128], [mb_pause:500], [x_zoombit_brake]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_turn"
+            },
+            {
+              "usesBlock": "x_zoombit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Do the same for the right side in [mb_onbutton:B]. Press Run, then press A.",
+            "id": "Buat yang sama untuk kanan di [mb_onbutton:B]. Tekan Jalankan, lalu tekan A."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 4
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The left light blinks three times, then the car turns left.",
+        "id": "Lampu kiri berkedip tiga kali, lalu mobil belok kiri."
+      }
+    },
+    {
+      "id": "zb-line-simple",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-005",
+      "icon": ["..#..", "..#..", "..#..", "..#..", "..#.."],
+      "title": {
+        "en": "Line follower",
+        "id": "Pengikut garis"
+      },
+      "goal": {
+        "en": "Follow a black line on the floor.",
+        "id": "Mengikuti garis hitam di lantai."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [x_zoombit_line:center]: [x_zoombit_move:forward|100].",
+            "id": "Di [mb_forever], tambahkan [controls_if] [x_zoombit_line:tengah]: [x_zoombit_move:maju|100]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_line"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else if [x_zoombit_line:left]: [x_zoombit_turn:left|100]. Else if [x_zoombit_line:right]: [x_zoombit_turn:right|100].",
+            "id": "Kalau tidak, jika [x_zoombit_line:kiri]: [x_zoombit_turn:kiri|100]. Kalau tidak, jika [x_zoombit_line:kanan]: [x_zoombit_turn:kanan|100]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_turn"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then tick the line sensors in the Components tab one by one.",
+            "id": "Tekan Jalankan, lalu centang sensor garis di tab Komponen satu per satu."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Each sensor you tick sends the car the right way.",
+        "id": "Setiap sensor yang dicentang mengarahkan mobil ke arah yang benar."
+      }
+    },
+    {
+      "id": "zb-line-smooth",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-006",
+      "icon": ["..#..", ".#...", ".#...", "..#..", "...#."],
+      "title": {
+        "en": "Smooth line follower",
+        "id": "Pengikut garis halus"
+      },
+      "goal": {
+        "en": "Follow the line with gentle curves instead of sharp turns.",
+        "id": "Mengikuti garis dengan lengkungan halus, bukan belokan tajam."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Start like the line follower, but use [x_zoombit_speeds] instead of turning.",
+            "id": "Mulai seperti pengikut garis, tapi pakai [x_zoombit_speeds] sebagai ganti belok."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_line"
+            },
+            {
+              "usesBlock": "x_zoombit_speeds"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Center: [x_zoombit_speeds:150|150]. Left: [x_zoombit_speeds:60|150]. Right: [x_zoombit_speeds:150|60].",
+            "id": "Tengah: [x_zoombit_speeds:150|150]. Kiri: [x_zoombit_speeds:60|150]. Kanan: [x_zoombit_speeds:150|60]."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then tick the line sensors in the Components tab.",
+            "id": "Tekan Jalankan, lalu centang sensor garis di tab Komponen."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "One side slows down a little, so the car bends instead of spinning.",
+        "id": "Satu sisi melambat sedikit, jadi mobil melengkung, bukan berputar."
+      }
+    },
+    {
+      "id": "zb-light-follow",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-007",
+      "icon": ["#.#.#", ".###.", "##.##", ".###.", "#.#.#"],
+      "title": {
+        "en": "Light follower",
+        "id": "Pengikut cahaya"
+      },
+      "goal": {
+        "en": "Drive toward bright light, and look around when it is dark.",
+        "id": "Mendekati cahaya terang, dan mencari saat gelap."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [mb_light] is more than 150.",
+            "id": "Di [mb_forever], tambahkan [controls_if] [mb_light] lebih dari 150."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "mb_light"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If bright: [x_zoombit_move:forward|120]. Else: [x_zoombit_turn:left|60].",
+            "id": "Kalau terang: [x_zoombit_move:maju|120]. Kalau tidak: [x_zoombit_turn:kiri|60]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_move"
+            },
+            {
+              "usesBlock": "x_zoombit_turn"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then move the light slider.",
+            "id": "Tekan Jalankan, lalu geser penggeser cahaya."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Bright light makes it drive; dark makes it turn slowly to search.",
+        "id": "Cahaya terang membuatnya maju; gelap membuatnya berputar pelan untuk mencari."
+      }
+    },
+    {
+      "id": "zb-random-obstacle",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-008",
+      "icon": ["#...#", ".....", "..#..", ".....", "#...#"],
+      "title": {
+        "en": "Random escape",
+        "id": "Menghindar acak"
+      },
+      "goal": {
+        "en": "When something blocks the way, turn left or right at random.",
+        "id": "Saat ada penghalang, belok kiri atau kanan secara acak."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [x_zoombit_distance] is less than 15.",
+            "id": "Di [mb_forever], tambahkan [controls_if] [x_zoombit_distance] kurang dari 15."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Inside it, another [controls_if] [mt_randbool]: [x_zoombit_turn:left|128], else [x_zoombit_turn:right|128]. Then [mb_pause:500].",
+            "id": "Di dalamnya, [controls_if] lagi dengan [mt_randbool]: [x_zoombit_turn:kiri|128], kalau tidak [x_zoombit_turn:kanan|128]. Lalu [mb_pause:500]."
+          },
+          "check": [
+            {
+              "usesBlock": "mt_randbool"
+            },
+            {
+              "usesBlock": "x_zoombit_turn"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else: [x_zoombit_move:forward|128]. Press Run and set the distance to 10.",
+            "id": "Kalau tidak: [x_zoombit_move:maju|128]. Tekan Jalankan dan ubah jarak menjadi 10."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_move"
+            },
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Each time the distance is small, the car picks a side by itself.",
+        "id": "Setiap jaraknya kecil, mobil memilih sisi sendiri."
+      }
+    },
+    {
+      "id": "zb-car-follow",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-009",
+      "icon": ["##...", "##...", "...##", "...##", "....."],
+      "title": {
+        "en": "Car follower",
+        "id": "Mengikuti mobil"
+      },
+      "goal": {
+        "en": "Keep the same distance behind the car in front.",
+        "id": "Menjaga jarak yang sama di belakang mobil di depannya."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: if [x_zoombit_distance] is more than 25, [x_zoombit_move:forward|120].",
+            "id": "Di [mb_forever]: jika [x_zoombit_distance] lebih dari 25, [x_zoombit_move:maju|120]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else if it is less than 10, [x_zoombit_move:backward|120]. Else: [x_zoombit_brake].",
+            "id": "Kalau tidak, jika kurang dari 10, [x_zoombit_move:mundur|120]. Kalau tidak: [x_zoombit_brake]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then try the distances 40, 15 and 5.",
+            "id": "Tekan Jalankan, lalu coba jarak 40, 15, dan 5."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Far: forward. Close: back. In between: it waits.",
+        "id": "Jauh: maju. Dekat: mundur. Di antaranya: menunggu."
+      }
+    },
+    {
+      "id": "zb-change-speed",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-010",
+      "icon": [".....", "#....", "##...", "###..", "####."],
+      "title": {
+        "en": "Change speed",
+        "id": "Ganti kecepatan"
+      },
+      "goal": {
+        "en": "A makes the car faster, B slower, and the screen shows the speed.",
+        "id": "A membuat mobil lebih cepat, B lebih lambat, dan layar menampilkan kecepatannya."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart], [variables_set:speed|100].",
+            "id": "Di [mb_onstart], [variables_set:kecepatan|100]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onstart"
+            },
+            {
+              "usesBlock": "variables_set"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_onbutton:A], [math_change:speed|20]. In [mb_onbutton:B], [math_change:speed|-20].",
+            "id": "Di [mb_onbutton:A], [math_change:kecepatan|20]. Di [mb_onbutton:B], [math_change:kecepatan|-20]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "math_change"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: [x_zoombit_move:forward|speed] and [mb_shownum:speed].",
+            "id": "Di [mb_forever]: [x_zoombit_move:maju|kecepatan] dan [mb_shownum:kecepatan]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            },
+            {
+              "usesBlock": "mb_shownum"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A and B.",
+            "id": "Tekan Jalankan, lalu tekan A dan B."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            },
+            {
+              "stat": "shown",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The number and the wheel speed go up with A and down with B.",
+        "id": "Angka dan kecepatan roda naik dengan A dan turun dengan B."
+      }
+    },
+    {
+      "id": "zb-sensor-test",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-011",
+      "icon": ["....#", "...##", "..###", ".####", "#####"],
+      "title": {
+        "en": "Test the distance sensor",
+        "id": "Uji sensor jarak"
+      },
+      "goal": {
+        "en": "Draw the distance as a bar on the screen.",
+        "id": "Gambar jaraknya sebagai batang di layar."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [ld_bar:distance|100] with [x_zoombit_distance].",
+            "id": "Di [mb_forever], tambahkan [ld_bar:jarak|100] dengan [x_zoombit_distance]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "ld_bar"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then change the distance from 0 to 100.",
+            "id": "Tekan Jalankan, lalu ubah jarak dari 0 sampai 100."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "shown",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Near makes a short bar, far fills the screen.",
+        "id": "Dekat membuat batang pendek, jauh memenuhi layar."
+      },
+      "adapted": {
+        "en": "ZOOM:BIT has one distance sensor, so this mission tests that one.",
+        "id": "ZOOM:BIT punya satu sensor jarak, jadi misi ini menguji sensor itu."
+      }
+    },
+    {
+      "id": "zb-signal",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-001",
+      "icon": ["#...#", "##..#", "###.#", "##..#", "#...#"],
+      "title": {
+        "en": "Signal where you're going",
+        "id": "Beri tanda arahmu"
+      },
+      "goal": {
+        "en": "Show an arrow and blink a light before every turn.",
+        "id": "Tampilkan panah dan kedipkan lampu sebelum setiap belokan."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [x_zoombit_move:forward|128] and [mb_pause:1000].",
+            "id": "Di [mb_onbutton:A]: [x_zoombit_move:maju|128] dan [mb_pause:1000]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Before turning: [mb_showleds] of an arrow, and [controls_repeat_ext:3] with [x_zoombit_toggle:left].",
+            "id": "Sebelum belok: [mb_showleds] berupa panah, dan [controls_repeat_ext:3] berisi [x_zoombit_toggle:kiri]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_showleds"
+            },
+            {
+              "usesBlock": "controls_repeat_ext"
+            },
+            {
+              "usesBlock": "x_zoombit_toggle"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [x_zoombit_turn:left|128], and do the same to the right. Press Run and press A.",
+            "id": "Lalu [x_zoombit_turn:kiri|128], dan buat yang sama ke kanan. Tekan Jalankan dan tekan A."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_turn"
+            },
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "shown",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Every turn starts with an arrow and a blinking light on that side.",
+        "id": "Setiap belokan diawali panah dan lampu berkedip di sisi itu."
+      }
+    },
+    {
+      "id": "zb-obstacle",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-003",
+      "icon": ["#####", "#...#", "#...#", ".#.#.", "..#.."],
+      "title": {
+        "en": "Obstacle avoidance",
+        "id": "Menghindari rintangan"
+      },
+      "goal": {
+        "en": "Stop, warn, back up and turn when something is in the way.",
+        "id": "Berhenti, memberi tanda, mundur, dan belok saat ada penghalang."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [x_zoombit_distance] is less than 20.",
+            "id": "Di [mb_forever], tambahkan [controls_if] [x_zoombit_distance] kurang dari 20."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If yes: [x_zoombit_brake], [x_zoombit_rgbfill:red], [mu_tone], [x_zoombit_move:backward|120], [mb_pause:500], [x_zoombit_turn:right|120].",
+            "id": "Kalau ya: [x_zoombit_brake], [x_zoombit_rgbfill:merah], [mu_tone], [x_zoombit_move:mundur|120], [mb_pause:500], [x_zoombit_turn:kanan|120]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_brake"
+            },
+            {
+              "usesBlock": "x_zoombit_rgbfill"
+            },
+            {
+              "usesBlock": "mu_tone"
+            },
+            {
+              "usesBlock": "x_zoombit_turn"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else: [x_zoombit_rgbfill:green] and [x_zoombit_move:forward|120]. Press Run and change the distance.",
+            "id": "Kalau tidak: [x_zoombit_rgbfill:hijau] dan [x_zoombit_move:maju|120]. Tekan Jalankan dan ubah jaraknya."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_move"
+            },
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "tones",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Something close turns the colour LEDs red, beeps and makes the car turn away.",
+        "id": "Benda dekat membuat LED warna merah, berbunyi, dan mobil berbelok menjauh."
+      }
+    },
+    {
+      "id": "zb-stay-on-track",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-004",
+      "icon": ["#...#", "#...#", "#.#.#", "#...#", "#...#"],
+      "title": {
+        "en": "Stay on track",
+        "id": "Tetap di jalur"
+      },
+      "goal": {
+        "en": "Follow the line and stop with a tune where it ends.",
+        "id": "Mengikuti garis dan berhenti dengan lagu saat garisnya habis."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Make a line follower in [mb_forever] with [x_zoombit_line] and [x_zoombit_speeds].",
+            "id": "Buat pengikut garis di [mb_forever] dengan [x_zoombit_line] dan [x_zoombit_speeds]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "x_zoombit_line"
+            },
+            {
+              "usesBlock": "x_zoombit_speeds"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Add a part for [x_zoombit_line:none]: [x_zoombit_brake] and [mu_tone].",
+            "id": "Tambahkan bagian untuk [x_zoombit_line:tidak ada]: [x_zoombit_brake] dan [mu_tone]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_brake"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run. In the Components tab, tick the line sensors, then the box for no line.",
+            "id": "Tekan Jalankan. Di tab Komponen, centang sensor garis, lalu kotak untuk tanpa garis."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "tones",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "It follows the line and plays a tune when the line ends.",
+        "id": "Mobil mengikuti garis dan memainkan lagu saat garisnya habis."
+      }
+    },
+    {
+      "id": "zb-wall-follow",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-005",
+      "icon": ["#....", "#.#..", "#..#.", "#.#..", "#...."],
+      "title": {
+        "en": "Wall follower",
+        "id": "Pengikut dinding"
+      },
+      "goal": {
+        "en": "Drive along a wall without touching it.",
+        "id": "Berjalan menyusuri dinding tanpa menyentuhnya."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: if [x_zoombit_distance] is less than 10, [x_zoombit_speeds:150|80] to move away.",
+            "id": "Di [mb_forever]: jika [x_zoombit_distance] kurang dari 10, [x_zoombit_speeds:150|80] untuk menjauh."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            },
+            {
+              "usesBlock": "x_zoombit_speeds"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else if it is more than 20, [x_zoombit_speeds:80|150] to come back. Else: [x_zoombit_move:forward|120].",
+            "id": "Kalau tidak, jika lebih dari 20, [x_zoombit_speeds:80|150] untuk mendekat. Kalau tidak: [x_zoombit_move:maju|120]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_move"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then try the distances 5, 15 and 30.",
+            "id": "Tekan Jalankan, lalu coba jarak 5, 15, dan 30."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Close turns away, far turns back, in between goes straight.",
+        "id": "Dekat menjauh, jauh mendekat, di antaranya lurus."
+      },
+      "adapted": {
+        "en": "The wall is on the car's left, and the distance sensor looks at it.",
+        "id": "Dindingnya ada di kiri mobil, dan sensor jarak menghadap ke sana."
+      }
+    },
+    {
+      "id": "zb-human-follow",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-007",
+      "icon": ["..#..", ".###.", "..#..", ".#.#.", ".#.#."],
+      "title": {
+        "en": "Walk beside you",
+        "id": "Berjalan di sampingmu"
+      },
+      "goal": {
+        "en": "Follow a person, and look for them when they are gone.",
+        "id": "Mengikuti seseorang, dan mencarinya saat ia menghilang."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: if [x_zoombit_distance] is less than 8, [x_zoombit_brake].",
+            "id": "Di [mb_forever]: jika [x_zoombit_distance] kurang dari 8, [x_zoombit_brake]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            },
+            {
+              "usesBlock": "x_zoombit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else if it is less than 40, [x_zoombit_move:forward|120]. Else: [x_zoombit_turn:left|60] to search.",
+            "id": "Kalau tidak, jika kurang dari 40, [x_zoombit_move:maju|120]. Kalau tidak: [x_zoombit_turn:kiri|60] untuk mencari."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_move"
+            },
+            {
+              "usesBlock": "x_zoombit_turn"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then try the distances 5, 20 and 60.",
+            "id": "Tekan Jalankan, lalu coba jarak 5, 20, dan 60."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Close: it waits. Near: it follows. Gone: it turns slowly to find you.",
+        "id": "Dekat: menunggu. Agak jauh: mengikuti. Hilang: berputar pelan mencarimu."
+      }
+    },
+    {
+      "id": "zb-fall-arrest",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-008",
+      "icon": ["#####", "#####", ".....", "#.#.#", "....."],
+      "title": {
+        "en": "Edge and obstacle guard",
+        "id": "Penjaga tepi dan rintangan"
+      },
+      "goal": {
+        "en": "Never fall off the table and never bump into things.",
+        "id": "Tidak pernah jatuh dari meja dan tidak menabrak benda."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], check the edge first: if [x_zoombit_line:all], back up and turn.",
+            "id": "Di [mb_forever], cek tepi dulu: jika [x_zoombit_line:semua], mundur dan belok."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_line"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else if [x_zoombit_distance] is less than 15, [x_zoombit_turn:right|120]. Else: [x_zoombit_move:forward|100].",
+            "id": "Kalau tidak, jika [x_zoombit_distance] kurang dari 15, [x_zoombit_turn:kanan|120]. Kalau tidak: [x_zoombit_move:maju|100]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_distance"
+            },
+            {
+              "usesBlock": "x_zoombit_turn"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then try the line sensor and the distance in the Components tab.",
+            "id": "Tekan Jalankan, lalu coba sensor garis dan jarak di tab Komponen."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The edge comes first, then the obstacle; with neither it drives on.",
+        "id": "Tepi didahulukan, lalu rintangan; tanpa keduanya mobil terus maju."
+      },
+      "adapted": {
+        "en": "Past the table edge the line sensors see nothing, which reads like a dark line, so they find the edge.",
+        "id": "Di luar tepi meja sensor garis tidak melihat apa-apa, terbaca seperti garis gelap, jadi sensor itu menemukan tepinya."
+      }
+    },
+    {
+      "id": "zb-modes",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-009",
+      "icon": ["##.##", "##.##", ".....", "##.##", "##.##"],
+      "title": {
+        "en": "Two modes with buttons",
+        "id": "Dua mode dengan tombol"
+      },
+      "goal": {
+        "en": "Button A starts line following, button B stops the car.",
+        "id": "Tombol A memulai mengikuti garis, tombol B menghentikan mobil."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A], [variables_set:mode|1]. In [mb_onbutton:B], [variables_set:mode|0] and [x_zoombit_brake].",
+            "id": "Di [mb_onbutton:A], [variables_set:mode|1]. Di [mb_onbutton:B], [variables_set:mode|0] dan [x_zoombit_brake]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "variables_set"
+            },
+            {
+              "usesBlock": "x_zoombit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if mode = 1, follow the line with [x_zoombit_line] and [x_zoombit_speeds].",
+            "id": "Di [mb_forever]: jika mode = 1, ikuti garis dengan [x_zoombit_line] dan [x_zoombit_speeds]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_line"
+            },
+            {
+              "usesBlock": "x_zoombit_speeds"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, press A, tick a line sensor, then press B.",
+            "id": "Tekan Jalankan, tekan A, centang satu sensor garis, lalu tekan B."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A starts the follower, B stops it at once.",
+        "id": "A memulai pengikut garis, B langsung menghentikannya."
+      },
+      "adapted": {
+        "en": "A second micro:bit as a remote is not in the simulator, so the buttons on this micro:bit play the remote.",
+        "id": "micro:bit kedua sebagai remot tidak ada di simulator, jadi tombol di micro:bit ini berperan sebagai remot."
+      }
+    },
+    {
+      "id": "zb-sumo",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-010",
+      "icon": ["..#..", ".#.#.", "#.#.#", ".#.#.", "..#.."],
+      "title": {
+        "en": "Sumo bot",
+        "id": "Robot sumo"
+      },
+      "goal": {
+        "en": "Spin to find the other robot, then push it at full speed.",
+        "id": "Berputar mencari robot lawan, lalu dorong dengan kecepatan penuh."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: if [x_zoombit_distance] is less than 30, [x_zoombit_move:forward|255].",
+            "id": "Di [mb_forever]: jika [x_zoombit_distance] kurang dari 30, [x_zoombit_move:maju|255]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else: [x_zoombit_turn:left|100] to look around.",
+            "id": "Kalau tidak: [x_zoombit_turn:kiri|100] untuk mencari."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_turn"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Before both, if [x_zoombit_line:all] (the ring's edge), back up. Press Run and try it.",
+            "id": "Sebelum keduanya, jika [x_zoombit_line:semua] (tepi arena), mundur. Tekan Jalankan dan coba."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_line"
+            },
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "It turns until it sees a target, then charges; at the edge it backs off.",
+        "id": "Mobil berputar sampai melihat target, lalu menyerbu; di tepi ia mundur."
+      }
+    },
+    {
+      "id": "zb-line-obstacle",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-011",
+      "icon": ["#...#", "#...#", "#.#.#", "#...#", "#...#"],
+      "title": {
+        "en": "Line follower that waits",
+        "id": "Pengikut garis yang menunggu"
+      },
+      "goal": {
+        "en": "Follow the line, and wait while something blocks it.",
+        "id": "Mengikuti garis, dan menunggu selama ada penghalang."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: if [x_zoombit_distance] is less than 15, [x_zoombit_brake].",
+            "id": "Di [mb_forever]: jika [x_zoombit_distance] kurang dari 15, [x_zoombit_brake]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            },
+            {
+              "usesBlock": "x_zoombit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else: follow the line with [x_zoombit_line] and [x_zoombit_speeds].",
+            "id": "Kalau tidak: ikuti garis dengan [x_zoombit_line] dan [x_zoombit_speeds]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_line"
+            },
+            {
+              "usesBlock": "x_zoombit_speeds"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, tick a line sensor, then set the distance to 10.",
+            "id": "Tekan Jalankan, centang satu sensor garis, lalu ubah jarak menjadi 10."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "It stops while the path is blocked and goes on when it is clear.",
+        "id": "Mobil berhenti selama jalan terhalang dan lanjut saat sudah bebas."
+      }
+    },
+    {
+      "id": "zb-random-walk",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-012",
+      "icon": ["#...#", ".....", "..#..", ".....", "#...#"],
+      "title": {
+        "en": "Random walk",
+        "id": "Jalan acak"
+      },
+      "goal": {
+        "en": "Drive for a random time and turn a random way, again and again.",
+        "id": "Maju selama waktu acak dan belok ke arah acak, berulang-ulang."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: [x_zoombit_move:forward|120], then [mb_pause] for [mt_random:500|2000] ms.",
+            "id": "Di [mb_forever]: [x_zoombit_move:maju|120], lalu [mb_pause] selama [mt_random:500|2000] ms."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            },
+            {
+              "usesBlock": "mb_pause"
+            },
+            {
+              "usesBlock": "mt_random"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [controls_if] [mt_randbool]: turn left, else turn right, for a random time.",
+            "id": "Lalu [controls_if] [mt_randbool]: belok kiri, kalau tidak belok kanan, selama waktu acak."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "mt_randbool"
+            },
+            {
+              "usesBlock": "x_zoombit_turn"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and watch it for a while.",
+            "id": "Tekan Jalankan dan perhatikan sebentar."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Every run takes a different path.",
+        "id": "Setiap kali dijalankan, jalurnya berbeda."
+      }
+    },
+    {
+      "id": "zb-together",
+      "level": "advance",
+      "ref": "RZ-ADV-STEAM-001",
+      "icon": ["..#..", "#####", ".###.", ".#.#.", "#...#"],
+      "title": {
+        "en": "Bringing it all together",
+        "id": "Semuanya jadi satu"
+      },
+      "goal": {
+        "en": "A full trip: lights in the dark, line following, stopping for obstacles and a tune at the start.",
+        "id": "Perjalanan lengkap: lampu saat gelap, mengikuti garis, berhenti di depan rintangan, dan lagu di awal."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A], [variables_set:go|1] and play [mu_tone].",
+            "id": "Di [mb_onbutton:A], [variables_set:jalan|1] dan mainkan [mu_tone]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "variables_set"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: [x_zoombit_headlight] on when [mb_light] is low, and follow the line with [x_zoombit_line].",
+            "id": "Di [mb_forever]: [x_zoombit_headlight] nyala saat [mb_light] rendah, dan ikuti garis dengan [x_zoombit_line]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "mb_light"
+            },
+            {
+              "usesBlock": "x_zoombit_headlight"
+            },
+            {
+              "usesBlock": "x_zoombit_line"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Stop with [x_zoombit_brake] when [x_zoombit_distance] is less than 15.",
+            "id": "Berhenti dengan [x_zoombit_brake] saat [x_zoombit_distance] kurang dari 15."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_distance"
+            },
+            {
+              "usesBlock": "x_zoombit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, press A, then try the light, a line sensor and the distance.",
+            "id": "Tekan Jalankan, tekan A, lalu coba cahaya, sensor garis, dan jarak."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "sensed",
+              "min": 3
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            },
+            {
+              "stat": "tones",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Light, line, obstacle and sound all work together.",
+        "id": "Cahaya, garis, rintangan, dan suara bekerja bersama."
+      }
+    },
+    {
+      "id": "zb-remote-auto",
+      "level": "advance",
+      "ref": "RZ-ADV-STEAM-003",
+      "icon": [".#.#.", ".#.#.", "#####", "#####", ".###."],
+      "title": {
+        "en": "Drive it or let it drive",
+        "id": "Kendalikan atau biarkan jalan sendiri"
+      },
+      "goal": {
+        "en": "The buttons drive the car by hand; the logo hands over to self-driving.",
+        "id": "Tombol menjalankan mobil secara manual; logo menyerahkan ke mode jalan sendiri."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onlogo:pressed], set [variables_set:auto|1].",
+            "id": "Di [mb_onlogo:ditekan], atur [variables_set:otomatis|1]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onlogo"
+            },
+            {
+              "usesBlock": "variables_set"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [x_zoombit_move:forward|128] and [mb_pause:500]. In [mb_onbutton:B]: [x_zoombit_turn:right|128] and [mb_pause:300].",
+            "id": "Di [mb_onbutton:A]: [x_zoombit_move:maju|128] dan [mb_pause:500]. Di [mb_onbutton:B]: [x_zoombit_turn:kanan|128] dan [mb_pause:300]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            },
+            {
+              "usesBlock": "x_zoombit_turn"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if auto = 1, avoid obstacles with [x_zoombit_distance].",
+            "id": "Di [mb_forever]: jika otomatis = 1, hindari rintangan dengan [x_zoombit_distance]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, press A and B, then touch the logo.",
+            "id": "Tekan Jalankan, tekan A dan B, lalu sentuh logo."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 3
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The buttons drive it until the logo lets the car drive itself.",
+        "id": "Tombol menjalankannya sampai logo membiarkan mobil jalan sendiri."
+      },
+      "adapted": {
+        "en": "A second micro:bit as a remote is not in the simulator, so the buttons on this micro:bit play the remote.",
+        "id": "micro:bit kedua sebagai remot tidak ada di simulator, jadi tombol di micro:bit ini berperan sebagai remot."
+      }
+    },
+    {
+      "id": "zb-two-followers",
+      "level": "advance",
+      "ref": "RZ-ADV-STEAM-004",
+      "icon": ["##.##", "##.##", ".....", "##.##", "##.##"],
+      "title": {
+        "en": "Change mode: two followers",
+        "id": "Ganti mode: dua pengikut"
+      },
+      "goal": {
+        "en": "A makes it a line follower, B a light follower; the screen shows the mode.",
+        "id": "A membuatnya pengikut garis, B pengikut cahaya; layar menampilkan modenya."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [variables_set:mode|1] and [mb_shownum:1]. In [mb_onbutton:B]: [variables_set:mode|2] and [mb_shownum:2].",
+            "id": "Di [mb_onbutton:A]: [variables_set:mode|1] dan [mb_shownum:1]. Di [mb_onbutton:B]: [variables_set:mode|2] dan [mb_shownum:2]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "variables_set"
+            },
+            {
+              "usesBlock": "mb_shownum"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if mode = 1, follow the line with [x_zoombit_line].",
+            "id": "Di [mb_forever]: jika mode = 1, ikuti garis dengan [x_zoombit_line]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_line"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else if mode = 2, follow the light with [mb_light].",
+            "id": "Kalau tidak, jika mode = 2, ikuti cahaya dengan [mb_light]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_light"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, press A, then B, and try the sensors.",
+            "id": "Tekan Jalankan, tekan A, lalu B, dan coba sensornya."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "sensed",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "One car, two ways to drive, picked with a button.",
+        "id": "Satu mobil, dua cara jalan, dipilih dengan tombol."
+      }
+    },
+    {
+      "id": "zb-rgb",
+      "level": "advance",
+      "ref": "RZ-ADV-STEAM-007",
+      "icon": ["#.#.#", ".#.#.", "#.#.#", ".#.#.", "#.#.#"],
+      "title": {
+        "en": "Light up the colour LEDs",
+        "id": "Nyalakan LED warna"
+      },
+      "goal": {
+        "en": "Give each colour LED its own colour and make them glow softly and brightly.",
+        "id": "Beri tiap LED warna sendiri dan buat menyala redup lalu terang."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart]: [x_zoombit_rgbpixel:0|red] and [x_zoombit_rgbpixel:1|blue].",
+            "id": "Di [mb_onstart]: [x_zoombit_rgbpixel:0|merah] dan [x_zoombit_rgbpixel:1|biru]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onstart"
+            },
+            {
+              "usesBlock": "x_zoombit_rgbpixel"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: [x_zoombit_rgbbright:20], [mb_pause:300], [x_zoombit_rgbbright:200], [mb_pause:300].",
+            "id": "Di [mb_forever]: [x_zoombit_rgbbright:20], [mb_pause:300], [x_zoombit_rgbbright:200], [mb_pause:300]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "x_zoombit_rgbbright"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "One red and one blue LED glow softly, then brightly.",
+        "id": "Satu LED merah dan satu biru menyala redup, lalu terang."
+      }
+    },
+    {
+      "id": "zb-pretty-car",
+      "level": "advance",
+      "ref": "RZ-ADV-STEAM-008",
+      "icon": [".###.", "#####", "#.#.#", "#####", ".#.#."],
+      "title": {
+        "en": "Pretty car",
+        "id": "Mobil keren"
+      },
+      "goal": {
+        "en": "The colours show how the car moves: green forward, red back, and a horn on B.",
+        "id": "Warna menunjukkan gerak mobil: hijau maju, merah mundur, dan klakson di B."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [x_zoombit_rgbfill:green], [x_zoombit_move:forward|128], [mb_pause:1000], then [x_zoombit_rgbfill:red], [x_zoombit_move:backward|128], [mb_pause:1000].",
+            "id": "Di [mb_onbutton:A]: [x_zoombit_rgbfill:hijau], [x_zoombit_move:maju|128], [mb_pause:1000], lalu [x_zoombit_rgbfill:merah], [x_zoombit_move:mundur|128], [mb_pause:1000]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_zoombit_rgbfill"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Finish with [x_zoombit_brake] and [x_zoombit_rgbclear].",
+            "id": "Akhiri dengan [x_zoombit_brake] dan [x_zoombit_rgbclear]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_zoombit_brake"
+            },
+            {
+              "usesBlock": "x_zoombit_rgbclear"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_onbutton:B], play a horn with [mu_tone] and [x_zoombit_toggle:all]. Press Run, then press A and B.",
+            "id": "Di [mb_onbutton:B], bunyikan klakson dengan [mu_tone] dan [x_zoombit_toggle:semua]. Tekan Jalankan, lalu tekan A dan B."
+          },
+          "check": [
+            {
+              "usesBlock": "mu_tone"
+            },
+            {
+              "usesBlock": "x_zoombit_toggle"
+            },
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "tones",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The colours follow the direction, and B beeps and flashes.",
+        "id": "Warna mengikuti arah, dan B berbunyi serta berkedip."
+      }
+    },
+    {
+      "id": "zb-light-seeker",
+      "level": "advance",
+      "ref": "RZ-ADV-STEAM-009",
+      "icon": ["#.#.#", ".###.", "##.##", ".###.", "#.#.#"],
+      "title": {
+        "en": "Light seeker",
+        "id": "Pencari cahaya"
+      },
+      "goal": {
+        "en": "The brighter the light, the faster it drives; in the dark the headlights help.",
+        "id": "Makin terang cahayanya, makin cepat mobilnya; saat gelap lampu depan membantu."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: [x_zoombit_move:forward] with [mb_light] as the speed.",
+            "id": "Di [mb_forever]: [x_zoombit_move:maju] dengan [mb_light] sebagai kecepatan."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "x_zoombit_move"
+            },
+            {
+              "usesBlock": "mb_light"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Add [controls_if] [mb_light] is less than 40: [x_zoombit_headlight:all|on], else off.",
+            "id": "Tambahkan [controls_if] [mb_light] kurang dari 40: [x_zoombit_headlight:semua|nyala], kalau tidak mati."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_headlight"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then slide the light from dark to bright.",
+            "id": "Tekan Jalankan, lalu geser cahaya dari gelap ke terang."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The wheels speed up with the light, and the headlights come on in the dark.",
+        "id": "Roda makin cepat bersama cahaya, dan lampu depan menyala saat gelap."
+      }
+    },
+    {
+      "id": "zb-auto-door",
+      "level": "advance",
+      "ref": "RZ-ADV-STEAM-010",
+      "icon": ["#####", "#...#", "#..##", "#...#", "#...#"],
+      "title": {
+        "en": "Automatic gate",
+        "id": "Gerbang otomatis"
+      },
+      "goal": {
+        "en": "A gate opens when something comes close and closes again after.",
+        "id": "Gerbang terbuka saat ada yang mendekat, lalu menutup lagi."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [x_zoombit_distance] is less than 20.",
+            "id": "Di [mb_forever], tambahkan [controls_if] [x_zoombit_distance] kurang dari 20."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_zoombit_distance"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If close: [x_rekabit_servo:S1|90], [mu_tone] and [mb_pause:2000]. Else: [x_rekabit_servo:S1|0].",
+            "id": "Kalau dekat: [x_rekabit_servo:S1|90], [mu_tone] dan [mb_pause:2000]. Kalau tidak: [x_rekabit_servo:S1|0]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_rekabit_servo"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then set the distance to 10 and back to 50.",
+            "id": "Tekan Jalankan, lalu ubah jarak menjadi 10 dan kembali ke 50."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            },
+            {
+              "stat": "tones",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The servo arm in the REKA:BIT card swings open, waits, and closes.",
+        "id": "Lengan servo di kartu REKA:BIT terbuka, menunggu, lalu menutup."
+      },
+      "adapted": {
+        "en": "The gate is a servo on the REKA:BIT board under the car, so this mission adds the REKA:BIT blocks too.",
+        "id": "Gerbangnya servo di papan REKA:BIT di bawah mobil, jadi misi ini juga menambah blok REKA:BIT."
+      },
+      "exts": ["rekabit"]
+    },
+    {
+      "id": "zb-lift",
+      "level": "advance",
+      "ref": "RZ-ADV-STEAM-011",
+      "icon": ["..#..", ".###.", ".....", ".###.", "..#.."],
+      "title": {
+        "en": "Automatic lift",
+        "id": "Lift otomatis"
+      },
+      "goal": {
+        "en": "A takes the lift up, B takes it down, and the screen shows the floor.",
+        "id": "A menaikkan lift, B menurunkannya, dan layar menampilkan lantainya."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [x_rekabit_servo:S2|180] and [mb_shownum:2].",
+            "id": "Di [mb_onbutton:A]: [x_rekabit_servo:S2|180] dan [mb_shownum:2]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_rekabit_servo"
+            },
+            {
+              "usesBlock": "mb_shownum"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_onbutton:B]: [x_rekabit_servo:S2|0] and [mb_shownum:1].",
+            "id": "Di [mb_onbutton:B]: [x_rekabit_servo:S2|0] dan [mb_shownum:1]."
+          }
+        },
+        {
+          "text": {
+            "en": "Add a [mu_tone] ding when it arrives. Press Run, then press A and B.",
+            "id": "Tambahkan bunyi [mu_tone] saat sampai. Tekan Jalankan, lalu tekan A dan B."
+          },
+          "check": [
+            {
+              "usesBlock": "mu_tone"
+            },
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The servo turns up and down and the floor number changes.",
+        "id": "Servo berputar naik dan turun, dan angka lantainya berganti."
+      },
+      "adapted": {
+        "en": "The lift is moved by a servo on REKA:BIT, so this mission adds the REKA:BIT blocks too.",
+        "id": "Liftnya digerakkan servo di REKA:BIT, jadi misi ini juga menambah blok REKA:BIT."
+      },
+      "exts": ["rekabit"]
+    }
+  ]
+}

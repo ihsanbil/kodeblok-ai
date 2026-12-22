@@ -1,6 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as Blockly from 'blockly/core';
-import { board, compile, mqttDeliver, setHost, start, stopAll, type RuntimeHost } from '../../src/runtime/engine';
+import {
+  board,
+  compile,
+  mqttDeliver,
+  resetStats,
+  run,
+  setHost,
+  start,
+  stopAll,
+  type RuntimeHost
+} from '../../src/runtime/engine';
 import { ManifestError, extBlockType, parseManifest } from '../../src/extensions/manifest';
 import { addManifest, allExtensions, extById, extCategories } from '../../src/extensions/registry';
 import { catsFor } from '../../src/blocks/catalog';
@@ -127,6 +137,21 @@ describe('extension blocks in the simulator', () => {
     expect(board.ext.motors['edubit:M1']).toBe(-50);
     expect(lines).toEqual(['900']);
     expect(board.ext.read).toContain('edubit:potentiometer');
+  });
+  it('kit outputs and sensor reads count for missions like the board ones', async () => {
+    resetStats();
+    await runAll(
+      top(
+        'mb_onstart',
+        chain(
+          `<block type="x_zoombit_headlight"><field name="A0">all</field><field name="A1">on</field></block>`,
+          `<block type="x_zoombit_brake"></block>`,
+          `<block type="sr_num"><value name="N"><block type="x_zoombit_distance"></block></value></block>`
+        )
+      )
+    );
+    expect(run.stats.pinOut).toBe(2);
+    expect(run.stats.sensed).toBe(1);
   });
   it('an LCD writes its text to the Console', async () => {
     await runAll(

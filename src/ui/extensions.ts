@@ -39,6 +39,18 @@ function setUsed(id: string, on: boolean): void {
   scheduleSave();
 }
 
+/** add built-in extensions the project doesn't use yet (a mission's kit blocks); returns the ones added */
+export function useExtensions(ids: readonly string[]): Manifest[] {
+  const p = app.proj;
+  if (!p) return [];
+  const add = ids.map((id) => extById(id)).filter((m): m is Manifest => !!m && !p.extensions.includes(m.id));
+  if (!add.length) return [];
+  p.extensions.push(...add.map((m) => m.id));
+  applyExtensions();
+  scheduleSave();
+  return add;
+}
+
 /** a manifest from a file or a link: checked, then added to the project */
 function addCustom(raw: unknown, from: string): void {
   let m: Manifest;

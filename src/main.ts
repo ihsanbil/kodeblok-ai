@@ -1,5 +1,5 @@
 /* EduBlock entry point: wire up the modules, then load the project. */
-import { initExtensions, openGallery } from './ui/extensions';
+import { initExtensions, openGallery, useExtensions } from './ui/extensions';
 import './assets/fonts/fonts.css';
 import './styles/app.css';
 import * as Blockly from 'blockly/core';
@@ -101,7 +101,7 @@ function boot() {
   initCodeView();
   initDevice();
   initExtensions();
-  initMissions();
+  initMissions(useExtensions);
   initFileMenu();
   initMakeBlock();
   initHelp();

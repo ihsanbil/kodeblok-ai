@@ -1,0 +1,1829 @@
+{
+  "id": "edubit",
+  "title": {
+    "en": "EDU:BIT",
+    "id": "EDU:BIT"
+  },
+  "about": {
+    "en": "Traffic light, sound, knob, IR, motors and servos",
+    "id": "Lampu lalu lintas, suara, kenop, IR, motor dan servo"
+  },
+  "board": "microbit",
+  "boards": ["microbit"],
+  "exts": ["edubit"],
+  "levels": [
+    {
+      "id": "starter",
+      "title": {
+        "en": "Starter",
+        "id": "Starter"
+      }
+    },
+    {
+      "id": "beginner",
+      "title": {
+        "en": "Beginner",
+        "id": "Beginner"
+      }
+    },
+    {
+      "id": "intermediate",
+      "title": {
+        "en": "Intermediate",
+        "id": "Intermediate"
+      }
+    },
+    {
+      "id": "advance",
+      "title": {
+        "en": "Advance",
+        "id": "Advance"
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "eb-hello",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-001",
+      "icon": [".....", ".#.#.", ".....", "#...#", ".###."],
+      "title": {
+        "en": "Hello, EDU:BIT",
+        "id": "Halo, EDU:BIT"
+      },
+      "goal": {
+        "en": "Say hi and light the three traffic lights one by one.",
+        "id": "Menyapa dan menyalakan tiga lampu lalu lintas satu per satu."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart]: [mb_showstr:\"Hi\"].",
+            "id": "Di [mb_onstart]: [mb_showstr:\"Hai\"]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onstart"
+            },
+            {
+              "usesBlock": "mb_showstr"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [x_edubit_led:red|on], [mb_pause:500], [x_edubit_led:yellow|on], [mb_pause:500], [x_edubit_led:green|on].",
+            "id": "Lalu [x_edubit_led:merah|nyala], [mb_pause:500], [x_edubit_led:kuning|nyala], [mb_pause:500], [x_edubit_led:hijau|nyala]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_led"
+            },
+            {
+              "usesBlock": "mb_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "shown",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Hi scrolls by, then red, yellow and green light up in the Components tab.",
+        "id": "Hai bergeser, lalu merah, kuning, dan hijau menyala di tab Komponen."
+      }
+    },
+    {
+      "id": "eb-song",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-002",
+      "icon": ["..##.", "..#.#", "..#..", "###..", "###.."],
+      "title": {
+        "en": "Sing us a song",
+        "id": "Nyanyikan lagu"
+      },
+      "goal": {
+        "en": "Button A plays a song, and the green light shows while it plays.",
+        "id": "Tombol A memainkan lagu, dan lampu hijau menyala selama lagu berbunyi."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [x_edubit_led:green|on].",
+            "id": "Di [mb_onbutton:A]: [x_edubit_led:hijau|nyala]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_edubit_led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then three or more [mu_tone] blocks, and [x_edubit_led:green|off] at the end.",
+            "id": "Lalu tiga blok [mu_tone] atau lebih, dan [x_edubit_led:hijau|mati] di akhir."
+          },
+          "check": [
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A.",
+            "id": "Tekan Jalankan, lalu tekan A."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "tones",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The song plays while the green light is on.",
+        "id": "Lagu berbunyi selama lampu hijau menyala."
+      }
+    },
+    {
+      "id": "eb-ice-cream",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-003",
+      "icon": ["#.#.#", ".#.#.", "#.#.#", ".#.#.", "#.#.#"],
+      "title": {
+        "en": "Ice cream music",
+        "id": "Musik es krim"
+      },
+      "goal": {
+        "en": "Play the ice cream tune with a rainbow on the colour LEDs.",
+        "id": "Mainkan lagu es krim dengan pelangi di LED warna."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart]: [x_edubit_rgbrainbow].",
+            "id": "Di [mb_onstart]: [x_edubit_rgbrainbow]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onstart"
+            },
+            {
+              "usesBlock": "x_edubit_rgbrainbow"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever], play a tune with [mu_tone] and [mu_rest].",
+            "id": "Di [mb_forever], mainkan lagu dengan [mu_tone] dan [mu_rest]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "tones",
+              "min": 4
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A rainbow glows on the four colour LEDs while the tune repeats.",
+        "id": "Pelangi menyala di empat LED warna selama lagunya berulang."
+      }
+    },
+    {
+      "id": "eb-traffic",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-004",
+      "icon": [".###.", ".#.#.", ".###.", ".#.#.", ".###."],
+      "title": {
+        "en": "Traffic light",
+        "id": "Lampu lalu lintas"
+      },
+      "goal": {
+        "en": "Make the lights work like a real traffic light.",
+        "id": "Buat lampunya bekerja seperti lampu lalu lintas sungguhan."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: [x_edubit_led:green|on], [mb_pause:3000], [x_edubit_led:green|off].",
+            "id": "Di [mb_forever]: [x_edubit_led:hijau|nyala], [mb_pause:3000], [x_edubit_led:hijau|mati]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "x_edubit_led"
+            },
+            {
+              "usesBlock": "mb_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then yellow for 1 second and red for 3 seconds, the same way.",
+            "id": "Lalu kuning selama 1 detik dan merah selama 3 detik, dengan cara yang sama."
+          }
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 6
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Green, yellow, red, and around again.",
+        "id": "Hijau, kuning, merah, lalu berulang."
+      }
+    },
+    {
+      "id": "eb-light-switch",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-005",
+      "icon": [".###.", "#...#", "#...#", ".###.", ".###."],
+      "title": {
+        "en": "Light switch",
+        "id": "Sakelar lampu"
+      },
+      "goal": {
+        "en": "Button A switches the red light, B the green light.",
+        "id": "Tombol A menyalakan dan mematikan lampu merah, B lampu hijau."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add [mb_onbutton:A] with [x_edubit_toggle:red].",
+            "id": "Tambahkan [mb_onbutton:A] berisi [x_edubit_toggle:merah]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_edubit_toggle"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Add [mb_onbutton:B] with [x_edubit_toggle:green].",
+            "id": "Tambahkan [mb_onbutton:B] berisi [x_edubit_toggle:hijau]."
+          }
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A and B a few times.",
+            "id": "Tekan Jalankan, lalu tekan A dan B beberapa kali."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Each press turns its light on or off.",
+        "id": "Setiap tekanan menyalakan atau mematikan lampunya."
+      }
+    },
+    {
+      "id": "eb-motor",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-006",
+      "icon": ["..#..", ".###.", "#.#.#", "..#..", "..#.."],
+      "title": {
+        "en": "Let's get moving",
+        "id": "Ayo bergerak"
+      },
+      "goal": {
+        "en": "Run a motor forward for 2 seconds, then stop it.",
+        "id": "Jalankan motor maju selama 2 detik, lalu hentikan."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [x_edubit_run:M1|forward|128].",
+            "id": "Di [mb_onbutton:A]: [x_edubit_run:M1|maju|128]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_edubit_run"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [mb_pause:2000] and [x_edubit_brake:M1].",
+            "id": "Lalu [mb_pause:2000] dan [x_edubit_brake:M1]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_pause"
+            },
+            {
+              "usesBlock": "x_edubit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A.",
+            "id": "Tekan Jalankan, lalu tekan A."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Motor M1 turns for 2 seconds and stops.",
+        "id": "Motor M1 berputar 2 detik lalu berhenti."
+      }
+    },
+    {
+      "id": "eb-motors-2",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-007",
+      "icon": [".###.", "#####", "#.#.#", "#####", ".#.#."],
+      "title": {
+        "en": "Let's get moving 2",
+        "id": "Ayo bergerak 2"
+      },
+      "goal": {
+        "en": "Both motors forward, then backward, then stop.",
+        "id": "Kedua motor maju, lalu mundur, lalu berhenti."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [x_edubit_run:all|forward|150] and [mb_pause:1500].",
+            "id": "Di [mb_onbutton:A]: [x_edubit_run:semua|maju|150] dan [mb_pause:1500]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_edubit_run"
+            },
+            {
+              "usesBlock": "mb_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [x_edubit_run:all|backward|150], [mb_pause:1500] and [x_edubit_brake:all].",
+            "id": "Lalu [x_edubit_run:semua|mundur|150], [mb_pause:1500] dan [x_edubit_brake:semua]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A.",
+            "id": "Tekan Jalankan, lalu tekan A."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "M1 and M2 turn one way, then the other way, then stop.",
+        "id": "M1 dan M2 berputar ke satu arah, lalu arah sebaliknya, lalu berhenti."
+      }
+    },
+    {
+      "id": "eb-dance",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-008",
+      "icon": ["....#", "...#.", "..#..", ".###.", "#####"],
+      "title": {
+        "en": "Servo dance",
+        "id": "Tarian servo"
+      },
+      "goal": {
+        "en": "Wave a servo arm to the music.",
+        "id": "Gerakkan lengan servo mengikuti musik."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A], add [controls_repeat_ext:4].",
+            "id": "Di [mb_onbutton:A], tambahkan [controls_repeat_ext:4]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "controls_repeat_ext"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Inside: [x_edubit_servo:S1|0], [mu_tone], [x_edubit_servo:S1|180], [mu_tone].",
+            "id": "Di dalamnya: [x_edubit_servo:S1|0], [mu_tone], [x_edubit_servo:S1|180], [mu_tone]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_servo"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A.",
+            "id": "Tekan Jalankan, lalu tekan A."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "tones",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The servo arm swings left and right on every note.",
+        "id": "Lengan servo berayun kiri dan kanan di setiap nada."
+      }
+    },
+    {
+      "id": "eb-ir-alarm",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-009",
+      "icon": ["..#..", ".###.", ".###.", "#####", "..#.."],
+      "title": {
+        "en": "Watch-out alarm",
+        "id": "Alarm waspada"
+      },
+      "goal": {
+        "en": "When the IR sensor sees something, light red and beep.",
+        "id": "Saat sensor IR melihat benda, nyalakan merah dan berbunyi."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [x_edubit_ir].",
+            "id": "Di [mb_forever], tambahkan [controls_if] [x_edubit_ir]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_edubit_ir"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If yes: [x_edubit_led:red|on] and [mu_tone]. Else: [x_edubit_led:red|off].",
+            "id": "Kalau ya: [x_edubit_led:merah|nyala] dan [mu_tone]. Kalau tidak: [x_edubit_led:merah|mati]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_led"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run. In the Components tab, tick the IR sensor box.",
+            "id": "Tekan Jalankan. Di tab Komponen, centang kotak sensor IR."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "tones",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Ticking the box turns the red light on with a beep.",
+        "id": "Mencentang kotak menyalakan lampu merah dengan bunyi."
+      },
+      "adapted": {
+        "en": "EDU:BIT has no line sensors, so its IR sensor watches for things instead.",
+        "id": "EDU:BIT tidak punya sensor garis, jadi sensor IR-nya yang mengawasi benda."
+      }
+    },
+    {
+      "id": "eb-knob-meter",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-010",
+      "icon": [".###.", "#...#", "#.#.#", "#..##", ".###."],
+      "title": {
+        "en": "Knob meter",
+        "id": "Meteran kenop"
+      },
+      "goal": {
+        "en": "Show how far the knob is turned as a bar.",
+        "id": "Tampilkan seberapa jauh kenop diputar sebagai batang."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: [ld_bar:knob|1023] with [x_edubit_pot].",
+            "id": "Di [mb_forever]: [ld_bar:kenop|1023] dengan [x_edubit_pot]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "ld_bar"
+            },
+            {
+              "usesBlock": "x_edubit_pot"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run. In the Components tab, change the potentiometer number.",
+            "id": "Tekan Jalankan. Di tab Komponen, ubah angka potensiometer."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "shown",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A small number shows a short bar, 1023 fills the screen.",
+        "id": "Angka kecil membuat batang pendek, 1023 memenuhi layar."
+      },
+      "adapted": {
+        "en": "EDU:BIT has no distance sensor, so this mission measures the potentiometer.",
+        "id": "EDU:BIT tidak punya sensor jarak, jadi misi ini mengukur potensiometer."
+      }
+    },
+    {
+      "id": "eb-clap",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-011",
+      "icon": ["#...#", ".#.#.", "#...#", ".#.#.", "#...#"],
+      "title": {
+        "en": "Clap to move",
+        "id": "Tepuk untuk bergerak"
+      },
+      "goal": {
+        "en": "A loud clap starts the motors for a moment.",
+        "id": "Tepukan keras menjalankan motor sebentar."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [x_edubit_sound] is more than 200.",
+            "id": "Di [mb_forever], tambahkan [controls_if] [x_edubit_sound] lebih dari 200."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_edubit_sound"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If loud: [x_edubit_run:all|forward|150], [mb_pause:1000], [x_edubit_brake:all].",
+            "id": "Kalau keras: [x_edubit_run:semua|maju|150], [mb_pause:1000], [x_edubit_brake:semua]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_run"
+            },
+            {
+              "usesBlock": "x_edubit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run. In the Components tab, set the sound level to 300.",
+            "id": "Tekan Jalankan. Di tab Komponen, ubah tingkat suara menjadi 300."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A loud sound makes both motors run for a second.",
+        "id": "Suara keras membuat kedua motor berputar sedetik."
+      }
+    },
+    {
+      "id": "eb-pivot",
+      "level": "starter",
+      "ref": "RZ-STR-STEAM-012",
+      "icon": [".###.", "#...#", "#.#.#", "#...#", ".##.."],
+      "title": {
+        "en": "Spin on the spot",
+        "id": "Berputar di tempat"
+      },
+      "goal": {
+        "en": "Turn the two motors opposite ways to spin the robot.",
+        "id": "Putar dua motor berlawanan arah supaya robot berputar."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [x_edubit_run:M1|forward|128] and [x_edubit_run:M2|backward|128].",
+            "id": "Di [mb_onbutton:A]: [x_edubit_run:M1|maju|128] dan [x_edubit_run:M2|mundur|128]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "x_edubit_run"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [mb_pause:800] and [x_edubit_brake:all].",
+            "id": "Lalu [mb_pause:800] dan [x_edubit_brake:semua]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A.",
+            "id": "Tekan Jalankan, lalu tekan A."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "M1 goes forward and M2 backward, so a robot would spin.",
+        "id": "M1 maju dan M2 mundur, jadi robot akan berputar."
+      }
+    },
+    {
+      "id": "eb-welcome",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-001",
+      "icon": [".....", ".#.#.", ".....", "#...#", ".###."],
+      "title": {
+        "en": "Welcome sign",
+        "id": "Papan selamat datang"
+      },
+      "goal": {
+        "en": "Greet anyone who comes close to the IR sensor.",
+        "id": "Menyapa siapa pun yang mendekati sensor IR."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [x_edubit_ir].",
+            "id": "Di [mb_forever], tambahkan [controls_if] [x_edubit_ir]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_edubit_ir"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If yes: [x_edubit_led:green|on], [mb_showstr:\"Hi\"] and [mu_tone]. Else: [x_edubit_led:green|off].",
+            "id": "Kalau ya: [x_edubit_led:hijau|nyala], [mb_showstr:\"Hai\"] dan [mu_tone]. Kalau tidak: [x_edubit_led:hijau|mati]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_led"
+            },
+            {
+              "usesBlock": "mb_showstr"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then tick the IR sensor box.",
+            "id": "Tekan Jalankan, lalu centang kotak sensor IR."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "shown",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Someone near makes it say Hi with a beep and a green light.",
+        "id": "Orang yang mendekat disapa dengan bunyi dan lampu hijau."
+      }
+    },
+    {
+      "id": "eb-circle-head",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-002",
+      "icon": [".###.", "#...#", "#.#.#", "#...#", ".###."],
+      "title": {
+        "en": "Circle with a moving head",
+        "id": "Lingkaran dengan kepala bergerak"
+      },
+      "goal": {
+        "en": "Drive in a circle while a servo head looks left and right.",
+        "id": "Berjalan melingkar sambil kepala servo menoleh kiri dan kanan."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart]: [x_edubit_run:M1|forward|180] and [x_edubit_run:M2|forward|90].",
+            "id": "Di [mb_onstart]: [x_edubit_run:M1|maju|180] dan [x_edubit_run:M2|maju|90]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onstart"
+            },
+            {
+              "usesBlock": "x_edubit_run"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: [x_edubit_servo:S1|45], [mb_pause:500], [x_edubit_servo:S1|135], [mb_pause:500].",
+            "id": "Di [mb_forever]: [x_edubit_servo:S1|45], [mb_pause:500], [x_edubit_servo:S1|135], [mb_pause:500]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "x_edubit_servo"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 4
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "One motor is faster than the other, and the servo turns back and forth.",
+        "id": "Satu motor lebih cepat dari yang lain, dan servo menoleh bolak-balik."
+      }
+    },
+    {
+      "id": "eb-turn-signal",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-004",
+      "icon": ["..#..", ".#...", "#####", ".#...", "..#.."],
+      "title": {
+        "en": "Turn signal",
+        "id": "Lampu sein"
+      },
+      "goal": {
+        "en": "Blink the yellow light before the robot turns.",
+        "id": "Kedipkan lampu kuning sebelum robot berbelok."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A], add [controls_repeat_ext:3] with [x_edubit_toggle:yellow] and [mb_pause:300].",
+            "id": "Di [mb_onbutton:A], tambahkan [controls_repeat_ext:3] berisi [x_edubit_toggle:kuning] dan [mb_pause:300]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "controls_repeat_ext"
+            },
+            {
+              "usesBlock": "x_edubit_toggle"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then turn: [x_edubit_run:M1|forward|128], [mb_pause:600], [x_edubit_brake:all].",
+            "id": "Lalu belok: [x_edubit_run:M1|maju|128], [mb_pause:600], [x_edubit_brake:semua]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_run"
+            },
+            {
+              "usesBlock": "x_edubit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A.",
+            "id": "Tekan Jalankan, lalu tekan A."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 4
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Yellow blinks three times, then one motor turns the robot.",
+        "id": "Kuning berkedip tiga kali, lalu satu motor membelokkan robot."
+      }
+    },
+    {
+      "id": "eb-light-follow",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-007",
+      "icon": ["#.#.#", ".###.", "##.##", ".###.", "#.#.#"],
+      "title": {
+        "en": "Light follower",
+        "id": "Pengikut cahaya"
+      },
+      "goal": {
+        "en": "Run the motors only when there is bright light.",
+        "id": "Jalankan motor hanya saat ada cahaya terang."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], add [controls_if] [mb_light] is more than 150.",
+            "id": "Di [mb_forever], tambahkan [controls_if] [mb_light] lebih dari 150."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "mb_light"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If bright: [x_edubit_run:all|forward|128]. Else: [x_edubit_brake:all].",
+            "id": "Kalau terang: [x_edubit_run:semua|maju|128]. Kalau tidak: [x_edubit_brake:semua]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_run"
+            },
+            {
+              "usesBlock": "x_edubit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then move the light slider.",
+            "id": "Tekan Jalankan, lalu geser penggeser cahaya."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Bright light starts the motors, darkness stops them.",
+        "id": "Cahaya terang menjalankan motor, gelap menghentikannya."
+      }
+    },
+    {
+      "id": "eb-random-escape",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-008",
+      "icon": ["#...#", ".....", "..#..", ".....", "#...#"],
+      "title": {
+        "en": "Random escape",
+        "id": "Menghindar acak"
+      },
+      "goal": {
+        "en": "When the IR sensor sees something, back up and turn a random way.",
+        "id": "Saat sensor IR melihat benda, mundur dan belok ke arah acak."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: if [x_edubit_ir], [x_edubit_run:all|backward|128] and [mb_pause:400].",
+            "id": "Di [mb_forever]: jika [x_edubit_ir], [x_edubit_run:semua|mundur|128] dan [mb_pause:400]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_edubit_ir"
+            },
+            {
+              "usesBlock": "x_edubit_run"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [controls_if] [mt_randbool]: run only M1, else only M2, for [mb_pause:500].",
+            "id": "Lalu [controls_if] [mt_randbool]: jalankan M1 saja, kalau tidak M2 saja, selama [mb_pause:500]."
+          },
+          "check": [
+            {
+              "usesBlock": "mt_randbool"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else: [x_edubit_run:all|forward|128]. Press Run and tick the IR box.",
+            "id": "Kalau tidak: [x_edubit_run:semua|maju|128]. Tekan Jalankan dan centang kotak IR."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Each time something is in front, it escapes to a random side.",
+        "id": "Setiap ada benda di depan, robot menghindar ke sisi acak."
+      }
+    },
+    {
+      "id": "eb-knob-speed",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-010",
+      "icon": [".....", "#....", "##...", "###..", "####."],
+      "title": {
+        "en": "Speed knob",
+        "id": "Kenop kecepatan"
+      },
+      "goal": {
+        "en": "Turn the potentiometer to change the motor speed.",
+        "id": "Putar potensiometer untuk mengubah kecepatan motor."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: [x_edubit_run:all|forward] with [x_edubit_pot] divided by 4 as the speed, using [math_arithmetic].",
+            "id": "Di [mb_forever]: [x_edubit_run:semua|maju] dengan [x_edubit_pot] dibagi 4 sebagai kecepatan, memakai [math_arithmetic]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "x_edubit_run"
+            },
+            {
+              "usesBlock": "x_edubit_pot"
+            },
+            {
+              "usesBlock": "math_arithmetic"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Show the knob with [ld_bar:knob|1023].",
+            "id": "Tampilkan kenopnya dengan [ld_bar:kenop|1023]."
+          },
+          "check": [
+            {
+              "usesBlock": "ld_bar"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then change the potentiometer number.",
+            "id": "Tekan Jalankan, lalu ubah angka potensiometer."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A bigger knob value makes the motors faster.",
+        "id": "Nilai kenop yang lebih besar membuat motor lebih cepat."
+      }
+    },
+    {
+      "id": "eb-sensor-test",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-011",
+      "icon": ["....#", "...##", "..###", ".####", "#####"],
+      "title": {
+        "en": "Test every sensor",
+        "id": "Uji semua sensor"
+      },
+      "goal": {
+        "en": "A shows the knob, B the sound level, and the logo the IR sensor.",
+        "id": "A menampilkan kenop, B tingkat suara, dan logo sensor IR."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [mb_shownum] with [x_edubit_pot].",
+            "id": "Di [mb_onbutton:A]: [mb_shownum] berisi [x_edubit_pot]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "mb_shownum"
+            },
+            {
+              "usesBlock": "x_edubit_pot"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_onbutton:B]: [mb_shownum] with [x_edubit_sound].",
+            "id": "Di [mb_onbutton:B]: [mb_shownum] berisi [x_edubit_sound]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_sound"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_onlogo:pressed]: [controls_if] [x_edubit_ir], show [mb_showicon:yes], else [mb_showicon:no].",
+            "id": "Di [mb_onlogo:ditekan]: [controls_if] [x_edubit_ir], tampilkan [mb_showicon:ya], kalau tidak [mb_showicon:tidak]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onlogo"
+            },
+            {
+              "usesBlock": "x_edubit_ir"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then press A, B and the logo.",
+            "id": "Tekan Jalankan, lalu tekan A, B, dan logo."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 3
+            },
+            {
+              "stat": "sensed",
+              "min": 3
+            },
+            {
+              "stat": "shown",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Each button shows one sensor, so you know they all work.",
+        "id": "Setiap tombol menampilkan satu sensor, jadi kamu tahu semuanya bekerja."
+      },
+      "adapted": {
+        "en": "EDU:BIT has no distance sensors, so this mission tests its own sensors.",
+        "id": "EDU:BIT tidak punya sensor jarak, jadi misi ini menguji sensornya sendiri."
+      }
+    },
+    {
+      "id": "eb-signal",
+      "level": "beginner",
+      "ref": "RZ-BEG-STEAM-012",
+      "icon": ["#...#", "##..#", "###.#", "##..#", "#...#"],
+      "title": {
+        "en": "Signal where you're going",
+        "id": "Beri tanda arahmu"
+      },
+      "goal": {
+        "en": "Show an arrow and blink before turning left or right.",
+        "id": "Tampilkan panah dan berkedip sebelum belok kiri atau kanan."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [mb_showleds] of a left arrow, then blink [x_edubit_toggle:yellow] three times.",
+            "id": "Di [mb_onbutton:A]: [mb_showleds] berupa panah kiri, lalu kedipkan [x_edubit_toggle:kuning] tiga kali."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "mb_showleds"
+            },
+            {
+              "usesBlock": "x_edubit_toggle"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then turn: [x_edubit_run:M2|forward|128], [mb_pause:600], [x_edubit_brake:all].",
+            "id": "Lalu belok: [x_edubit_run:M2|maju|128], [mb_pause:600], [x_edubit_brake:semua]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_run"
+            },
+            {
+              "usesBlock": "x_edubit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Do the same to the right in [mb_onbutton:B] with M1. Press Run, then press A and B.",
+            "id": "Buat yang sama ke kanan di [mb_onbutton:B] dengan M1. Tekan Jalankan, lalu tekan A dan B."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "shown",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The arrow and the yellow light show the way before each turn.",
+        "id": "Panah dan lampu kuning menunjukkan arah sebelum setiap belokan."
+      }
+    },
+    {
+      "id": "eb-obstacle",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-001",
+      "icon": ["#####", "#...#", "#...#", ".#.#.", "..#.."],
+      "title": {
+        "en": "Obstacle avoidance",
+        "id": "Menghindari rintangan"
+      },
+      "goal": {
+        "en": "Stop, warn and turn away when the IR sensor sees something.",
+        "id": "Berhenti, memberi tanda, dan berbelok saat sensor IR melihat benda."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: if [x_edubit_ir]: [x_edubit_brake:all], [x_edubit_led:red|on] and [mu_tone].",
+            "id": "Di [mb_forever]: jika [x_edubit_ir]: [x_edubit_brake:semua], [x_edubit_led:merah|nyala] dan [mu_tone]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_edubit_ir"
+            },
+            {
+              "usesBlock": "x_edubit_brake"
+            },
+            {
+              "usesBlock": "x_edubit_led"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then back up and turn: [x_edubit_run:all|backward|128], [mb_pause:400], [x_edubit_run:M1|forward|128], [mb_pause:400].",
+            "id": "Lalu mundur dan belok: [x_edubit_run:semua|mundur|128], [mb_pause:400], [x_edubit_run:M1|maju|128], [mb_pause:400]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_run"
+            },
+            {
+              "usesBlock": "mb_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else: [x_edubit_led:red|off] and [x_edubit_run:all|forward|128]. Press Run and tick the IR box.",
+            "id": "Kalau tidak: [x_edubit_led:merah|mati] dan [x_edubit_run:semua|maju|128]. Tekan Jalankan dan centang kotak IR."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "tones",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A red light and a beep, then the robot backs up and turns.",
+        "id": "Lampu merah dan bunyi, lalu robot mundur dan berbelok."
+      }
+    },
+    {
+      "id": "eb-modes",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-007",
+      "icon": ["##.##", "##.##", ".....", "##.##", "##.##"],
+      "title": {
+        "en": "Two modes with buttons",
+        "id": "Dua mode dengan tombol"
+      },
+      "goal": {
+        "en": "Button A starts self-driving, button B stops it.",
+        "id": "Tombol A memulai jalan sendiri, tombol B menghentikannya."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [variables_set:mode|1] and [x_edubit_led:green|on].",
+            "id": "Di [mb_onbutton:A]: [variables_set:mode|1] dan [x_edubit_led:hijau|nyala]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "variables_set"
+            },
+            {
+              "usesBlock": "x_edubit_led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_onbutton:B]: [variables_set:mode|0], [x_edubit_brake:all] and [x_edubit_led:red|on].",
+            "id": "Di [mb_onbutton:B]: [variables_set:mode|0], [x_edubit_brake:semua] dan [x_edubit_led:merah|nyala]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_brake"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if mode = 1, avoid things with [x_edubit_ir].",
+            "id": "Di [mb_forever]: jika mode = 1, hindari benda dengan [x_edubit_ir]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_edubit_ir"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, press A, tick the IR box, then press B.",
+            "id": "Tekan Jalankan, tekan A, centang kotak IR, lalu tekan B."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Green means it drives itself, red means it waits.",
+        "id": "Hijau berarti jalan sendiri, merah berarti menunggu."
+      },
+      "adapted": {
+        "en": "A second micro:bit as a remote is not in the simulator, so the buttons on this micro:bit play the remote.",
+        "id": "micro:bit kedua sebagai remot tidak ada di simulator, jadi tombol di micro:bit ini berperan sebagai remot."
+      }
+    },
+    {
+      "id": "eb-sumo",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-008",
+      "icon": ["..#..", ".#.#.", "#.#.#", ".#.#.", "..#.."],
+      "title": {
+        "en": "Sumo bot",
+        "id": "Robot sumo"
+      },
+      "goal": {
+        "en": "Spin to find the target, then push at full speed.",
+        "id": "Berputar mencari target, lalu dorong dengan kecepatan penuh."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: if [x_edubit_ir], [x_edubit_run:all|forward|255].",
+            "id": "Di [mb_forever]: jika [x_edubit_ir], [x_edubit_run:semua|maju|255]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_edubit_ir"
+            },
+            {
+              "usesBlock": "x_edubit_run"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else spin slowly: [x_edubit_run:M1|forward|80] and [x_edubit_run:M2|backward|80].",
+            "id": "Kalau tidak, berputar pelan: [x_edubit_run:M1|maju|80] dan [x_edubit_run:M2|mundur|80]."
+          }
+        },
+        {
+          "text": {
+            "en": "Press Run, then tick and untick the IR box.",
+            "id": "Tekan Jalankan, lalu centang dan hapus centang kotak IR."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "It spins until it sees the target, then charges.",
+        "id": "Robot berputar sampai melihat target, lalu menyerbu."
+      }
+    },
+    {
+      "id": "eb-random-walk",
+      "level": "intermediate",
+      "icon": ["#...#", ".....", "..#..", ".....", "#...#"],
+      "title": {
+        "en": "Random walk",
+        "id": "Jalan acak"
+      },
+      "goal": {
+        "en": "Drive for a random time in a random direction, again and again.",
+        "id": "Bergerak selama waktu acak ke arah acak, berulang-ulang."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: [x_edubit_run:all|forward|128], then [mb_pause] for [mt_random:500|2000] ms.",
+            "id": "Di [mb_forever]: [x_edubit_run:semua|maju|128], lalu [mb_pause] selama [mt_random:500|2000] ms."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "x_edubit_run"
+            },
+            {
+              "usesBlock": "mb_pause"
+            },
+            {
+              "usesBlock": "mt_random"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [controls_if] [mt_randbool]: run only M1, else only M2, for a random time.",
+            "id": "Lalu [controls_if] [mt_randbool]: jalankan M1 saja, kalau tidak M2 saja, selama waktu acak."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "mt_randbool"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and watch it for a while.",
+            "id": "Tekan Jalankan dan perhatikan sebentar."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The motors change in a new way every time.",
+        "id": "Motornya berubah dengan cara baru setiap kali."
+      }
+    },
+    {
+      "id": "eb-smart-traffic",
+      "level": "intermediate",
+      "ref": "RZ-INT-STEAM-010",
+      "icon": [".###.", ".#.#.", ".###.", ".#.#.", ".###."],
+      "title": {
+        "en": "Smart traffic light",
+        "id": "Lampu lalu lintas pintar"
+      },
+      "goal": {
+        "en": "A car waiting at red turns the light green; the knob sets how long green lasts.",
+        "id": "Mobil yang menunggu di merah membuat lampu jadi hijau; kenop mengatur lama hijaunya."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: [x_edubit_led:red|on] while no car is waiting.",
+            "id": "Di [mb_forever]: [x_edubit_led:merah|nyala] selama tidak ada mobil."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "x_edubit_led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If [x_edubit_ir]: [mu_tone], yellow for a moment, then green for [mb_pause] of [x_edubit_pot] ms.",
+            "id": "Jika [x_edubit_ir]: [mu_tone], kuning sebentar, lalu hijau selama [mb_pause] [x_edubit_pot] ms."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "x_edubit_ir"
+            },
+            {
+              "usesBlock": "x_edubit_pot"
+            },
+            {
+              "usesBlock": "mb_pause"
+            },
+            {
+              "usesBlock": "mu_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Match the colour LEDs to the light with [x_edubit_rgbfill].",
+            "id": "Samakan warna LED dengan lampunya memakai [x_edubit_rgbfill]."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_rgbfill"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, change the potentiometer, then tick the IR box.",
+            "id": "Tekan Jalankan, ubah potensiometer, lalu centang kotak IR."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            },
+            {
+              "stat": "tones",
+              "min": 1
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A car (the IR box) turns the light green for as long as the knob says.",
+        "id": "Mobil (kotak IR) membuat lampu hijau selama yang diatur kenop."
+      }
+    },
+    {
+      "id": "eb-two-modes",
+      "level": "advance",
+      "ref": "RZ-ADV-STEAM-001",
+      "icon": ["##.##", "##.##", ".....", "##.##", "##.##"],
+      "title": {
+        "en": "Change mode: two behaviours",
+        "id": "Ganti mode: dua perilaku"
+      },
+      "goal": {
+        "en": "A makes it follow the light, B makes it run from noise; the screen shows the mode.",
+        "id": "A membuatnya mengikuti cahaya, B membuatnya menjauh dari suara; layar menampilkan modenya."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onbutton:A]: [variables_set:mode|1] and [mb_shownum:1]. In [mb_onbutton:B]: [variables_set:mode|2] and [mb_shownum:2].",
+            "id": "Di [mb_onbutton:A]: [variables_set:mode|1] dan [mb_shownum:1]. Di [mb_onbutton:B]: [variables_set:mode|2] dan [mb_shownum:2]."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onbutton"
+            },
+            {
+              "usesBlock": "variables_set"
+            },
+            {
+              "usesBlock": "mb_shownum"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if mode = 1, run the motors when [mb_light] is bright.",
+            "id": "Di [mb_forever]: jika mode = 1, jalankan motor saat [mb_light] terang."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "mb_light"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Else if mode = 2, back away with [x_edubit_run:all|backward] when [x_edubit_sound] is loud.",
+            "id": "Kalau tidak, jika mode = 2, mundur dengan [x_edubit_run:semua|mundur] saat [x_edubit_sound] keras."
+          },
+          "check": [
+            {
+              "usesBlock": "x_edubit_sound"
+            },
+            {
+              "usesBlock": "x_edubit_run"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, press A and B, and try the sensors.",
+            "id": "Tekan Jalankan, tekan A dan B, lalu coba sensornya."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "sensed",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "One robot, two behaviours, picked with a button.",
+        "id": "Satu robot, dua perilaku, dipilih dengan tombol."
+      },
+      "adapted": {
+        "en": "EDU:BIT has no line sensors, so the second mode listens to sound instead of following a line.",
+        "id": "EDU:BIT tidak punya sensor garis, jadi mode kedua mendengarkan suara, bukan mengikuti garis."
+      }
+    }
+  ]
+}
