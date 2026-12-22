@@ -376,6 +376,7 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
 .prow input[type=color]{width:44px;padding:3px;cursor:pointer}
 .psize input{width:68px}
 .pgroup{display:flex;gap:4px}
+.pgroup[hidden]{display:none}
 .pbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:40px;min-height:40px;padding:0 9px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font-size:13px;font-weight:700}
 .pbtn:hover:not(:disabled){border-color:var(--blue2);color:var(--blueText)}
 .pbtn:disabled{opacity:.4;cursor:default}

@@ -10,7 +10,7 @@ test('sprite tiles show their names; the selected one has a delete button that c
   await expect(tiles.first().locator('#delSprite')).toBeVisible();
 
   await page.click('#fabMain');
-  await page.click('[data-f=surprise]');
+  await page.click('#fabMenu [data-f=surprise]');
   await expect(tiles).toHaveCount(2);
   /* the new sprite is selected, so the delete button moved to its tile */
   await expect(tiles.nth(1).locator('#delSprite')).toBeVisible();
@@ -91,7 +91,7 @@ test('the "add a sprite" choices are round buttons, whole and uncovered on a lap
     await page.keyboard.press('Escape');
     await expect(page.locator('#fabMenu')).toBeHidden();
     await page.click('#fabMain');
-    await page.click('[data-f=surprise]');
+    await page.click('#fabMenu [data-f=surprise]');
     await expect(page.locator('#fabMenu')).toBeHidden();
     await expect(page.locator('#spriteList .stile')).toHaveCount(2);
     expect(errors).toEqual([]);
