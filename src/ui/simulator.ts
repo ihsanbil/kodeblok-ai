@@ -172,7 +172,8 @@ export function drawMicrobit(host: HTMLElement): void {
     else g.setAttribute('aria-hidden', 'true');
     svg.append(g);
   }
-  host.replaceChildren(svg, sensorControls());
+  host.replaceChildren(svg);
+  document.getElementById('simSense')?.replaceChildren(sensorControls());
   redraw();
 }
 

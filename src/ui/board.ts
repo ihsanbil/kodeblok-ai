@@ -102,6 +102,7 @@ export function renderBoard(): void {
   const sim = $('simHost');
   /* the simulated modules and network under the simulator follow the board and the project's extensions */
   setModules($('modHost'), b.id, app.proj?.extensions ?? []);
+  $('simSense').replaceChildren();
   if (b.family === 'microbit') drawMicrobit(sim);
   else drawGenericBoard(sim);
   /* the board's name and what sets it apart, above the drawing, so no two boards look alike */

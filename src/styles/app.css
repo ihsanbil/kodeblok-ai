@@ -791,7 +791,7 @@ body.pyopen .zoombar,body.pyopen #emptyHint{display:none!important}
 .mtest span{font-size:14px;color:var(--mut)}
 .madapt{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:13px;color:var(--mut);line-height:1.4}
 .madapt b{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--panel2);color:var(--ink);font:800 12px/1 var(--fd)}
-.mdfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:4px}
+.mdfoot{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding:8px 0 2px;background:var(--panel)}
 .mref{font:600 11px/1 var(--fm);color:var(--mut)}
 .mgo{min-height:50px;padding:0 24px 0 18px;border-radius:999px;font-size:16px;box-shadow:0 3px 0 #000}
 .mgo svg{fill:currentColor}
@@ -845,7 +845,8 @@ body.pyopen .zoombar,body.pyopen #emptyHint{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){ .mcard,.mcat::after{transition:none} }
 /* ---------- the micro:bit's sensors under the simulator ---------- */
-.simsense{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:470px;margin-top:12px}
+.simsensehost{display:contents}
+.simsense{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:470px}
 body.bigsim .simsense{max-width:760px;grid-template-columns:repeat(4,minmax(0,1fr))}
 .sense{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:12px;background:var(--panel)}
 .sense svg,.simshake svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
