@@ -274,6 +274,33 @@ export function addSprite(costume: string, name?: string, more: readonly string[
   toast(tr('{name} added. Give it its own code!', { name: sp.name }));
 }
 
+/** a copy of sprite `t`: its costumes, sounds and code, placed a little to the side (Scratch's "duplicate") */
+export function duplicateSprite(t: Target): void {
+  const p = project();
+  if (p.sprites.length >= MAX_SPRITES) {
+    toast(tr('At most {n} sprites per project.', { n: MAX_SPRITES }));
+    return;
+  }
+  saveCur();
+  const base = t.name.replace(/\d+$/, '').slice(0, 12) || tr('Sprite');
+  let name = base + 2,
+    i = 2;
+  while (p.sprites.some((s) => s.name === name)) name = base + ++i;
+  const sp = mkSprite(name, t.home.costume, t.home.x, t.home.y, {
+    xml: t.xml,
+    costumes: [...t.costumes],
+    sounds: [...t.sounds]
+  });
+  Object.assign(sp.home, t.home, {
+    x: Math.max(-240, Math.min(240, t.home.x + 20)),
+    y: Math.max(-180, Math.min(180, t.home.y - 20))
+  });
+  resetLive(sp);
+  p.sprites.splice(p.sprites.indexOf(t) + 1, 0, sp);
+  selectTarget(sp);
+  toast(tr('{name} added.', { name: sp.name }));
+}
+
 /** When the app opens: load the saved project (migrating v1 if needed) or the starter example. Returns true if a saved project was loaded. */
 export function loadSaved(): boolean {
   const s = savedText();

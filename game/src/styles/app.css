@@ -200,6 +200,8 @@ body.stage-small .sinfo .f-name,body.stage-small .sinfo .f-show{grid-column:1/-1
 .del{position:absolute;top:-14px;right:-14px;z-index:2;width:40px;height:40px;border:0;background:transparent;padding:0;display:grid;place-items:center}
 .del svg{width:28px;height:28px;padding:6px;border-radius:50%;background:var(--bad);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .del:hover svg{transform:scale(1.12)}
+.del.dupl{right:auto;left:-14px}
+.del.dupl svg{background:var(--ink);color:var(--panel)}
 .spritepane>.del{display:none}
 .stagepane{align-items:center;text-align:center}
 .sphead{align-self:stretch;padding:8px 6px;background:var(--panel2);border-bottom:1px solid var(--line);color:var(--ink);font-weight:700;font-size:13px}

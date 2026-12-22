@@ -27,6 +27,7 @@ Write a new ADR when a change is hard to reverse or affects many modules
 | [0015](0015-two-editors-one-site.md) | Two editors on one site (EduBlock Game and EduBlock Hardware), with a landing page | Accepted |
 | [0016](0016-code-view-both-ways.md) | Edit a program as blocks, Python or JavaScript, both ways | Proposed |
 | [0017](0017-game-blocks-like-scratch-3.md) | EduBlock Game blocks follow Scratch 3 (names, order, inputs) | Accepted |
+| [0018](0018-game-sounds-tab.md) | A Sounds tab like Scratch 3: record, upload, edit with effects | Accepted |
 
 Template:
 

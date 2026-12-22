@@ -9,7 +9,7 @@ import { renameSpriteRefs } from '../editor/workspace';
 import { $, $in, esc, toast } from './dom';
 import { t as tr } from '../i18n';
 import { app, cur, project } from '../app/state';
-import { addSprite, saveCur, scheduleSave, selectTarget, thumbOf } from '../app/project';
+import { addSprite, duplicateSprite, saveCur, scheduleSave, selectTarget, thumbOf } from '../app/project';
 import { initFabs, registerFab } from './fab';
 import { openBdLib, openSpriteLib, uploadImage, useBackdrop } from './library';
 import { newPainting, renderCostView, showPaint, surpriseBackdrop } from './tabs';
@@ -53,6 +53,7 @@ export function renderSprites(): void {
   const box = $('spriteList');
   /* keep the delete button in the page while the tiles are rebuilt (it is hidden when no sprite holds it) */
   $('spritePane').appendChild($('delSprite'));
+  $('spritePane').appendChild($('dupSprite'));
   box.replaceChildren();
   for (const sp of project().sprites) {
     const tile = document.createElement('div');
@@ -66,7 +67,7 @@ export function renderSprites(): void {
     b.onclick = () => selectTarget(sp);
     tile.appendChild(b);
     /* the delete button sits on the corner of the selected sprite */
-    if (sp === rt.selected) tile.appendChild($('delSprite'));
+    if (sp === rt.selected) tile.append($('dupSprite'), $('delSprite'));
     box.appendChild(tile);
   }
 }
@@ -158,6 +159,11 @@ export function initPanels(): void {
     selectTarget(p.sprites[Math.max(0, i - 1)] ?? p.stage);
     deleted = { sprite: t, at: i, proj: p };
     toast(tr('Sprite deleted.'), restoreSprite);
+  };
+  /* like Scratch's "duplicate": the same costumes, sounds and code, a little to the side */
+  $('dupSprite').onclick = () => {
+    const t = cur();
+    if (!t.isStage) duplicateSprite(t);
   };
   registerFab({ fab: 'spriteFab', menu: 'fabMenu', btn: 'fabMain' }, (f) => {
     if (f === 'pick') openSpriteLib();

@@ -38,7 +38,15 @@ const COST_FAB = { fab: 'costFab', menu: 'costMenu', btn: 'costAdd' };
 /** which picture the paint editor shows now, so re-rendering the tiles keeps its undo history */
 let painting: { t: Target; id: string } | null = null;
 
-function tile(no: number, src: string, name: string, on: boolean, onSel: () => void, onRm: (() => void) | null) {
+function tile(
+  no: number,
+  src: string,
+  name: string,
+  on: boolean,
+  onSel: () => void,
+  onRm: (() => void) | null,
+  onDup: (() => void) | null = null
+) {
   const d = document.createElement('div');
   d.className = 'ctile';
   d.setAttribute('role', 'listitem');
@@ -57,7 +65,31 @@ function tile(no: number, src: string, name: string, on: boolean, onSel: () => v
     r.onclick = onRm;
     d.appendChild(r);
   }
+  if (onDup) {
+    const c = document.createElement('button');
+    c.className = 'dup';
+    c.setAttribute('aria-label', tr('Duplicate {name}', { name }));
+    c.innerHTML = icon('copy');
+    c.onclick = onDup;
+    d.appendChild(c);
+  }
   return d;
+}
+
+/** a copy of the picture in the paint editor, right after it in the list ("Costume2", like Scratch) */
+function duplicatePic(t: Target, i: number) {
+  const list = picsOf(t),
+    id = list[i];
+  if (id === undefined) return;
+  const names = new Set(list.map((x) => picName(t, x))),
+    base = picName(t, id).replace(/\d+$/, '').slice(0, 12) || tr(t.isStage ? 'Backdrop' : 'Costume');
+  let n = 2;
+  while (names.has(base + n)) n++;
+  const nid = newId();
+  custom[nid] = { name: (base + n).slice(0, 14), uri: paintPng() };
+  list.splice(i + 1, 0, nid);
+  wear(t, nid);
+  afterPics(t);
 }
 
 function costMenu(items: [string, string, string][]) {
@@ -165,7 +197,8 @@ export function renderCostView(): void {
               put(next, next);
               afterPics(t);
             }
-          : null
+          : null,
+        i === at && list.length < 40 ? () => duplicatePic(t, i) : null
       )
     )
   );

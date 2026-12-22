@@ -864,6 +864,7 @@ export const ID: Readonly<Record<string, string>> = {
   giant: 'raksasa',
   kitten: 'anak kucing',
   'Text to Speech': 'Teks ke Ucapan',
+  'Duplicate sprite': 'Duplikat sprite',
   /* Sounds tab (ADR-0018) */
   'Add a sound': 'Tambah suara',
   'Upload a sound': 'Unggah suara',
