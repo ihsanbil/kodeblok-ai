@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FFC400">
 <title>EduBlock – Block coding for micro:bit and ESP32</title>
-  <script type="module" crossorigin src="./assets/index-0g2KaiYw.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-n-VVK423.css">
+  <script type="module" crossorigin src="./assets/index-DQ7d-Lb5.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CXzfq2p7.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -92,7 +92,7 @@
  <label class="pbox"><span class="vh">Project name</span><input class="pname" id="pname" value="My first project" aria-label="Project name" maxlength="40"></label>
  <span class="saved" id="saveState" role="status">Saved</span>
  <span class="sp"></span>
- <button class="mbtn" id="missionBtn"><svg><use href="#i-star"/></svg><span class="lbl">Missions</span><span class="badge" id="mBadge">0/8</span></button>
+ <button class="mbtn" id="missionBtn"><svg><use href="#i-star"/></svg><span class="lbl">Missions</span><span class="badge" id="mBadge">0/43</span></button>
  <div class="runwrap mobile-run">
   <button class="tbtn run flagBtn" aria-label="Run"><svg><use href="#i-play"/></svg></button>
   <button class="tbtn stopb stopBtn" aria-label="Stop"><svg><use href="#i-stop"/></svg></button>
@@ -120,6 +120,7 @@
      <button id="zReset" aria-label="Normal size" title="Normal size"><svg><use href="#i-zreset"/></svg></button>
      <button id="zIn" aria-label="Zoom in" title="Zoom in"><svg><use href="#i-zin"/></svg></button>
     </div>
+    <aside class="mcoach" id="mCoach" aria-label="Mission" aria-live="polite" hidden></aside>
     <div class="empty" id="emptyHint"><div><b>Your code area is empty</b><span data-t-html>Open the <b class="hl">Basic</b> category and drag “on start” or “forever” here, then put other blocks inside it.</span></div></div>
    </div>
   </div>
@@ -151,6 +152,7 @@
     <button class="simtool" id="muteBtn" aria-label="Sound off" title="Sound off" aria-pressed="false"><svg><use href="#i-sound"/></svg></button>
     <button class="simtool" id="fullBtn" aria-label="Bigger simulator" title="Bigger simulator" aria-pressed="false"><svg><use href="#i-full"/></svg></button>
    </div>
+   <div class="simsensehost" id="simSense"></div>
   </section>
   <section class="consolebox" id="consoleBox" aria-label="Output">
    <div class="conshead">
@@ -183,12 +185,16 @@
  </div>
 </div>
 <div class="modal" id="mModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
- <div class="sheet">
+ <div class="sheet wide msheet">
   <button class="ibtn x" id="mClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
-  <h2 id="mTitle">Coding Missions</h2>
-  <p class="sub" id="mSub">Finish challenges, collect stars.</p>
-  <div class="bar"><i id="mBar"></i></div>
-  <div id="mList"></div>
+  <h2 id="mTitle">Missions</h2>
+  <div class="mcats" id="mCats" role="tablist" aria-label="Mission categories"></div>
+  <div class="mbrowse" id="mBrowse">
+   <p class="mabout" id="mAbout"></p>
+   <div class="mlevels" id="mLevels" role="tablist" aria-label="Levels"></div>
+   <div class="mgrid" id="mList"></div>
+  </div>
+  <div class="mdetail" id="mDetail" hidden></div>
  </div>
 </div>
 <div class="modal" id="mbModal" role="dialog" aria-modal="true" aria-labelledby="mbTitle">
