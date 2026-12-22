@@ -9,6 +9,23 @@ import { t } from '../i18n';
 import '../codegen/js-runtime';
 import { callXml, openMyBlockEditor, partsOf, proccodeOf, watchDefines } from '../blocks/myblocks';
 
+/* zelos with round menus and text boxes on the blocks too, like the number inputs (owner's request 2026-12-22:
+   input shapes as students know them from Scratch) */
+const KB_RENDERER = 'kb_zelos';
+class RoundConstants extends Blockly.zelos.ConstantProvider {
+  constructor() {
+    super();
+    this.FIELD_BORDER_RECT_RADIUS = 20;
+  }
+}
+class RoundRenderer extends Blockly.zelos.Renderer {
+  protected override makeConstants_(): Blockly.zelos.ConstantProvider {
+    return new RoundConstants();
+  }
+}
+if (!Blockly.registry.hasItem(Blockly.registry.Type.RENDERER, KB_RENDERER))
+  Blockly.blockRendering.register(KB_RENDERER, RoundRenderer);
+
 export let ws: Blockly.WorkspaceSvg;
 
 export interface EditorEvents {
@@ -48,7 +65,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
     sounds: location.protocol !== 'file:',
     toolbox: buildToolbox(false, new Set(), false),
     /* zelos: block sizes and shapes in the proportions students know from Scratch (48 px blocks, 32 px inputs) */
-    renderer: 'zelos',
+    renderer: KB_RENDERER,
     theme: dark ? themeDark : themeLight,
     grid: { spacing: 26, length: 2, colour: dark ? '#323C63' : '#F0E3CE', snap: true },
     zoom: { controls: false, wheel: true, pinch: true, startScale: normalScale(el), minScale: 0.3, maxScale: 2 },

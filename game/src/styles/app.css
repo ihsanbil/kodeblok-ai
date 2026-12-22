@@ -55,8 +55,8 @@ body.present .work{z-index:4}
 .badge{background:#1F2328;color:#FFC400;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:800}
 .runwrap{display:flex;gap:6px}
 /* the run button is a green flag (our own drawing), like the flag in the "when flag clicked" block */
-.tbtn.run{background:#fff;color:#1F2328;border:2px solid #1F2328;border-radius:8px;padding:0 16px;font-size:15px}
-.tbtn.run svg{width:24px;height:24px}
+.tbtn.run{background:#fff;color:#1F2328;border:2px solid #1F2328;border-radius:8px;padding:0 12px;font-size:15px}
+.tbtn.run svg{width:22px;height:22px}
 .tbtn.run:hover{background:#EEF9F0}
 body.running .tbtn.run{background:#DDF4E1;border-color:#1E7A31}
 [data-theme=dark] .tbtn.run{background:#23272E;color:#F3F4F6;border-color:#4A515C}

@@ -226,7 +226,7 @@ test('Make a Block dialog: the trash removes the part being edited; "Run without
   await page.locator('.blocklyMainBackground').waitFor();
   const d = page.locator('g.my_define .blocklyText', { hasText: 'define' }).first();
   await d.click({ button: 'right' });
-  await page.locator('.blocklyContextMenu').getByText('Edit').click();
+  await page.locator('.blocklyContextMenu').getByText('Edit', { exact: true }).click();
   await expect(page.locator('#mbWarp')).toBeChecked();
   expect(errors).toEqual([]);
 });
