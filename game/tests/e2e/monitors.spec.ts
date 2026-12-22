@@ -4,7 +4,12 @@ import { test, expect } from '@playwright/test';
 import { boot, tapCategory } from './palette.helpers';
 
 declare const KB: {
-  Blockly: { getMainWorkspace(): { createVariable(n: string): unknown; getToolbox(): { refreshSelection(): void } } };
+  Blockly: {
+    getMainWorkspace(): {
+      getVariableMap(): { createVariable(n: string): unknown };
+      getToolbox(): { refreshSelection(): void };
+    };
+  };
   __test: { proj: { monitors: { kind: string; name: string }[] } };
 };
 
@@ -12,7 +17,7 @@ test('ticking a variable shows it on the stage and is saved', async ({ page }) =
   const errors = await boot(page);
   await page.evaluate(() => {
     const ws = KB.Blockly.getMainWorkspace();
-    ws.createVariable('skor');
+    ws.getVariableMap().createVariable('skor');
     ws.getToolbox().refreshSelection();
   });
   await tapCategory(page, 'Variables');

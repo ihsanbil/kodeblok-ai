@@ -90,10 +90,12 @@ test('the "add a sprite" choices are round buttons, whole and uncovered on a lap
     /* Escape closes it; a choice still works */
     await page.keyboard.press('Escape');
     await expect(page.locator('#fabMenu')).toBeHidden();
+    /* the project is saved when the page is left, so each size starts with the sprites of the one before */
+    const before = await page.locator('#spriteList .stile').count();
     await page.click('#fabMain');
     await page.click('#fabMenu [data-f=surprise]');
     await expect(page.locator('#fabMenu')).toBeHidden();
-    await expect(page.locator('#spriteList .stile')).toHaveCount(2);
+    await expect(page.locator('#spriteList .stile')).toHaveCount(before + 1);
     expect(errors).toEqual([]);
   }
 });

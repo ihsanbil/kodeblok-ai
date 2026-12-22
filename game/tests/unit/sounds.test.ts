@@ -154,6 +154,33 @@ describe('the project keeps its own sounds', () => {
   });
 });
 
+describe('stage checkboxes are saved', () => {
+  const cat: Catalog = { isSprite: () => true, isBackdrop: () => true, isSound: () => false, extensions: [] };
+  const fake: BlockCodec = { toJson: (xml) => ({ xml }), toXml: (j) => String((j as { xml?: string }).xml ?? '') };
+  it('only well-formed monitors are kept, once each, and they survive a project file', () => {
+    const d = cleanDef(
+      {
+        name: 'M',
+        sprites: [{ name: 'A', c: 'blip' }],
+        monitors: [
+          { kind: 'var', name: 'skor' },
+          { kind: 'var', name: 'skor' },
+          { kind: 'list', name: 'buah' },
+          { kind: 'x', name: 'y' },
+          'z'
+        ]
+      },
+      cat
+    );
+    expect(d.monitors).toEqual([
+      { kind: 'var', name: 'skor' },
+      { kind: 'list', name: 'buah' }
+    ]);
+    expect(readProject(unpackProject(packKbk(toV2(d, fake))), fake, cat).def.monitors).toEqual(d.monitors);
+    expect(cleanDef({ name: 'old', sprites: [{ name: 'A', c: 'blip' }] }, cat).monitors).toEqual([]);
+  });
+});
+
 describe('built-in sounds and sound menus', () => {
   it('there are many built-in sounds, each with its own id', () => {
     expect(SOUNDS.length).toBeGreaterThanOrEqual(30);
