@@ -56,6 +56,8 @@ export const MAX_WAV_URI = 800_000;
 export const CUSTOM_ID = /^u[a-z0-9]{1,16}$/;
 export const MAX_SPRITES = 12;
 export const MAX_CODE = 2_000_000;
+/** the built-in sound a sprite starts with (assets/sounds.ts FIRST_SOUND) */
+const FIRST_SOUND = 'pop';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -146,6 +148,18 @@ export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
   const bds = strings(st.bds).filter(okBd);
   const bd0 = okBd(d.backdrop) ? d.backdrop : (bds[0] ?? 'putih');
   if (!bds.includes(bd0)) bds.unshift(bd0);
+  const stageSounds = uniq(strings(st.sounds).filter(okSnd));
+  /* a project saved before the Sounds tab (no "monitors" yet) and without any sound: like Scratch, every sprite and
+     the stage get a first sound, so the sound blocks and the Sounds tab aren't empty */
+  if (
+    !Array.isArray(d.monitors) &&
+    cat.isSound(FIRST_SOUND) &&
+    !stageSounds.length &&
+    sprites.every((s) => !s.sounds.length)
+  ) {
+    stageSounds.push(FIRST_SOUND);
+    for (const s of sprites) s.sounds.push(FIRST_SOUND);
+  }
   return {
     name: str(d.name, 40, '').trim() || t('Untitled project'),
     backdrop: bd0,
@@ -160,7 +174,7 @@ export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
     stage: {
       xml: stageXml,
       bds: uniq(bds),
-      sounds: uniq(strings(st.sounds).filter(okSnd))
+      sounds: stageSounds
     },
     sprites,
     cur: Number.isInteger(d.cur) ? (d.cur as number) : 0

@@ -154,6 +154,39 @@ describe('the project keeps its own sounds', () => {
   });
 });
 
+describe('projects from before the Sounds tab', () => {
+  const cat: Catalog = { isSprite: () => true, isBackdrop: () => true, isSound: (id) => id === 'pop', extensions: [] };
+  it('get a first sound for every sprite and the stage when they had none at all', () => {
+    const d = cleanDef(
+      {
+        name: 'Lama',
+        sprites: [
+          { name: 'A', c: 'blip' },
+          { name: 'B', c: 'blip' }
+        ]
+      },
+      cat
+    );
+    expect(d.sprites.map((s) => s.sounds)).toEqual([['pop'], ['pop']]);
+    expect(d.stage.sounds).toEqual(['pop']);
+  });
+  it('keep their sounds as they are when they had some, and new projects are never changed', () => {
+    const some = cleanDef(
+      {
+        name: 'L',
+        sprites: [
+          { name: 'A', c: 'blip', sounds: ['pop'] },
+          { name: 'B', c: 'blip' }
+        ]
+      },
+      cat
+    );
+    expect(some.sprites.map((s) => s.sounds)).toEqual([['pop'], []]);
+    const now = cleanDef({ name: 'N', monitors: [], sprites: [{ name: 'A', c: 'blip' }] }, cat);
+    expect(now.sprites[0]?.sounds).toEqual([]);
+  });
+});
+
 describe('stage checkboxes are saved', () => {
   const cat: Catalog = { isSprite: () => true, isBackdrop: () => true, isSound: () => false, extensions: [] };
   const fake: BlockCodec = { toJson: (xml) => ({ xml }), toXml: (j) => String((j as { xml?: string }).xml ?? '') };
