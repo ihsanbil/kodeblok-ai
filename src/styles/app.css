@@ -670,7 +670,7 @@ body.running .bench .simboard{transform:translateY(-3px);filter:drop-shadow(0 16
 .conspane > .tbtn.icob{position:absolute;top:6px;right:8px;z-index:1;width:36px;min-width:36px;min-height:36px;padding:0;justify-content:center;border-radius:10px;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .conspane > .tbtn.icob[hidden]{display:none}
 .conspane > .tbtn.icob svg{width:18px;height:18px}
-#consPane .console,#consPane .consempty,#pyPane .pycode{padding-right:52px}
+#consPane .console,#consPane .consempty{padding-right:52px}
 .boardpick .row .devsave{min-height:38px;padding:0 12px;font-size:13px}
 .boardpick .row .devsave svg{width:16px;height:16px}
 @media (min-width:901px){
@@ -687,18 +687,40 @@ body.running .bench .simboard{transform:translateY(-3px);filter:drop-shadow(0 16
 /* Blocks / MicroPython switch above the code area (2026-12-22) */
 .codeswitch{position:absolute;top:12px;left:calc(var(--code-left,0px) + (100% - var(--code-left,0px)) / 2);transform:translateX(-50%);z-index:82;display:flex;gap:2px;padding:4px;border:2px solid var(--line);border-radius:999px;background:var(--panel);box-shadow:0 6px 16px -8px rgba(80,58,0,.35)}
 .codeswitch[hidden]{display:none}
-.cswitch{min-height:36px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--mut);font:700 14px/1 var(--fb);cursor:pointer;white-space:nowrap}
+.cswitch{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 15px 0 12px;border:0;border-radius:999px;background:transparent;color:var(--mut);font:700 14px/1 var(--fb);cursor:pointer;white-space:nowrap}
+.cswitch[hidden]{display:none}
+.cswitch svg{width:18px;height:18px;flex:none}
 .cswitch:hover{color:var(--ink)}
 .cswitch.on{background:#1F2328;color:#FFC400}
 [data-theme=dark] .cswitch.on{background:#FFD54A;color:#14161C}
 .cswitch:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.pyview{position:absolute;inset:0;z-index:81;display:flex;flex-direction:column;padding:64px 18px 18px;background:var(--panel2)}
+.pyview{position:absolute;inset:0;z-index:81;display:flex;flex-direction:column;gap:8px;padding:66px 18px 14px;background:var(--panel2)}
 .pyview[hidden]{display:none}
-.pyhead{display:flex;align-items:center;gap:12px;margin:0 0 10px}
-.pyhead p{flex:1;margin:0;color:var(--mut);font-size:13px}
-.pyview .pycode{flex:1;min-height:0;border:2px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14px;background:var(--panel)}
+.pyhead{display:flex;align-items:center;gap:8px}
+.pyhead .ibtn{width:44px;height:44px;padding:0;border-radius:12px;background:var(--panel)}
+.pyhead .ibtn svg{width:20px;height:20px}
+.pyhead .ibtn:disabled{opacity:.4}
+.cstate{flex:1;min-width:0;display:flex;align-items:center;gap:9px;margin:0;min-height:44px;padding:6px 14px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:13.5px;line-height:1.35}
+.cstate svg{width:20px;height:20px;flex:none}
+.cstate span{min-width:0}
+.cstate[data-state=ok] svg{color:#1E7B34}
+[data-theme=dark] .cstate[data-state=ok] svg{color:#8EE6A0}
+.cstate[data-state=checking]{color:var(--mut)}
+.cstate[data-state=error]{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--panel));color:var(--ink)}
+.cstate[data-state=error] svg{color:var(--bad)}
+.cstate.tap{cursor:pointer}
+.cstate[data-state=readonly]{color:var(--mut)}
+.pyview .pycode{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0;border:2px solid var(--line);border-radius:14px;background:var(--panel);font-size:inherit;white-space:normal}
+.pycode .cm-editor{flex:1;min-height:0;--code-size:15px}
+.pyplain{flex:1;margin:0;overflow:auto;padding:10px 14px 10px 56px;font:15px/1.6 var(--fm);white-space:pre;tab-size:4;color:var(--ink)}
+.ckeys{display:none;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+.ckeys button{flex:none;min-width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:700 17px/1 var(--fm);touch-action:manipulation}
+.ckeys button:active{background:var(--brand);color:var(--brandInk)}
+@media (pointer:coarse){ .ckeys{display:flex} .pycode .cm-editor{--code-size:16px} }
+.cleave{margin:0 0 10px;padding:10px 12px;border-left:4px solid var(--bad);border-radius:8px;background:color-mix(in srgb,var(--bad) 8%,var(--panel));font-weight:600}
 body.pyopen .zoombar,body.pyopen #emptyHint{display:none!important}
-@media (max-width:900px){ .codeswitch{top:8px} .pyview{padding:58px 10px 10px} .pyhead p{font-size:12px} }
+@media (max-width:900px){ .codeswitch{top:8px} .pyview{padding:58px 10px 10px} .cstate{font-size:12.5px} }
+@media (max-width:560px){ .cswitch svg{display:none} .cswitch{padding:0 12px} }
 
 /* Example projects as picture cards */
 .exsheet h2{margin-top:2px}

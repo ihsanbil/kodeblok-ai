@@ -165,7 +165,7 @@ for (const size of SIZES.slice(0, 3)) {
 }
 
 /* Proposals after the re-check (owner: "Okey lanjut", 2026-12-22) */
-test('Blocks / MicroPython switch above the code area', async ({ page }) => {
+test('Blocks / Python / JavaScript switch above the code area', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await boot(page);
   await page.evaluate(() => KB.__test.loadExample('blink'));
@@ -187,12 +187,14 @@ test('Blocks / MicroPython switch above the code area', async ({ page }) => {
   await page.click('#blocksTab');
   await expect(page.locator('#pyPane')).toBeHidden();
   await expect(page.locator('.zoombar')).toBeVisible();
-  /* a C++ board has no MicroPython: no switch, and the blocks stay */
+  /* a C++ board has no MicroPython: the Python tab goes, JavaScript stays (it is a text form of the blocks) */
   await page.click('#pyTab');
   await page.selectOption('#boardSel', 'uno');
   await page.waitForTimeout(300);
-  await expect(page.locator('#codeSwitch')).toBeHidden();
-  await expect(page.locator('#pyPane')).toBeHidden();
+  await expect(page.locator('#codeSwitch')).toBeVisible();
+  await expect(page.locator('#pyTab')).toBeHidden();
+  await expect(page.locator('#jsTab')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#pyCode')).toContainText('basic.forever(function () {');
   expect(errors).toEqual([]);
 });
 

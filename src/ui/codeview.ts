@@ -1,61 +1,75 @@
-/* The switch above the code area: Blocks or MicroPython, as in the micro:bit block editors. The MicroPython view
-   is the code made from the blocks, read only; it fills the code area so it is easy to read on a tablet.
-   It replaces the MicroPython tab that used to sit in the panel under the simulator (one place for the code). */
+/* The switch above the code area: Blocks, Python or JavaScript, as in the micro:bit block editors. The code views
+   fill the code area so the code is easy to read and type on a tablet; ui/codepane.ts fills them and reads typed
+   code back into blocks. One switch for the code, so there is never a second menu for it.
+   Python shows for boards whose program is MicroPython; JavaScript shows for every board (it is a text form of
+   the blocks, see docs/adr/0016-code-view-both-ways.md). */
 import { resize } from '../editor/workspace';
 
-export type CodeView = 'blocks' | 'py';
+export type CodeView = 'blocks' | 'py' | 'js';
+const TABS: Record<CodeView, string> = { blocks: 'blocksTab', py: 'pyTab', js: 'jsTab' };
+const ORDER: CodeView[] = ['blocks', 'py', 'js'];
 const el = (id: string) => document.getElementById(id);
 let current: CodeView = 'blocks';
 const listeners: ((v: CodeView) => void)[] = [];
+/** asked before the view changes: false keeps the view (code that is not blocks yet, ui/codepane.ts) */
+let guard: (to: CodeView) => boolean = () => true;
 
 export const codeView = (): CodeView => current;
-/** told when the view changes (the MicroPython view fills itself then) */
+/** told when the view changes (the code views fill themselves then) */
 export function onCodeView(fn: (v: CodeView) => void): void {
   listeners.push(fn);
 }
+export function setCodeViewGuard(fn: (to: CodeView) => boolean): void {
+  guard = fn;
+}
+const available = (v: CodeView) => v === 'blocks' || !(el(TABS[v])?.hidden ?? true);
 
-export function showCodeView(v: CodeView): void {
-  if (v === 'py' && el('codeSwitch')?.hidden) v = 'blocks';
+/** show a view; force skips the guard (the student chose to leave code that is not blocks yet) */
+export function showCodeView(v: CodeView, force = false): void {
+  if (!available(v)) v = 'blocks';
+  if (v !== current && !force && !guard(v)) return;
   const changed = v !== current;
   current = v;
-  const py = v === 'py';
-  for (const [id, on] of [
-    ['blocksTab', !py],
-    ['pyTab', py]
-  ] as const) {
-    const tab = el(id);
+  const code = v !== 'blocks';
+  for (const k of ORDER) {
+    const tab = el(TABS[k]);
+    const on = k === v;
     tab?.classList.toggle('on', on);
     tab?.setAttribute('aria-selected', String(on));
     tab?.setAttribute('tabindex', on ? '0' : '-1');
   }
   const pane = el('pyPane');
-  if (pane) pane.hidden = !py;
+  if (pane) {
+    pane.hidden = !code;
+    pane.setAttribute('aria-labelledby', TABS[v]);
+  }
   const blocks = el('blocklyDiv');
-  if (blocks) blocks.inert = py;
-  document.body.classList.toggle('pyopen', py);
-  if (!py && changed) setTimeout(resize, 30);
+  if (blocks) blocks.inert = code;
+  document.body.classList.toggle('pyopen', code);
+  if (!code && changed) setTimeout(resize, 30);
   for (const f of listeners) f(v);
 }
 
-/** the switch shows only for boards whose program is MicroPython */
+/** the Python tab shows only for boards whose program is MicroPython */
 export function setPyAvailable(on: boolean): void {
-  const sw = el('codeSwitch');
-  if (!sw) return;
-  sw.hidden = !on;
-  if (!on && current === 'py') showCodeView('blocks');
+  const tab = el('pyTab');
+  if (!tab) return;
+  tab.hidden = !on;
+  if (!on && current === 'py') showCodeView('js', true);
 }
 
 export function initCodeView(): void {
-  const order: CodeView[] = ['blocks', 'py'];
-  for (const v of order) {
-    const tab = el(v === 'py' ? 'pyTab' : 'blocksTab');
+  for (const v of ORDER) {
+    const tab = el(TABS[v]);
     if (!tab) continue;
     tab.onclick = () => showCodeView(v);
     tab.onkeydown = (e) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const next: CodeView = v === 'py' ? 'blocks' : 'py';
+      const shown = ORDER.filter(available);
+      const i = shown.indexOf(v);
+      const next = shown[(i + (e.key === 'ArrowRight' ? 1 : shown.length - 1)) % shown.length] ?? 'blocks';
       showCodeView(next);
-      el(next === 'py' ? 'pyTab' : 'blocksTab')?.focus();
+      el(TABS[current])?.focus();
     };
   }
 }

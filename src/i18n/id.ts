@@ -1179,6 +1179,107 @@ export const ID: Readonly<Record<string, string>> = {
   Mission: 'Misi',
   'A new project for this mission is open. Undo brings back the one you had.':
     'Proyek baru untuk misi ini sudah dibuka. Tekan Urungkan untuk kembali ke proyekmu tadi.',
+  'Expected the name of a variable here.': 'Di sini harus ada nama variabel.',
+  '"{name}" is not a variable yet. Give it a value first: let {name} = 0':
+    '"{name}" belum jadi variabel. Beri nilai dulu: let {name} = 0',
+  'There is no block for {code} yet.': 'Belum ada blok untuk {code}.',
+  '{name} gives a value. Use it inside another block, for example in an if.':
+    '{name} menghasilkan nilai. Pakai di dalam blok lain, misalnya di dalam if.',
+  '{name} does something but gives no value. Put it on a line of its own.':
+    '{name} melakukan sesuatu tapi tidak menghasilkan nilai. Taruh di baris sendiri.',
+  '{name} needs {n} values between ( and ).': '{name} butuh {n} nilai di antara ( dan ).',
+  'Write this choice in quotes, like "{v}".': 'Tulis pilihan ini di antara tanda kutip, seperti "{v}".',
+  '"{v}" is not one of the choices of {name}.': '"{v}" bukan salah satu pilihan {name}.',
+  'Only a name can get a value with =. To compare, use ==.':
+    'Hanya nama yang bisa diberi nilai dengan =. Untuk membandingkan, pakai ==.',
+  'A list starts empty here: write [] and add values with blocks.':
+    'Di sini daftar dimulai kosong: tulis [] lalu tambah isinya dengan blok.',
+  'A loop here counts from 0: write let i = 0.': 'Perulangan di sini menghitung dari 0: tulis let i = 0.',
+  'This line does nothing. Call a block like basic.showNumber(1).':
+    'Baris ini tidak melakukan apa-apa. Panggil blok, misalnya basic.showNumber(1).',
+  '{name}( … ) goes at the left edge, not inside other code.':
+    '{name}( … ) ditulis di tepi kiri, bukan di dalam kode lain.',
+  'Write the name of an icon in quotes, like basic.showIcon("Heart").':
+    'Tulis nama ikon di antara tanda kutip, seperti basic.showIcon("Heart").',
+  'Making your own functions in code is not supported yet. Use My Blocks.':
+    'Membuat fungsi sendiri lewat kode belum bisa. Pakai Blok Saya.',
+  'There is no block for this line yet.': 'Belum ada blok untuk baris ini.',
+  'show leds needs 5 rows of 5 marks: # is on, . is off.': 'show leds butuh 5 baris berisi 5 tanda: # menyala, . mati.',
+  '{name} needs its code inside function () {braces}.': '{name} butuh kodenya di dalam function () {braces}.',
+  '"{name}" is not a variable yet. Give it a value first: {name} = 0':
+    '"{name}" belum jadi variabel. Beri nilai dulu: {name} = 0',
+  '"{name}" is a name EduBlock uses itself. Pick another name.':
+    '"{name}" adalah nama yang dipakai EduBlock sendiri. Pilih nama lain.',
+  'A loop over range( ) goes from 0: write for {name} in range(5):':
+    'Perulangan dengan range( ) mulai dari 0: tulis for {name} in range(5):',
+  'There is no block for this loop yet.': 'Belum ada blok untuk perulangan ini.',
+  'A comment is not closed. Add */ at its end.': 'Komentar belum ditutup. Tambahkan */ di ujungnya.',
+  'A text has no closing quote. Add {q} at its end.':
+    'Teks belum punya tanda kutip penutup. Tambahkan {q} di ujungnya.',
+  '${…} inside `text` is not supported yet. Join texts with +.':
+    '${…} di dalam `teks` belum bisa. Gabungkan teks dengan +.',
+  'This sign can not be read here: {text}': 'Tanda ini tidak bisa dibaca di sini: {text}',
+  'Expected {sign} here.': 'Di sini harus ada {sign}.',
+  'Expected a name here.': 'Di sini harus ada nama.',
+  'Something extra follows on this line. Put it on a line of its own.':
+    'Ada tambahan di baris ini. Taruh di baris sendiri.',
+  'This } has no { above it.': 'Tanda } ini tidak punya { di atasnya.',
+  'A { is not closed. Add } at the end of its block.': 'Tanda { belum ditutup. Tambahkan } di akhir bagiannya.',
+  'Make one name at a time: one let on each line.': 'Buat satu nama sekali jalan: satu let di setiap baris.',
+  'This {word} has no if above it at the same indent.':
+    '{word} ini tidak punya if di atasnya dengan jarak spasi yang sama.',
+  '"{word}" is not supported in EduBlock yet.': '"{word}" belum bisa dipakai di EduBlock.',
+  'A { block needs an if, while or for in front of it.': 'Bagian { butuh if, while atau for di depannya.',
+  'Write the loop like this: for (let i = 0; i < 4; i++)':
+    'Tulis perulangannya seperti ini: for (let i = 0; i < 4; i++)',
+  'A bracket is not closed. Add {sign}.': 'Ada kurung yang belum ditutup. Tambahkan {sign}.',
+  'Put the code of an arrow function inside {braces}.': 'Taruh kode fungsi panah di dalam {braces}.',
+  '"{word}" can not be used here.': '"{word}" tidak bisa dipakai di sini.',
+  'This line stops too early. Something is missing at its end.':
+    'Baris ini berhenti terlalu cepat. Ada yang kurang di ujungnya.',
+  'Something is missing here.': 'Ada yang kurang di sini.',
+  'The spaces at the start of this line do not match the lines above.':
+    'Spasi di awal baris ini tidak cocok dengan baris di atasnya.',
+  'This number can not be read: {text}': 'Angka ini tidak bisa dibaca: {text}',
+  'A name can not start with a number: {text}': 'Nama tidak boleh diawali angka: {text}',
+  'Text with f"…" is not supported yet. Join texts with +.': 'Teks dengan f"…" belum bisa. Gabungkan teks dengan +.',
+  'This line has spaces at its start but nothing above it opens a block.':
+    'Baris ini diawali spasi, tapi tidak ada bagian di atasnya yang dibuka.',
+  'The lines inside need 4 spaces at their start.': 'Baris di dalamnya butuh 4 spasi di awal.',
+  'Expected "in" after the name of a for loop.': 'Setelah nama di perulangan for harus ada "in".',
+  'A try needs an except part.': 'try butuh bagian except.',
+  'Give one name a value at a time: a = 1 on one line, b = 1 on the next.':
+    'Beri nilai satu nama sekali jalan: a = 1 di satu baris, b = 1 di baris berikutnya.',
+  'This line ends with ":" but "{word}" can not start a block.':
+    'Baris ini diakhiri ":" tapi "{word}" tidak bisa membuka bagian baru.',
+  'Expected "else" in "a if test else b".': 'Harus ada "else" di "a if syarat else b".',
+  'Compare two things at a time: write a < b and b < c.': 'Bandingkan dua hal sekali jalan: tulis a < b and b < c.',
+  'Named values like a=1 go after the others.': 'Nilai bernama seperti a=1 ditulis setelah nilai lainnya.',
+  'This line has more spaces at its start than the line above.':
+    'Baris ini punya spasi awal lebih banyak dari baris di atasnya.',
+  'Type your code here': 'Ketik kodemu di sini',
+  'This code matches your blocks. Change one and the other follows.':
+    'Kode ini sama dengan blokmu. Ubah salah satu, yang lain ikut berubah.',
+  'This JavaScript matches your blocks. Change one and the other follows. The board runs MicroPython made from them.':
+    'JavaScript ini sama dengan blokmu. Ubah salah satu, yang lain ikut berubah. Papan menjalankan MicroPython yang dibuat dari blok.',
+  'Turning your code into blocks…': 'Mengubah kodemu jadi blok…',
+  'Line {line}: {message}': 'Baris {line}: {message}',
+  '(and {n} more)': '(dan {n} lagi)',
+  'Your program has blocks that have no {lang} yet ({names}). Change it with the blocks.':
+    'Programmu memakai blok yang belum punya bentuk {lang} ({names}). Ubah lewat blok.',
+  'Your program has blocks that have no {lang} yet. Change it with the blocks.':
+    'Programmu memakai blok yang belum punya bentuk {lang}. Ubah lewat blok.',
+  'The code is tidy again.': 'Kodenya sudah rapi lagi.',
+  'Some code is not blocks yet, so your last blocks run. Fix the marked line.':
+    'Ada kode yang belum jadi blok, jadi blok terakhirmu yang berjalan. Perbaiki baris yang ditandai.',
+  'Some code is not blocks yet': 'Ada kode yang belum jadi blok',
+  'Fix the marked line and your blocks follow. Or go back to your last blocks: the code typed since then is lost.':
+    'Perbaiki baris yang ditandai, nanti blokmu ikut berubah. Atau kembali ke blok terakhirmu: kode yang diketik setelahnya akan hilang.',
+  'Back to my last blocks': 'Kembali ke blok terakhir',
+  'Fix the code': 'Perbaiki kode',
+  'Tidy the code': 'Rapikan kode',
+  Keys: 'Tombol ketik',
+  Indent: 'Jarak masuk',
   GND: 'GND',
   VCC: 'VCC'
 };

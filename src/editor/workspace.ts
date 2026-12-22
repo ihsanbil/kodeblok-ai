@@ -319,6 +319,23 @@ export function loadJson(json: object | null): LoadResult {
   return { ok, dropped };
 }
 
+/** Put in a program the code view read back from code: one step the student can undo, like any block change.
+ *  The view (the blocks are hidden behind the code then) keeps its zoom and scroll. */
+export function applyProgram(json: object): void {
+  const copy = structuredClone(json);
+  dropUnknownBlocks(copy);
+  Blockly.Events.setGroup(true);
+  try {
+    ws.clear();
+    withLegacyPinOptions(() =>
+      Blockly.serialization.workspaces.load(copy as Record<string, unknown>, ws, { recordUndo: true })
+    );
+    markUnsupported(ws, paletteBoard());
+  } finally {
+    Blockly.Events.setGroup(false);
+  }
+}
+
 /** every block type in the program (for missions) */
 export const usedBlockTypes = (): Set<string> => new Set(ws ? ws.getAllBlocks(false).map((b) => b.type) : []);
 /** block types that would run: switched-off blocks (and blocks inside them) don't count for missions */

@@ -21,7 +21,8 @@ import { t } from '../i18n';
 import { $, bindModal, toast } from './dom';
 import { clearConsole, printLine } from './board';
 import { showPane } from './dock';
-import { codeView, onCodeView, setPyAvailable } from './codeview';
+import { setPyAvailable } from './codeview';
+import { refreshCode } from './codepane';
 import { registerDeviceGuard } from '../app/safety';
 
 let link: EspLink | MicrobitLink | null = null;
@@ -493,20 +494,8 @@ function note(text: string, warn = false): void {
   el.classList.toggle('warn', warn);
 }
 
-/* ---------- the MicroPython view ---------- */
-let pyT: ReturnType<typeof setTimeout> | undefined;
-const pyOpen = () => codeView() === 'py';
-/** the code panel follows the blocks (read only) */
-export function refreshCode(): void {
-  if (!canDevice()) return;
-  $('pyCode').textContent = toMicroPython(saveJson(), board().id).code;
-}
-/** the blocks changed: update the code panel a moment later */
-export function codeEdited(): void {
-  if (!canDevice() || !pyOpen()) return;
-  clearTimeout(pyT);
-  pyT = setTimeout(refreshCode, 250);
-}
+/* ---------- the code views (ui/codepane.ts) follow the board ---------- */
+export { codeEdited, refreshCode } from './codepane';
 
 /** show what the chosen board can do with a cable */
 export function render(): void {
@@ -577,7 +566,7 @@ export function render(): void {
         })
       );
   }
-  if (pyOpen()) refreshCode();
+  refreshCode();
 }
 
 export function initDevice(): void {
@@ -605,15 +594,5 @@ export function initDevice(): void {
   $('fwOk').onclick = () => {
     closeFw();
     void installFirmware();
-  };
-  onCodeView((v) => {
-    if (v === 'py') refreshCode();
-  });
-  $('copyPy').onclick = () => {
-    const text = $('pyCode').textContent ?? '';
-    void navigator.clipboard?.writeText(text).then(
-      () => toast(t('Code copied.')),
-      () => toast(t('Could not copy the code.'))
-    );
   };
 }

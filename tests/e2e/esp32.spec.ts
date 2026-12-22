@@ -5,7 +5,7 @@ import { boot } from './palette.helpers';
 import { fakeSerialBoard } from './serial.helpers';
 
 declare const KB: { __test: { loadExample(k: string): void } };
-test('ESP32: the MicroPython tab shows the blocks as code, and follows them', async ({ page }) => {
+test('ESP32: the Python view shows the blocks as code, and follows them', async ({ page }) => {
   const errors = await boot(page);
   await page.evaluate(() => KB.__test.loadExample('blink'));
   await page.waitForTimeout(300);
@@ -17,8 +17,8 @@ test('ESP32: the MicroPython tab shows the blocks as code, and follows them', as
   await expect(code).toContainText('pin2 = Pin(2, Pin.OUT)');
   await expect(code).toContainText('while True:');
   await expect(code).toContainText("print('Blinking!')");
-  /* read only */
-  expect(await code.getAttribute('contenteditable')).toBeNull();
+  /* the code can be typed (docs/adr/0016-code-view-both-ways.md) */
+  await expect(code.locator('.cm-content')).toHaveAttribute('contenteditable', 'true');
   /* micro:bit: its own MicroPython tab, with micro:bit code */
   await page.selectOption('#boardSel', 'microbit');
   await page.waitForTimeout(300);

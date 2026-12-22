@@ -9,7 +9,7 @@ export default tseslint.config(
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
   /* Module boundaries (docs/ARCHITECTURE.md §3) */
   {
-    files: ['src/runtime/**', 'src/codegen/**', 'src/blocks/**', 'src/hardware/**'],
+    files: ['src/runtime/**', 'src/codegen/**', 'src/codetext/**', 'src/blocks/**', 'src/hardware/**'],
     rules: {
       'no-restricted-imports': [
         'error',
