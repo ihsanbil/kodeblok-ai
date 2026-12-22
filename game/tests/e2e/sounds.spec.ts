@@ -24,8 +24,14 @@ const sounds = (page: Page) =>
 /** how many columns of the wave have something drawn in them */
 const drawn = (page: Page) =>
   page.evaluate(() => {
-    const c = document.getElementById('sWaveC') as HTMLCanvasElement;
-    const d = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data;
+    /* read a copy, so the page's own canvas is never read back (the browser warns about that) */
+    const src = document.getElementById('sWaveC') as HTMLCanvasElement,
+      c = document.createElement('canvas');
+    c.width = src.width;
+    c.height = src.height;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g?.drawImage(src, 0, 0);
+    const d = g?.getImageData(0, 0, c.width, c.height).data;
     if (!d) return 0;
     let n = 0;
     for (let x = 0; x < c.width; x += 4) {
