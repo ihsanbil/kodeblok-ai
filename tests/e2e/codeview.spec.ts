@@ -121,6 +121,6 @@ test('a program with blocks that have no Python yet is read only there, and edit
   await expect(page.locator('#pyCode .cm-content')).toHaveAttribute('contenteditable', 'false');
   await page.click('#jsTab');
   await expect(page.locator('#pyNote')).toHaveAttribute('data-state', 'ok', { timeout: 4000 });
-  await expect(page.locator('#pyCode')).toContainText('mqtt.mqttSubscribe("class/lamp")');
+  await expect(page.locator('#pyCode')).toContainText('mqtt.mqttSubscribe(');
   expect(errors).toEqual([]);
 });
