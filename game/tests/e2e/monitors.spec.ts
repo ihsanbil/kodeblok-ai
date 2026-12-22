@@ -31,6 +31,8 @@ test('ticking a variable shows it on the stage and is saved', async ({ page }) =
   await page.reload();
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
   expect(await page.evaluate(() => KB.__test.proj.monitors)).toEqual([{ kind: 'var', name: 'skor' }]);
+  await tapCategory(page, 'Variables');
+  await expect(box).toHaveAttribute('aria-checked', 'true');
   await box.click();
   await expect(box).toHaveAttribute('aria-checked', 'false');
   expect(await page.evaluate(() => KB.__test.proj.monitors)).toEqual([]);
