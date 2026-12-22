@@ -81,6 +81,7 @@ function setTool(t: Tool) {
   if (t !== 'select') endSelection();
   tool = t;
   over.style.cursor = '';
+  showSelButtons();
   document
     .querySelectorAll<HTMLElement>('.ptools button')
     .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
@@ -311,9 +312,13 @@ function flipSelection(h: boolean) {
   drawSel();
   save();
 }
+/** the Duplicate and Delete buttons keep their place (so the picture never jumps):
+ *  seen only with the select tool, usable only while a part is lifted */
 function showSelButtons() {
   const g = document.getElementById('pSelBtns');
-  if (g) g.hidden = !sel;
+  if (!g) return;
+  g.style.visibility = tool === 'select' ? 'visible' : 'hidden';
+  for (const id of ['pSelDup', 'pSelDel']) $<HTMLButtonElement>(id).disabled = !sel;
 }
 
 function selDown(e: PointerEvent, x: number, y: number) {

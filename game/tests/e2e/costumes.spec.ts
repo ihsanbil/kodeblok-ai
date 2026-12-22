@@ -250,15 +250,18 @@ test('the select tool lifts part of the picture to move, resize, duplicate and d
 
   await page.click('.ptools [data-tool=select]');
   await expect(page.locator('.ptools [data-tool=select]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#pSelBtns')).toBeHidden();
+  await expect(page.locator('#pSelDel')).toBeDisabled();
   /* a box drawn round the square lifts it off the page */
+  const board0 = await page.locator('#pOver').boundingBox();
   await drag(page, [0.05, 0.05], [0.4, 0.4]);
-  await expect(page.locator('#pSelBtns')).toBeVisible();
+  await expect(page.locator('#pSelDel')).toBeEnabled();
+  /* the buttons keep their place, so the picture does not jump */
+  expect(await page.locator('#pOver').boundingBox()).toEqual(board0);
   expect(await alphaAt(page, 64, 64)).toBe(0);
   /* dragging inside it moves it; Escape puts it down */
   await drag(page, [0.2, 0.2], [0.7, 0.7]);
   await page.keyboard.press('Escape');
-  await expect(page.locator('#pSelBtns')).toBeHidden();
+  await expect(page.locator('#pSelDel')).toBeDisabled();
   expect(await alphaAt(page, 64, 64)).toBe(0);
   expect(await alphaAt(page, 224, 224)).toBeGreaterThan(0);
   /* the whole move is one undo step */
@@ -271,7 +274,7 @@ test('the select tool lifts part of the picture to move, resize, duplicate and d
   if (!b || !start) throw new Error('no drawing area');
   const k = b.width / 320;
   await page.mouse.click(b.x + b.width * 0.8, b.y + b.height * 0.8);
-  await expect(page.locator('#pSelBtns')).toBeVisible();
+  await expect(page.locator('#pSelDel')).toBeEnabled();
   await page.mouse.move(b.x + (start.x1 + 1) * k, b.y + (start.y1 + 1) * k);
   await page.mouse.down();
   await page.mouse.move(b.x + (start.x1 + 61) * k, b.y + (start.y1 + 61) * k, { steps: 6 });
@@ -291,7 +294,7 @@ test('the select tool lifts part of the picture to move, resize, duplicate and d
   await page.mouse.click(b.x + b.width * 0.95, b.y + b.height * 0.95);
   await page.click('#pSelDup');
   await page.keyboard.press('Delete');
-  await expect(page.locator('#pSelBtns')).toBeHidden();
+  await expect(page.locator('#pSelDel')).toBeDisabled();
   expect(await bounds()).toEqual(big);
   /* the project keeps the picture */
   expect(
