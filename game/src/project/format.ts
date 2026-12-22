@@ -1,6 +1,6 @@
 /* Project format v2 (schemaVersion 2) and migration from the old format (v1, no schemaVersion).
    v1: block code is XML text per sprite. v2: block code is Blockly's JSON serialization,
-   uploaded images are collected in `assets`. See docs/ARCHITECTURE.md §7. */
+   uploaded images and the project's own sounds (WAV) are collected in `assets`. See docs/ARCHITECTURE.md §7. */
 import { t } from '../i18n';
 import { cleanDef, MAX_CODE, type Catalog, type Home, type ProjectDef } from './validate';
 
@@ -29,7 +29,7 @@ export interface ProjectV2 {
   current: number;
   stage: { backdrop: string; backdrops: string[]; sounds: string[]; blocks: object | null };
   sprites: TargetV2[];
-  assets: Record<string, { name: string; type: 'image/png'; data: string }>;
+  assets: Record<string, { name: string; type: 'image/png' | 'audio/wav'; data: string }>;
 }
 
 /** Code that fails to convert to JSON is stored as-is (XML) so no student work is lost. */
@@ -50,9 +50,13 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.i
 /** Only images that are actually used get saved (the localStorage quota is limited). */
 export function toV2(def: ProjectDef, codec: BlockCodec): ProjectV2 {
   const used = new Set([...def.sprites.flatMap((s) => s.costumes), ...def.stage.bds]);
+  const heard = new Set([...def.sprites.flatMap((s) => s.sounds), ...def.stage.sounds]);
   const assets: ProjectV2['assets'] = {};
   for (const [id, img] of Object.entries(def.custom)) {
     if (used.has(id)) assets[id] = { name: img.name, type: 'image/png', data: img.uri };
+  }
+  for (const [id, snd] of Object.entries(def.customSnd ?? {})) {
+    if (heard.has(id)) assets[id] = { name: snd.name, type: 'audio/wav', data: snd.uri };
   }
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -100,10 +104,12 @@ function blocksToXml(b: unknown, codec: BlockCodec, problems: string[]): string 
 /** Convert v2 to the old shape, then validate with the same rules (one validation entry point). */
 function fromV2(d: Obj, codec: BlockCodec, problems: string[]): unknown {
   const st = isObj(d.stage) ? d.stage : {};
-  const custom: Obj = {};
+  const custom: Obj = {},
+    customSnd: Obj = {};
   if (isObj(d.assets)) {
     for (const [id, a] of Object.entries(d.assets)) {
       if (isObj(a) && a.type === 'image/png') custom[id] = { name: a.name, uri: a.data };
+      if (isObj(a) && a.type === 'audio/wav') customSnd[id] = { name: a.name, uri: a.data };
     }
   }
   return {
@@ -111,6 +117,7 @@ function fromV2(d: Obj, codec: BlockCodec, problems: string[]): unknown {
     backdrop: st.backdrop,
     ext: d.extensions,
     custom,
+    customSnd,
     pristine: d.pristine,
     cur: d.current,
     stage: { bds: st.backdrops, sounds: st.sounds, xml: blocksToXml(st.blocks, codec, problems) },

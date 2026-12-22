@@ -5,7 +5,7 @@ import { gen, gtValueCode, helperDefinitions } from '../codegen/js-runtime';
 import { HAT_KINDS, type HatKind } from '../blocks/catalog';
 import { BD_BY_ID } from '../assets/backdrops';
 import { custom, spriteUri } from '../assets/sprites';
-import { playSound, stopAllSounds, tone } from '../assets/sounds';
+import { playSound, sndName, stopAllSounds, tone } from '../assets/sounds';
 import { newStats, type Stats } from '../content/missions';
 import { minZ, nextZ, resetLive, targets, type Project, type Target } from './model';
 import { actors, project, rt } from './state';
@@ -209,6 +209,23 @@ export const resetStats = (): void => {
   Object.assign(run.stats, newStats());
 };
 
+/** like Scratch, a sound menu (or a block put in its place) can name a sound of this sprite by its id, its name or
+    its number in the Sounds tab */
+export function whichSound(sp: Target, v: unknown): string | null {
+  const s = String(v ?? ''),
+    list = sp.sounds;
+  if (list.includes(s)) return s;
+  const byName = list.find((id) => sndName(id) === s);
+  if (byName) return byName;
+  const n = Number(s);
+  if (s.trim() && Number.isFinite(n) && list.length) {
+    const i = (((Math.round(n) - 1) % list.length) + list.length) % list.length;
+    return list[i] ?? null;
+  }
+  /* a sound chosen in the menu while another sprite was open (the menu lists the whole project's sounds) */
+  return s || null;
+}
+
 function makeApi(sp: Target, ctx: Ctx) {
   const L = sp.live,
     stats = run.stats;
@@ -273,7 +290,10 @@ function makeApi(sp: Target, ctx: Ctx) {
     dirty();
   };
   /* the stage's own volume and sound effects live on the stage target, a sprite's on the sprite */
-  const sound = (id: unknown) => playSound(String(id), L.vol, L.pitch, L.pan);
+  const sound = (id: unknown) => {
+    const s = whichSound(sp, id);
+    return s ? playSound(s, L.vol, L.pitch, L.pan) : 0;
+  };
   /** pen colour, saturation, brightness or transparency: colour goes round (0–100), the others stop at 0 and 100 */
   const penParam = (p: string, f: (old: number) => number) => {
     const [h, s0, v] = hsvOf(L.pc);

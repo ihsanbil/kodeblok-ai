@@ -1,5 +1,5 @@
 /* Project files. EduBlock saves .sb3 (ADR-0006): Scratch's project.json and assets, plus the whole EduBlock project
-   under edublock/ (project.json in format v2 + assets/<id>.png). Old .kbk files hold the same two at the top level.
+   under edublock/ (project.json in format v2 + assets/<id>.png and <id>.wav). Old .kbk files hold the same two at the top level.
    Images are stored as binary files (smaller than base64 inside JSON). */
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { CUSTOM_ID } from './validate';
@@ -13,6 +13,12 @@ export const MAX_KBK_BYTES = 20 * 1024 * 1024;
 const MAX_ENTRY_BYTES = 10 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 40 * 1024 * 1024;
 const PNG_PREFIX = 'data:image/png;base64,';
+const WAV_PREFIX = 'data:audio/wav;base64,';
+/** the two kinds of asset a project file holds */
+const KINDS = [
+  { type: 'image/png', ext: 'png', prefix: PNG_PREFIX },
+  { type: 'audio/wav', ext: 'wav', prefix: WAV_PREFIX }
+] as const;
 
 const b64ToBytes = (b64: string): Uint8Array => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 function bytesToB64(bytes: Uint8Array): string {
@@ -21,15 +27,16 @@ function bytesToB64(bytes: Uint8Array): string {
   return btoa(s);
 }
 
-/** the files of an EduBlock project inside a ZIP: `<prefix>project.json` + `<prefix>assets/<id>.png` */
+/** the files of an EduBlock project inside a ZIP: `<prefix>project.json` + `<prefix>assets/<id>.png|wav` */
 export function projectEntries(p: ProjectV2, prefix = ''): Record<string, Uint8Array> {
   const files: Record<string, Uint8Array> = {};
-  const assets: Record<string, { name: string; type: 'image/png'; file: string }> = {};
+  const assets: Record<string, { name: string; type: string; file: string }> = {};
   for (const [id, a] of Object.entries(p.assets)) {
-    if (!CUSTOM_ID.test(id) || !a.data.startsWith(PNG_PREFIX)) continue;
-    const file = `assets/${id}.png`;
-    files[prefix + file] = b64ToBytes(a.data.slice(PNG_PREFIX.length));
-    assets[id] = { name: a.name, type: 'image/png', file };
+    const k = KINDS.find((x) => x.type === a.type && a.data.startsWith(x.prefix));
+    if (!CUSTOM_ID.test(id) || !k) continue;
+    const file = `assets/${id}.${k.ext}`;
+    files[prefix + file] = b64ToBytes(a.data.slice(k.prefix.length));
+    assets[id] = { name: a.name, type: k.type, file };
   }
   files[prefix + 'project.json'] = strToU8(JSON.stringify({ ...p, assets }));
   return files;
@@ -44,7 +51,7 @@ export const packKbk = (p: ProjectV2): Uint8Array => zipFiles(projectEntries(p))
 
 const EDU = 'edublock/';
 /** the files read from a project ZIP; everything else (e.g. Scratch's own costumes) is skipped */
-const WANTED = /^(edublock\/)?(project\.json|assets\/u[a-z0-9]{1,16}\.png)$/;
+const WANTED = /^(edublock\/)?(project\.json|assets\/u[a-z0-9]{1,16}\.(png|wav))$/;
 
 /** Open a project file: a .sb3 saved by EduBlock (ADR-0006) or an old .kbk.
     Returns the raw (unvalidated) project object with images as data URIs. */
@@ -82,13 +89,15 @@ export function unpackProject(bytes: Uint8Array): unknown {
     throw new ProjectError(
       t('This Scratch project was not made in EduBlock. Opening Scratch projects is coming soon.')
     );
-  const assets: Record<string, { name: unknown; type: 'image/png'; data: string }> = {};
+  const assets: Record<string, { name: unknown; type: string; data: string }> = {};
   if (obj.assets && typeof obj.assets === 'object') {
     for (const [id, a] of Object.entries(obj.assets as Record<string, unknown>)) {
       const meta = a && typeof a === 'object' ? (a as Record<string, unknown>) : {};
-      const data = entries[`${prefix}assets/${id}.png`];
-      if (CUSTOM_ID.test(id) && data)
-        assets[id] = { name: meta.name, type: 'image/png', data: PNG_PREFIX + bytesToB64(data) };
+      /* old files have no type: they only held pictures */
+      const k = KINDS.find((x) => x.type === (meta.type ?? 'image/png'));
+      const data = k && entries[`${prefix}assets/${id}.${k.ext}`];
+      if (CUSTOM_ID.test(id) && k && data)
+        assets[id] = { name: meta.name, type: k.type, data: k.prefix + bytesToB64(data) };
     }
   }
   return { ...obj, assets };

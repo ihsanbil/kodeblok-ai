@@ -1,7 +1,7 @@
 /* Code / Costumes (or Backdrops) / Sounds tabs in the editor area. */
 import { BACKDROPS, bdName, bdThumb } from '../assets/backdrops';
 import { custom, SPRITES, spriteName, spriteUri } from '../assets/sprites';
-import { playSound, SND_BY_ID, sndName } from '../assets/sounds';
+import { initSoundTab, renderSoundView } from './soundtab';
 import { dirty } from '../runtime/stage';
 import { resize } from '../editor/workspace';
 import { $, $in, esc, icon, toast } from './dom';
@@ -9,7 +9,7 @@ import { t as tr } from '../i18n';
 import { app, cur, project, type Tab } from '../app/state';
 import type { Target } from '../runtime/model';
 import { scheduleSave } from '../app/project';
-import { openBdLib, openCostumeLib, openSoundLib, uploadImage, useBackdrop, useCostume } from './library';
+import { openBdLib, openCostumeLib, uploadImage, useBackdrop, useCostume } from './library';
 import { registerFab } from './fab';
 import { BACKDROP_SIZE, BLANK_PNG, COSTUME_SIZE, initPaint, layoutPaint, openPaint, paintPng } from './paint';
 import { setView } from './controls';
@@ -28,57 +28,6 @@ export function setTab(t: Tab): void {
   if (t === 'code') setTimeout(resize, 20);
 }
 
-function card(
-  cls: string,
-  src: string,
-  name: string,
-  no: number,
-  pressed: boolean,
-  onSel: () => void,
-  onRm: (() => void) | null
-) {
-  const d = document.createElement('div');
-  d.className = 'card ' + cls;
-  d.tabIndex = 0;
-  d.setAttribute('role', 'button');
-  d.setAttribute('aria-pressed', String(pressed));
-  d.innerHTML = (src ? `<img alt="" src="${esc(src)}">` : '') + `<span class="no">${no}</span><span class="nm"></span>`;
-  (d.querySelector('.nm') as HTMLElement).textContent = name;
-  d.onclick = onSel;
-  d.onkeydown = (e) => {
-    if (e.key === 'Enter') onSel();
-  };
-  if (onRm) {
-    const r = document.createElement('button');
-    r.className = 'rm';
-    r.setAttribute('aria-label', tr('Delete'));
-    r.innerHTML = icon('x');
-    r.onclick = (e) => {
-      e.stopPropagation();
-      onRm();
-    };
-    d.appendChild(r);
-  }
-  return d;
-}
-function view(id: string, title: string) {
-  const v = $(id);
-  v.replaceChildren();
-  const w = document.createElement('div');
-  w.className = 'libview';
-  w.innerHTML = '<h3></h3><div class="tools"></div><div class="cgrid"></div>';
-  (w.querySelector('h3') as HTMLElement).textContent = title;
-  v.appendChild(w);
-  return { tools: w.querySelector('.tools') as HTMLElement, grid: w.querySelector('.cgrid') as HTMLElement };
-}
-function toolBtn(cls: string, ic: string, label: string, onClick: () => void) {
-  const b = document.createElement('button');
-  b.className = cls;
-  b.innerHTML = icon(ic);
-  b.setAttribute('aria-label', label);
-  b.onclick = onClick;
-  return b;
-}
 const changed = () => {
   dirty();
   scheduleSave();
@@ -306,42 +255,10 @@ export function showPaint(): void {
   setTab('cost');
 }
 
-export function renderSoundView(): void {
-  const t = cur();
-  const { tools, grid } = view('soundView', tr('Sounds of {name}', { name: t.name }));
-  tools.appendChild(toolBtn('tbtn run', 'plus', tr('Choose a sound'), openSoundLib));
-  if (!t.sounds.length) {
-    const p = document.createElement('p');
-    p.className = 'hintline';
-    p.textContent = tr('{name} has no sounds yet.', { name: t.name });
-    grid.appendChild(p);
-  }
-  t.sounds.forEach((id, i) => {
-    const s = SND_BY_ID[id];
-    if (!s) return;
-    const d = card(
-      'snd',
-      '',
-      sndName(id),
-      i + 1,
-      false,
-      () => playSound(id, 100),
-      () => {
-        t.sounds.splice(i, 1);
-        renderSoundView();
-        scheduleSave();
-      }
-    );
-    d.insertAdjacentHTML('afterbegin', `<div class="ic">${icon('note')}</div>`);
-    const play = toolBtn('play', 'play', tr('Play'), () => playSound(id, 100));
-    play.addEventListener('click', (e) => e.stopPropagation());
-    d.appendChild(play);
-    grid.appendChild(d);
-  });
-}
-
+export { renderSoundView };
 export function initTabs(): void {
   initPaint();
+  initSoundTab();
   registerFab(COST_FAB, costPick);
   document.querySelectorAll<HTMLElement>('.etabs [role=tab]').forEach((b) => {
     b.onclick = () => setTab((b.dataset.tab as Tab | undefined) ?? 'code');

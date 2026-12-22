@@ -13,6 +13,8 @@ export interface CustomImage {
   name: string;
   uri: string;
 }
+/** a sound the student recorded, uploaded or edited: a WAV file as a data URI */
+export type CustomSound = CustomImage;
 
 export interface Home {
   x: number;
@@ -36,6 +38,8 @@ export interface ProjectDef {
   name: string;
   backdrop: string;
   custom: Record<string, CustomImage>;
+  /** the project's own sounds (optional in old projects) */
+  customSnd: Record<string, CustomSound>;
   pristine: boolean;
   ext: string[];
   stage: { xml: string; bds: string[]; sounds: string[] };
@@ -44,6 +48,9 @@ export interface ProjectDef {
 }
 
 export const PNG_URI = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
+export const WAV_URI = /^data:audio\/wav;base64,[A-Za-z0-9+/]+={0,2}$/;
+/** a little more than MAX_SEC seconds of 16-bit sound at 22050 Hz, written as base64 */
+export const MAX_WAV_URI = 800_000;
 export const CUSTOM_ID = /^u[a-z0-9]{1,16}$/;
 export const MAX_SPRITES = 12;
 export const MAX_CODE = 2_000_000;
@@ -76,6 +83,21 @@ export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
       }
     }
   }
+  const customSnd: Record<string, CustomSound> = {};
+  if (isObj(d.customSnd)) {
+    for (const [k, c] of Object.entries(d.customSnd)) {
+      if (
+        CUSTOM_ID.test(k) &&
+        isObj(c) &&
+        typeof c.uri === 'string' &&
+        c.uri.length <= MAX_WAV_URI &&
+        WAV_URI.test(c.uri)
+      ) {
+        customSnd[k] = { name: str(c.name, 20, '').trim() || 'Suara', uri: c.uri };
+      }
+    }
+  }
+  const okSnd = (x: string) => cat.isSound(x) || Object.hasOwn(customSnd, x);
   const okCos = (c: unknown): c is string => typeof c === 'string' && (cat.isSprite(c) || Object.hasOwn(custom, c));
   const okBd = (b: unknown): b is string => typeof b === 'string' && (cat.isBackdrop(b) || Object.hasOwn(custom, b));
   const names = new Set<string>();
@@ -94,7 +116,7 @@ export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
       name,
       xml: str(s.xml, MAX_CODE, ''),
       costumes: uniq(cos),
-      sounds: uniq(strings(s.sounds).filter((x) => cat.isSound(x))),
+      sounds: uniq(strings(s.sounds).filter(okSnd)),
       home: {
         x: clamp(fin(h.x, fin(s.x, 0)), -240, 240),
         y: clamp(fin(h.y, fin(s.y, 0)), -180, 180),
@@ -114,6 +136,7 @@ export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
     name: str(d.name, 40, '').trim() || t('Untitled project'),
     backdrop: bd0,
     custom,
+    customSnd,
     pristine: d.pristine === true,
     ext: uniq([
       ...(Array.isArray(d.ext) ? strings(d.ext).filter((e) => cat.extensions.includes(e)) : []),
@@ -122,7 +145,7 @@ export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
     stage: {
       xml: stageXml,
       bds: uniq(bds),
-      sounds: uniq(strings(st.sounds).filter((x) => cat.isSound(x)))
+      sounds: uniq(strings(st.sounds).filter(okSnd))
     },
     sprites,
     cur: Number.isInteger(d.cur) ? (d.cur as number) : 0

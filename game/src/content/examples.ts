@@ -24,7 +24,7 @@ const rnd = (a: number, b: number) => `<block type="op_random">${val('A', nb(a))
 const ifb = (cond: string, body: string) =>
   `<block type="ct_if">${val('C', cond)}<statement name="DO">${body}</statement></block>`;
 const forever = (body: string) => `<block type="ct_forever"><statement name="DO">${body}</statement></block>`;
-export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
+const RAW: Record<string, () => Record<string, unknown>> = {
   blank: () => ({
     name: t('New project'),
     backdrop: 'putih',
@@ -193,3 +193,21 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
     ]
   })
 };
+
+type Raw = Record<string, unknown>;
+/** like Scratch, every sprite and the stage start with a sound, so the sound blocks and the Sounds tab have one */
+function withSounds(p: Raw): Raw {
+  const add = (o: unknown) => {
+    const x = (o && typeof o === 'object' ? o : {}) as Raw;
+    const own = Array.isArray(x.sounds) ? (x.sounds as unknown[]) : [];
+    return { ...x, sounds: own.includes('pop') ? own : ['pop', ...own] };
+  };
+  return {
+    ...p,
+    stage: add(p.stage),
+    sprites: Array.isArray(p.sprites) ? p.sprites.map(add) : p.sprites
+  };
+}
+export const EXAMPLES: Record<string, () => Raw> = Object.fromEntries(
+  Object.entries(RAW).map(([k, f]) => [k, () => withSounds(f())])
+);

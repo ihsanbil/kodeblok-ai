@@ -404,6 +404,58 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
   .pwrap{padding:6px}
 }
 
+/* ===== Sounds tab: tiles of the target's sounds, the wave editor, effects (ADR-0018) ===== */
+#soundView{--snd:#B5479F;--sndSoft:#F7E3F2}
+[data-theme=dark] #soundView,[data-theme=dark] #recModal{--snd:#E9A2DB;--sndSoft:#3A2636}
+#recModal{--snd:#B5479F;--sndSoft:#F7E3F2}
+.stile2 .csel .th{width:60px;height:36px}
+.stile2 canvas.mw{display:block;width:60px;height:34px;color:var(--snd)}
+.stile2 .ln{font-size:11px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}
+.ctile .dup{position:absolute;top:-8px;left:-8px;display:grid;place-items:center;width:28px;height:28px;padding:0;border:2px solid var(--panel);border-radius:50%;background:var(--ink);color:var(--panel);box-shadow:0 1px 4px rgba(27,37,64,.3)}
+.ctile .dup::before{content:"";position:absolute;inset:-6px}
+.ctile .dup svg{width:13px;height:13px}
+.sedit{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0;overflow:auto;padding:12px 14px}
+.sedit[hidden],.sempty[hidden]{display:none}
+.swave{position:relative;flex:1 1 180px;min-height:140px;max-height:320px;border:2px solid var(--line);border-radius:14px;background:var(--panel2)}
+.swave canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:text;color:var(--snd);--selw:color-mix(in srgb,var(--snd) 22%,transparent);--playw:var(--ink)}
+.slen{position:absolute;right:10px;bottom:6px;font-size:12px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;pointer-events:none}
+.splay{display:flex;align-items:center;gap:14px}
+.sbig{display:grid;place-items:center;flex:none;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--snd);color:#fff;box-shadow:0 3px 10px -2px color-mix(in srgb,var(--snd) 60%,transparent)}
+.sbig svg{width:24px;height:24px}
+.sbig:hover{filter:brightness(1.08)}
+[data-theme=dark] .sbig{color:#1F2328}
+.sfx{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.sfx button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;padding:8px 4px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:12px;font-weight:700;line-height:1.15;text-align:center}
+.sfx button svg{width:24px;height:24px;color:var(--snd)}
+.sfx button:hover{border-color:var(--snd);background:var(--sndSoft)}
+.sfx button:active{transform:scale(.96)}
+.sempty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}
+.sempty svg.big{width:56px;height:56px;color:var(--snd)}
+.sempty p{margin:0;font-weight:700;color:var(--mut)}
+.sempbtns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.sheet.rec{width:min(460px,100%);text-align:center}
+.sheet.rec h2{padding:0 48px}
+.recwave{position:relative;height:110px;margin:4px 0 16px;border:2px solid var(--line);border-radius:14px;background:var(--panel2)}
+.recwave canvas{position:absolute;inset:0;width:100%;height:100%;color:var(--snd)}
+.rectime{position:absolute;right:10px;bottom:6px;font-size:13px;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums}
+.recbtns{display:flex;justify-content:center;gap:16px;margin-bottom:12px}
+.recbtn{display:grid;place-items:center;width:72px;height:72px;padding:0;border:4px solid var(--ink);border-radius:50%;background:var(--panel)}
+.recbtn span{width:40px;height:40px;border-radius:50%;background:#E5484D;transition:border-radius .15s,width .15s,height .15s}
+.recbtn.on span{width:26px;height:26px;border-radius:6px;animation:recpulse 1s ease-in-out infinite}
+@keyframes recpulse{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.recbtn.on span{animation:none}}
+.recact{display:flex;justify-content:center;gap:10px}
+.recact[hidden],.sbig[hidden],.recbtn[hidden]{display:none}
+@media (max-width:900px){
+  .sedit{padding:8px;gap:8px}
+  .swave{min-height:110px}
+  .sfx{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+  .sfx button{min-height:56px;font-size:11px}
+  .stile2 .csel .th{width:48px}
+  .stile2 canvas.mw{width:48px}
+  .splay .hintline{font-size:12px}
+}
+
 /* ===== colour field: round dots, round swatches, pick a colour from the stage ===== */
 .blocklyFieldColour .blocklyFieldGrid{grid-gap:6px!important;row-gap:6px!important;padding:2px}
 .blocklyFieldColour .blocklyFieldGrid .blocklyFieldGridItem{width:30px;height:30px;padding:0;border-radius:50%!important;border:2px solid rgba(31,35,40,.18)!important;overflow:hidden;background:none}

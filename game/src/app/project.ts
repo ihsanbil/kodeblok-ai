@@ -1,7 +1,7 @@
 /* The open project: load, autosave, select a target, add sprites. */
 import { custom, isSprite, setCustom, spriteName, spriteUri } from '../assets/sprites';
 import { bdName, bdThumb, isBackdrop } from '../assets/backdrops';
-import { isSound, SND_BY_ID } from '../assets/sounds';
+import { customSnd, FIRST_SOUND, isOwnSound, isSound, setCustomSnd, SND_BY_ID, sndName } from '../assets/sounds';
 import { dynamicOptions, EXTS } from '../blocks/catalog';
 import { readProject, toV2 } from '../project/format';
 import { messagesIn } from '../project/messages';
@@ -80,10 +80,9 @@ dynamicOptions.sounds = () => {
   if (!rt.proj) return l;
   for (const s of targets(rt.proj))
     for (const c of s.sounds) {
-      const snd = SND_BY_ID[c];
-      if (snd && !seen.has(c)) {
+      if ((SND_BY_ID[c] || isOwnSound(c)) && !seen.has(c)) {
         seen.add(c);
-        l.push([snd.name, c]);
+        l.push([sndName(c), c]);
       }
     }
   return l;
@@ -104,6 +103,7 @@ export function currentDef(): ProjectDef {
     backdrop: p.bdHome,
     ext: [...p.ext],
     custom: { ...custom },
+    customSnd: { ...customSnd },
     pristine: p.pristine,
     stage: { xml: p.stage.xml, bds: [...p.stage.bds], sounds: [...p.stage.sounds] },
     sprites: p.sprites.map((s) => ({
@@ -195,6 +195,7 @@ export function loadDef(raw: unknown): void {
   stopAll();
   resetIds();
   setCustom(def.custom);
+  setCustomSnd(def.customSnd);
   const sprites = def.sprites.map((d) => {
     const sp = mkSprite(d.name, d.home.costume, d.home.x, d.home.y, {
       xml: d.xml,
@@ -264,7 +265,8 @@ export function addSprite(costume: string, name?: string, more: readonly string[
     uniqName(name || spriteName(costume)),
     costume,
     Math.round((Math.random() - 0.5) * 280),
-    Math.round((Math.random() - 0.5) * 180)
+    Math.round((Math.random() - 0.5) * 180),
+    { sounds: [FIRST_SOUND] }
   );
   for (const c of more) if (!sp.costumes.includes(c)) sp.costumes.push(c);
   p.sprites.push(sp);

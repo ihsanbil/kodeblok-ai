@@ -8,7 +8,8 @@ import { t } from '../i18n';
 import { app, cur, project } from '../app/state';
 import { addSprite, scheduleSave } from '../app/project';
 import { renderSprites, renderStagePane } from './panels';
-import { renderCostView, renderSoundView } from './tabs';
+import { renderCostView } from './tabs';
+import { addBuiltinSound, renderSoundView } from './soundtab';
 
 interface Item {
   id: string;
@@ -160,15 +161,9 @@ export const openSoundLib = (): void =>
     genres: GENRES_SND,
     items: () => SOUNDS.map((s) => ({ id: s.id, name: t(s.name), genre: s.genre })),
     onPick: (it) => {
-      const tg = cur();
-      if (tg.sounds.includes(it.id)) {
-        toast(t('{name} is already there.', { name: it.name }));
-        return;
-      }
-      tg.sounds.push(it.id);
+      const added = addBuiltinSound(cur(), it.id);
       renderSoundView();
-      scheduleSave();
-      toast(t('{name} added.', { name: it.name }));
+      toast(t(added ? '{name} added.' : '{name} is already there.', { name: it.name }));
     }
   });
 

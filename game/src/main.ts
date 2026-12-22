@@ -4,6 +4,7 @@ import './styles/app.css';
 import './assets/polyfill';
 import * as Blockly from 'blockly/core';
 import { custom, setOnImageLoad } from './assets/sprites';
+import { customSnd } from './assets/sounds';
 import { targets } from './runtime/model';
 import { resetStats, run, stopAll } from './runtime/engine';
 import { dirty, initStage } from './runtime/stage';
@@ -111,6 +112,7 @@ Object.assign(window, {
   KB: {
     Blockly,
     custom,
+    customSnd,
     buildToolbox,
     __test: {
       openFile,
