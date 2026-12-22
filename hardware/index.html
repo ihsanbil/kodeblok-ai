@@ -7,15 +7,16 @@
 <link rel="apple-touch-icon" href="../icon-192.png">
 <meta name="theme-color" content="#FFC400">
 <title>EduBlock Hardware – Block coding for micro:bit and ESP32</title>
-  <script type="module" crossorigin src="../assets/hardware-C9mUbyNR.js"></script>
+  <script type="module" crossorigin src="../assets/hardware-CGvF2Qp-.js"></script>
   <link rel="modulepreload" crossorigin href="../assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="../assets/package-UbxiRW2h.js">
-  <link rel="stylesheet" crossorigin href="../assets/hardware-CNOP4yPv.css">
+  <link rel="stylesheet" crossorigin href="../assets/hardware-DgAox_Eo.css">
   <link rel="stylesheet" crossorigin href="../assets/fonts-D8btouXY.css">
 <link rel="manifest" href="../manifest.webmanifest"><script src="../sw-register.js" defer></script>
 </head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-blocks" viewBox="0 0 24 24"><path d="M4 5h7v3h2V5h7v6h-7v-1h-2v1H4zM4 14h9v1h2v-1h5v6H4z" fill="currentColor"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol><symbol id="i-braces" viewBox="0 0 24 24"><path d="M9 4H8a2 2 0 00-2 2v3.5A2.5 2.5 0 013.5 12 2.5 2.5 0 016 14.5V18a2 2 0 002 2h1M15 4h1a2 2 0 012 2v3.5a2.5 2.5 0 002.5 2.5 2.5 2.5 0 00-2.5 2.5V18a2 2 0 01-2 2h-1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5L2.5 20h19z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol><symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="12" r="2" fill="currentColor"/></symbol><symbol id="i-tidy" viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M8 14h12M4 18h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none"/></symbol>
@@ -108,13 +109,21 @@
   <div class="ebody">
    <div class="view on" id="codeView">
     <div id="blocklyDiv"></div>
-    <div class="codeswitch" id="codeSwitch" role="tablist" aria-label="Code view" hidden>
-     <button role="tab" class="cswitch on" id="blocksTab" aria-selected="true" aria-controls="blocklyDiv">Blocks</button>
-     <button role="tab" class="cswitch" id="pyTab" aria-selected="false" aria-controls="pyPane" tabindex="-1">MicroPython</button>
+    <div class="codeswitch" id="codeSwitch" role="tablist" aria-label="Code view">
+     <button role="tab" class="cswitch on" id="blocksTab" aria-selected="true" aria-controls="blocklyDiv"><svg aria-hidden="true"><use href="#i-blocks"/></svg><span>Blocks</span></button>
+     <button role="tab" class="cswitch" id="pyTab" aria-selected="false" aria-controls="pyPane" tabindex="-1"><svg aria-hidden="true"><use href="#i-code"/></svg><span translate="no">Python</span></button>
+     <button role="tab" class="cswitch" id="jsTab" aria-selected="false" aria-controls="pyPane" tabindex="-1"><svg aria-hidden="true"><use href="#i-braces"/></svg><span translate="no">JavaScript</span></button>
     </div>
     <div class="pyview" id="pyPane" role="tabpanel" aria-labelledby="pyTab" hidden>
-     <div class="pyhead"><p id="pyNote">This is the MicroPython made from your blocks. Change the blocks to change it.</p><button class="tbtn" id="copyPy"><svg><use href="#i-copy"/></svg><span>Copy code</span></button></div>
-     <pre class="pycode" id="pyCode" tabindex="0" aria-label="MicroPython code (read only)"></pre>
+     <div class="pyhead">
+      <p class="cstate" id="pyNote" role="status" aria-live="polite" data-state="ok"><svg aria-hidden="true"><use href="#i-check"/></svg><span id="pyNoteText"></span></p>
+      <button class="ibtn" id="tidyCode" aria-label="Tidy the code" title="Tidy the code"><svg><use href="#i-tidy"/></svg></button>
+      <button class="ibtn" id="copyPy" aria-label="Copy code" title="Copy code"><svg><use href="#i-copy"/></svg></button>
+     </div>
+     <div class="pycode" id="pyCode"></div>
+     <div class="ckeys" id="codeKeys" role="toolbar" aria-label="Keys" translate="no">
+      <button data-key="tab" aria-label="Indent">⇥</button><button data-key="(">(</button><button data-key=")">)</button><button data-key=":">:</button><button data-key='"'>"</button><button data-key="=">=</button><button data-key="+">+</button><button data-key="-">-</button><button data-key="[">[</button><button data-key="]">]</button><button data-key="{">{</button><button data-key="}">}</button><button data-key=".">.</button><button data-key=",">,</button>
+     </div>
     </div>
     <div class="zoombar" role="group" aria-label="Zoom">
      <button id="undoBtn" aria-label="Undo" title="Undo"><svg><use href="#i-undo"/></svg></button>
@@ -253,6 +262,14 @@
   <p>EduBlock now programs boards like micro:bit and ESP32, so the stage and sprites are gone.</p>
   <p>Your old project is kept safe on this computer. Download it to keep a copy; you can open it later in File → Download old project too.</p>
   <div class="row"><button class="tbtn" id="oldLater">Later</button><button class="tbtn run" id="oldGet">Download old project</button></div>
+ </div>
+</div>
+<div class="modal" id="codeLeaveModal" role="dialog" aria-modal="true" aria-labelledby="codeLeaveTitle">
+ <div class="sheet">
+  <h2 id="codeLeaveTitle">Some code is not blocks yet</h2>
+  <p class="cleave" id="codeLeaveLine"></p>
+  <p>Fix the marked line and your blocks follow. Or go back to your last blocks: the code typed since then is lost.</p>
+  <div class="row"><button class="tbtn danger" id="codeLeaveDrop">Back to my last blocks</button><button class="tbtn run" id="codeLeaveFix">Fix the code</button></div>
  </div>
 </div>
 <div class="modal" id="fwModal" role="dialog" aria-modal="true" aria-labelledby="fwTitle">
