@@ -4,6 +4,7 @@ import type { Target } from '../runtime/model';
 import { closePalette, fitPalette, NARROW_EDITOR, PALETTE_PLUGINS, registerPalette } from './palette';
 import { themeDark, themeLight } from './theme';
 import { blockXml, buildToolbox } from './toolbox';
+import { nb, tb } from '../blocks/catalog';
 import { t } from '../i18n';
 import '../codegen/js-runtime';
 import { callXml, openMyBlockEditor, partsOf, proccodeOf, watchDefines } from '../blocks/myblocks';
@@ -149,48 +150,44 @@ export const dataFlyout = (w: Blockly.WorkspaceSvg): Element[] => [
   ...listsFlyout(w)
 ];
 
-/** Variables: a make-variable button + blocks for the first variable + one getter per variable. */
+/** Variables: a make-variable button, one reporter per variable, then the blocks for the first variable. */
 export function varsFlyout(w: Blockly.WorkspaceSvg): Element[] {
   const out = [button(t('Make a Variable'), 'KB_NEW_VAR')];
   const vars = w.getVariableMap().getVariablesOfType('').sort(byName);
   const first = vars[0];
-  if (first) {
-    for (const t of ['variables_set', 'math_change'])
-      out.push(
-        Blockly.utils.xml.textToDom(
-          blockXml(t, varField('VAR', first)).replace(
-            '<block type="math_change">',
-            '<block type="math_change"><value name="DELTA"><shadow type="math_number"><field name="NUM">1</field></shadow></value>'
-          )
-        )
-      );
-    for (const t of ['vr_show', 'vr_hide']) out.push(Blockly.utils.xml.textToDom(blockXml(t, varField('VAR', first))));
-    for (const v of vars)
-      out.push(Blockly.utils.xml.textToDom(`<block type="variables_get">${varField('VAR', v)}</block>`));
-  }
+  if (!first) return out;
+  for (const v of vars)
+    out.push(Blockly.utils.xml.textToDom(`<block type="variables_get">${varField('VAR', v)}</block>`));
+  const f = varField('VAR', first);
+  out.push(
+    Blockly.utils.xml.textToDom(`<block type="variables_set">${f}<value name="VALUE">${tb(0)}</value></block>`),
+    Blockly.utils.xml.textToDom(`<block type="math_change">${f}<value name="DELTA">${nb(1)}</value></block>`),
+    ...['vr_show', 'vr_hide'].map((x) => Blockly.utils.xml.textToDom(blockXml(x, f)))
+  );
   return out;
 }
 
-/** Lists: a make-list button + every list block for the first list. */
+/** Lists: a make-list button, one reporter per list, then every list block for the first list. */
 export function listsFlyout(w: Blockly.WorkspaceSvg): Element[] {
   const out = [button(t('Make a List'), 'KB_NEW_LIST')];
-  const first = w.getVariableMap().getVariablesOfType(LIST).sort(byName)[0];
-  if (first) {
-    for (const t of [
-      'ls_add',
-      'ls_del',
-      'ls_clear',
-      'ls_insert',
-      'ls_replace',
-      'ls_item',
-      'ls_index',
-      'ls_len',
-      'ls_has',
-      'ls_show',
-      'ls_hide'
-    ])
-      out.push(Blockly.utils.xml.textToDom(blockXml(t, varField('L', first))));
-  }
+  const lists = w.getVariableMap().getVariablesOfType(LIST).sort(byName);
+  const first = lists[0];
+  if (!first) return out;
+  for (const l of lists) out.push(Blockly.utils.xml.textToDom(blockXml('ls_get', varField('L', l))));
+  for (const x of [
+    'ls_add',
+    'ls_del',
+    'ls_clear',
+    'ls_insert',
+    'ls_replace',
+    'ls_item',
+    'ls_index',
+    'ls_len',
+    'ls_has',
+    'ls_show',
+    'ls_hide'
+  ])
+    out.push(Blockly.utils.xml.textToDom(blockXml(x, varField('L', first))));
   return out;
 }
 

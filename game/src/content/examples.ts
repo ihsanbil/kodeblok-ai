@@ -20,9 +20,9 @@ const X = (top: [string, string, string]) =>
   `<xml><block type="${top[0]}" x="30" y="30">${top[1] || ''}<next>${top[2]}</next></block></xml>`;
 const cmp = (op: string, a: string, b: string) =>
   `<block type="logic_compare">${fld('OP', op)}${val('A', a)}${val('B', b)}</block>`;
-const rnd = (a: number, b: number) => `<block type="math_random_int">${val('FROM', nb(a))}${val('TO', nb(b))}</block>`;
+const rnd = (a: number, b: number) => `<block type="op_random">${val('A', nb(a))}${val('B', nb(b))}</block>`;
 const ifb = (cond: string, body: string) =>
-  `<block type="controls_if">${val('IF0', cond)}<statement name="DO0">${body}</statement></block>`;
+  `<block type="ct_if">${val('C', cond)}<statement name="DO">${body}</statement></block>`;
 const forever = (body: string) => `<block type="ct_forever"><statement name="DO">${body}</statement></block>`;
 export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
   blank: () => ({
@@ -49,7 +49,7 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
             blk('pn_down'),
             blk('pn_color', fld('C', '#ff6b3d')),
             blk('pn_size', val('N', nb(4))),
-            `<block type="controls_repeat_ext">${val('TIMES', nb(4))}<statement name="DO">${chain(blk('mo_move', val('N', nb(120))), blk('mo_turn_r', val('N', nb(90))))}</statement></block>`
+            `<block type="ct_repeat">${val('TIMES', nb(4))}<statement name="DO">${chain(blk('mo_move', val('N', nb(120))), blk('mo_turn_r', val('N', nb(90))))}</statement></block>`
           )
         ])
       }

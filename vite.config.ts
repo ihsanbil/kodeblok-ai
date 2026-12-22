@@ -54,9 +54,13 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,png,svg,mp3,ogg,wav,cur,json,hex,bin}'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        /* no page reads its address query, so "hardware/?v=1" is the hardware page, not an unknown address that
+           falls back to the landing page */
+        ignoreURLParametersMatching: [/.*/],
         navigateFallback: 'index.html',
-        /* the production service worker (site root) must not serve staging pages under preview/<branch>/ */
-        navigateFallbackDenylist: [/\/preview\//],
+        /* the production service worker (site root) must not serve staging pages under preview/<branch>/, and an
+           unknown address inside an editor's folder must never turn into the landing page */
+        navigateFallbackDenylist: [/\/preview\//, /\/(hardware|game)\//],
         clientsClaim: true,
         skipWaiting: true,
         cleanupOutdatedCaches: true

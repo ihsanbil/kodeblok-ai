@@ -34,7 +34,7 @@
           "min": 4
         },
         {
-          "usesBlock": "controls_repeat_ext"
+          "usesBlock": "ct_repeat"
         }
       ]
     },

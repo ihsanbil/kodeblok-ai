@@ -28,13 +28,13 @@ test('English by default; switch to Indonesian and back without losing the proje
   await page.click('[data-lang=id]');
   await page.waitForFunction(() => document.documentElement.lang === 'id');
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
-  await expect(cat(page, 'Peristiwa')).toBeVisible();
+  await expect(cat(page, 'Kejadian')).toBeVisible();
   await expect(page.locator('#flagBtn')).toHaveAttribute('aria-label', 'Jalankan');
   await expect(page.locator('#chipT')).toHaveText('Siap');
   await expect(page.locator('#pname')).toHaveValue('My robot game');
   /* blocks are in Indonesian too */
-  await cat(page, 'Gerak').click();
-  await expect(page.locator('.blocklyFlyout:visible').getByText('geser', { exact: true })).toBeVisible();
+  await cat(page, 'Gerakan').click();
+  await expect(page.locator('.blocklyFlyout:visible').getByText('gerak', { exact: true })).toBeVisible();
 
   await expect(page.locator('#fileBtn')).toContainText('Berkas');
   await page.click('#setBtn');

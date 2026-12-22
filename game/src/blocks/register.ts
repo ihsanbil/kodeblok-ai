@@ -36,6 +36,9 @@ if (lang === 'id') {
     MATH_CHANGE_TOOLTIP: "Tambahkan angka ke variabel '%1'."
   });
 }
+/* variable blocks read like the other blocks */
+Blockly.Msg['VARIABLES_SET'] = t('set %1 to %2');
+Blockly.Msg['MATH_CHANGE_TITLE'] = t('change %1 by %2');
 /* C blocks (repeat, if, repeat until) have no "do" word next to their mouth: the word made the left arm as wide as
    the word and pushed the inner blocks far to the right. Students know these blocks without it. */
 for (const k of [
@@ -246,6 +249,71 @@ function trArg(a: Arg): Record<string, unknown> {
   return out;
 }
 
+/* "stop": "other scripts in sprite" lets blocks go under it, "all" and "this script" end the script */
+Blockly.Extensions.register('kb_stop_shape', function (this: Blockly.Block) {
+  const shape = (v: string) => {
+    if (v === 'other') this.setNextStatement(true);
+    else {
+      this.nextConnection?.targetBlock()?.unplug(true);
+      this.setNextStatement(false);
+    }
+  };
+  this.getField('S')?.setValidator((v: string) => {
+    shape(v);
+    return v;
+  });
+});
+
+/* "[property] of [Stage / sprite]": the properties depend on the chosen target */
+const STAGE = '_stage_';
+const SPRITE_PROPS: DropdownOptions = [
+  ['x position', 'x'],
+  ['y position', 'y'],
+  ['direction', 'dir'],
+  ['costume #', 'costume'],
+  ['costume name', 'costumename'],
+  ['size', 'size'],
+  ['volume', 'volume']
+];
+const STAGE_PROPS: DropdownOptions = [
+  ['backdrop #', 'backdrop'],
+  ['backdrop name', 'backdropname'],
+  ['volume', 'volume']
+];
+const propsFor = (target: unknown): DropdownOptions => trOpts(target === STAGE ? STAGE_PROPS : SPRITE_PROPS);
+function ofProps(this: Blockly.FieldDropdown): Blockly.MenuOption[] {
+  return propsFor(this.getSourceBlock()?.getFieldValue('T') ?? STAGE);
+}
+const ofTargets = (): DropdownOptions => [[t('Stage'), STAGE], ...dynamicOptions.sprites()];
+/** the property menu keeps any saved value: the target field is read after it when a project loads */
+class FieldOf extends Blockly.FieldDropdown {
+  protected override doClassValidation_(value?: string): string | null {
+    return typeof value === 'string' && value !== '' ? value : null;
+  }
+  override getOptions(useCache?: boolean): Blockly.MenuOption[] {
+    const opts = super.getOptions(useCache);
+    const cur = this.getValue();
+    return cur && !opts.some((o) => o[1] === cur) ? [[cur, cur], ...opts] : opts;
+  }
+  override getText(): string {
+    const cur = this.getValue();
+    const o = this.getOptions(false).find((x) => x[1] === cur);
+    return typeof o?.[0] === 'string' ? o[0] : String(cur ?? '');
+  }
+}
+Blockly.fieldRegistry.register('field_of', FieldOf);
+Blockly.Extensions.register('kb_of', function (this: Blockly.Block) {
+  const p = this.getField('P');
+  this.getField('T')?.setValidator((v: string) => {
+    /* only when a student picks a target: while a project loads, the saved property must stay */
+    if (this instanceof Blockly.BlockSvg && this.rendered && p) {
+      const ok = propsFor(v).some((o) => o[1] === p.getValue());
+      if (!ok) p.setValue(propsFor(v)[0]?.[1] ?? '');
+    }
+    return v;
+  });
+});
+
 type JsonBlock = Record<string, unknown>;
 const blocks: JsonBlock[] = ROWS.map(([type, msg, args, cat, , kind, out]) => {
   const b: JsonBlock = {
@@ -261,9 +329,14 @@ const blocks: JsonBlock[] = ROWS.map(([type, msg, args, cat, , kind, out]) => {
   } else b.output = out ?? null; /* null = output of any type */
   return b;
 });
-/* hat blocks (start of a script), forever, wait until, stop */
+/* hat blocks (start of a script), the C blocks, stop, and "of" */
+const mouthUnder = (label: string, name = 'DO') => ({
+  message0: label,
+  message1: '%1',
+  args1: [{ type: 'input_statement', name }]
+});
 blocks.push(
-  { type: 'ev_start', message0: t('when ▶ Run clicked'), nextStatement: null, style: 'ev_blocks' },
+  { type: 'ev_start', message0: t('when ▶ clicked'), nextStatement: null, style: 'ev_blocks' },
   {
     type: 'ev_key',
     message0: t('when %1 key pressed'),
@@ -273,6 +346,24 @@ blocks.push(
   },
   { type: 'ev_click', message0: t('when this sprite clicked'), nextStatement: null, style: 'ev_blocks' },
   { type: 'ev_stage', message0: t('when stage clicked'), nextStatement: null, style: 'ev_blocks' },
+  {
+    type: 'ev_gt',
+    message0: t('when %1 > %2'),
+    args0: [
+      {
+        type: 'field_dropdown',
+        name: 'W',
+        options: trOpts([
+          ['loudness', 'loudness'],
+          ['timer', 'timer']
+        ])
+      },
+      { type: 'input_value', name: 'V', check: 'Number' }
+    ],
+    inputsInline: true,
+    nextStatement: null,
+    style: 'ev_blocks'
+  },
   {
     type: 'ev_recv',
     message0: t('when I receive %1'),
@@ -290,19 +381,51 @@ blocks.push(
     style: 'ev_blocks',
     extensions: ['kb_message_field']
   },
+  /* C blocks: the mouth goes under the words */
   {
-    type: 'ct_forever',
-    /* the mouth goes under the word, like the other C blocks */
-    message0: t('forever'),
-    message1: '%1',
-    args1: [{ type: 'input_statement', name: 'DO' }],
+    type: 'ct_repeat',
+    ...mouthUnder(t('repeat %1')),
+    args0: [{ type: 'input_value', name: 'TIMES', check: 'Number' }],
+    inputsInline: true,
     previousStatement: null,
+    nextStatement: null,
+    style: 'ct_blocks'
+  },
+  { type: 'ct_forever', ...mouthUnder(t('forever')), previousStatement: null, style: 'ct_blocks' },
+  {
+    type: 'ct_if',
+    ...mouthUnder(t('if %1 then')),
+    args0: [{ type: 'input_value', name: 'C', check: 'Boolean' }],
+    inputsInline: true,
+    previousStatement: null,
+    nextStatement: null,
+    style: 'ct_blocks'
+  },
+  {
+    type: 'ct_ifelse',
+    ...mouthUnder(t('if %1 then')),
+    args0: [{ type: 'input_value', name: 'C', check: 'Boolean' }],
+    message2: t('else'),
+    message3: '%1',
+    args3: [{ type: 'input_statement', name: 'ELSE' }],
+    inputsInline: true,
+    previousStatement: null,
+    nextStatement: null,
     style: 'ct_blocks'
   },
   {
     type: 'ct_waituntil',
     message0: t('wait until %1'),
     args0: [{ type: 'input_value', name: 'C', check: 'Boolean' }],
+    previousStatement: null,
+    nextStatement: null,
+    style: 'ct_blocks'
+  },
+  {
+    type: 'ct_until',
+    ...mouthUnder(t('repeat until %1')),
+    args0: [{ type: 'input_value', name: 'C', check: 'Boolean' }],
+    inputsInline: true,
     previousStatement: null,
     nextStatement: null,
     style: 'ct_blocks'
@@ -316,12 +439,14 @@ blocks.push(
         name: 'S',
         options: trOpts([
           ['all', 'all'],
-          ['this script', 'this']
+          ['this script', 'this'],
+          ['other scripts in sprite', 'other']
         ])
       }
     ],
     previousStatement: null,
-    style: 'ct_blocks'
+    style: 'ct_blocks',
+    extensions: ['kb_stop_shape']
   },
   {
     type: 'ev_bdswitch',
@@ -340,6 +465,18 @@ blocks.push(
     style: 'ev_blocks'
   },
   { type: 'ev_clone', message0: t('when I start as a clone'), nextStatement: null, style: 'ct_blocks' },
-  { type: 'ct_delclone', message0: t('delete this clone'), previousStatement: null, style: 'ct_blocks' }
+  { type: 'ct_delclone', message0: t('delete this clone'), previousStatement: null, style: 'ct_blocks' },
+  {
+    type: 'sn_of',
+    message0: t('%1 of %2'),
+    args0: [
+      { type: 'field_of', name: 'P', options: ofProps },
+      { type: 'field_dropdown', name: 'T', options: ofTargets }
+    ],
+    inputsInline: true,
+    output: null,
+    style: 'sn_blocks',
+    extensions: ['kb_of']
+  }
 );
 Blockly.common.defineBlocksWithJsonArray(blocks);

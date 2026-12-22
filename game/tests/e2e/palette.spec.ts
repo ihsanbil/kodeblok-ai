@@ -88,7 +88,7 @@ test('blocks have the sizes students know from Scratch: 48-unit blocks, 32-unit 
   expect(text?.height ?? NaN).toBeLessThan(16);
   /* forever: word on top, mouth on its own row (not beside the word); "if" has no gear */
   expect((await box('g.ct_forever')).height).toBeGreaterThan(wait * 1.5);
-  await expect(page.locator('.blocklyFlyout g.controls_if .blocklyIconGroup')).toHaveCount(0);
+  await expect(page.locator('.blocklyFlyout g.ct_if .blocklyIconGroup')).toHaveCount(0);
   /* category balls: flat 20 px circles */
   const ball = await page.locator('#blocklyDiv .kbCatIcon').first().boundingBox();
   expect(Math.round(ball?.width ?? 0)).toBe(20);

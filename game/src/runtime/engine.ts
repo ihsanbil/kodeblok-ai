@@ -1,15 +1,30 @@
 /* Execution engine: compiles blocks -> async scripts, the scheduler, and the per-sprite `api` object.
    Knows nothing about the UI; every effect outside the stage goes through RuntimeHost. */
 import * as Blockly from 'blockly/core';
-import { gen, helperDefinitions } from '../codegen/js-runtime';
+import { gen, gtValueCode, helperDefinitions } from '../codegen/js-runtime';
 import { HAT_KINDS, type HatKind } from '../blocks/catalog';
 import { BD_BY_ID } from '../assets/backdrops';
-import { custom, img, spriteUri } from '../assets/sprites';
+import { custom, spriteUri } from '../assets/sprites';
 import { playSound, stopAllSounds, tone } from '../assets/sounds';
 import { newStats, type Stats } from '../content/missions';
 import { minZ, nextZ, resetLive, targets, type Project, type Target } from './model';
 import { actors, project, rt } from './state';
-import { clearPen, colourUnder, dirty, isFace, pen, redraw, W, H, yieldReq } from './stage';
+import {
+  clearPen,
+  covers,
+  dirty,
+  drawSprite,
+  isFace,
+  pen,
+  redraw,
+  touchesColour,
+  touchesEdge,
+  touchesSprite,
+  W,
+  H,
+  yieldReq
+} from './stage';
+import { loudness, stopMic } from './mic';
 
 export interface RuntimeHost {
   /** highlight the running block (only for the target open in the editor) */
@@ -47,6 +62,9 @@ export interface Script {
   code: string;
   fn: AsyncFn;
   ctx?: Ctx;
+  /** "when [loudness/timer] > (…)": the value to compare with, and whether it was above it last time */
+  cond?: (api: Api, V: Record<string, unknown>) => Promise<unknown>;
+  above?: boolean;
 }
 export type Api = ReturnType<typeof makeApi>;
 const STOP = { stop: true };
@@ -84,6 +102,9 @@ const MATH: Record<string, (x: number) => number> = {
   sin: (x) => Math.round(Math.sin((x * Math.PI) / 180) * 1e10) / 1e10,
   cos: (x) => Math.round(Math.cos((x * Math.PI) / 180) * 1e10) / 1e10,
   tan: (x) => Math.tan((x * Math.PI) / 180),
+  asin: (x) => (Math.asin(x) * 180) / Math.PI,
+  acos: (x) => (Math.acos(x) * 180) / Math.PI,
+  atan: (x) => (Math.atan(x) * 180) / Math.PI,
   ln: Math.log,
   log: Math.log10,
   exp: Math.exp,
@@ -101,8 +122,52 @@ function hideMonitor(kind: 'var' | 'list', name: unknown) {
   rt.monitors = rt.monitors.filter((m) => !(m.kind === kind && m.name === String(name)));
   redraw();
 }
-function backdropSwitched(id: string) {
-  run.scripts.filter((s) => s.kind === 'bd' && s.arg === id).forEach((s) => void startScript(s));
+function backdropSwitched(id: string): Promise<void>[] {
+  return run.scripts.filter((s) => s.kind === 'bd' && s.arg === id).map((s) => startScript(s));
+}
+/** the backdrop a menu choice means: a backdrop, or next / previous / random backdrop */
+function backdropFor(b: unknown): string | null {
+  const p = project(),
+    l = p.stage.bds,
+    i = l.indexOf(p.backdrop),
+    id = String(b);
+  if (id === '_next_') return l[(i + 1) % l.length] ?? null;
+  if (id === '_prev_') return l[(i - 1 + l.length) % l.length] ?? null;
+  if (id === '_random_') {
+    const others = l.filter((x) => x !== p.backdrop);
+    return others[Math.floor(Math.random() * others.length)] ?? p.backdrop;
+  }
+  return BD_BY_ID[id] || l.includes(id) ? id : null;
+}
+/** colour/saturation/brightness (0–100) of "#rrggbb" */
+function hsvOf(hex: string): [number, number, number] {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim()),
+    n = m?.[1] ? parseInt(m[1], 16) : 0;
+  const r = ((n >> 16) & 255) / 255,
+    g = ((n >> 8) & 255) / 255,
+    b = (n & 255) / 255;
+  const mx = Math.max(r, g, b),
+    mn = Math.min(r, g, b),
+    d = mx - mn;
+  let h = 0;
+  if (d) h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h / 6) * 100, mx ? (d / mx) * 100 : 0, mx * 100];
+}
+/** pen colour from colour/saturation/brightness/transparency (0–100) */
+function penCss([h, s, v, tr]: [number, number, number, number]): string {
+  const f = (k: number) => {
+    const x = (k + (h / 100) * 6) % 6;
+    return (v / 100) * (1 - (s / 100) * Math.max(0, Math.min(x, 4 - x, 1)));
+  };
+  const c = (x: number) => Math.round(x * 255);
+  return `rgba(${c(f(5))},${c(f(3))},${c(f(1))},${1 - tr / 100})`;
+}
+/** days since 1 Jan 2000, counted in local time like the familiar block */
+function daysSince2000(): number {
+  const start = new Date(2000, 0, 1),
+    now = new Date();
+  const ms = now.getTime() - start.getTime() - (now.getTimezoneOffset() - start.getTimezoneOffset()) * 60000;
+  return ms / 86400000;
 }
 
 /* ---------- state of one run ---------- */
@@ -117,10 +182,10 @@ export const run = {
   /** Turbo mode: scripts don't wait for the screen after every move, only every few milliseconds */
   turbo: false
 };
-let volume = 100,
-  tempoBpm = 120,
+let tempoBpm = 60,
   instr: OscillatorType = 'triangle',
   speechLang = 'id-ID',
+  speechVoice = 'alto',
   timerT0 = Date.now();
 let cancelAsk: (() => void) | null = null,
   askOwner: Ctx | null = null,
@@ -133,10 +198,10 @@ export function resetRuntime(): void {
   rt.score = 0;
   rt.lives = 3;
   rt.hud = false;
-  volume = 100;
-  tempoBpm = 120;
+  tempoBpm = 60;
   instr = 'triangle';
   speechLang = 'id-ID';
+  speechVoice = 'alto';
   timerT0 = Date.now();
 }
 /** reset in place: running scripts keep writing to the same object */
@@ -158,7 +223,7 @@ function makeApi(sp: Target, ctx: Ctx) {
     x = clamp(x, -420, 420);
     y = clamp(y, -340, 340);
     if (L.pen) {
-      pen.strokeStyle = L.pc;
+      pen.strokeStyle = L.phsv ? penCss(L.phsv) : L.pc;
       pen.lineWidth = L.ps;
       pen.lineCap = 'round';
       pen.beginPath();
@@ -190,6 +255,35 @@ function makeApi(sp: Target, ctx: Ctx) {
     }
   };
   const list = (n: unknown): unknown[] => (run.lists[String(n)] ??= []);
+  /* graphic effects: the number each effect block works with */
+  const FX_KEY = {
+    color: 'color',
+    brightness: 'bright',
+    ghost: 'ghost',
+    fisheye: 'fish',
+    whirl: 'whirl',
+    pixelate: 'pix',
+    mosaic: 'mosaic'
+  } as const;
+  const fxOf = (e: string): number => (e in FX_KEY ? L[FX_KEY[e as keyof typeof FX_KEY]] : 0);
+  const setFx = (e: string, v: number) => {
+    if (!(e in FX_KEY)) return;
+    const k = FX_KEY[e as keyof typeof FX_KEY];
+    L[k] = k === 'bright' ? clamp(v, -100, 100) : k === 'ghost' ? clamp(v, 0, 100) : v;
+    dirty();
+  };
+  /* the stage's own volume and sound effects live on the stage target, a sprite's on the sprite */
+  const sound = (id: unknown) => playSound(String(id), L.vol, L.pitch, L.pan);
+  /** pen colour, saturation, brightness or transparency: colour goes round (0–100), the others stop at 0 and 100 */
+  const penParam = (p: string, f: (old: number) => number) => {
+    const [h, s0, v] = hsvOf(L.pc);
+    const cur: [number, number, number, number] = L.phsv ? [...L.phsv] : [h, s0, v, 0];
+    const i = ['color', 'saturation', 'brightness', 'transparency'].indexOf(p);
+    if (i < 0) return;
+    const x = f(cur[i] ?? 0);
+    cur[i] = i === 0 ? ((x % 100) + 100) % 100 : clamp(x, 0, 100);
+    L.phsv = cur;
+  };
   const beats = (b: unknown, min: number) => Math.max(min, (num(b) * 60) / tempoBpm) * 1000;
   return {
     hl(id: string) {
@@ -287,21 +381,15 @@ function makeApi(sp: Target, ctx: Ctx) {
     },
     async setEffect(e: unknown, n: unknown) {
       chk();
-      if (e === 'color') L.color = num(n);
-      else if (e === 'brightness') L.bright = clamp(num(n), -100, 100);
-      else if (e === 'ghost') L.ghost = clamp(num(n), 0, 100);
-      dirty();
+      setFx(String(e), num(n));
     },
     async changeEffect(e: unknown, n: unknown) {
       chk();
-      if (e === 'color') L.color += num(n);
-      else if (e === 'brightness') L.bright = clamp(L.bright + num(n), -100, 100);
-      else if (e === 'ghost') L.ghost = clamp(L.ghost + num(n), 0, 100);
-      dirty();
+      setFx(String(e), fxOf(String(e)) + num(n));
     },
     async clearEffects() {
       chk();
-      L.color = L.bright = L.ghost = 0;
+      L.color = L.bright = L.ghost = L.fish = L.whirl = L.pix = L.mosaic = 0;
       dirty();
     },
     async layerTo(pos: unknown) {
@@ -317,6 +405,18 @@ function makeApi(sp: Target, ctx: Ctx) {
       const other = all[j];
       if (!other || other === sp) return;
       L.z = num(n) > 0 ? other.live.z + 0.5 : other.live.z - 0.5;
+      dirty();
+    },
+    async layerGo(d: unknown, n: unknown) {
+      chk();
+      const by = Math.round(num(n)) * (d === 'backward' ? -1 : 1);
+      if (!by) return;
+      const all = actors(),
+        i = all.indexOf(sp),
+        j = clamp(i + by, 0, all.length - 1);
+      const other = all[j];
+      if (!other || other === sp) return;
+      L.z = by > 0 ? other.live.z + 0.5 : other.live.z - 0.5;
       dirty();
     },
     costumeInfo: (k: unknown) => (k === 'name' ? L.costume : sp.costumes.indexOf(L.costume) + 1),
@@ -335,19 +435,35 @@ function makeApi(sp: Target, ctx: Ctx) {
       return p ? Math.round(Math.hypot(p[0] - L.x, p[1] - L.y) * 100) / 100 : 10000;
     },
     propOf(prop: unknown, name: unknown) {
+      const p = project();
+      if (name === '_stage_') {
+        if (prop === 'volume') return p.stage.live.vol;
+        if (prop === 'backdropname') return BD_BY_ID[p.backdrop]?.name ?? custom[p.backdrop]?.name ?? p.backdrop;
+        return p.stage.bds.indexOf(p.backdrop) + 1;
+      }
       const o = spriteNamed(name);
       if (!o) return 0;
       const l = o.live;
-      return prop === 'x'
-        ? l.x
-        : prop === 'y'
-          ? l.y
-          : prop === 'dir'
-            ? l.dir
-            : prop === 'size'
-              ? l.size
-              : o.costumes.indexOf(l.costume) + 1;
+      switch (prop) {
+        case 'x':
+          return l.x;
+        case 'y':
+          return l.y;
+        case 'dir':
+          return l.dir;
+        case 'size':
+          return l.size;
+        case 'volume':
+          return l.vol;
+        case 'costumename':
+          return l.costume;
+        default:
+          return o.costumes.indexOf(l.costume) + 1;
+      }
     },
+    daysSince2000,
+    username: () => '',
+    loudness,
     now(p: unknown) {
       const d = new Date();
       const m: Record<string, number> = {
@@ -362,6 +478,21 @@ function makeApi(sp: Target, ctx: Ctx) {
       return m[String(p)] ?? 0;
     },
     /* operators */
+    random(a: unknown, b: unknown) {
+      const x = num(a),
+        y = num(b),
+        lo = Math.min(x, y),
+        hi = Math.max(x, y);
+      const whole = (v: unknown) => Number.isInteger(num(v)) && !String(v).includes('.');
+      return whole(a) && whole(b) ? lo + Math.floor(Math.random() * (hi - lo + 1)) : lo + Math.random() * (hi - lo);
+    },
+    mod(a: unknown, b: unknown) {
+      const x = num(a),
+        y = num(b);
+      const r = x % y;
+      return y && r && Math.sign(r) !== Math.sign(y) ? r + y : r;
+    },
+    round: (a: unknown) => Math.round(num(a)),
     join: (a: unknown, b: unknown) => String(a ?? '') + String(b ?? ''),
     letter: (i: unknown, t: unknown) => Array.from(String(t))[Math.floor(num(i)) - 1] ?? '',
     length: (t: unknown) => Array.from(String(t)).length,
@@ -428,6 +559,11 @@ function makeApi(sp: Target, ctx: Ctx) {
       return list(n).findIndex((x) => String(x).toLowerCase() === s) + 1;
     },
     listLength: (n: unknown) => list(n).length,
+    /** a list as one text: items joined by spaces, or without them when every item is a single letter */
+    listContents(n: unknown) {
+      const l = list(n).map((x) => String(x));
+      return l.every((x) => x.length === 1) ? l.join('') : l.join(' ');
+    },
     listContains: (n: unknown, item: unknown) =>
       list(n).some((x) => String(x).toLowerCase() === String(item).toLowerCase()),
     warpIn() {
@@ -573,13 +709,22 @@ function makeApi(sp: Target, ctx: Ctx) {
     },
     async backdrop(b: unknown) {
       chk();
-      const id = String(b);
-      if (BD_BY_ID[id] || project().stage.bds.includes(id)) {
-        project().backdrop = id;
-        host.backdropChanged();
-        dirty();
-        backdropSwitched(id);
-      }
+      const id = backdropFor(b);
+      if (!id) return;
+      project().backdrop = id;
+      host.backdropChanged();
+      dirty();
+      void backdropSwitched(id);
+    },
+    async backdropWait(b: unknown) {
+      chk();
+      const id = backdropFor(b);
+      if (!id) return;
+      project().backdrop = id;
+      host.backdropChanged();
+      dirty();
+      await Promise.all(backdropSwitched(id));
+      chk();
     },
     async nextBackdrop() {
       chk();
@@ -588,7 +733,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       p.backdrop = l[(l.indexOf(p.backdrop) + 1) % l.length] ?? p.backdrop;
       host.backdropChanged();
       dirty();
-      backdropSwitched(p.backdrop);
+      void backdropSwitched(p.backdrop);
     },
     async size(n: unknown) {
       chk();
@@ -620,18 +765,36 @@ function makeApi(sp: Target, ctx: Ctx) {
     async play(id: unknown) {
       chk();
       stats.sounds++;
-      playSound(String(id), volume);
+      sound(id);
     },
     async playWait(id: unknown) {
       chk();
       stats.sounds++;
-      await slp(playSound(String(id), volume));
+      await slp(sound(id));
     },
     async volume(n: unknown) {
       chk();
-      volume = clamp(num(n), 0, 100);
+      L.vol = clamp(num(n), 0, 100);
     },
-    getVolume: () => volume,
+    async changeVolume(n: unknown) {
+      chk();
+      L.vol = clamp(L.vol + num(n), 0, 100);
+    },
+    getVolume: () => L.vol,
+    async setSoundEffect(e: unknown, n: unknown) {
+      chk();
+      if (e === 'pitch') L.pitch = clamp(num(n), -360, 360);
+      else if (e === 'pan') L.pan = clamp(num(n), -100, 100);
+    },
+    async changeSoundEffect(e: unknown, n: unknown) {
+      chk();
+      if (e === 'pitch') L.pitch = clamp(L.pitch + num(n), -360, 360);
+      else if (e === 'pan') L.pan = clamp(L.pan + num(n), -100, 100);
+    },
+    async clearSoundEffects() {
+      chk();
+      L.pitch = L.pan = 0;
+    },
     /* sensing */
     ask(q: unknown): Promise<void> {
       chk();
@@ -669,20 +832,21 @@ function makeApi(sp: Target, ctx: Ctx) {
       return p;
     },
     getAnswer: () => run.answer,
-    key: (k: unknown) => keys.has(String(k)),
+    key: (k: unknown) => (k === 'any' ? keys.size > 0 : keys.has(String(k))),
+    /* the touching blocks look at the sprites' pictures, not just where they stand */
     touch(name: unknown) {
-      if (!L.show) return false;
-      return actors().some(
-        (o) =>
-          o !== sp &&
-          (o.cloneOf ?? o).name === name &&
-          o.live.show &&
-          Math.hypot(L.x - o.live.x, L.y - o.live.y) < (34 * L.size) / 100 + (34 * o.live.size) / 100
-      );
+      if (!L.show || sp.isStage) return false;
+      if (name === '_mouse_') return covers(sp, mouse.x, mouse.y);
+      if (name === '_edge_') return touchesEdge(sp);
+      return actors().some((o) => o !== sp && (o.cloneOf ?? o).name === name && touchesSprite(sp, o));
     },
-    touchEdge: () => Math.abs(L.x) >= 236 || Math.abs(L.y) >= 176,
-    /* the backdrop or pen drawing under the sprite (about the size of its costume) */
-    touchColour: (c: unknown) => L.show && colourUnder(L.x, L.y, (30 * L.size) / 100, String(c)),
+    touchEdge: () => !sp.isStage && touchesEdge(sp),
+    touchColour: (c: unknown) => !sp.isStage && touchesColour(sp, String(c)),
+    colourTouchingColour: (c1: unknown, c2: unknown) => !sp.isStage && touchesColour(sp, String(c2), String(c1)),
+    async dragMode(m: unknown) {
+      chk();
+      L.drag = m === 'draggable';
+    },
     mouseX: () => Math.round(mouse.x),
     mouseY: () => Math.round(mouse.y),
     mouseDown: () => mouse.down,
@@ -702,10 +866,23 @@ function makeApi(sp: Target, ctx: Ctx) {
     async penColor(c: unknown) {
       chk();
       L.pc = String(c);
+      L.phsv = null;
+    },
+    async setPenParam(p: unknown, n: unknown) {
+      chk();
+      penParam(String(p), () => num(n));
+    },
+    async changePenParam(p: unknown, n: unknown) {
+      chk();
+      penParam(String(p), (old) => old + num(n));
     },
     async penSize(n: unknown) {
       chk();
-      L.ps = clamp(num(n), 1, 60);
+      L.ps = clamp(num(n), 1, 1200);
+    },
+    async changePenSize(n: unknown) {
+      chk();
+      L.ps = clamp(L.ps + num(n), 1, 1200);
     },
     async clearPen() {
       chk();
@@ -714,14 +891,7 @@ function makeApi(sp: Target, ctx: Ctx) {
     },
     async stamp() {
       chk();
-      const im = img(L.costume);
-      if (!im.complete) return;
-      const sz = (80 * L.size) / 100;
-      pen.save();
-      pen.translate(240 + L.x, 180 - L.y);
-      pen.rotate(((L.dir - 90) * Math.PI) / 180);
-      pen.drawImage(im, -sz / 2, -sz / 2, sz, sz);
-      pen.restore();
+      drawSprite(pen, sp, true);
       dirty();
     },
     /* music */
@@ -730,7 +900,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       const d = Math.max(0.05, (num(b) * 60) / tempoBpm),
         f = 440 * Math.pow(2, (num(n) - 69) / 12);
       stats.notes++;
-      tone(instr, f, f, Math.max(0.05, d * 0.95), (0.2 * volume) / 100, 0);
+      tone(instr, f, f, Math.max(0.05, d * 0.95), (0.2 * L.vol) / 100, 0, L.pan);
       await slp(d * 1000);
     },
     async rest(b: unknown) {
@@ -739,7 +909,8 @@ function makeApi(sp: Target, ctx: Ctx) {
     },
     async drum(id: unknown, b: unknown) {
       chk();
-      playSound(String(id), volume);
+      /* "clap" is the hand-clap sound */
+      playSound(id === 'clap' ? 'tepuk' : String(id), L.vol, 0, L.pan);
       stats.notes++;
       await slp(beats(b, 0.02));
     },
@@ -749,17 +920,35 @@ function makeApi(sp: Target, ctx: Ctx) {
     },
     async tempo(n: unknown) {
       chk();
-      tempoBpm = clamp(num(n) || 120, 20, 400);
+      tempoBpm = clamp(num(n), 20, 500);
     },
+    async changeTempo(n: unknown) {
+      chk();
+      tempoBpm = clamp(tempoBpm + num(n), 20, 500);
+    },
+    getTempo: () => tempoBpm,
     /* speech */
     async speak(t: unknown) {
       chk();
       const s = String(t);
       host.caption(s);
       try {
-        const u = new SpeechSynthesisUtterance(s);
+        /* the voices: alto and tenor speak normally (tenor lower), squeak high and quick, giant low and slow,
+           kitten says "meow" for every word */
+        const said = speechVoice === 'kitten' ? s.replace(/\S+/g, 'meow') : s;
+        const u = new SpeechSynthesisUtterance(said);
         u.lang = speechLang;
-        u.volume = volume / 100;
+        u.volume = L.vol / 100;
+        const V: Record<string, [number, number]> = {
+          alto: [1, 1],
+          tenor: [0.7, 1],
+          squeak: [2, 1.3],
+          giant: [0.2, 0.8],
+          kitten: [1.8, 1.2]
+        };
+        const [pitch, rate] = V[speechVoice] ?? [1, 1];
+        u.pitch = pitch;
+        u.rate = rate;
         speechSynthesis.cancel();
         speechSynthesis.speak(u);
       } catch {
@@ -770,6 +959,10 @@ function makeApi(sp: Target, ctx: Ctx) {
     async lang(l: unknown) {
       chk();
       speechLang = String(l);
+    },
+    async voice(v: unknown) {
+      chk();
+      speechVoice = String(v);
     },
     /* robot */
     async face(f: unknown) {
@@ -787,7 +980,7 @@ function makeApi(sp: Target, ctx: Ctx) {
       chk();
       const s = Math.max(0.05, num(sec));
       host.note(Math.round(num(freq)) + ' Hz');
-      tone('square', num(freq), num(freq), s, (0.14 * volume) / 100, 0);
+      tone('square', num(freq), num(freq), s, (0.14 * L.vol) / 100, 0, L.pan);
       await slp(s * 1000);
       host.note('–');
     },
@@ -899,7 +1092,7 @@ export function compile(p: Project): { scripts: Script[]; loose: number } {
         }
       }
       gen.init(hw);
-      const tops: { kind: HatKind; arg: string | null; code: string }[] = [];
+      const tops: { kind: HatKind; arg: string | null; cond?: string; code: string }[] = [];
       for (const b of hw.getTopBlocks(true)) {
         if (b.type === 'procedures_defnoreturn' || b.type === 'procedures_defreturn' || b.type === 'my_define') {
           gen.blockToCode(b); /* registers functions in definitions_ */
@@ -910,14 +1103,17 @@ export function compile(p: Project): { scripts: Script[]; loose: number } {
           loose++;
           continue;
         }
-        const field = kind === 'key' ? 'K' : kind === 'msg' ? 'M' : kind === 'bd' ? 'B' : null;
+        const field = kind === 'key' ? 'K' : kind === 'msg' ? 'M' : kind === 'bd' ? 'B' : kind === 'gt' ? 'W' : null;
         const arg = field ? String(b.getFieldValue(field)) : null;
-        tops.push({ kind, arg, code: String(gen.blockToCode(b)) });
+        const cond = kind === 'gt' ? `return (${gtValueCode(b)});` : undefined;
+        tops.push({ kind, arg, cond, code: String(gen.blockToCode(b)) });
       }
       const defs = helperDefinitions();
       for (const t of tops) {
         const code = (defs ? defs + '\n' : '') + t.code;
-        out.push({ sp, kind: t.kind, arg: t.arg, code, fn: new AsyncFunction('api', 'V', code) });
+        const sc: Script = { sp, kind: t.kind, arg: t.arg, code, fn: new AsyncFunction('api', 'V', code) };
+        if (t.cond) sc.cond = new AsyncFunction('api', 'V', (defs ? defs + '\n' : '') + t.cond);
+        out.push(sc);
       }
     }
   } finally {
@@ -956,6 +1152,8 @@ export function startScript(sc: Script): Promise<void> {
 export function stopAll(): void {
   for (const s of run.scripts) if (s.ctx) s.ctx.alive = false;
   rt.armed = false;
+  stopWatch();
+  stopMic();
   /* clones disappear on stop, like in Scratch */
   run.scripts = run.scripts.filter((s) => !s.sp.cloneOf);
   rt.clones = [];
@@ -981,7 +1179,9 @@ const describe = (s: Script) =>
           ? 'when backdrop ' + s.arg
           : s.kind === 'clone'
             ? 'when I start as a clone'
-            : 'when clicked';
+            : s.kind === 'gt'
+              ? 'when ' + s.arg + ' > …'
+              : 'when clicked';
 
 /** Start the program: restore starting positions, then run every "when ▶ clicked" script. */
 export function start(compiled: Script[]): void {
@@ -1002,8 +1202,39 @@ export function start(compiled: Script[]): void {
   run.lastJs = compiled.map((s) => `// ${s.sp.name}: ${describe(s)}\n` + s.code).join('\n');
   rt.armed = true;
   compiled.filter((s) => s.kind === 'flag').forEach((s) => void startScript(s));
+  watchGreaterThan();
   host.changed();
   dirty();
+}
+
+/* "when [loudness/timer] > (…)": looked at 20 times a second; starts its script each time the value goes above */
+let watch = 0;
+function stopWatch() {
+  clearInterval(watch);
+  watch = 0;
+}
+function watchGreaterThan() {
+  stopWatch();
+  if (!run.scripts.some((s) => s.kind === 'gt')) return;
+  let busy = false;
+  watch = window.setInterval(() => {
+    if (!rt.armed || busy) return;
+    busy = true;
+    const ctx: Ctx = { alive: true, done: false, ly: performance.now() };
+    void Promise.all(
+      run.scripts
+        .filter((s) => s.kind === 'gt')
+        .map(async (s) => {
+          const limit = num(s.cond ? await s.cond(makeApi(s.sp, ctx), run.V).catch(() => 0) : 0);
+          const v = s.arg === 'timer' ? (Date.now() - timerT0) / 1000 : loudness();
+          const above = v > limit;
+          if (above && !s.above && !(s.ctx && s.ctx.alive && !s.ctx.done)) void startScript(s);
+          s.above = above;
+        })
+    ).finally(() => {
+      busy = false;
+    });
+  }, 50);
 }
 
 /** An event from the user (key, sprite/stage click). Returns true if any script was started. */

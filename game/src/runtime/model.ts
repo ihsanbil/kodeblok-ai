@@ -16,6 +16,19 @@ export interface Live extends Home {
   color: number;
   bright: number;
   rot: 'all' | 'lr' | 'none';
+  /** the other graphic effects, as their numbers in the effect blocks */
+  fish: number;
+  whirl: number;
+  pix: number;
+  mosaic: number;
+  /** pen colour as colour/saturation/brightness/transparency (0–100), once a "pen … to/by" block used it */
+  phsv: [number, number, number, number] | null;
+  /** sound: volume (0–100) and effects of this sprite */
+  vol: number;
+  pitch: number;
+  pan: number;
+  /** "set drag mode": the student can drag it while the program runs */
+  drag: boolean;
   /** layer order (bigger = more in front) */
   z: number;
 }
@@ -58,7 +71,7 @@ const liveOf = (h: Home): Live => ({
   think: false,
   pen: false,
   pc: '#FF6B3D',
-  ps: 3,
+  ps: 1,
   ghost: 0,
   vx: 0,
   vy: 0,
@@ -66,6 +79,15 @@ const liveOf = (h: Home): Live => ({
   color: 0,
   bright: 0,
   rot: 'all',
+  fish: 0,
+  whirl: 0,
+  pix: 0,
+  mosaic: 0,
+  phsv: null,
+  vol: 100,
+  pitch: 0,
+  pan: 0,
+  drag: false,
   z: ++zTop
 });
 export function resetLive(t: Target): void {

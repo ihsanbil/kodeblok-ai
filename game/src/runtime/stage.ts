@@ -118,6 +118,108 @@ function bubble(c: CanvasRenderingContext2D, t: string, x: number, y: number, r:
   c.fillText(t, bx + 11, by + h / 2 + 1, w - 18);
 }
 
+/* ---------- sprites and their graphic effects ---------- */
+const clampN = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const fxCache = new Map<string, HTMLCanvasElement>();
+/** The costume at size n×n with the shape effects (mosaic, pixelate, whirl, fisheye) in the usual order. */
+function shaped(im: HTMLImageElement, n: number, mosaic: number, pix: number, whirl: number, fish: number) {
+  const key = [im.src.length, im.src.slice(-40), n, mosaic, pix, whirl, fish].join('|');
+  const hit = fxCache.get(key);
+  if (hit) return hit;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  if (!g) return cv;
+  g.drawImage(im, 0, 0, n, n);
+  const m = clampN(Math.round((Math.abs(mosaic) + 10) / 10), 1, Math.min(64, n));
+  if (m > 1) {
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = Math.max(1, Math.round(n / m));
+    tile.getContext('2d')?.drawImage(cv, 0, 0, tile.width, tile.height);
+    g.clearRect(0, 0, n, n);
+    const pat = g.createPattern(tile, 'repeat');
+    if (pat) {
+      g.fillStyle = pat;
+      g.fillRect(0, 0, n, n);
+    }
+  }
+  const b = (Math.abs(pix) / 10) * (n / 80);
+  if (b >= 1.5) {
+    const k = Math.max(1, Math.round(n / b));
+    const small = document.createElement('canvas');
+    small.width = small.height = k;
+    const sg = small.getContext('2d');
+    if (sg) {
+      sg.imageSmoothingEnabled = false;
+      sg.drawImage(cv, 0, 0, k, k);
+      g.clearRect(0, 0, n, n);
+      g.imageSmoothingEnabled = false;
+      g.drawImage(small, 0, 0, n, n);
+      g.imageSmoothingEnabled = true;
+    }
+  }
+  if (whirl || fish) {
+    const src = g.getImageData(0, 0, n, n),
+      dst = g.createImageData(n, n);
+    const a = (whirl * Math.PI) / 180,
+      f = Math.max(0, (fish + 100) / 100);
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++) {
+        let u = (x + 0.5) / n,
+          v = (y + 0.5) / n;
+        if (a) {
+          const ox = u - 0.5,
+            oy = v - 0.5,
+            k = Math.max(1 - Math.hypot(ox, oy) / 0.5, 0),
+            w = a * k * k,
+            cs = Math.cos(w),
+            sn = Math.sin(w);
+          u = cs * ox + sn * oy + 0.5;
+          v = -sn * ox + cs * oy + 0.5;
+        }
+        if (fish) {
+          const vx = (u - 0.5) / 0.5,
+            vy = (v - 0.5) / 0.5,
+            len = Math.hypot(vx, vy);
+          if (len > 0) {
+            const r = Math.pow(Math.min(len, 1), f) * Math.max(1, len);
+            u = 0.5 + ((r * vx) / len) * 0.5;
+            v = 0.5 + ((r * vy) / len) * 0.5;
+          }
+        }
+        if (u < 0 || u >= 1 || v < 0 || v >= 1) continue;
+        const si = (Math.floor(v * n) * n + Math.floor(u * n)) * 4,
+          di = (y * n + x) * 4;
+        dst.data[di] = src.data[si] ?? 0;
+        dst.data[di + 1] = src.data[si + 1] ?? 0;
+        dst.data[di + 2] = src.data[si + 2] ?? 0;
+        dst.data[di + 3] = src.data[si + 3] ?? 0;
+      }
+    g.putImageData(dst, 0, 0);
+  }
+  if (fxCache.size > 48) fxCache.delete(fxCache.keys().next().value ?? '');
+  fxCache.set(key, cv);
+  return cv;
+}
+/** Draw one sprite with its effects. withGhost = false draws it solid (its shape, for the touching blocks). */
+export function drawSprite(c: CanvasRenderingContext2D, sp: Target, withGhost: boolean): void {
+  const L = sp.live;
+  const im = img(L.costume);
+  if (!im.complete || !im.naturalWidth) return;
+  const sz = (80 * L.size) / 100;
+  c.save();
+  if (withGhost) c.globalAlpha = Math.max(0, 1 - L.ghost / 100);
+  c.translate(240 + L.x, 180 - L.y);
+  if (L.rot === 'all') c.rotate(((L.dir - 90) * Math.PI) / 180);
+  else if (L.rot === 'lr' && ((L.dir % 360) + 360) % 360 > 180) c.scale(-1, 1);
+  if (L.color || L.bright)
+    c.filter = `hue-rotate(${(L.color % 200) * 1.8}deg) brightness(${Math.max(0, 100 + L.bright)}%)`;
+  const n = Math.max(1, Math.ceil(sz));
+  const src = L.mosaic || L.pix || L.whirl || L.fish ? shaped(im, n, L.mosaic, L.pix, L.whirl, L.fish) : im;
+  c.drawImage(src, -sz / 2, -sz / 2, sz, sz);
+  c.restore();
+}
+
 function render() {
   raf = 0;
   yieldReq = false;
@@ -148,15 +250,8 @@ function render() {
     c.beginPath();
     c.ellipse(X, Y + sz * 0.46, sz * 0.32, sz * 0.07, 0, 0, 7);
     c.fill();
-    c.save();
-    c.translate(X, Y);
-    if (L.rot === 'all') c.rotate(((L.dir - 90) * Math.PI) / 180);
-    else if (L.rot === 'lr' && ((L.dir % 360) + 360) % 360 > 180) c.scale(-1, 1);
-    if (L.color || L.bright)
-      c.filter = `hue-rotate(${(L.color % 200) * 1.8}deg) brightness(${Math.max(0, 100 + L.bright)}%)`;
-    c.drawImage(im, -sz / 2, -sz / 2, sz, sz);
-    c.restore();
     c.globalAlpha = 1;
+    drawSprite(c, sp, true);
     if (sp === rt.selected && !rt.armed) {
       c.save();
       c.strokeStyle = '#FF6B3D';
@@ -260,6 +355,58 @@ function drawMonitors(c: CanvasRenderingContext2D) {
   }
 }
 
+/* ---------- the touching blocks look at the pixels, like students expect ---------- */
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+const senseA = offscreen(),
+  senseB = offscreen();
+const sa = readable(senseA),
+  sb = readable(senseB);
+/** the square a sprite can cover (whatever way it is turned), cut to the stage; null when it is off the stage */
+function boxOf(sp: Target): Box | null {
+  const L = sp.live,
+    r = (80 * L.size) / 100 / Math.SQRT2 + 2;
+  const x0 = Math.max(0, Math.floor(240 + L.x - r)),
+    y0 = Math.max(0, Math.floor(180 - L.y - r)),
+    x1 = Math.min(W, Math.ceil(240 + L.x + r)),
+    y1 = Math.min(H, Math.ceil(180 - L.y + r));
+  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+}
+const overlap = (a: Box, b: Box): Box | null => {
+  const x0 = Math.max(a.x, b.x),
+    y0 = Math.max(a.y, b.y),
+    x1 = Math.min(a.x + a.w, b.x + b.w),
+    y1 = Math.min(a.y + a.h, b.y + b.h);
+  return x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+};
+/** the pixels of these sprites alone, inside the box */
+function pixelsOf(g: CanvasRenderingContext2D, sps: Target[], b: Box, withGhost: boolean): Uint8ClampedArray {
+  g.clearRect(b.x, b.y, b.w, b.h);
+  g.save();
+  g.beginPath();
+  g.rect(b.x, b.y, b.w, b.h);
+  g.clip();
+  for (const sp of sps) drawSprite(g, sp, withGhost);
+  g.restore();
+  return g.getImageData(b.x, b.y, b.w, b.h).data;
+}
+/** what the stage shows inside the box without this sprite: backdrop, pen drawing and the other sprites */
+function sceneWithout(sp: Target, b: Box): Uint8ClampedArray {
+  sb.clearRect(b.x, b.y, b.w, b.h);
+  sb.drawImage(bgCanvas, b.x, b.y, b.w, b.h, b.x, b.y, b.w, b.h);
+  sb.drawImage(penCanvas, b.x, b.y, b.w, b.h, b.x, b.y, b.w, b.h);
+  sb.save();
+  sb.beginPath();
+  sb.rect(b.x, b.y, b.w, b.h);
+  sb.clip();
+  for (const o of actors()) if (o !== sp && o.live.show) drawSprite(sb, o, true);
+  sb.restore();
+  return sb.getImageData(b.x, b.y, b.w, b.h).data;
+}
 /** "#rgb"/"#rrggbb" -> [r, g, b], or null */
 export function rgbOf(hex: string): [number, number, number] | null {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
@@ -267,32 +414,62 @@ export function rgbOf(hex: string): [number, number, number] | null {
   const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1];
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
 }
-/** Is the colour on the backdrop or the pen drawing anywhere inside the circle (x, y, r) in stage coordinates?
-    Sprites are left out, so a sprite never "touches" its own colour. Small differences (shading) still count. */
-export function colourUnder(x: number, y: number, r: number, hex: string): boolean {
-  const want = rgbOf(hex);
-  if (!want) return false;
-  const left = Math.max(0, Math.floor(x + 240 - r)),
-    top = Math.max(0, Math.floor(180 - y - r)),
-    right = Math.min(W, Math.ceil(x + 240 + r)),
-    bottom = Math.min(H, Math.ceil(180 - y + r));
-  const w = right - left,
-    h = bottom - top;
-  if (w <= 0 || h <= 0) return false;
-  const bg = ctx2d(bgCanvas).getImageData(left, top, w, h).data,
-    pn = pen.getImageData(left, top, w, h).data;
-  const near = (d: Uint8ClampedArray, i: number) =>
-    Math.abs((d[i] ?? 0) - want[0]) <= 24 &&
-    Math.abs((d[i + 1] ?? 0) - want[1]) <= 24 &&
-    Math.abs((d[i + 2] ?? 0) - want[2]) <= 24;
-  for (let py = 0; py < h; py += 2)
-    for (let px = 0; px < w; px += 2) {
-      const dx = left + px - (x + 240),
-        dy = top + py - (180 - y);
-      if (dx * dx + dy * dy > r * r) continue;
-      const i = (py * w + px) * 4;
-      if ((pn[i + 3] ?? 0) > 128 ? near(pn, i) : near(bg, i)) return true;
+/** Colours count as the same when they differ only a little: red and green in steps of 8, blue in steps of 16. */
+const sameColour = (d: Uint8ClampedArray, i: number, c: [number, number, number]) =>
+  ((d[i] ?? 0) & 0xf8) === (c[0] & 0xf8) &&
+  ((d[i + 1] ?? 0) & 0xf8) === (c[1] & 0xf8) &&
+  ((d[i + 2] ?? 0) & 0xf0) === (c[2] & 0xf0);
+/** Does the sprite touch this colour (on the backdrop, the pen drawing or another sprite)? With `own`, only the
+    parts of the sprite that have the colour `own` count ("color … is touching …?"). */
+export function touchesColour(sp: Target, hex: string, own?: string): boolean {
+  const want = rgbOf(hex),
+    mine = own === undefined ? null : rgbOf(own);
+  if (!want || (own !== undefined && !mine) || !sp.live.show) return false;
+  const b = boxOf(sp);
+  if (!b) return false;
+  const me = pixelsOf(sa, [sp], b, false),
+    scene = sceneWithout(sp, b);
+  for (let i = 0; i < me.length; i += 4) {
+    if ((me[i + 3] ?? 0) < 128) continue;
+    if (mine && !sameColour(me, i, mine)) continue;
+    if ((scene[i + 3] ?? 0) > 0 && sameColour(scene, i, want)) return true;
+  }
+  return false;
+}
+/** Is the sprite's picture (not just its square) at this stage point? */
+export function covers(sp: Target, px: number, py: number): boolean {
+  if (!sp.live.show) return false;
+  const x = Math.floor(240 + px),
+    y = Math.floor(180 - py),
+    b = boxOf(sp);
+  if (!b || x < b.x || y < b.y || x >= b.x + b.w || y >= b.y + b.h) return false;
+  const d = pixelsOf(sa, [sp], { x, y, w: 1, h: 1 }, false);
+  return (d[3] ?? 0) >= 128;
+}
+/** Does the sprite's picture reach the edge of the stage (or is it off the stage)? */
+export function touchesEdge(sp: Target): boolean {
+  const b = boxOf(sp);
+  if (!b) return true;
+  const d = pixelsOf(sa, [sp], b, false);
+  for (let y = 0; y < b.h; y++)
+    for (let x = 0; x < b.w; x++) {
+      const ax = b.x + x,
+        ay = b.y + y;
+      if (ax > 0 && ay > 0 && ax < W - 1 && ay < H - 1) continue;
+      if ((d[(y * b.w + x) * 4 + 3] ?? 0) >= 128) return true;
     }
+  return false;
+}
+/** Do the pictures of two sprites overlap? */
+export function touchesSprite(sp: Target, o: Target): boolean {
+  if (!sp.live.show || !o.live.show) return false;
+  const a = boxOf(sp),
+    c = boxOf(o),
+    b = a && c ? overlap(a, c) : null;
+  if (!b) return false;
+  const x = pixelsOf(sa, [sp], b, false),
+    y = pixelsOf(sb, [o], b, false);
+  for (let i = 3; i < x.length; i += 4) if ((x[i] ?? 0) >= 128 && (y[i] ?? 0) >= 128) return true;
   return false;
 }
 
@@ -306,7 +483,7 @@ export function hit(px: number, py: number): Target | null {
   const s = actors();
   for (let i = s.length - 1; i >= 0; i--) {
     const t = s[i];
-    if (t && t.live.show && Math.hypot(t.live.x - px, t.live.y - py) <= (40 * t.live.size) / 100) return t;
+    if (t && covers(t, px, py)) return t;
   }
   return null;
 }

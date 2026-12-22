@@ -63,7 +63,23 @@ export function ac(): AudioContext | null {
   }
   return audio;
 }
-export function tone(type: OscillatorType, f0: number, f1: number, dur: number, gain: number, delay = 0): void {
+/** a sound's way to the speakers, turned left/right by pan (-100 … 100) */
+function dest(a: AudioContext, pan: number): AudioNode {
+  if (!pan || typeof a.createStereoPanner !== 'function') return out(a);
+  const p = a.createStereoPanner();
+  p.pan.value = Math.max(-1, Math.min(1, pan / 100));
+  p.connect(out(a));
+  return p;
+}
+export function tone(
+  type: OscillatorType,
+  f0: number,
+  f1: number,
+  dur: number,
+  gain: number,
+  delay = 0,
+  pan = 0
+): void {
   const a = ac();
   if (!a) return;
   const t0 = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
@@ -74,11 +90,11 @@ export function tone(type: OscillatorType, f0: number, f1: number, dur: number, 
   g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), t0 + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   o.connect(g);
-  g.connect(out(a));
+  g.connect(dest(a, pan));
   o.start(t0);
   o.stop(t0 + dur + 0.02);
 }
-export function noise(dur: number, gain: number): void {
+export function noise(dur: number, gain: number, pan = 0): void {
   const a = ac();
   if (!a) return;
   const n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
@@ -87,21 +103,22 @@ export function noise(dur: number, gain: number): void {
   g.gain.value = gain;
   s.buffer = buf;
   s.connect(g);
-  g.connect(out(a));
+  g.connect(dest(a, pan));
   s.start();
 }
-/** Play a sound; returns its duration (ms). */
-export function playSound(id: string, vol = 100): number {
+/** Play a sound; returns its duration (ms). pitch: 10 = one semitone higher; pan: -100 (left) … 100 (right). */
+export function playSound(id: string, vol = 100, pitch = 0, pan = 0): number {
   const s = SND_BY_ID[id];
   if (!s) return 0;
   const v = Math.max(0, Math.min(1, vol / 100));
+  const k = Math.pow(2, Math.max(-360, Math.min(360, pitch)) / 120);
   let dur = 0;
   for (const x of s.t ?? []) {
-    tone(x[0], x[1], x[2], x[3], x[4] * v, x[5] ?? 0);
+    tone(x[0], x[1] * k, x[2] * k, x[3], x[4] * v, x[5] ?? 0, pan);
     dur = Math.max(dur, (x[5] ?? 0) + x[3]);
   }
   if (s.noise) {
-    noise(s.noise, (s.gain ?? 0.4) * v);
+    noise(s.noise, (s.gain ?? 0.4) * v, pan);
     dur = Math.max(dur, s.noise);
   }
   return dur * 1000;

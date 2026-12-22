@@ -16,7 +16,7 @@ describe('missions from data files', () => {
     const persegi = byId('persegi');
     const stats = { ...newStats(), lines: 4 };
     expect(isDone(persegi, { stats, usesBlock: () => false, spriteCount: 1 })).toBe(false);
-    expect(isDone(persegi, { stats, usesBlock: (t) => t === 'controls_repeat_ext', spriteCount: 1 })).toBe(true);
+    expect(isDone(persegi, { stats, usesBlock: (t) => t === 'ct_repeat', spriteCount: 1 })).toBe(true);
     const tim = byId('kerja-tim');
     expect(isDone(tim, { stats: { ...newStats(), team: 1 }, usesBlock: () => false, spriteCount: 1 })).toBe(false);
   });

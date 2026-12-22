@@ -143,9 +143,13 @@ export function runProject(): void {
   if (innerWidth <= 900) setView('stage');
 }
 
+/** a key as the key blocks name it: letters in lower case (Shift+A is still "a") */
+const keyName = (k: string): string => (k.length === 1 ? k.toLowerCase() : k);
+
 function initStagePointer() {
   const cv = $<HTMLCanvasElement>('stage');
   let drag: { sp: import('../runtime/model').Target; dx: number; dy: number } | null = null;
+  let running: { sp: import('../runtime/model').Target; dx: number; dy: number } | null = null;
   cv.addEventListener('pointerdown', (e) => {
     const [px, py] = stagePoint(cv, e);
     mouse.down = true;
@@ -154,6 +158,11 @@ function initStagePointer() {
     const sp = hit(px, py);
     if (rt.armed) {
       trigger((s) => (sp ? s.kind === 'click' && s.sp === sp : s.kind === 'stageclick'));
+      /* "set drag mode [draggable]": the student can move it while the program runs */
+      if (sp?.live.drag) {
+        running = { sp, dx: sp.live.x - px, dy: sp.live.y - py };
+        cv.setPointerCapture(e.pointerId);
+      }
       return;
     }
     if (!sp) return;
@@ -166,6 +175,11 @@ function initStagePointer() {
     const [px, py] = stagePoint(cv, e);
     mouse.x = px;
     mouse.y = py;
+    if (running) {
+      running.sp.live.x = Math.max(-240, Math.min(240, Math.round(px + running.dx)));
+      running.sp.live.y = Math.max(-180, Math.min(180, Math.round(py + running.dy)));
+      dirty();
+    }
     if (!drag) return;
     drag.sp.home.x = drag.sp.live.x = Math.max(-240, Math.min(240, Math.round(px + drag.dx)));
     drag.sp.home.y = drag.sp.live.y = Math.max(-180, Math.min(180, Math.round(py + drag.dy)));
@@ -174,6 +188,7 @@ function initStagePointer() {
   });
   const endDrag = () => {
     mouse.down = false;
+    running = null;
     if (drag) {
       drag = null;
       cv.style.cursor = 'default';
@@ -195,10 +210,11 @@ export function initControls(): void {
       document.body.classList.remove('present');
       return;
     }
-    keys.add(e.key);
-    if (trigger((s) => s.kind === 'key' && s.arg === e.key)) e.preventDefault();
+    const k = keyName(e.key);
+    keys.add(k);
+    if (trigger((s) => s.kind === 'key' && (s.arg === k || s.arg === 'any'))) e.preventDefault();
   });
-  addEventListener('keyup', (e) => keys.delete(e.key));
+  addEventListener('keyup', (e) => keys.delete(keyName(e.key)));
   addEventListener('blur', () => keys.clear());
   setInterval(() => {
     if (isActive() || rt.armed) syncProps();

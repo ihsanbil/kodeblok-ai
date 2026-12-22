@@ -59,6 +59,10 @@ describe('translations', () => {
     for (const m of MISSIONS) keys.push(m.title, m.desc);
     for (const s of STEPS) keys.push(s.t, s.p);
     const ignore = new Set([
+      ...'abcdefghijklmnopqrstuvwxyz0123456789',
+      'asin',
+      'acos',
+      'atan',
       'sin',
       'cos',
       'tan',

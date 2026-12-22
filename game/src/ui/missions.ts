@@ -1,5 +1,6 @@
 /* Missions: check after the program runs, show the list & stars. */
 import { t } from '../i18n';
+import { SAME_AS } from '../blocks/catalog';
 import { isDone, migrateDoneList, MISSIONS } from '../content/missions';
 import { run } from '../runtime/engine';
 import { rt } from '../runtime/state';
@@ -42,7 +43,14 @@ export function evalMissions(): void {
     hint = false;
   const ctx = {
     stats: run.stats,
-    usesBlock: (t: string) => [p.stage, ...p.sprites].some((s) => s.xml.includes('type="' + t + '"')),
+    /* an older block that does the same counts too (e.g. "repeat" saved before the blocks were renamed) */
+    usesBlock: (t: string) => {
+      const names = [
+        t,
+        ...Object.entries(SAME_AS).flatMap(([old, now]) => (now === t ? [old] : old === t ? [now] : []))
+      ];
+      return [p.stage, ...p.sprites].some((s) => names.some((n) => s.xml.includes('type="' + n + '"')));
+    },
     spriteCount: p.sprites.length
   };
   for (const m of MISSIONS) {

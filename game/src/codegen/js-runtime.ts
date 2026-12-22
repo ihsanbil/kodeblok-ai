@@ -10,7 +10,7 @@ type Gen = typeof gen;
 type B = Blockly.Block;
 const v = (b: B, g: Gen, name: string, dflt: string) => g.valueToCode(b, name, Order.NONE) || dflt;
 
-for (const t of ['ev_start', 'ev_key', 'ev_click', 'ev_stage', 'ev_recv', 'ev_bdswitch', 'ev_clone'])
+for (const t of ['ev_start', 'ev_key', 'ev_click', 'ev_stage', 'ev_recv', 'ev_bdswitch', 'ev_clone', 'ev_gt'])
   gen.forBlock[t] = () => '';
 for (const [type, , args, , fn, kind] of ROWS) {
   gen.forBlock[type] = (b: B, g: Gen) => {
@@ -27,7 +27,23 @@ for (const [type, , args, , fn, kind] of ROWS) {
 }
 gen.forBlock['ct_forever'] = (b: B, g: Gen) => `while(true){\nawait api.tick();\n${g.statementToCode(b, 'DO')}}\n`;
 gen.forBlock['ct_waituntil'] = (b: B, g: Gen) => `while(!(${v(b, g, 'C', 'false')})){await api.tick();}\n`;
-gen.forBlock['ct_stop'] = (b: B) => (b.getFieldValue('S') === 'this' ? 'api.stopThis();\n' : 'api.halt();\n');
+gen.forBlock['ct_stop'] = (b: B) => {
+  const s = b.getFieldValue('S');
+  return s === 'this' ? 'api.stopThis();\n' : s === 'other' ? 'await api.stopOthers();\n' : 'api.halt();\n';
+};
+/* C blocks; every loop waits for the next frame like the others (so a loop can't freeze the page) */
+let loopN = 0;
+gen.forBlock['ct_repeat'] = (b: B, g: Gen) => {
+  const i = '__i' + ++loopN;
+  return `for(let ${i}=Math.round(api.n(${v(b, g, 'TIMES', '0')}));${i}>0;${i}--){\nawait api.tick();\n${g.statementToCode(b, 'DO')}}\n`;
+};
+gen.forBlock['ct_until'] = (b: B, g: Gen) =>
+  `while(!(${v(b, g, 'C', 'false')})){\nawait api.tick();\n${g.statementToCode(b, 'DO')}}\n`;
+gen.forBlock['ct_if'] = (b: B, g: Gen) => `if(${v(b, g, 'C', 'false')}){\n${g.statementToCode(b, 'DO')}}\n`;
+gen.forBlock['ct_ifelse'] = (b: B, g: Gen) =>
+  `if(${v(b, g, 'C', 'false')}){\n${g.statementToCode(b, 'DO')}}else{\n${g.statementToCode(b, 'ELSE')}}\n`;
+/** the value of "when [loudness/timer] > (…)", worked out again while the program runs */
+export const gtValueCode = (b: B): string => v(b, gen, 'V', '0');
 gen.forBlock['ct_delclone'] = () => 'api.deleteClone();\n';
 /* Scratch-style arithmetic: number text (e.g. the answer "5") is added as a number, not joined */
 const ARITH: Record<string, string> = { ADD: '+', MINUS: '-', MULTIPLY: '*', DIVIDE: '/', POWER: '**' };
@@ -35,6 +51,10 @@ gen.forBlock['math_arithmetic'] = (b: B, g: Gen) => {
   const op = ARITH[String(b.getFieldValue('OP'))] ?? '+';
   return [`(api.n(${v(b, g, 'A', '0')})${op}api.n(${v(b, g, 'B', '0')}))`, Order.ATOMIC];
 };
+gen.forBlock['sn_of'] = (b: B) => [
+  `api.propOf(${JSON.stringify(String(b.getFieldValue('P')))},${JSON.stringify(String(b.getFieldValue('T')))})`,
+  Order.FUNCTION_CALL
+];
 gen.forBlock['ev_msgmenu'] = (b: B) => [JSON.stringify(String(b.getFieldValue('M') ?? '')), Order.ATOMIC];
 gen.forBlock['ct_send'] = (b: B, g: Gen) => `await api.send(${v(b, g, 'T', "''")});\n`;
 /* say/think with a duration: the second argument only exists in the "for … seconds" variant */
