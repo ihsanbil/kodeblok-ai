@@ -907,10 +907,12 @@ body.bigsim .simsense{max-width:760px}
 @keyframes simFall{0%{transform:none}55%{transform:translateY(60px) scale(.88);opacity:.85}56%{transform:translateY(-20px) scale(.96);opacity:.3}100%{transform:none;opacity:1}}
 /* the palette's block list is open: the floating buttons step aside so they never cover a block in the list */
 .codeswitch,.zoombar{transition:opacity .15s}
-body.flyopen .codeswitch,body.flyopen .zoombar{opacity:0;pointer-events:none}
+body.flyopen .codeswitch,body.flyopen .zoombar,body.flyopen .mcoach{opacity:0;pointer-events:none}
+.mcoach{transition:opacity .15s}
 /* Bigger simulator on a short screen (a landscape tablet, owner's screenshot Dec 22): the board grows only as
    far as the screen's height allows, so Run, Shake and the pins stay in view; the code area keeps the rest */
 @media (min-width:901px){
  body.bigsim .work{grid-template-columns:min(56vw,820px,calc((100dvh - 330px) * 1.333 + 60px)) minmax(0,1fr)}
  body.bigsim .bench .simboard{max-height:calc(100dvh - 360px);width:auto;max-width:100%}
+ body.bigsim .bench:has(.gestrow:not([hidden])) .simboard{max-height:calc(100dvh - 410px)}
 }
