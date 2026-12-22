@@ -60,8 +60,8 @@
         },
         {
           "text": {
-            "en": "Then [controls_if] [wf_ok]: [pn_led] on.",
-            "id": "Lalu [controls_if] [wf_ok]: [pn_led] nyala."
+            "en": "Then [controls_if] [wf_ok]: [pn_led:on].",
+            "id": "Lalu [controls_if] [wf_ok]: [pn_led:nyala]."
           },
           "check": [
             {
@@ -123,8 +123,8 @@
         },
         {
           "text": {
-            "en": "In [mq_onmsg]: if [mq_msg] = \"on\", [pn_led] on, else off.",
-            "id": "Di [mq_onmsg]: jika [mq_msg] = \"on\", [pn_led] nyala, jika tidak mati."
+            "en": "In [mq_onmsg]: if [mq_msg] = \"on\", [pn_led:on], else off.",
+            "id": "Di [mq_onmsg]: jika [mq_msg] = \"on\", [pn_led:nyala], jika tidak mati."
           },
           "check": [
             {
@@ -262,8 +262,8 @@
         },
         {
           "text": {
-            "en": "Use [lp_every] 5000 ms with [mq_pub] of [dv_temp].",
-            "id": "Pakai [lp_every] 5000 md berisi [mq_pub] dari [dv_temp]."
+            "en": "Use [lp_every:5000] with [mq_pub] of [dv_temp].",
+            "id": "Pakai [lp_every:5000] berisi [mq_pub] dari [dv_temp]."
           },
           "check": [
             {
@@ -390,8 +390,8 @@
         },
         {
           "text": {
-            "en": "When [bd_button] is pressed, [math_change] \"cars\" by 1.",
-            "id": "Saat [bd_button] ditekan, [math_change] \"mobil\" 1."
+            "en": "When [bd_button], [math_change] \"cars\" by 1.",
+            "id": "Saat [bd_button], [math_change] \"mobil\" 1."
           },
           "check": [
             {
@@ -588,8 +588,8 @@
         },
         {
           "text": {
-            "en": "In [mb_forever]: relay 1 on and relay 2 off, [bd_pause] 5000, then the other way.",
-            "id": "Di [mb_forever]: relay 1 nyala dan relay 2 mati, [bd_pause] 5000, lalu sebaliknya."
+            "en": "In [mb_forever]: relay 1 on and relay 2 off, [bd_pause:5000], then the other way.",
+            "id": "Di [mb_forever]: relay 1 nyala dan relay 2 mati, [bd_pause:5000], lalu sebaliknya."
           },
           "check": [
             {
@@ -648,8 +648,8 @@
         },
         {
           "text": {
-            "en": "Use [lp_every] 2000 ms with two [mq_pub]: \"room/light\" and \"room/gas\".",
-            "id": "Pakai [lp_every] 2000 md berisi dua [mq_pub]: \"ruang/cahaya\" dan \"ruang/gas\"."
+            "en": "Use [lp_every:2000] with two [mq_pub]: \"room/light\" and \"room/gas\".",
+            "id": "Pakai [lp_every:2000] berisi dua [mq_pub]: \"ruang/cahaya\" dan \"ruang/gas\"."
           },
           "check": [
             {
@@ -712,8 +712,8 @@
         },
         {
           "text": {
-            "en": "In [bt_onrecv]: if [bt_msg] = \"on\", [pn_led] on, else off.",
-            "id": "Di [bt_onrecv]: jika [bt_msg] = \"on\", [pn_led] nyala, jika tidak mati."
+            "en": "In [bt_onrecv]: if [bt_msg] = \"on\", [pn_led:on], else off.",
+            "id": "Di [bt_onrecv]: jika [bt_msg] = \"on\", [pn_led:nyala], jika tidak mati."
           },
           "check": [
             {

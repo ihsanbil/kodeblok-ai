@@ -80,7 +80,7 @@ describe('mission categories from data files', () => {
         /* every [block] in a step's text becomes a chip */
         for (const s of m.steps)
           for (const tx of [s.text.en, s.text.id])
-            for (const [, b] of tx.matchAll(/\[([a-z_0-9]+)\]/g))
+            for (const [, b] of tx.matchAll(/\[([a-z_0-9]+)(?::[^\]]*)?\]/g))
               expect(blockChip(b ?? ''), `${m.id}: [${b}]`).not.toBeNull();
         /* the last step is about running it, so a mission is never done from blocks alone */
         expect(
@@ -93,7 +93,7 @@ describe('mission categories from data files', () => {
   it('block chips have Indonesian text', () => {
     const types = new Set(
       MISSIONS.flatMap((m) =>
-        m.steps.flatMap((s) => [...s.text.en.matchAll(/\[([a-z_0-9]+)\]/g)].map((x) => x[1] ?? ''))
+        m.steps.flatMap((s) => [...s.text.en.matchAll(/\[([a-z_0-9]+)(?::[^\]]*)?\]/g)].map((x) => x[1] ?? ''))
       )
     );
     const own = ['on shake', 'compare', 'math', 'your block', 'if', 'on start', 'forever', 'show leds'];
@@ -102,6 +102,11 @@ describe('mission categories from data files', () => {
       const row = ROW_BY_TYPE[b];
       if (row) expect(Object.hasOwn(ID, row[1]), b).toBe(true);
     }
+  });
+  it('a chip can fill the gaps of its block', () => {
+    expect(blockChip('mb_onbutton', ['A'])?.text).toBe('on button A pressed');
+    expect(blockChip('mt_random', ['1', '6'])?.text).toBe('pick random 1 to 6');
+    expect(blockChip('mb_onbutton')?.text).toBe('on button … pressed');
   });
   it('conditions and steps are evaluated', () => {
     const tune = byId('mb-make-sound');

@@ -63,24 +63,34 @@ const BLOCK_TEXT: Readonly<Record<string, readonly [string, string]>> = {
   my_define: ['Make a Block', 'functions'],
   my_call: ['your block', 'functions']
 };
-/** the words and colour of a block, for a chip */
-export function blockChip(type: string): { text: string; color: string } | null {
+/** the words and colour of a block, for a chip; values fill its gaps in order (%1, %2…), the rest show "…" */
+export function blockChip(type: string, values: readonly string[] = []): { text: string; color: string } | null {
   const own = BLOCK_TEXT[type];
   const row = ROW_BY_TYPE[type];
   const msg = own?.[0] ?? row?.[1];
   const cat = own?.[1] ?? row?.[3];
   if (!msg || !cat) return null;
   const text = t(msg)
+    .replace(/%(\d)/g, (m, n: string) => values[Number(n) - 1]?.trim() || m)
     .replace(/\s*%\d\s*/g, ' … ')
     .replace(/(\s*…\s*)+$/, ' …')
     .replace(/\s+/g, ' ')
     .trim();
   return { text, color: COLORS[cat] ?? '#888888' };
 }
-/** a step's text as HTML: escaped words, block names as chips */
+/** a step's text as HTML: escaped words, block names as chips ([mb_onbutton:A] fills the block's gap with A) */
 function stepHtml(s: string): string {
-  return esc(s).replace(/\[([a-z_0-9]+)\]/g, (whole, type: string) => {
-    const c = blockChip(type);
+  return esc(s).replace(/\[([a-z_0-9]+)(?::([^\]]*))?\]/g, (whole, type: string, vals?: string) => {
+    /* the text is already escaped; the chip's words are escaped once, so undo the first escape of the values */
+    const values = (vals ?? '').split('|').map((v) =>
+      v
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&')
+    );
+    const c = blockChip(type, vals === undefined ? [] : values);
     return c ? `<b class="bchip" style="--bc:${c.color}">${esc(c.text)}</b>` : whole;
   });
 }
@@ -186,15 +196,21 @@ function drawCards() {
   const host = $('mList');
   host.replaceChildren();
   const next = nextOf(viewPack);
-  levelMissions(viewPack, viewLevel).forEach((m, i) => {
+  levelMissions(viewPack, viewLevel).forEach((m) => {
     const c = document.createElement('button');
     c.type = 'button';
     const isDoneNow = done.has(m.id);
-    c.className = 'mcard' + (isDoneNow ? ' done' : '') + (m === next ? ' next' : '') + (m === active ? ' active' : '');
+    const tagged = isDoneNow || m === active || m === next;
+    c.className =
+      'mcard' +
+      (isDoneNow ? ' done' : '') +
+      (m === next ? ' next' : '') +
+      (m === active ? ' active' : '') +
+      (tagged ? ' tagged' : '');
     c.dataset.mission = m.id;
     c.innerHTML =
       `<span class="mcardpic">${pixels(m.icon)}</span>` +
-      `<span class="mcardtxt"><small>${i + 1}</small><b></b><span></span></span>` +
+      `<span class="mcardtxt"><b></b><span></span></span>` +
       (isDoneNow
         ? `<span class="mtag ok" aria-label="${esc(t('Done'))}">${icon('star')}</span>`
         : m === active
@@ -241,7 +257,7 @@ function drawDetail(m: Mission) {
     ol.append(li);
   });
   q('.mtest b').textContent = t('Check it in the simulator');
-  q('.mtest span').textContent = L(m.test);
+  q('.mtest div span').textContent = L(m.test);
   if (m.adapted) q('.madapt span').textContent = L(m.adapted);
   q('.mref').textContent = m.ref ?? '';
   q('#mGo span').textContent = done.has(m.id)

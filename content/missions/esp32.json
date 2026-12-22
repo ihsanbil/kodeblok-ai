@@ -49,8 +49,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_forever], use [pn_led] on, then [bd_pause] 500.",
-            "id": "Di [mb_forever], pakai [pn_led] nyala, lalu [bd_pause] 500."
+            "en": "In [mb_forever], use [pn_led:on], then [bd_pause:500].",
+            "id": "Di [mb_forever], pakai [pn_led:nyala], lalu [bd_pause:500]."
           },
           "check": [
             {
@@ -66,8 +66,8 @@
         },
         {
           "text": {
-            "en": "Add [pn_led] off and another [bd_pause] 500.",
-            "id": "Tambahkan [pn_led] mati dan [bd_pause] 500 lagi."
+            "en": "Add [pn_led:off] and another [bd_pause:500].",
+            "id": "Tambahkan [pn_led:mati] dan [bd_pause:500] lagi."
           }
         },
         {
@@ -174,8 +174,8 @@
         },
         {
           "text": {
-            "en": "In [mb_forever]: [controls_if] [bd_button] is pressed, [pn_dwrite] the LED to 1, else 0.",
-            "id": "Di [mb_forever]: [controls_if] [bd_button] ditekan, [pn_dwrite] LED ke 1, jika tidak 0."
+            "en": "In [mb_forever]: [controls_if] [bd_button], [pn_dwrite] the LED to 1, else 0.",
+            "id": "Di [mb_forever]: [controls_if] [bd_button], [pn_dwrite] LED ke 1, jika tidak 0."
           },
           "check": [
             {
@@ -248,8 +248,8 @@
         },
         {
           "text": {
-            "en": "Add [bd_pause] 100 in the loop and press Run.",
-            "id": "Tambahkan [bd_pause] 100 di perulangan lalu tekan Jalankan."
+            "en": "Add [bd_pause:100] in the loop and press Run.",
+            "id": "Tambahkan [bd_pause:100] di perulangan lalu tekan Jalankan."
           },
           "check": [
             {
@@ -290,8 +290,8 @@
         },
         {
           "text": {
-            "en": "Use [controls_repeat_ext] 3 times with [pw_tone] 880 Hz for 300 ms and [bd_pause] 200.",
-            "id": "Pakai [controls_repeat_ext] 3 kali berisi [pw_tone] 880 Hz selama 300 md dan [bd_pause] 200."
+            "en": "Use [controls_repeat_ext:3] with [pw_tone] 880 Hz for 300 ms and [bd_pause:200].",
+            "id": "Pakai [controls_repeat_ext:3] berisi [pw_tone] 880 Hz selama 300 md dan [bd_pause:200]."
           },
           "check": [
             {
@@ -347,8 +347,8 @@
         },
         {
           "text": {
-            "en": "In [mb_forever], [sr_value] \"light\" with [pn_aread] of its pin, then [bd_pause] 500.",
-            "id": "Di [mb_forever], [sr_value] \"cahaya\" berisi [pn_aread] pinnya, lalu [bd_pause] 500."
+            "en": "In [mb_forever], [sr_value:light] with [pn_aread] of its pin, then [bd_pause:500].",
+            "id": "Di [mb_forever], [sr_value:cahaya] berisi [pn_aread] pinnya, lalu [bd_pause:500]."
           },
           "check": [
             {

@@ -124,8 +124,8 @@
       "steps": [
         {
           "text": {
-            "en": "Add [mb_onbutton] A with [mb_showicon] happy.",
-            "id": "Tambahkan [mb_onbutton] A berisi [mb_showicon] senang."
+            "en": "Add [mb_onbutton:A] with [mb_showicon:happy].",
+            "id": "Tambahkan [mb_onbutton:A] berisi [mb_showicon:senang]."
           },
           "check": [
             {
@@ -240,8 +240,8 @@
       "steps": [
         {
           "text": {
-            "en": "Add [mb_ongesture] shake with a picture and [mu_tone].",
-            "id": "Tambahkan [mb_ongesture] digoyang berisi gambar dan [mu_tone]."
+            "en": "Add [mb_ongesture] with a picture and [mu_tone].",
+            "id": "Tambahkan [mb_ongesture] berisi gambar dan [mu_tone]."
           },
           "check": [
             {
@@ -452,8 +452,8 @@
       "steps": [
         {
           "text": {
-            "en": "Add [mb_ongesture] shake.",
-            "id": "Tambahkan [mb_ongesture] digoyang."
+            "en": "Add [mb_ongesture].",
+            "id": "Tambahkan [mb_ongesture]."
           },
           "check": [
             {
@@ -463,8 +463,8 @@
         },
         {
           "text": {
-            "en": "Inside, show [mb_shownum] with [mt_random] from 1 to 6.",
-            "id": "Di dalamnya, tampilkan [mb_shownum] berisi [mt_random] dari 1 sampai 6."
+            "en": "Inside, show [mb_shownum] with [mt_random:1|6].",
+            "id": "Di dalamnya, tampilkan [mb_shownum] berisi [mt_random:1|6]."
           },
           "check": [
             {
@@ -509,8 +509,8 @@
       "steps": [
         {
           "text": {
-            "en": "Make a variable \"count\". In [mb_onbutton] A, use [math_change] by 1.",
-            "id": "Buat variabel \"hitung\". Di [mb_onbutton] A, pakai [math_change] 1."
+            "en": "Make a variable \"count\". In [mb_onbutton:A], use [math_change] by 1.",
+            "id": "Buat variabel \"hitung\". Di [mb_onbutton:A], pakai [math_change] 1."
           },
           "check": [
             {
@@ -534,8 +534,8 @@
         },
         {
           "text": {
-            "en": "In [mb_onbutton] B, use [variables_set] to 0.",
-            "id": "Di [mb_onbutton] B, pakai [variables_set] ke 0."
+            "en": "In [mb_onbutton:B], use [variables_set] to 0.",
+            "id": "Di [mb_onbutton:B], pakai [variables_set] ke 0."
           },
           "check": [
             {
@@ -626,8 +626,8 @@
       "steps": [
         {
           "text": {
-            "en": "Add [mb_onlogo] pressed.",
-            "id": "Tambahkan [mb_onlogo] ditekan."
+            "en": "Add [mb_onlogo:pressed].",
+            "id": "Tambahkan [mb_onlogo:ditekan]."
           },
           "check": [
             {
@@ -637,8 +637,8 @@
         },
         {
           "text": {
-            "en": "Inside, show [mb_showicon] heart, then [mb_clear].",
-            "id": "Di dalamnya, tampilkan [mb_showicon] hati, lalu [mb_clear]."
+            "en": "Inside, show [mb_showicon:heart], then [mb_clear].",
+            "id": "Di dalamnya, tampilkan [mb_showicon:hati], lalu [mb_clear]."
           },
           "check": [
             {
@@ -732,8 +732,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_onbutton] A, add [controls_repeat_ext] 3 times.",
-            "id": "Di [mb_onbutton] A, tambahkan [controls_repeat_ext] 3 kali."
+            "en": "In [mb_onbutton:A], add [controls_repeat_ext:3].",
+            "id": "Di [mb_onbutton:A], tambahkan [controls_repeat_ext:3]."
           },
           "check": [
             {
@@ -746,8 +746,8 @@
         },
         {
           "text": {
-            "en": "Inside the loop: [mb_showicon] happy, then [mb_clear].",
-            "id": "Di dalam perulangan: [mb_showicon] senang, lalu [mb_clear]."
+            "en": "Inside the loop: [mb_showicon:happy], then [mb_clear].",
+            "id": "Di dalam perulangan: [mb_showicon:senang], lalu [mb_clear]."
           },
           "check": [
             {
@@ -796,8 +796,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_onbutton] A, use [variables_set] for \"a\" and \"b\" with [mt_random] 1 to 12.",
-            "id": "Di [mb_onbutton] A, pakai [variables_set] untuk \"a\" dan \"b\" dengan [mt_random] 1 sampai 12."
+            "en": "In [mb_onbutton:A], use [variables_set] for \"a\" and \"b\" with [mt_random:1|12].",
+            "id": "Di [mb_onbutton:A], pakai [variables_set] untuk \"a\" dan \"b\" dengan [mt_random:1|12]."
           },
           "check": [
             {
@@ -821,8 +821,8 @@
         },
         {
           "text": {
-            "en": "In [mb_onbutton] B, show a × b with [math_arithmetic].",
-            "id": "Di [mb_onbutton] B, tampilkan a × b dengan [math_arithmetic]."
+            "en": "In [mb_onbutton:B], show a × b with [math_arithmetic].",
+            "id": "Di [mb_onbutton:B], tampilkan a × b dengan [math_arithmetic]."
           },
           "check": [
             {
@@ -864,8 +864,8 @@
       "steps": [
         {
           "text": {
-            "en": "Show the middle of the sun with [ld_plot] at x 2, y 2.",
-            "id": "Nyalakan tengah matahari dengan [ld_plot] di x 2, y 2."
+            "en": "Show the middle of the sun with [ld_plot:2|2].",
+            "id": "Nyalakan tengah matahari dengan [ld_plot:2|2]."
           },
           "check": [
             {
@@ -921,8 +921,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_forever], add [mb_showicon] heart, then small heart.",
-            "id": "Di [mb_forever], tambahkan [mb_showicon] hati, lalu hati kecil."
+            "en": "In [mb_forever], add [mb_showicon:heart], then small heart.",
+            "id": "Di [mb_forever], tambahkan [mb_showicon:hati], lalu hati kecil."
           },
           "check": [
             {
@@ -978,8 +978,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_onbutton] A, draw a smile with [mb_showleds].",
-            "id": "Di [mb_onbutton] A, gambar senyum dengan [mb_showleds]."
+            "en": "In [mb_onbutton:A], draw a smile with [mb_showleds].",
+            "id": "Di [mb_onbutton:A], gambar senyum dengan [mb_showleds]."
           },
           "check": [
             {
@@ -992,8 +992,8 @@
         },
         {
           "text": {
-            "en": "In [mb_onbutton] B, use [mb_clear].",
-            "id": "Di [mb_onbutton] B, pakai [mb_clear]."
+            "en": "In [mb_onbutton:B], use [mb_clear].",
+            "id": "Di [mb_onbutton:B], pakai [mb_clear]."
           },
           "check": [
             {
@@ -1113,8 +1113,8 @@
         },
         {
           "text": {
-            "en": "If the heading is less than 45, show [mb_showstr] \"N\". Else [mb_clear].",
-            "id": "Jika arahnya kurang dari 45, tampilkan [mb_showstr] \"U\". Jika tidak, [mb_clear]."
+            "en": "If the heading is less than 45, show [mb_showstr:N]. Else [mb_clear].",
+            "id": "Jika arahnya kurang dari 45, tampilkan [mb_showstr:U]. Jika tidak, [mb_clear]."
           },
           "check": [
             {
@@ -1156,8 +1156,8 @@
       "steps": [
         {
           "text": {
-            "en": "Add [mb_onpin] P0.",
-            "id": "Tambahkan [mb_onpin] P0."
+            "en": "Add [mb_onpin:P0].",
+            "id": "Tambahkan [mb_onpin:P0]."
           },
           "check": [
             {
@@ -1167,8 +1167,8 @@
         },
         {
           "text": {
-            "en": "Inside, show [mb_showicon] yes and play [mu_tone].",
-            "id": "Di dalamnya, tampilkan [mb_showicon] ya dan mainkan [mu_tone]."
+            "en": "Inside, show [mb_showicon:yes] and play [mu_tone].",
+            "id": "Di dalamnya, tampilkan [mb_showicon:ya] dan mainkan [mu_tone]."
           },
           "check": [
             {
@@ -1224,8 +1224,8 @@
         },
         {
           "text": {
-            "en": "In [mb_onbutton] A, show [mb_showstr] of [ls_item] at [mt_random] 0 to 2.",
-            "id": "Di [mb_onbutton] A, tampilkan [mb_showstr] dari [ls_item] di [mt_random] 0 sampai 2."
+            "en": "In [mb_onbutton:A], show [mb_showstr] of [ls_item] at [mt_random:0|2].",
+            "id": "Di [mb_onbutton:A], tampilkan [mb_showstr] dari [ls_item] di [mt_random:0|2]."
           },
           "check": [
             {
@@ -1284,8 +1284,8 @@
         },
         {
           "text": {
-            "en": "Show the number with [mb_shownum] and wait [mb_pause] 1000 ms.",
-            "id": "Tampilkan angkanya dengan [mb_shownum] dan tunggu [mb_pause] 1000 md."
+            "en": "Show the number with [mb_shownum] and wait [mb_pause:1000].",
+            "id": "Tampilkan angkanya dengan [mb_shownum] dan tunggu [mb_pause:1000]."
           },
           "check": [
             {
@@ -1337,8 +1337,8 @@
       "steps": [
         {
           "text": {
-            "en": "Add [lp_every] 500 ms.",
-            "id": "Tambahkan [lp_every] 500 md."
+            "en": "Add [lp_every:500].",
+            "id": "Tambahkan [lp_every:500]."
           },
           "check": [
             {
@@ -1348,8 +1348,8 @@
         },
         {
           "text": {
-            "en": "Inside, use [sr_value] \"x\" with [mb_accel] x.",
-            "id": "Di dalamnya, pakai [sr_value] \"x\" berisi [mb_accel] x."
+            "en": "Inside, use [sr_value:x] with [mb_accel:x].",
+            "id": "Di dalamnya, pakai [sr_value:x] berisi [mb_accel:x]."
           },
           "check": [
             {
@@ -1398,8 +1398,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_forever], add [controls_if] with [mb_pinis] P1 (door closed).",
-            "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_pinis] P1 (pintu tertutup)."
+            "en": "In [mb_forever], add [controls_if] with [mb_pinis:P1] (door closed).",
+            "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_pinis:P1] (pintu tertutup)."
           },
           "check": [
             {
@@ -1412,8 +1412,8 @@
         },
         {
           "text": {
-            "en": "If closed, [mb_clear]. Else show [mb_showicon] no and [mu_tone].",
-            "id": "Jika tertutup, [mb_clear]. Jika tidak, tampilkan [mb_showicon] tidak dan [mu_tone]."
+            "en": "If closed, [mb_clear]. Else show [mb_showicon:no] and [mu_tone].",
+            "id": "Jika tertutup, [mb_clear]. Jika tidak, tampilkan [mb_showicon:tidak] dan [mu_tone]."
           },
           "check": [
             {
@@ -1474,8 +1474,8 @@
         },
         {
           "text": {
-            "en": "In [mb_forever]: if [mb_accel] strength is more than \"limit\", [math_change] steps by 1.",
-            "id": "Di [mb_forever]: jika [mb_accel] kekuatan lebih dari \"batas\", [math_change] langkah 1."
+            "en": "In [mb_forever]: if [mb_accel:strength] is more than \"limit\", [math_change] steps by 1.",
+            "id": "Di [mb_forever]: jika [mb_accel:kekuatan] lebih dari \"batas\", [math_change] langkah 1."
           },
           "check": [
             {
@@ -1526,8 +1526,8 @@
       "steps": [
         {
           "text": {
-            "en": "Add [mb_onbutton] A.",
-            "id": "Tambahkan [mb_onbutton] A."
+            "en": "Add [mb_onbutton:A].",
+            "id": "Tambahkan [mb_onbutton:A]."
           },
           "check": [
             {
@@ -1580,8 +1580,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_onbutton] A, [variables_set] \"start\" to [mb_runtime].",
-            "id": "Di [mb_onbutton] A, [variables_set] \"mulai\" ke [mb_runtime]."
+            "en": "In [mb_onbutton:A], [variables_set] \"start\" to [mb_runtime].",
+            "id": "Di [mb_onbutton:A], [variables_set] \"mulai\" ke [mb_runtime]."
           },
           "check": [
             {
@@ -1594,8 +1594,8 @@
         },
         {
           "text": {
-            "en": "In [mb_onbutton] B, show ([mb_runtime] − start) ÷ 1000 with [math_arithmetic].",
-            "id": "Di [mb_onbutton] B, tampilkan ([mb_runtime] − mulai) ÷ 1000 dengan [math_arithmetic]."
+            "en": "In [mb_onbutton:B], show ([mb_runtime] − start) ÷ 1000 with [math_arithmetic].",
+            "id": "Di [mb_onbutton:B], tampilkan ([mb_runtime] − mulai) ÷ 1000 dengan [math_arithmetic]."
           },
           "check": [
             {
@@ -1640,8 +1640,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_onbutton] A, play three [mu_tone] or more.",
-            "id": "Di [mb_onbutton] A, mainkan tiga [mu_tone] atau lebih."
+            "en": "In [mb_onbutton:A], play three [mu_tone] or more.",
+            "id": "Di [mb_onbutton:A], mainkan tiga [mu_tone] atau lebih."
           },
           "check": [
             {
@@ -1654,8 +1654,8 @@
         },
         {
           "text": {
-            "en": "In [mb_onbutton] B, use [mu_settempo] and play another song.",
-            "id": "Di [mb_onbutton] B, pakai [mu_settempo] dan mainkan lagu lain."
+            "en": "In [mb_onbutton:B], use [mu_settempo] and play another song.",
+            "id": "Di [mb_onbutton:B], pakai [mu_settempo] dan mainkan lagu lain."
           },
           "check": [
             {
@@ -1894,8 +1894,8 @@
       "steps": [
         {
           "text": {
-            "en": "Put each line of the song in [controls_repeat_ext] 2 times.",
-            "id": "Taruh tiap baris lagu di dalam [controls_repeat_ext] 2 kali."
+            "en": "Put each line of the song in [controls_repeat_ext:2].",
+            "id": "Taruh tiap baris lagu di dalam [controls_repeat_ext:2]."
           },
           "check": [
             {
@@ -1948,8 +1948,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_onpin] P0, set \"alarm\" to true with [variables_set].",
-            "id": "Di [mb_onpin] P0, atur \"alarm\" ke benar dengan [variables_set]."
+            "en": "In [mb_onpin:P0], set \"alarm\" to true with [variables_set].",
+            "id": "Di [mb_onpin:P0], atur \"alarm\" ke benar dengan [variables_set]."
           },
           "check": [
             {
@@ -1962,8 +1962,8 @@
         },
         {
           "text": {
-            "en": "In [mb_forever]: if \"alarm\", show [mb_showicon] no and play [mu_tone].",
-            "id": "Di [mb_forever]: jika \"alarm\", tampilkan [mb_showicon] tidak dan mainkan [mu_tone]."
+            "en": "In [mb_forever]: if \"alarm\", show [mb_showicon:no] and play [mu_tone].",
+            "id": "Di [mb_forever]: jika \"alarm\", tampilkan [mb_showicon:tidak] dan mainkan [mu_tone]."
           },
           "check": [
             {
@@ -1976,8 +1976,8 @@
         },
         {
           "text": {
-            "en": "In [mb_onbutton] A, set \"alarm\" to false. Press Run, pin 0, then A.",
-            "id": "Di [mb_onbutton] A, atur \"alarm\" ke salah. Tekan Jalankan, pin 0, lalu A."
+            "en": "In [mb_onbutton:A], set \"alarm\" to false. Press Run, pin 0, then A.",
+            "id": "Di [mb_onbutton:A], atur \"alarm\" ke salah. Tekan Jalankan, pin 0, lalu A."
           },
           "check": [
             {
@@ -2069,8 +2069,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_forever], add [controls_if] with [mb_pinis] P0.",
-            "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_pinis] P0."
+            "en": "In [mb_forever], add [controls_if] with [mb_pinis:P0].",
+            "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_pinis:P0]."
           },
           "check": [
             {
@@ -2147,8 +2147,8 @@
         },
         {
           "text": {
-            "en": "Add [sr_value] \"light\" with [mb_light] and [mb_pause] 500.",
-            "id": "Tambahkan [sr_value] \"cahaya\" berisi [mb_light] dan [mb_pause] 500."
+            "en": "Add [sr_value:light] with [mb_light] and [mb_pause:500].",
+            "id": "Tambahkan [sr_value:cahaya] berisi [mb_light] dan [mb_pause:500]."
           },
           "check": [
             {
@@ -2190,8 +2190,8 @@
       "steps": [
         {
           "text": {
-            "en": "Add [lp_every] 1000 ms.",
-            "id": "Tambahkan [lp_every] 1000 md."
+            "en": "Add [lp_every:1000].",
+            "id": "Tambahkan [lp_every:1000]."
           },
           "check": [
             {
@@ -2254,8 +2254,8 @@
       "steps": [
         {
           "text": {
-            "en": "Add [mb_ongesture] shake.",
-            "id": "Tambahkan [mb_ongesture] digoyang."
+            "en": "Add [mb_ongesture].",
+            "id": "Tambahkan [mb_ongesture]."
           },
           "check": [
             {
@@ -2265,8 +2265,8 @@
         },
         {
           "text": {
-            "en": "Inside: [mb_showicon] angry and [controls_repeat_ext] 3 times [mu_tone].",
-            "id": "Di dalamnya: [mb_showicon] marah dan [controls_repeat_ext] 3 kali [mu_tone]."
+            "en": "Inside: [mb_showicon:angry] and [controls_repeat_ext:3] [mu_tone].",
+            "id": "Di dalamnya: [mb_showicon:marah] dan [controls_repeat_ext:3] [mu_tone]."
           },
           "check": [
             {
@@ -2385,8 +2385,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_onstart], wait [mb_pause] for [mt_random] 1000 to 4000 ms, then show a picture.",
-            "id": "Di [mb_onstart], tunggu [mb_pause] selama [mt_random] 1000 sampai 4000 md, lalu tampilkan gambar."
+            "en": "In [mb_onstart], wait [mb_pause] for [mt_random:1000|4000] ms, then show a picture.",
+            "id": "Di [mb_onstart], tunggu [mb_pause] selama [mt_random:1000|4000] md, lalu tampilkan gambar."
           },
           "check": [
             {
@@ -2413,8 +2413,8 @@
         },
         {
           "text": {
-            "en": "In [mb_onbutton] A, show [mb_runtime] − start: your time in ms.",
-            "id": "Di [mb_onbutton] A, tampilkan [mb_runtime] − mulai: waktumu dalam md."
+            "en": "In [mb_onbutton:A], show [mb_runtime] − start: your time in ms.",
+            "id": "Di [mb_onbutton:A], tampilkan [mb_runtime] − mulai: waktumu dalam md."
           },
           "check": [
             {
@@ -2463,8 +2463,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_onbutton] A, play three low [mu_tone].",
-            "id": "Di [mb_onbutton] A, mainkan tiga [mu_tone] rendah."
+            "en": "In [mb_onbutton:A], play three low [mu_tone].",
+            "id": "Di [mb_onbutton:A], mainkan tiga [mu_tone] rendah."
           },
           "check": [
             {
@@ -2477,8 +2477,8 @@
         },
         {
           "text": {
-            "en": "In [mb_onbutton] B, play the same notes one octave higher.",
-            "id": "Di [mb_onbutton] B, mainkan nada yang sama satu oktaf lebih tinggi."
+            "en": "In [mb_onbutton:B], play the same notes one octave higher.",
+            "id": "Di [mb_onbutton:B], mainkan nada yang sama satu oktaf lebih tinggi."
           }
         },
         {
@@ -2604,8 +2604,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_forever], read the sensor with [pn_dread] P1.",
-            "id": "Di [mb_forever], baca sensor dengan [pn_dread] P1."
+            "en": "In [mb_forever], read the sensor with [pn_dread:P1].",
+            "id": "Di [mb_forever], baca sensor dengan [pn_dread:P1]."
           },
           "check": [
             {
@@ -2615,8 +2615,8 @@
         },
         {
           "text": {
-            "en": "If it is 1, show [mb_showicon] no and play [mu_tone]. Else [mb_clear].",
-            "id": "Jika nilainya 1, tampilkan [mb_showicon] tidak dan mainkan [mu_tone]. Jika tidak, [mb_clear]."
+            "en": "If it is 1, show [mb_showicon:no] and play [mu_tone]. Else [mb_clear].",
+            "id": "Jika nilainya 1, tampilkan [mb_showicon:tidak] dan mainkan [mu_tone]. Jika tidak, [mb_clear]."
           },
           "check": [
             {

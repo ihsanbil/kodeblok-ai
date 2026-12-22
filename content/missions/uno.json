@@ -42,8 +42,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_onstart], add [sr_line] \"Hello, Arduino!\".",
-            "id": "Di [mb_onstart], tambahkan [sr_line] \"Halo, Arduino!\"."
+            "en": "In [mb_onstart], add [sr_line:Hello, Arduino!].",
+            "id": "Di [mb_onstart], tambahkan [sr_line:Halo, Arduino!]."
           },
           "check": [
             {
@@ -88,8 +88,8 @@
       "steps": [
         {
           "text": {
-            "en": "In [mb_forever]: [pn_led] on, [bd_pause] 1000, [pn_led] off, [bd_pause] 1000.",
-            "id": "Di [mb_forever]: [pn_led] nyala, [bd_pause] 1000, [pn_led] mati, [bd_pause] 1000."
+            "en": "In [mb_forever]: [pn_led:on], [bd_pause:1000], [pn_led:off], [bd_pause:1000].",
+            "id": "Di [mb_forever]: [pn_led:nyala], [bd_pause:1000], [pn_led:mati], [bd_pause:1000]."
           },
           "check": [
             {
@@ -208,8 +208,8 @@
         },
         {
           "text": {
-            "en": "In [mb_forever]: [controls_if] [bd_button] is pressed, LED to 1, else 0.",
-            "id": "Di [mb_forever]: [controls_if] [bd_button] ditekan, LED ke 1, jika tidak 0."
+            "en": "In [mb_forever]: [controls_if] [bd_button], LED to 1, else 0.",
+            "id": "Di [mb_forever]: [controls_if] [bd_button], LED ke 1, jika tidak 0."
           },
           "check": [
             {
@@ -329,8 +329,8 @@
         },
         {
           "text": {
-            "en": "Use [controls_repeat_ext] 3 times: [pw_tone] 1000 Hz for 200 ms, then [bd_pause] 200.",
-            "id": "Pakai [controls_repeat_ext] 3 kali: [pw_tone] 1000 Hz selama 200 md, lalu [bd_pause] 200."
+            "en": "Use [controls_repeat_ext:3]: [pw_tone] 1000 Hz for 200 ms, then [bd_pause:200].",
+            "id": "Pakai [controls_repeat_ext:3]: [pw_tone] 1000 Hz selama 200 md, lalu [bd_pause:200]."
           },
           "check": [
             {
@@ -386,8 +386,8 @@
         },
         {
           "text": {
-            "en": "In [mb_forever]: [sr_value] \"light\" with [pn_aread], then [bd_pause] 500.",
-            "id": "Di [mb_forever]: [sr_value] \"cahaya\" berisi [pn_aread], lalu [bd_pause] 500."
+            "en": "In [mb_forever]: [sr_value:light] with [pn_aread], then [bd_pause:500].",
+            "id": "Di [mb_forever]: [sr_value:cahaya] berisi [pn_aread], lalu [bd_pause:500]."
           },
           "check": [
             {
@@ -506,8 +506,8 @@
         },
         {
           "text": {
-            "en": "Put [bd_pause] 500 after each one. Press Run.",
-            "id": "Taruh [bd_pause] 500 setelah masing-masing. Tekan Jalankan."
+            "en": "Put [bd_pause:500] after each one. Press Run.",
+            "id": "Taruh [bd_pause:500] setelah masing-masing. Tekan Jalankan."
           },
           "check": [
             {
@@ -626,8 +626,8 @@
         },
         {
           "text": {
-            "en": "In [mb_forever]: [pn_dwrite] its pin to 1, [bd_pause] 2000, to 0, [bd_pause] 2000.",
-            "id": "Di [mb_forever]: [pn_dwrite] pinnya ke 1, [bd_pause] 2000, ke 0, [bd_pause] 2000."
+            "en": "In [mb_forever]: [pn_dwrite] its pin to 1, [bd_pause:2000], to 0, [bd_pause:2000].",
+            "id": "Di [mb_forever]: [pn_dwrite] pinnya ke 1, [bd_pause:2000], ke 0, [bd_pause:2000]."
           },
           "check": [
             {
@@ -683,8 +683,8 @@
         },
         {
           "text": {
-            "en": "Use [lp_every] 10000 ms with [pw_tone] inside.",
-            "id": "Pakai [lp_every] 10000 md berisi [pw_tone]."
+            "en": "Use [lp_every:10000] with [pw_tone] inside.",
+            "id": "Pakai [lp_every:10000] berisi [pw_tone]."
           },
           "check": [
             {
@@ -750,8 +750,8 @@
         },
         {
           "text": {
-            "en": "When [bd_button] is pressed, [math_change] presses by 1 and wait.",
-            "id": "Saat [bd_button] ditekan, [math_change] tekanan 1 lalu tunggu."
+            "en": "When [bd_button], [math_change] presses by 1 and wait.",
+            "id": "Saat [bd_button], [math_change] tekanan 1 lalu tunggu."
           },
           "check": [
             {
