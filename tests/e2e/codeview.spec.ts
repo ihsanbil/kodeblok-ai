@@ -23,6 +23,7 @@ async function typeCode(page: Page, text: string) {
 test('Python typed on the micro:bit becomes blocks, and the blocks become Python again', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await boot(page);
+  const before = await blockTypes(page);
   await page.click('#pyTab');
   await expect(page.locator('#pyCode')).toContainText('from microbit import *');
   await expect(page.locator('#pyNote')).toHaveAttribute('data-state', 'ok');
@@ -34,7 +35,7 @@ test('Python typed on the micro:bit becomes blocks, and the blocks become Python
   expect(types).toEqual(expect.arrayContaining(['mb_onstart', 'mb_showstr', 'mb_forever', 'mb_showicon', 'mb_pause']));
   /* one undo takes the whole code change back */
   await page.evaluate(() => KB.Blockly.getMainWorkspace().undo(false));
-  expect(await blockTypes(page)).not.toContain('mb_showicon');
+  expect(await blockTypes(page)).toEqual(before);
   await page.evaluate(() => KB.Blockly.getMainWorkspace().undo(true));
   /* back in the code: the code the blocks make, tidy */
   await page.click('#pyTab');
