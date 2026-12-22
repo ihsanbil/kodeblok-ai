@@ -66,7 +66,11 @@ test('the colour on a block is a round dot and can be picked from the stage', as
       const r = c.getBoundingClientRect();
       const x = Math.floor(((px - r.left) * c.width) / r.width),
         y = Math.floor(((py - r.top) * c.height) / r.height);
-      const d = c.getContext('2d')?.getImageData(x, y, 1, 1).data ?? [0, 0, 0];
+      const one = document.createElement('canvas');
+      one.width = one.height = 1;
+      const g = one.getContext('2d', { willReadFrequently: true });
+      g?.drawImage(c, x, y, 1, 1, 0, 0, 1, 1);
+      const d = g?.getImageData(0, 0, 1, 1).data ?? [0, 0, 0];
       const hex = '#' + [d[0], d[1], d[2]].map((v) => (v ?? 0).toString(16).padStart(2, '0')).join('');
       const b = KB.Blockly.getMainWorkspace()
         .getAllBlocks(false)

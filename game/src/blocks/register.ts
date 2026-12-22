@@ -144,7 +144,12 @@ function pickFromStage(done: (hex: string) => void): void {
       const x = Math.min(c.width - 1, Math.max(0, Math.floor(((ev.clientX - r.left) * c.width) / r.width)));
       const y = Math.min(c.height - 1, Math.max(0, Math.floor(((ev.clientY - r.top) * c.height) / r.height)));
       try {
-        const px = c.getContext('2d')?.getImageData(x, y, 1, 1).data;
+        /* copy the one pixel to a scratch canvas, so the stage itself is never read back */
+        const one = document.createElement('canvas');
+        one.width = one.height = 1;
+        const g = one.getContext('2d', { willReadFrequently: true });
+        g?.drawImage(c, x, y, 1, 1, 0, 0, 1, 1);
+        const px = g?.getImageData(0, 0, 1, 1).data;
         if (px) done(hexOf(px));
       } catch {
         /* the stage picture can't be read: keep the colour as it was */
@@ -158,11 +163,9 @@ function pickFromStage(done: (hex: string) => void): void {
     ev.stopImmediatePropagation();
     end();
   };
-  /* wait for the click that opened this to finish */
-  setTimeout(() => {
-    addEventListener('pointerdown', down, true);
-    addEventListener('keydown', key, true);
-  });
+  /* the click that opened this has already ended (click comes after pointerdown), so listen straight away */
+  addEventListener('pointerdown', down, true);
+  addEventListener('keydown', key, true);
 }
 
 export class FieldRoundColour extends FieldColour {
