@@ -296,11 +296,22 @@ test('the select tool lifts part of the picture to move, resize, duplicate and d
   await page.keyboard.press('Delete');
   await expect(page.locator('#pSelDel')).toBeDisabled();
   expect(await bounds()).toEqual(big);
+  /* only selecting and letting go is no edit: a built-in costume stays built-in, with nothing to undo */
+  await page.locator('#cTiles .csel').first().click();
+  await expect(page.locator('#costName')).toHaveValue('Blip');
+  await page.waitForTimeout(200);
+  await page.click('.ptools [data-tool=select]');
+  await page.mouse.click(b.x + b.width * 0.5, b.y + b.height * 0.5);
+  await expect(page.locator('#pSelDel')).toBeEnabled();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pUndo')).toBeDisabled();
+  expect((await sprite(page)).costume).not.toMatch(/^u/);
+  await page.locator('#cTiles .csel').nth(1).click();
   /* the project keeps the picture */
   expect(
     await page.evaluate(() => {
       const s = KB.__test.proj.sprites[0];
-      return KB.custom[s?.live.costume ?? '']?.uri.startsWith('data:image/png') ?? false;
+      return KB.custom[s?.costumes[1] ?? '']?.uri.startsWith('data:image/png') ?? false;
     })
   ).toBe(true);
   expect(errors).toEqual([]);

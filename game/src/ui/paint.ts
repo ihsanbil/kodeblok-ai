@@ -141,6 +141,8 @@ function shape(g: CanvasRenderingContext2D, t: Tool, x0: number, y0: number, x1:
    then move it, resize it from its handles, turn it, flip, duplicate or delete it ---------- */
 type Sel = Box & { img: HTMLCanvasElement };
 let sel: Sel | null = null;
+/** whether the lifted part was moved, resized, turned, flipped or copied since it was lifted */
+let selChanged = false;
 let selDrag: {
   grip: Grip | 'marquee';
   id: number;
@@ -280,6 +282,7 @@ function lift(x0: number, y0: number, x1: number, y1: number): boolean {
   before();
   cx.clearRect(x + bx, y + by, bw, bh);
   sel = { img, x: x + bx + bw / 2, y: y + by + bh / 2, w: bw, h: bh, sx: 1, sy: 1, rot: 0 };
+  selChanged = false;
   showSelButtons();
   drawSel();
   return true;
@@ -287,22 +290,33 @@ function lift(x0: number, y0: number, x1: number, y1: number): boolean {
 /** put the lifted part back down on the picture */
 export function endSelection(): void {
   if (!sel || !cx) return;
-  paintSel(cx, sel);
+  if (selChanged) paintSel(cx, sel);
+  else {
+    /* only looked at: put the picture back as it was, with no edit and nothing to undo */
+    const was = undo.pop();
+    if (was) cx.putImageData(was, 0, 0);
+    else paintSel(cx, sel);
+  }
+  const changed = selChanged;
   sel = null;
   selDrag = null;
+  selChanged = false;
   ox.clearRect(0, 0, W, H);
   showSelButtons();
-  save();
+  if (changed) save();
+  else updateButtons();
 }
 function deleteSelection() {
   if (!sel) return;
   sel = null;
+  selChanged = false;
   ox.clearRect(0, 0, W, H);
   showSelButtons();
   save();
 }
 function duplicateSelection() {
   if (!sel) return;
+  selChanged = true;
   paintSel(cx, sel); /* the copy stays where it was, the lifted part moves a little */
   const k = 16;
   sel.x = Math.min(W, sel.x + k);
@@ -321,6 +335,7 @@ function flipSelection(h: boolean) {
   g.scale(h ? -1 : 1, h ? 1 : -1);
   g.drawImage(sel.img, 0, 0);
   sel.img = t;
+  selChanged = true;
   drawSel();
   save();
 }
@@ -385,7 +400,10 @@ function selUp(e: PointerEvent, x: number, y: number) {
     return;
   }
   over.style.cursor = CURSOR[d.grip];
-  if (d.moved) save();
+  if (d.moved) {
+    selChanged = true;
+    save();
+  }
 }
 function selKey(e: KeyboardEvent) {
   if (!sel) return;
@@ -404,6 +422,7 @@ function selKey(e: KeyboardEvent) {
     const [dx, dy] = moves[e.key] ?? [0, 0];
     sel.x += dx;
     sel.y += dy;
+    selChanged = true;
     drawSel();
     save();
   } else return;
