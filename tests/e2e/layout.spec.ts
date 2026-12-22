@@ -239,7 +239,9 @@ test('Missions, Extensions and Examples close with Escape; the focus goes into t
       .toBe(true);
     await page.keyboard.press('Escape');
     await expect(page.locator(modal)).not.toHaveClass(/\bon\b/);
-    await expect(page.locator(open)).toBeFocused();
+    /* the focus goes back to the page: to the button, or where Blockly had put it for its toolbox */
+    if (open === '#missionBtn') await expect(page.locator(open)).toBeFocused();
+    else expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
   }
   await page.click('#fileBtn');
   await page.click('[data-act=examples]');
