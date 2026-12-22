@@ -933,6 +933,8 @@ body.bigsim .simsense{max-width:760px}
 /* the palette's block list is open: the floating buttons step aside so they never cover a block in the list */
 .codeswitch,.zoombar{transition:opacity .15s}
 body.flyopen .codeswitch,body.flyopen .zoombar,body.flyopen .mcoach{opacity:0;pointer-events:none}
+/* the mission card points at blocks: it waits while the code is open */
+body.pyopen .mcoach{display:none!important}
 .mcoach{transition:opacity .15s}
 /* Bigger simulator on a short screen (a landscape tablet, owner's screenshot Dec 22): the board grows only as
    far as the screen's height allows, so Run, Shake and the pins stay in view; the code area keeps the rest */

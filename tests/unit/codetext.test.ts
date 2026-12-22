@@ -265,3 +265,12 @@ describe('editing code never deletes what it does not show', () => {
     expect([r.json?.blocks?.blocks[0]?.x, r.json?.blocks?.blocks[0]?.y]).toEqual([500, 40]);
   });
 });
+
+describe('a slip in a name gets a hint', () => {
+  it('Python and JavaScript', () => {
+    useBoard('microbit');
+    expect(readCode('py', 'display.scrol("a")\n', 'microbit', null).issues[0]?.message).toContain('display.scroll?');
+    expect(readCode('js', 'basic.showNumbr(2)\n', 'microbit', null).issues[0]?.message).toContain('basic.showNumber?');
+    expect(readCode('js', 'zzz.qqq(2)\n', 'microbit', null).issues[0]?.message).not.toContain('?');
+  });
+});

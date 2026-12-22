@@ -78,13 +78,7 @@ function status(state: State, extra = ''): void {
   const icon = { ok: 'check', checking: 'dots', error: 'warn', readonly: 'lock' }[state];
   note.querySelector('use')?.setAttribute('href', `#i-${icon}`);
   let text: string;
-  if (state === 'ok')
-    text =
-      lang === 'py'
-        ? t('This code matches your blocks. Change one and the other follows.')
-        : t(
-            'This JavaScript matches your blocks. Change one and the other follows. The board runs MicroPython made from them.'
-          );
+  if (state === 'ok') text = t('This code matches your blocks. Change one and the other follows.');
   else if (state === 'checking') text = t('Turning your code into blocks…');
   else if (state === 'error') {
     const first = issues[0] as CodeIssue;

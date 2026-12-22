@@ -1260,8 +1260,6 @@ export const ID: Readonly<Record<string, string>> = {
   'Type your code here': 'Ketik kodemu di sini',
   'This code matches your blocks. Change one and the other follows.':
     'Kode ini sama dengan blokmu. Ubah salah satu, yang lain ikut berubah.',
-  'This JavaScript matches your blocks. Change one and the other follows. The board runs MicroPython made from them.':
-    'JavaScript ini sama dengan blokmu. Ubah salah satu, yang lain ikut berubah. Papan menjalankan MicroPython yang dibuat dari blok.',
   'Turning your code into blocks…': 'Mengubah kodemu jadi blok…',
   'Line {line}: {message}': 'Baris {line}: {message}',
   '(and {n} more)': '(dan {n} lagi)',
@@ -1280,6 +1278,7 @@ export const ID: Readonly<Record<string, string>> = {
   'Tidy the code': 'Rapikan kode',
   Keys: 'Tombol ketik',
   Indent: 'Jarak masuk',
+  'Did you mean {name}?': 'Maksudmu {name}?',
   GND: 'GND',
   VCC: 'VCC'
 };

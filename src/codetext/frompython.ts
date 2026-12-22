@@ -22,6 +22,7 @@ import {
   type ReadResult
 } from './blockjson';
 import { mergeIntoProject } from './merge';
+import { nearest } from './near';
 import { parsePython } from './pyparse';
 import { keyOf, templatesFor, type BoardTemplates, type Template } from './pytemplates';
 
@@ -429,6 +430,33 @@ function rename<T>(node: T, map: ReadonlyMap<string, string>): T {
 
 const SKIPPED_STATE = /^(every\d+|touch\d+_was)$/;
 
+/** the dotted names of the calls the patterns know (display.scroll, pin2.value, …) */
+const callNames = new WeakMap<BoardTemplates, Set<string>>();
+function knownCalls(T: BoardTemplates): Set<string> {
+  const hit = callNames.get(T);
+  if (hit) return hit;
+  const out = new Set<string>();
+  const walk = (x: unknown) => {
+    if (!x || typeof x !== 'object') return;
+    const e = x as Expr;
+    if (e.k === 'call') {
+      const n = dotted(e.fn);
+      if (n && !/__|kbv/.test(n)) out.add(n);
+    }
+    for (const v of Object.values(x)) walk(v);
+  };
+  for (const tpl of [...T.statements, ...T.reporters]) walk(tpl.expr ?? tpl.body);
+  callNames.set(T, out);
+  return out;
+}
+/** "There is no block for display.scrol(…) yet." and, for a slip, "Did you mean display.scroll?" */
+function noBlock(e: Expr, T: BoardTemplates): string {
+  const msg = t('There is no block for {code} yet.', { code: exprText(e) });
+  const name = e.k === 'call' ? dotted(e.fn) : '';
+  const near = name ? nearest(name, knownCalls(T)) : null;
+  return near ? `${msg} ${t('Did you mean {name}?', { name: near })}` : msg;
+}
+
 /** Read the Python view into the project's blocks for a board. `old` is the project as it is. */
 export function fromPython(code: string, board: string, old: JWorkspace | null): ReadResult {
   let parsed: ReturnType<typeof parsePython>;
@@ -556,7 +584,7 @@ export function fromPython(code: string, board: string, old: JWorkspace | null):
         break;
       }
     }
-    return fail(line, t('There is no block for {code} yet.', { code: exprText(e) }));
+    return fail(line, noBlock(e, T));
   }
   function fromTemplate(tpl: Template, b: Binds, line: number): JBlock {
     const out: JBlock = { type: tpl.type, fields: { ...tpl.fields }, inputs: {} };
@@ -693,7 +721,7 @@ export function fromPython(code: string, board: string, old: JWorkspace | null):
       case 'continue':
         return [{ type: 'controls_flow_statements', fields: { FLOW: s.k === 'break' ? 'BREAK' : 'CONTINUE' } }];
       case 'expr':
-        return fail(s.line, t('There is no block for {code} yet.', { code: exprText(s.e) }));
+        return fail(s.line, noBlock(s.e, T));
       case 'def':
         return fail(s.line, t('Making your own functions in code is not supported yet. Use My Blocks.'));
       case 'import':

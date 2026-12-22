@@ -22,6 +22,7 @@ import {
 } from './blockjson';
 import { parseJavaScript } from './jsparse';
 import { mergeIntoProject } from './merge';
+import { nearest } from './near';
 
 type Target = { kind: 'row'; row: Row; field?: [string, string] } | { kind: 'ext'; m: Manifest; b: ExtBlock };
 
@@ -82,6 +83,15 @@ export function fromJavaScript(code: string, old: JWorkspace | null): ReadResult
   for (const s of parsed.body) if (s.k === 'assign' && s.decl && s.target.k === 'name') declare(s);
   walk(parsed.body);
 
+  /** "There is no block for basic.showNumbr(…) yet." and, for a slip, "Did you mean basic.showNumber?" */
+  const noBlock = (e: Expr): string => {
+    const msg = t('There is no block for {code} yet.', { code: exprText(e) });
+    const name = e.k === 'call' ? dotted(e.fn) : '';
+    const near = name
+      ? nearest(name, [...calls.keys(), ...HAT_BY_CALL.keys(), 'basic.showLeds', 'basic.showIcon'])
+      : null;
+    return near ? `${msg} ${t('Did you mean {name}?', { name: near })}` : msg;
+  };
   const varField = (e: Expr, line: number, type = ''): { id: string } => {
     if (e.k !== 'name') fail(line, t('Expected the name of a variable here.'));
     const n = (e as { id: string }).id;
@@ -137,7 +147,7 @@ export function fromJavaScript(code: string, old: JWorkspace | null): ReadResult
         break;
       }
     }
-    return fail(line, t('There is no block for {code} yet.', { code: exprText(e) }));
+    return fail(line, noBlock(e));
   }
 
   /** a catalog or extension call as a block; null when the call is not one of them */
@@ -297,7 +307,7 @@ export function fromJavaScript(code: string, old: JWorkspace | null): ReadResult
         }
         const b = callBlock(s.e, s.line, true);
         if (b) return [b];
-        return fail(s.line, t('There is no block for {code} yet.', { code: exprText(s.e) }));
+        return fail(s.line, noBlock(s.e));
       }
       case 'def':
         return fail(s.line, t('Making your own functions in code is not supported yet. Use My Blocks.'));
