@@ -32,7 +32,7 @@ export function showCodeView(v: CodeView): void {
   if (pane) pane.hidden = !py;
   const blocks = el('blocklyDiv');
   if (blocks) blocks.inert = py;
-  document.body.classList.toggle('pyview', py);
+  document.body.classList.toggle('pyopen', py);
   if (!py && changed) setTimeout(resize, 30);
   for (const f of listeners) f(v);
 }
