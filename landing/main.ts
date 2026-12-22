@@ -60,6 +60,73 @@ resume('goGame', gameProject(get));
 resume('goHardware', hardwareProject(get));
 
 apply();
+
+/* ---------- sticky bar gets its edge once the page scrolls ---------- */
+const bar = document.querySelector('.bar');
+const onScroll = () => bar?.classList.toggle('stuck', scrollY > 8);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- demos: blocks snap in one by one, Run is pressed, the stage or the board comes alive ---------- */
+function demo(el: HTMLElement): { start(): void; stop(): void } {
+  let timers: ReturnType<typeof setTimeout>[] = [];
+  const clear = () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+  };
+  const reset = () => el.classList.remove('on1', 'on2', 'on3', 'on4', 'run');
+  const cycle = () => {
+    clear();
+    reset();
+    const at = (ms: number, f: () => void) => timers.push(setTimeout(f, ms));
+    [1, 2, 3, 4].forEach((n) => at(250 + n * 380, () => el.classList.add(`on${n}`)));
+    at(2050, () => el.classList.add('run'));
+    at(9800, cycle);
+  };
+  return {
+    start: () => (still ? el.classList.add('on1', 'on2', 'on3', 'on4') : cycle()),
+    stop: clear
+  };
+}
+
+const demos = new Map<Element, ReturnType<typeof demo>>();
+for (const el of document.querySelectorAll<HTMLElement>('[data-demo]')) demos.set(el, demo(el));
+
+/* the board tabs swap the program and the board, then play again */
+for (const b of document.querySelectorAll<HTMLButtonElement>('[data-board]'))
+  b.addEventListener('click', () => {
+    const box = b.closest<HTMLElement>('[data-demo]');
+    if (!box) return;
+    for (const o of box.querySelectorAll<HTMLButtonElement>('[data-board]'))
+      o.setAttribute('aria-pressed', String(o === b));
+    for (const o of box.querySelectorAll<HTMLElement | SVGElement>('[data-for]'))
+      o.toggleAttribute('hidden', o.dataset.for !== b.dataset.board);
+    demos.get(box)?.start();
+  });
+
+/* each board in the tray blinks a little after the one before it */
+document.querySelectorAll<HTMLElement>('.tray li').forEach((li, i) => li.style.setProperty('--i', String(i)));
+
+/* play things only while they are on screen */
+const watch = new IntersectionObserver(
+  (entries) => {
+    for (const e of entries) {
+      const d = demos.get(e.target);
+      if (d) {
+        if (e.isIntersecting) d.start();
+        else d.stop();
+      } else if (e.target.classList.contains('missions')) {
+        /* the mission bars grow once */
+        if (e.isIntersecting) e.target.classList.add('play');
+      } else e.target.classList.toggle('play', e.isIntersecting);
+    }
+  },
+  { threshold: 0.3 }
+);
+for (const el of [...demos.keys(), ...document.querySelectorAll('.boards, .missions')]) watch.observe(el);
+
 /* the blocks snap together once the fonts are ready, so nothing jumps */
 const ready = (): void => document.body.classList.add('ready');
 void document.fonts.ready.then(ready);

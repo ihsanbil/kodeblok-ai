@@ -42,3 +42,25 @@ test('nothing on the landing page spills past the screen', async ({ page }) => {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(over).toBeLessThanOrEqual(0);
 });
+
+test('the board demo switches between micro:bit, ESP32 and Arduino Uno', async ({ page }) => {
+  await page.goto('./');
+  const demo = page.locator('[data-demo=hw]');
+  await demo.scrollIntoViewIfNeeded();
+  await expect(demo.locator('.script[data-for=mb]')).toBeVisible();
+  await demo.locator('[data-board=esp]').click();
+  await expect(demo.locator('[data-board=esp]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(demo.locator('.script[data-for=esp]')).toBeVisible();
+  await expect(demo.locator('.script[data-for=mb]')).toBeHidden();
+  await expect(demo.locator('svg.brd[data-for=esp]')).toBeVisible();
+  await demo.locator('[data-board=uno]').click();
+  await expect(demo.locator('svg.brd[data-for=uno]')).toBeVisible();
+  await expect(demo.locator('svg.brd[data-for=esp]')).toBeHidden();
+});
+
+test('every button on the page leads to an editor that exists', async ({ page }) => {
+  await page.goto('./');
+  const hrefs = await page.locator('a[href$="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(new Set(hrefs)).toEqual(new Set(['./', 'game/', 'hardware/']));
+  for (const h of ['game/', 'hardware/']) expect((await page.request.get(h)).ok()).toBe(true);
+});
