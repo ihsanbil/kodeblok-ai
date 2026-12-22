@@ -799,7 +799,7 @@ body.pyopen .zoombar,body.pyopen #emptyHint{display:none!important}
 .mgo{min-height:50px;padding:0 24px 0 18px;border-radius:999px;font-size:16px;box-shadow:0 3px 0 #000}
 .mgo svg{fill:currentColor}
 /* the coach card beside the code */
-.mcoach{position:absolute;top:12px;right:14px;z-index:84;width:min(330px,calc(100% - var(--code-left,0px) - 28px));display:flex;flex-direction:column;gap:8px;padding:10px;border:2px solid #E6AE00;border-radius:18px;background:var(--panel);box-shadow:0 14px 30px -14px rgba(80,58,0,.55);max-height:calc(100% - 110px);overflow:auto}
+.mcoach{position:absolute;top:64px;right:14px;z-index:84;width:min(330px,calc(100% - var(--code-left,0px) - 28px));display:flex;flex-direction:column;gap:8px;padding:10px;border:2px solid #E6AE00;border-radius:18px;background:var(--panel);box-shadow:0 14px 30px -14px rgba(80,58,0,.55);max-height:calc(100% - 160px);overflow:auto}
 .mcoach[hidden]{display:none}
 .mcoach.win{border-color:#2FBF71}
 .mchead{display:flex;align-items:center;gap:8px}
@@ -835,8 +835,6 @@ body.pyopen .zoombar,body.pyopen #emptyHint{display:none!important}
 .mcoach.min .mcpic{width:30px;height:30px;border-radius:50%}
 .mcoach.min .mcpic .mpix{width:22px;height:22px}
 .mcoach.min .mctitle small{display:none}
-/* the codeswitch sits centred at the top: keep the coach clear of it on mid-size screens */
-@media (max-width:1180px){ .mcoach{top:62px} }
 @media (max-width:900px){
  .msheet{padding:16px 14px;max-height:94vh;border-radius:24px}
  .mcats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -847,16 +845,22 @@ body.pyopen .zoombar,body.pyopen #emptyHint{display:none!important}
  .mcoach.min{left:auto}
 }
 @media (prefers-reduced-motion:reduce){ .mcard,.mcat::after{transition:none} }
-/* ---------- the micro:bit's sensors under the simulator ---------- */
+/* ---------- the micro:bit's sensors under the simulator: one row of tiles, a slider opens under it ---------- */
 .simsensehost{display:contents}
-.simsense{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:470px}
-body.bigsim .simsense{max-width:760px;grid-template-columns:repeat(4,minmax(0,1fr))}
-.sense{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:12px;background:var(--panel)}
-.sense svg,.simshake svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sense svg .fillp{fill:#FF5C61;stroke:#FF5C61}
-.sense[data-sensor=light] svg{stroke:#C98A00}
-.sense[data-sensor=temperature] svg{stroke:#E0483E}
-.sense input{width:100%;min-width:0;height:28px;accent-color:#1F2328;margin:0}
-[data-theme=dark] .sense input{accent-color:#FFD54A}
-.sense output{min-width:42px;text-align:right;font:700 12px/1 var(--fm);color:var(--mut)}
-.bench .simsense .simshake{margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;font-weight:800}
+.simsense{display:flex;flex-direction:column;gap:6px;width:100%;max-width:470px}
+body.bigsim .simsense{max-width:760px}
+.senserow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr);gap:6px}
+.sense,.bench .simsense .simshake{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;margin:0;padding:0 8px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:800 13px/1 var(--fb);cursor:pointer;min-width:0}
+.sense[aria-expanded=true]{border-color:#1F2328;background:#1F2328;color:#FFC400}
+[data-theme=dark] .sense[aria-expanded=true]{border-color:#FFD54A;background:#FFD54A;color:#14161C}
+.sense svg,.simshake svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sense[data-sensor=light]:not([aria-expanded=true]) svg{stroke:#C98A00}
+.sense[data-sensor=temperature]:not([aria-expanded=true]) svg{stroke:#E0483E}
+.sense svg .fillp{fill:currentColor}
+.sense output{font:700 12px/1 var(--fm);white-space:nowrap}
+.sensebar{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:10px;min-height:42px;padding:0 12px;border:2px solid #1F2328;border-radius:12px;background:var(--panel)}
+.sensebar[hidden]{display:none}
+.sensename{font:800 13px/1 var(--fb);white-space:nowrap}
+.sensebar input{width:100%;height:30px;margin:0;accent-color:#1F2328}
+[data-theme=dark] .sensebar{border-color:#FFD54A}
+[data-theme=dark] .sensebar input{accent-color:#FFD54A}

@@ -108,9 +108,14 @@ test('missions: the micro:bit simulator has light, temperature and compass slide
   const errors = await boot(page);
   await page.selectOption('#boardSel', 'microbit');
   await expect(page.locator('.simsense .sense')).toHaveCount(3);
-  await page.locator('.sense[data-sensor=light] input').fill('200');
+  await expect(page.locator('.sensebar')).toBeHidden();
+  await page.locator('.sense[data-sensor=light]').click();
+  await expect(page.locator('.sensebar')).toBeVisible();
+  await page.locator('.sensebar input').fill('200');
   expect(await page.evaluate(() => KB.__test.board.input.light)).toBe(200);
   await expect(page.locator('.sense[data-sensor=light] output')).toHaveText('200');
+  await page.locator('.sense[data-sensor=light]').click();
+  await expect(page.locator('.sensebar')).toBeHidden();
   await expect(page.locator('.simsense .simshake')).toBeVisible();
   await page.selectOption('#boardSel', 'esp32');
   await expect(page.locator('.simsense')).toHaveCount(0);

@@ -206,34 +206,59 @@ function sensorControls(): HTMLElement {
     { key: 'temperature', label: t('Temperature'), min: -10, max: 50, unit: '°C' },
     { key: 'compass', label: t('Compass heading'), min: 0, max: 359, unit: '°' }
   ];
+  /* one row of small tiles; a tile opens its slider under the row, so the panel below keeps its room */
+  const row = document.createElement('div');
+  row.className = 'senserow';
+  const bar = document.createElement('div');
+  bar.className = 'sensebar';
+  bar.hidden = true;
+  const input = document.createElement('input');
+  input.type = 'range';
+  const name = document.createElement('span');
+  name.className = 'sensename';
+  bar.append(name, input);
+  let open: Sensor | null = null;
+  const tiles = new Map<string, HTMLButtonElement>();
+  const value = (s: Sensor) => String(board.input[s.key]) + s.unit;
   for (const s of sensors) {
-    const row = document.createElement('label');
-    row.className = 'sense';
-    row.dataset.sensor = s.key;
-    row.title = s.label;
-    const input = document.createElement('input');
-    input.type = 'range';
-    input.min = String(s.min);
-    input.max = String(s.max);
-    input.value = String(board.input[s.key]);
-    input.setAttribute('aria-label', s.label);
-    const out = document.createElement('output');
-    const show = () => (out.textContent = input.value + s.unit);
-    input.oninput = () => {
-      board.input[s.key] = Number(input.value);
-      show();
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sense';
+    b.dataset.sensor = s.key;
+    b.title = s.label;
+    b.setAttribute('aria-label', s.label);
+    b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = sensorIcon(s.key) + '<output></output>';
+    (b.querySelector('output') as HTMLElement).textContent = value(s);
+    b.onclick = () => {
+      open = open === s ? null : s;
+      for (const [k, tile] of tiles) tile.setAttribute('aria-expanded', String(open?.key === k));
+      bar.hidden = !open;
+      if (!open) return;
+      bar.dataset.sensor = s.key;
+      name.textContent = s.label;
+      input.min = String(s.min);
+      input.max = String(s.max);
+      input.value = String(board.input[s.key]);
+      input.setAttribute('aria-label', s.label);
+      input.focus();
     };
-    show();
-    row.innerHTML = sensorIcon(s.key);
-    row.append(input, out);
-    box.append(row);
+    tiles.set(s.key, b);
+    row.append(b);
   }
+  input.oninput = () => {
+    if (!open) return;
+    board.input[open.key] = Number(input.value);
+    const out = tiles.get(open.key)?.querySelector('output');
+    if (out) out.textContent = value(open);
+  };
   const shakeBtn = document.createElement('button');
   shakeBtn.type = 'button';
   shakeBtn.className = 'simshake';
   shakeBtn.innerHTML = sensorIcon('shake') + '<span></span>';
   (shakeBtn.querySelector('span') as HTMLElement).textContent = t('Shake');
   shakeBtn.onclick = shake;
-  box.append(shakeBtn);
+  row.append(shakeBtn);
+  box.append(row, bar);
   return box;
 }
