@@ -53,8 +53,6 @@ export function caption(text: string): void {
 /* the windows that are open, newest last: Escape closes the newest one */
 const openModals: { m: HTMLElement; close: () => void }[] = [];
 let escBound = false;
-const FOCUSABLE =
-  'input:not([type=hidden]):not([disabled]),select,textarea,button:not([disabled]),[href],[tabindex]:not([tabindex="-1"])';
 
 /** a simple modal: close with the button, by clicking outside the box or with Escape. When it opens, the focus moves
  *  into it (keyboard and screen reader users land in the window, not behind it), and goes back when it closes. */
