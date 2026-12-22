@@ -85,8 +85,14 @@ class KbFlyout extends ContinuousFlyout {
   override show(contents: Blockly.utils.toolbox.FlyoutDefinition): void {
     if (this.autoClose && !this.getTargetWorkspace().getToolbox()?.getSelectedItem()) return;
     super.show(contents);
+    decorate?.(this.getWorkspace());
   }
 }
+/** something drawn onto the palette's blocks after each refresh (the stage checkboxes beside variables) */
+let decorate: ((flyoutWs: Blockly.WorkspaceSvg) => void) | null = null;
+export const setPaletteDecorator = (f: (flyoutWs: Blockly.WorkspaceSvg) => void): void => {
+  decorate = f;
+};
 
 let done = false;
 export function registerPalette(): void {

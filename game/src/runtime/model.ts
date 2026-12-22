@@ -59,6 +59,12 @@ export interface Project {
   pristine: boolean;
   stage: Stage;
   sprites: Target[];
+  /** variables and lists ticked in the palette: shown on the stage from the start, like Scratch's checkboxes */
+  monitors: Monitor[];
+}
+export interface Monitor {
+  kind: 'var' | 'list';
+  name: string;
 }
 
 export const MAX_SPRITES = 12;

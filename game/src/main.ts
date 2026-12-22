@@ -35,6 +35,7 @@ import { initMenubar } from './ui/menubar';
 import { initMakeBlock } from './ui/makeblock';
 import { editAction } from './editor/workspace';
 import { initTour, showStep, tourSeen } from './ui/tour';
+import { initMonitorBoxes } from './ui/monitorbox';
 import { checkEmpty, loadExample, loadSaved, saveOnLeave, scheduleSave, serialize } from './app/project';
 import { project } from './app/state';
 import { t } from './i18n';
@@ -45,6 +46,8 @@ function boot() {
   initStage($<HTMLCanvasElement>('stage'), $<HTMLCanvasElement>('matrix'));
   setOnImageLoad(dirty);
   setLargeBlocks(largeBlocks());
+  /* before the palette is first drawn, so its checkboxes are there from the start */
+  initMonitorBoxes();
   injectEditor($('blocklyDiv'), dark, {
     changed() {
       const p = rt.proj;

@@ -104,6 +104,7 @@ export function currentDef(): ProjectDef {
     ext: [...p.ext],
     custom: { ...custom },
     customSnd: { ...customSnd },
+    monitors: p.monitors.map((m) => ({ ...m })),
     pristine: p.pristine,
     stage: { xml: p.stage.xml, bds: [...p.stage.bds], sounds: [...p.stage.sounds] },
     sprites: p.sprites.map((s) => ({
@@ -225,8 +226,10 @@ export function loadDef(raw: unknown): void {
     ext: def.ext,
     pristine: def.pristine,
     stage: mkStage(def.stage.bds, def.stage.xml, def.stage.sounds),
-    sprites
+    sprites,
+    monitors: def.monitors
   };
+  rt.monitors = def.monitors.map((m) => ({ ...m }));
   $in('pname').value = def.name;
   rt.selected = null;
   /* the new project may have other extensions: rebuild the palette when its first target opens */

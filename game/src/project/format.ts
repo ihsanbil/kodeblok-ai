@@ -27,6 +27,8 @@ export interface ProjectV2 {
   extensions: string[];
   pristine: boolean;
   current: number;
+  /** variables and lists shown on the stage (optional: older files have none) */
+  monitors?: { kind: 'var' | 'list'; name: string }[];
   stage: { backdrop: string; backdrops: string[]; sounds: string[]; blocks: object | null };
   sprites: TargetV2[];
   assets: Record<string, { name: string; type: 'image/png' | 'audio/wav'; data: string }>;
@@ -65,6 +67,7 @@ export function toV2(def: ProjectDef, codec: BlockCodec): ProjectV2 {
     extensions: [...def.ext],
     pristine: def.pristine,
     current: def.cur,
+    monitors: def.monitors.map((m) => ({ ...m })),
     stage: {
       backdrop: def.backdrop,
       backdrops: [...def.stage.bds],
@@ -118,6 +121,7 @@ function fromV2(d: Obj, codec: BlockCodec, problems: string[]): unknown {
     ext: d.extensions,
     custom,
     customSnd,
+    monitors: d.monitors,
     pristine: d.pristine,
     cur: d.current,
     stage: { bds: st.backdrops, sounds: st.sounds, xml: blocksToXml(st.blocks, codec, problems) },

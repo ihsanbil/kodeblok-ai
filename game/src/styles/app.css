@@ -459,6 +459,17 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
   .splay .hintline{font-size:12px}
 }
 
+/* ===== palette checkboxes beside variables and lists: shown on the stage ===== */
+.kbMon{cursor:pointer}
+.kbMon .kbMonBox{fill:#fff;stroke:#DB6E00;stroke-width:2}
+.kbMon .kbMonTick{stroke:#fff;opacity:0}
+.kbMon.on .kbMonBox{fill:#FF8C1A}
+.kbMon.on .kbMonTick{opacity:1}
+.kbMon:focus-visible{outline:none}
+.kbMon:focus-visible .kbMonBox{stroke:var(--ink);stroke-width:3}
+[data-theme=dark] .kbMon .kbMonBox{fill:#262A33}
+[data-theme=dark] .kbMon.on .kbMonBox{fill:#FF8C1A}
+
 /* ===== colour field: round dots, round swatches, pick a colour from the stage ===== */
 .blocklyFieldColour .blocklyFieldGrid{grid-gap:6px!important;row-gap:6px!important;padding:2px}
 .blocklyFieldColour .blocklyFieldGrid .blocklyFieldGridItem{width:30px;height:30px;padding:0;border-radius:50%!important;border:2px solid rgba(31,35,40,.18)!important;overflow:hidden;background:none}

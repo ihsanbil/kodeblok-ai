@@ -1214,7 +1214,7 @@ export function start(compiled: Script[]): void {
   rt.vars = run.V;
   rt.lists = run.lists;
   rt.clones = [];
-  rt.monitors = [];
+  rt.monitors = p.monitors.map((m) => ({ ...m }));
   targets(p).forEach(resetLive);
   clearPen();
   resetRuntime();

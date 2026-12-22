@@ -42,7 +42,8 @@ function project(...xmls: string[]): Project {
     ext: [],
     pristine: false,
     stage: mkStage(['putih', 'malam']),
-    sprites: []
+    sprites: [],
+    monitors: []
   };
   xmls.forEach((x, i) => p.sprites.push(mkSprite('S' + i, 'blip', i * 100, 0, { xml: x })));
   rt.proj = p;

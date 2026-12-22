@@ -42,6 +42,8 @@ export interface ProjectDef {
   customSnd: Record<string, CustomSound>;
   pristine: boolean;
   ext: string[];
+  /** variables and lists shown on the stage (the palette's checkboxes) */
+  monitors: { kind: 'var' | 'list'; name: string }[];
   stage: { xml: string; bds: string[]; sounds: string[] };
   sprites: SpriteDef[];
   cur: number;
@@ -71,6 +73,18 @@ export function usedExtensions(xmls: readonly string[], extensions: readonly str
     for (const m of x.matchAll(/<(?:block|shadow) type="([a-z]+)_/g))
       if (m[1] && extensions.includes(m[1])) used.add(m[1]);
   return extensions.filter((e) => used.has(e));
+}
+
+const MAX_MONITORS = 20;
+function monitorsOf(v: unknown): ProjectDef['monitors'] {
+  if (!Array.isArray(v)) return [];
+  const out: ProjectDef['monitors'] = [];
+  for (const m of v.slice(0, MAX_MONITORS)) {
+    if (!isObj(m) || (m.kind !== 'var' && m.kind !== 'list') || typeof m.name !== 'string' || !m.name.trim()) continue;
+    const it = { kind: m.kind, name: m.name.slice(0, 40) } as const;
+    if (!out.some((o) => o.kind === it.kind && o.name === it.name)) out.push(it);
+  }
+  return out;
 }
 
 export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
@@ -137,6 +151,7 @@ export function cleanDef(d: unknown, cat: Catalog): ProjectDef {
     backdrop: bd0,
     custom,
     customSnd,
+    monitors: monitorsOf(d.monitors),
     pristine: d.pristine === true,
     ext: uniq([
       ...(Array.isArray(d.ext) ? strings(d.ext).filter((e) => cat.extensions.includes(e)) : []),

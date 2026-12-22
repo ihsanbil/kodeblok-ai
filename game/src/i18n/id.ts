@@ -865,6 +865,8 @@ export const ID: Readonly<Record<string, string>> = {
   kitten: 'anak kucing',
   'Text to Speech': 'Teks ke Ucapan',
   'Duplicate sprite': 'Duplikat sprite',
+  'Show variable {name} on the stage': 'Tampilkan variabel {name} di panggung',
+  'Show list {name} on the stage': 'Tampilkan daftar {name} di panggung',
   /* Sounds tab (ADR-0018) */
   'Add a sound': 'Tambah suara',
   'Upload a sound': 'Unggah suara',
