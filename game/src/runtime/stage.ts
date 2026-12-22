@@ -28,10 +28,17 @@ const offscreen = () => {
   c.height = H;
   return c;
 };
+/* the backdrop and pen layers are read back by "touching color?", so they live in memory, not on the GPU */
+const readable = (c: HTMLCanvasElement): CanvasRenderingContext2D => {
+  const x = c.getContext('2d', { willReadFrequently: true });
+  if (!x) throw new Error('Canvas is not supported');
+  return x;
+};
 const penCanvas = offscreen();
 /** pen canvas: lines, stamps, shapes and text drawn by scripts */
-export const pen = ctx2d(penCanvas);
+export const pen = readable(penCanvas);
 const bgCanvas = offscreen();
+readable(bgCanvas);
 let bgKey = '';
 let cx: CanvasRenderingContext2D | null = null;
 let mx: CanvasRenderingContext2D | null = null;
@@ -251,6 +258,42 @@ function drawMonitors(c: CanvasRenderingContext2D) {
       y += h + 6;
     }
   }
+}
+
+/** "#rgb"/"#rrggbb" -> [r, g, b], or null */
+export function rgbOf(hex: string): [number, number, number] | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m?.[1]) return null;
+  const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join('') : m[1];
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+}
+/** Is the colour on the backdrop or the pen drawing anywhere inside the circle (x, y, r) in stage coordinates?
+    Sprites are left out, so a sprite never "touches" its own colour. Small differences (shading) still count. */
+export function colourUnder(x: number, y: number, r: number, hex: string): boolean {
+  const want = rgbOf(hex);
+  if (!want) return false;
+  const left = Math.max(0, Math.floor(x + 240 - r)),
+    top = Math.max(0, Math.floor(180 - y - r)),
+    right = Math.min(W, Math.ceil(x + 240 + r)),
+    bottom = Math.min(H, Math.ceil(180 - y + r));
+  const w = right - left,
+    h = bottom - top;
+  if (w <= 0 || h <= 0) return false;
+  const bg = ctx2d(bgCanvas).getImageData(left, top, w, h).data,
+    pn = pen.getImageData(left, top, w, h).data;
+  const near = (d: Uint8ClampedArray, i: number) =>
+    Math.abs((d[i] ?? 0) - want[0]) <= 24 &&
+    Math.abs((d[i + 1] ?? 0) - want[1]) <= 24 &&
+    Math.abs((d[i + 2] ?? 0) - want[2]) <= 24;
+  for (let py = 0; py < h; py += 2)
+    for (let px = 0; px < w; px += 2) {
+      const dx = left + px - (x + 240),
+        dy = top + py - (180 - y);
+      if (dx * dx + dy * dy > r * r) continue;
+      const i = (py * w + px) * 4;
+      if ((pn[i + 3] ?? 0) > 128 ? near(pn, i) : near(bg, i)) return true;
+    }
+  return false;
 }
 
 /** pointer position -> stage coordinates (centre = 0,0; y points up) */

@@ -9,7 +9,7 @@ import { playSound, stopAllSounds, tone } from '../assets/sounds';
 import { newStats, type Stats } from '../content/missions';
 import { minZ, nextZ, resetLive, targets, type Project, type Target } from './model';
 import { actors, project, rt } from './state';
-import { clearPen, dirty, isFace, pen, redraw, W, H, yieldReq } from './stage';
+import { clearPen, colourUnder, dirty, isFace, pen, redraw, W, H, yieldReq } from './stage';
 
 export interface RuntimeHost {
   /** highlight the running block (only for the target open in the editor) */
@@ -681,6 +681,8 @@ function makeApi(sp: Target, ctx: Ctx) {
       );
     },
     touchEdge: () => Math.abs(L.x) >= 236 || Math.abs(L.y) >= 176,
+    /* the backdrop or pen drawing under the sprite (about the size of its costume) */
+    touchColour: (c: unknown) => L.show && colourUnder(L.x, L.y, (30 * L.size) / 100, String(c)),
     mouseX: () => Math.round(mouse.x),
     mouseY: () => Math.round(mouse.y),
     mouseDown: () => mouse.down,

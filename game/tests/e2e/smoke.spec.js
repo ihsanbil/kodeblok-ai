@@ -123,6 +123,17 @@ test('smoke: app, examples, security and audit regressions', async ({ browser })
   ok(JSON.stringify(await page.evaluate(() => KB.__test.proj.sprites.map(s => s.live.say))) === '["satu","dua"]', 'questions are queued, not cancelling each other');
   await page.evaluate(() => KB.__test.stopAll());
 
+  /* 13. touching color: the pen drawing under the sprite counts, another colour does not */
+  const fld = (n, v) => `<field name="${n}">${v}</field>`;
+  const touchCol = c => onFlag(chain(blk('pn_color', fld('C', '#ff0000')), blk('pn_size', val('N', num(60))), blk('pn_down'), blk('mo_move', val('N', num(2))), blk('pn_up'), blk('lk_say', val('T', blk('sn_touchcol', fld('C', c))))));
+  await importProj(page, { name: 'c', ext: ['pn'], sprites: [{ name: 'A', c: 'blip', xml: touchCol('#ff0000') }] });
+  await runFor(page, 300);
+  ok(await page.evaluate(() => KB.__test.proj.sprites[0].live.say) === 'true', 'touching color: the red pen dot under the sprite is found');
+  await importProj(page, { name: 'c', ext: ['pn'], sprites: [{ name: 'A', c: 'blip', xml: touchCol('#0000ff') }] });
+  await runFor(page, 300);
+  ok(await page.evaluate(() => KB.__test.proj.sprites[0].live.say) === 'false', 'touching color: a colour that is not there is not found');
+  await page.evaluate(() => KB.__test.stopAll());
+
   /* 14. unused uploaded images are not saved */
   const saved = await page.evaluate(() => { KB.custom.uzz = { name: 'x', uri: 'data:image/png;base64,AAAA' }; return KB.__test.serialize(); });
   ok(!saved.includes('uzz'), 'unused upload is not saved');

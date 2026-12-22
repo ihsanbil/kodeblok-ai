@@ -3,7 +3,7 @@ import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
 import * as Id from 'blockly/msg/id';
-import { registerFieldColour } from '@blockly/field-colour';
+import { FieldColour, type FieldColourFromJsonConfig } from '@blockly/field-colour';
 import {
   dynamicOptions,
   KEYS,
@@ -82,8 +82,124 @@ Blockly.Blocks['text'] = {
     });
   }
 };
-/* Since Blockly 11 the colour field lives in the @blockly/field-colour plugin */
-registerFieldColour();
+/* Since Blockly 11 the colour field lives in the @blockly/field-colour plugin. Ours draws the chosen colour as a round
+   dot, like the number inputs are round (owner's request 2026-12-22: the square looked bad). */
+/** the colours offered in the picker: fewer than the plugin's 70, in a 7-wide grid */
+export const PICKER_COLOURS = [
+  '#ffffff',
+  '#cccccc',
+  '#999999',
+  '#666666',
+  '#333333',
+  '#000000',
+  '#663300',
+  '#ff0000',
+  '#ff6600',
+  '#ff9900',
+  '#ffcc00',
+  '#ffff00',
+  '#99ff99',
+  '#33cc00',
+  '#009900',
+  '#00cccc',
+  '#33ccff',
+  '#3366ff',
+  '#000099',
+  '#6633ff',
+  '#cc33cc',
+  '#ff99ff',
+  '#ffcccc',
+  '#ffcc99',
+  '#ffff99',
+  '#ccffff',
+  '#ccccff',
+  '#993300'
+];
+/** "#rrggbb" of one pixel of the stage */
+export const hexOf = (d: ArrayLike<number>): string =>
+  '#' + [d[0] ?? 0, d[1] ?? 0, d[2] ?? 0].map((v) => v.toString(16).padStart(2, '0')).join('');
+
+/** Let the student tap a colour on the stage (for "touching colour?" and the pen). Tapping anywhere else, or Esc,
+    cancels. Only reads the stage picture; nothing is drawn. */
+function pickFromStage(done: (hex: string) => void): void {
+  const c = document.getElementById('stage');
+  if (!(c instanceof HTMLCanvasElement)) return;
+  const hint = document.createElement('div');
+  hint.className = 'kbPickHint';
+  hint.setAttribute('role', 'status');
+  hint.textContent = t('Tap a colour on the stage');
+  document.body.append(hint);
+  document.body.classList.add('kbPicking');
+  const end = () => {
+    document.body.classList.remove('kbPicking');
+    hint.remove();
+    removeEventListener('pointerdown', down, true);
+    removeEventListener('keydown', key, true);
+  };
+  const down = (ev: PointerEvent) => {
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    if (ev.target === c) {
+      const r = c.getBoundingClientRect();
+      const x = Math.min(c.width - 1, Math.max(0, Math.floor(((ev.clientX - r.left) * c.width) / r.width)));
+      const y = Math.min(c.height - 1, Math.max(0, Math.floor(((ev.clientY - r.top) * c.height) / r.height)));
+      try {
+        const px = c.getContext('2d')?.getImageData(x, y, 1, 1).data;
+        if (px) done(hexOf(px));
+      } catch {
+        /* the stage picture can't be read: keep the colour as it was */
+      }
+    }
+    end();
+  };
+  const key = (ev: KeyboardEvent) => {
+    if (ev.key !== 'Escape') return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    end();
+  };
+  /* wait for the click that opened this to finish */
+  setTimeout(() => {
+    addEventListener('pointerdown', down, true);
+    addEventListener('keydown', key, true);
+  });
+}
+
+export class FieldRoundColour extends FieldColour {
+  static override fromJson(options: FieldColourFromJsonConfig): FieldRoundColour {
+    return new this(options.colour, undefined, { colourOptions: PICKER_COLOURS, ...options });
+  }
+  protected override showEditor_(e?: MouseEvent): void {
+    super.showEditor_(e);
+    const box = Blockly.DropDownDiv.getContentDiv();
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'kbPickStage';
+    b.textContent = t('Pick from the stage');
+    b.addEventListener('click', () => {
+      Blockly.DropDownDiv.hideIfOwner(this);
+      pickFromStage((hex) => this.setValue(hex));
+    });
+    box.append(b);
+    Blockly.DropDownDiv.repositionForWindowResize();
+  }
+  protected override updateSize_(margin?: number): void {
+    super.updateSize_(margin);
+    if (this.isFullBlockField()) return;
+    this.size_.width = this.size_.height;
+    this.positionBorderRect_();
+  }
+  protected override positionBorderRect_(): void {
+    super.positionBorderRect_();
+    const r = this.borderRect_;
+    if (!r) return;
+    const d = this.size_.height;
+    r.setAttribute('rx', String(d / 2));
+    r.setAttribute('ry', String(d / 2));
+    r.classList.add('kbRoundColour');
+  }
+}
+Blockly.fieldRegistry.register('field_colour', FieldRoundColour);
 
 /** Message dropdown: accepts any message name (a project may use names the list doesn't know yet, and changing them
  *  silently would break the student's program) and always lists its own value. */
