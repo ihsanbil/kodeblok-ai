@@ -7,8 +7,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FFC400">
 <title>EduBlock – Block coding for micro:bit and ESP32</title>
-  <script type="module" crossorigin src="./assets/index-Cd1bymQs.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-n8NImNIG.css">
+  <script type="module" crossorigin src="./assets/index-0g2KaiYw.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-n-VVK423.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -62,14 +62,7 @@
     <button data-ex="blank" role="menuitem">New project</button>
     <button data-act="open" role="menuitem">Open from your computer…</button>
     <button data-act="save" role="menuitem">Save to your computer</button>
-    <b>Example projects</b>
-    <button data-ex="hello" role="menuitem">Hello, World!</button>
-    <button data-ex="count" role="menuitem">Counting with buttons</button>
-    <button data-ex="dice" role="menuitem">Roll a dice</button>
-    <button data-ex="tune" role="menuitem">A little tune</button>
-    <button data-ex="thermo" role="menuitem">Thermometer</button>
-    <button data-ex="blink" role="menuitem">Blinking light (ESP32)</button>
-    <button data-ex="mq2led" role="menuitem">MQ2 gas sensor and LED (ESP8266)</button>
+    <button data-act="examples" role="menuitem">Example projects…</button>
     <b id="oldHead" hidden>Old EduBlock</b>
     <button data-act="old" id="oldItem" role="menuitem" hidden>Download old project (stage and sprites)</button>
     <b id="unreadableHead" hidden>Project that could not be read</b>
@@ -111,6 +104,14 @@
   <div class="ebody">
    <div class="view on" id="codeView">
     <div id="blocklyDiv"></div>
+    <div class="codeswitch" id="codeSwitch" role="tablist" aria-label="Code view" hidden>
+     <button role="tab" class="cswitch on" id="blocksTab" aria-selected="true" aria-controls="blocklyDiv">Blocks</button>
+     <button role="tab" class="cswitch" id="pyTab" aria-selected="false" aria-controls="pyPane" tabindex="-1">MicroPython</button>
+    </div>
+    <div class="pyview" id="pyPane" role="tabpanel" aria-labelledby="pyTab" hidden>
+     <div class="pyhead"><p id="pyNote">This is the MicroPython made from your blocks. Change the blocks to change it.</p><button class="tbtn" id="copyPy"><svg><use href="#i-copy"/></svg><span>Copy code</span></button></div>
+     <pre class="pycode" id="pyCode" tabindex="0" aria-label="MicroPython code (read only)"></pre>
+    </div>
     <div class="zoombar" role="group" aria-label="Zoom">
      <button id="undoBtn" aria-label="Undo" title="Undo"><svg><use href="#i-undo"/></svg></button>
      <button id="redoBtn" aria-label="Redo" title="Redo"><svg><use href="#i-redo"/></svg></button>
@@ -156,7 +157,6 @@
     <div class="constabs" role="tablist" aria-label="Output">
      <button role="tab" class="constab" id="partsTab" data-testid="components-tab" aria-selected="false" aria-controls="partsPane">Components</button>
      <button role="tab" class="constab on" id="consTab" aria-selected="true" aria-controls="consPane"><span id="consLbl">Console</span><i class="unread" id="consUnread" hidden></i></button>
-     <button role="tab" class="constab" id="pyTab" aria-selected="false" aria-controls="pyPane" hidden>MicroPython</button>
     </div>
    </div>
    <div class="conspane" id="partsPane" role="tabpanel" aria-labelledby="partsTab" hidden>
@@ -168,16 +168,20 @@
     <p class="consempty" id="consoleEmpty">Lines from the Serial blocks show up here.</p>
     <div class="console" id="console" role="log" aria-live="polite"></div>
    </div>
-   <div class="conspane" id="pyPane" role="tabpanel" aria-labelledby="pyTab" hidden>
-    <button class="tbtn icob" id="copyPy" aria-label="Copy" title="Copy" hidden><svg><use href="#i-copy"/></svg></button>
-    <pre class="pycode" id="pyCode" tabindex="0" aria-label="MicroPython code (read only)"></pre>
-   </div>
   </section>
  </aside>
 </main>
 
 <nav class="bnav"><button data-v="code">Code</button><button data-v="board">Board</button></nav>
 
+<div class="modal" id="exModal" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+ <div class="sheet wide exsheet">
+  <button class="ibtn x" id="exClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
+  <h2 id="exTitle">What shall we make?</h2>
+  <p class="sub">Pick a project. Each one already has blocks: press Run, then change them.</p>
+  <div class="excards" id="exCards"></div>
+ </div>
+</div>
 <div class="modal" id="mModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
  <div class="sheet">
   <button class="ibtn x" id="mClose" aria-label="Close"><svg><use href="#i-x"/></svg></button>
