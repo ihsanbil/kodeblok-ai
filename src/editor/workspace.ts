@@ -308,6 +308,16 @@ export function loadJson(json: object | null): LoadResult {
 
 /** every block type in the program (for missions) */
 export const usedBlockTypes = (): Set<string> => new Set(ws ? ws.getAllBlocks(false).map((b) => b.type) : []);
+/** block types that would run: switched-off blocks (and blocks inside them) don't count for missions */
+export const activeBlockTypes = (): Set<string> =>
+  new Set(
+    ws
+      ? ws
+          .getAllBlocks(false)
+          .filter((b) => b.isEnabled() && !b.getInheritedDisabled())
+          .map((b) => b.type)
+      : []
+  );
 
 /* ---------- highlight of running blocks (throttled so it doesn't slow fast loops) ---------- */
 const hlTimers = new Map<string, ReturnType<typeof setTimeout>>();

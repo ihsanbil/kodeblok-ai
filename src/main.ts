@@ -21,7 +21,7 @@ import {
 } from './ui/controls';
 import { helpAction, initHelp } from './ui/help';
 import { markChoice } from './ui/menubar';
-import { done, evalMissions, initMissions } from './ui/missions';
+import { done, evalMissions, initMissions, missionCodeChanged, missionTest } from './ui/missions';
 import { downloadOld, downloadUnreadable, fileAction, initFileMenu, openFile } from './ui/filemenu';
 import { initMenubar } from './ui/menubar';
 import { initMakeBlock } from './ui/makeblock';
@@ -90,6 +90,7 @@ function boot() {
       checkEmpty();
       scheduleSave();
       codeChanged();
+      missionCodeChanged();
     },
     unreadable: () => {} /* app/project asks before saving the smaller program */
   });
@@ -195,6 +196,7 @@ Object.assign(window, {
       get done() {
         return [...done];
       },
+      missions: missionTest,
       get stats() {
         return run.stats;
       }

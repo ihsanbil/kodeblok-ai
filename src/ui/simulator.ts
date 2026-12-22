@@ -172,11 +172,67 @@ export function drawMicrobit(host: HTMLElement): void {
     else g.setAttribute('aria-hidden', 'true');
     svg.append(g);
   }
+  host.replaceChildren(svg, sensorControls());
+  redraw();
+}
+
+/* ---------- the board's sensors: light, temperature and compass sliders, and the Shake button ---------- */
+const SENSOR_ART: Readonly<Record<string, string>> = {
+  light:
+    '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  temperature: '<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4.2 4.2 0 1 1-4 0z"/><path d="M12 9v7"/>',
+  compass:
+    '<circle cx="12" cy="12" r="9"/><path d="M12 5.5l2.6 6.5H9.4z" class="fillp"/><path d="M12 18.5L9.4 12h5.2z"/>',
+  shake:
+    '<rect x="7.5" y="3.5" width="9" height="17" rx="2.2"/><path d="M3.5 8.5v7M20.5 8.5v7M1.5 10.5v3M22.5 10.5v3"/>'
+};
+const sensorIcon = (k: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SENSOR_ART[k] ?? ''}</svg>`;
+
+interface Sensor {
+  key: 'light' | 'temperature' | 'compass';
+  label: string;
+  min: number;
+  max: number;
+  unit: string;
+}
+function sensorControls(): HTMLElement {
+  const box = document.createElement('div');
+  box.className = 'simsense';
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', t('Sensors'));
+  const sensors: Sensor[] = [
+    { key: 'light', label: t('Light level'), min: 0, max: 255, unit: '' },
+    { key: 'temperature', label: t('Temperature'), min: -10, max: 50, unit: '°C' },
+    { key: 'compass', label: t('Compass heading'), min: 0, max: 359, unit: '°' }
+  ];
+  for (const s of sensors) {
+    const row = document.createElement('label');
+    row.className = 'sense';
+    row.dataset.sensor = s.key;
+    row.title = s.label;
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.min = String(s.min);
+    input.max = String(s.max);
+    input.value = String(board.input[s.key]);
+    input.setAttribute('aria-label', s.label);
+    const out = document.createElement('output');
+    const show = () => (out.textContent = input.value + s.unit);
+    input.oninput = () => {
+      board.input[s.key] = Number(input.value);
+      show();
+    };
+    show();
+    row.innerHTML = sensorIcon(s.key);
+    row.append(input, out);
+    box.append(row);
+  }
   const shakeBtn = document.createElement('button');
   shakeBtn.type = 'button';
   shakeBtn.className = 'simshake';
-  shakeBtn.textContent = t('Shake');
+  shakeBtn.innerHTML = sensorIcon('shake') + '<span></span>';
+  (shakeBtn.querySelector('span') as HTMLElement).textContent = t('Shake');
   shakeBtn.onclick = shake;
-  host.replaceChildren(svg, shakeBtn);
-  redraw();
+  box.append(shakeBtn);
+  return box;
 }

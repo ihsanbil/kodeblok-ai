@@ -1,0 +1,748 @@
+{
+  "id": "esp32",
+  "title": {
+    "en": "ESP32",
+    "id": "ESP32"
+  },
+  "about": {
+    "en": "Pins, PWM, touch, sensors and WiFi",
+    "id": "Pin, PWM, sentuh, sensor dan WiFi"
+  },
+  "board": "esp32",
+  "boards": ["esp32", "esp32s3", "esp32c3"],
+  "levels": [
+    {
+      "id": "starter",
+      "title": {
+        "en": "Starter",
+        "id": "Starter"
+      }
+    },
+    {
+      "id": "beginner",
+      "title": {
+        "en": "Beginner",
+        "id": "Beginner"
+      }
+    },
+    {
+      "id": "intermediate",
+      "title": {
+        "en": "Intermediate",
+        "id": "Intermediate"
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "e32-blink",
+      "level": "starter",
+      "icon": [".###.", "#####", "#####", ".###.", "..#.."],
+      "title": {
+        "en": "Blink the built-in LED",
+        "id": "Kedipkan LED bawaan"
+      },
+      "goal": {
+        "en": "The blue LED on the ESP32 blinks every half second.",
+        "id": "LED biru di ESP32 berkedip setiap setengah detik."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], use [pn_led] on, then [bd_pause] 500.",
+            "id": "Di [mb_forever], pakai [pn_led] nyala, lalu [bd_pause] 500."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "pn_led"
+            },
+            {
+              "usesBlock": "bd_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Add [pn_led] off and another [bd_pause] 500.",
+            "id": "Tambahkan [pn_led] mati dan [bd_pause] 500 lagi."
+          }
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The LED next to \"IO2\" on the board turns on and off.",
+        "id": "LED di dekat \"IO2\" pada papan menyala dan mati."
+      }
+    },
+    {
+      "id": "e32-led-pin",
+      "level": "starter",
+      "icon": [".###.", "#...#", "#...#", ".###.", ".#.#."],
+      "title": {
+        "en": "Your own LED",
+        "id": "LED milikmu"
+      },
+      "goal": {
+        "en": "Wire an LED to a pin and make it blink.",
+        "id": "Sambungkan LED ke pin dan buat berkedip."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In the Components tab, add an LED and pick its pin.",
+            "id": "Di tab Komponen, tambahkan LED dan pilih pinnya."
+          },
+          "check": [
+            {
+              "part": "led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever], [pn_dwrite] that pin to 1, wait, then to 0.",
+            "id": "Di [mb_forever], [pn_dwrite] pin itu ke 1, tunggu, lalu ke 0."
+          },
+          "check": [
+            {
+              "usesBlock": "pn_dwrite"
+            },
+            {
+              "usesBlock": "bd_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The LED in the Components tab blinks.",
+        "id": "LED di tab Komponen berkedip."
+      },
+      "ref": "Arduino Starter: LED"
+    },
+    {
+      "id": "e32-button-led",
+      "level": "starter",
+      "icon": [".....", ".###.", "#####", "#####", "....."],
+      "title": {
+        "en": "Button lamp",
+        "id": "Lampu tombol"
+      },
+      "goal": {
+        "en": "The LED is on only while the button is held.",
+        "id": "LED menyala hanya selama tombol ditahan."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a button and an LED in the Components tab.",
+            "id": "Tambahkan tombol dan LED di tab Komponen."
+          },
+          "check": [
+            {
+              "part": "button"
+            },
+            {
+              "part": "led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: [controls_if] [bd_button] is pressed, [pn_dwrite] the LED to 1, else 0.",
+            "id": "Di [mb_forever]: [controls_if] [bd_button] ditekan, [pn_dwrite] LED ke 1, jika tidak 0."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "bd_button"
+            },
+            {
+              "usesBlock": "pn_dwrite"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then hold the button.",
+            "id": "Tekan Jalankan, lalu tahan tombolnya."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The LED follows the button.",
+        "id": "LED mengikuti tombol."
+      },
+      "ref": "Arduino Starter: Button LED Control"
+    },
+    {
+      "id": "e32-fade",
+      "level": "starter",
+      "icon": ["#....", "##...", "###..", "####.", "#####"],
+      "title": {
+        "en": "Fading light",
+        "id": "Lampu meredup"
+      },
+      "goal": {
+        "en": "Make an LED fade in slowly with PWM.",
+        "id": "Buat LED menyala pelan-pelan dengan PWM."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add an LED in the Components tab.",
+            "id": "Tambahkan LED di tab Komponen."
+          },
+          "check": [
+            {
+              "part": "led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Use [lp_for] from 0 to 10. Inside, [pw_write] the duty to index × 100.",
+            "id": "Pakai [lp_for] dari 0 sampai 10. Di dalamnya, [pw_write] duty ke indeks × 100."
+          },
+          "check": [
+            {
+              "usesBlock": "lp_for"
+            },
+            {
+              "usesBlock": "pw_write"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Add [bd_pause] 100 in the loop and press Run.",
+            "id": "Tambahkan [bd_pause] 100 di perulangan lalu tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 5
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The LED gets brighter step by step.",
+        "id": "LED makin terang sedikit demi sedikit."
+      }
+    },
+    {
+      "id": "e32-buzzer",
+      "level": "starter",
+      "icon": ["..#.#", ".##..", "###.#", ".##..", "..#.#"],
+      "title": {
+        "en": "Buzzer alarm",
+        "id": "Alarm buzzer"
+      },
+      "goal": {
+        "en": "Ring an alarm three times with a buzzer.",
+        "id": "Bunyikan alarm tiga kali dengan buzzer."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a passive buzzer in the Components tab.",
+            "id": "Tambahkan buzzer pasif di tab Komponen."
+          },
+          "check": [
+            {
+              "part": "passive-buzzer"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Use [controls_repeat_ext] 3 times with [pw_tone] 880 Hz for 300 ms and [bd_pause] 200.",
+            "id": "Pakai [controls_repeat_ext] 3 kali berisi [pw_tone] 880 Hz selama 300 md dan [bd_pause] 200."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_repeat_ext"
+            },
+            {
+              "usesBlock": "pw_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "You hear three beeps.",
+        "id": "Terdengar tiga bunyi bip."
+      },
+      "ref": "Arduino Starter: Ringing Alarm with Buzzer"
+    },
+    {
+      "id": "e32-ldr",
+      "level": "beginner",
+      "icon": ["#.#.#", ".###.", "##.##", ".###.", "#.#.#"],
+      "title": {
+        "en": "Read the light",
+        "id": "Baca cahaya"
+      },
+      "goal": {
+        "en": "Read a light sensor and write the value to the Serial Monitor.",
+        "id": "Baca sensor cahaya dan tulis nilainya ke Serial Monitor."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a light sensor (LDR) in the Components tab.",
+            "id": "Tambahkan sensor cahaya (LDR) di tab Komponen."
+          },
+          "check": [
+            {
+              "part": "ldr"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever], [sr_value] \"light\" with [pn_aread] of its pin, then [bd_pause] 500.",
+            "id": "Di [mb_forever], [sr_value] \"cahaya\" berisi [pn_aread] pinnya, lalu [bd_pause] 500."
+          },
+          "check": [
+            {
+              "usesBlock": "sr_value"
+            },
+            {
+              "usesBlock": "pn_aread"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and move the sensor's slider.",
+            "id": "Tekan Jalankan dan geser penggeser sensornya."
+          },
+          "check": [
+            {
+              "stat": "printed",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The number goes from 0 to 4095.",
+        "id": "Angkanya dari 0 sampai 4095."
+      },
+      "ref": "Arduino Starter: Membaca cahaya dengan sensor LDR"
+    },
+    {
+      "id": "e32-auto-lamp",
+      "level": "beginner",
+      "icon": [".###.", "#####", ".###.", "..#..", ".###."],
+      "title": {
+        "en": "Automatic lamp",
+        "id": "Lampu otomatis"
+      },
+      "goal": {
+        "en": "The LED turns on by itself when it gets dark.",
+        "id": "LED menyala sendiri saat gelap."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a light sensor (LDR) and an LED.",
+            "id": "Tambahkan sensor cahaya (LDR) dan LED."
+          },
+          "check": [
+            {
+              "part": "ldr"
+            },
+            {
+              "part": "led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if [pn_aread] is less than 1000, LED on, else off.",
+            "id": "Di [mb_forever]: jika [pn_aread] kurang dari 1000, LED nyala, jika tidak mati."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "pn_aread"
+            },
+            {
+              "usesBlock": "pn_dwrite"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and slide the light down.",
+            "id": "Tekan Jalankan dan geser cahayanya turun."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Dark: LED on. Bright: LED off.",
+        "id": "Gelap: LED nyala. Terang: LED mati."
+      },
+      "ref": "Arduino Starter: Mini proyek lampu otomatis"
+    },
+    {
+      "id": "e32-touch",
+      "level": "beginner",
+      "icon": ["..#..", "..#..", ".###.", "#####", ".###."],
+      "title": {
+        "en": "Touch switch",
+        "id": "Sakelar sentuh"
+      },
+      "goal": {
+        "en": "Touch a pin to switch the built-in LED on and off.",
+        "id": "Sentuh pin untuk menyalakan dan mematikan LED bawaan."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add [bd_ontouch] and pick a touch pin.",
+            "id": "Tambahkan [bd_ontouch] dan pilih pin sentuh."
+          },
+          "check": [
+            {
+              "usesBlock": "bd_ontouch"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Inside, change a variable on/off and set [pn_led] to it.",
+            "id": "Di dalamnya, ubah variabel nyala/mati dan atur [pn_led] sesuai variabel itu."
+          },
+          "check": [
+            {
+              "usesBlock": "pn_led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then tap the touch pin on the board.",
+            "id": "Tekan Jalankan, lalu ketuk pin sentuh di papan."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Each touch flips the LED.",
+        "id": "Setiap sentuhan membalik LED."
+      },
+      "boards": ["esp32", "esp32s3"]
+    },
+    {
+      "id": "e32-servo-pot",
+      "level": "beginner",
+      "icon": ["..#..", "..#..", ".###.", ".###.", "#####"],
+      "title": {
+        "en": "Servo with a knob",
+        "id": "Servo dengan knop"
+      },
+      "goal": {
+        "en": "Turn a knob to turn a servo.",
+        "id": "Putar knop untuk memutar servo."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a potentiometer in the Components tab.",
+            "id": "Tambahkan potensiometer di tab Komponen."
+          },
+          "check": [
+            {
+              "part": "potentiometer"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever], [mt_map] [pn_aread] from 0–4095 to 0–180.",
+            "id": "Di [mb_forever], [mt_map] [pn_aread] dari 0–4095 ke 0–180."
+          },
+          "check": [
+            {
+              "usesBlock": "mt_map"
+            },
+            {
+              "usesBlock": "pn_aread"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Send it to [pw_servo] on another pin. Press Run and turn the knob.",
+            "id": "Kirim ke [pw_servo] di pin lain. Tekan Jalankan dan putar knopnya."
+          },
+          "check": [
+            {
+              "usesBlock": "pw_servo"
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The servo angle follows the knob.",
+        "id": "Sudut servo mengikuti knop."
+      },
+      "ref": "Arduino Beginner: Kontrol Servo dengan Potensio"
+    },
+    {
+      "id": "e32-wifi",
+      "level": "intermediate",
+      "icon": [".###.", "#...#", ".###.", "#...#", "..#.."],
+      "title": {
+        "en": "Join the WiFi",
+        "id": "Sambung ke WiFi"
+      },
+      "goal": {
+        "en": "Connect to WiFi and write the IP address.",
+        "id": "Sambungkan ke WiFi dan tulis alamat IP."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart], add [wf_connect] with a network name.",
+            "id": "Di [mb_onstart], tambahkan [wf_connect] dengan nama jaringan."
+          },
+          "check": [
+            {
+              "usesBlock": "wf_connect"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [sr_line] with [wf_ip].",
+            "id": "Lalu [sr_line] berisi [wf_ip]."
+          },
+          "check": [
+            {
+              "usesBlock": "sr_line"
+            },
+            {
+              "usesBlock": "wf_ip"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "printed",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The Serial Monitor shows \"connected\" and an IP address.",
+        "id": "Serial Monitor menampilkan \"tersambung\" dan alamat IP."
+      }
+    },
+    {
+      "id": "e32-pir-alarm",
+      "level": "intermediate",
+      "icon": ["#...#", ".#.#.", "..#..", ".###.", "#####"],
+      "title": {
+        "en": "Intruder alarm",
+        "id": "Alarm penyusup"
+      },
+      "goal": {
+        "en": "A motion sensor rings a buzzer.",
+        "id": "Sensor gerak membunyikan buzzer."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a motion sensor (PIR) and a passive buzzer.",
+            "id": "Tambahkan sensor gerak (PIR) dan buzzer pasif."
+          },
+          "check": [
+            {
+              "part": "pir"
+            },
+            {
+              "part": "passive-buzzer"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if [pn_dread] of the sensor is 1, [pw_tone] 1000 Hz.",
+            "id": "Di [mb_forever]: jika [pn_dread] sensor bernilai 1, [pw_tone] 1000 Hz."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "pn_dread"
+            },
+            {
+              "usesBlock": "pw_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then switch the motion on in the Components tab.",
+            "id": "Tekan Jalankan, lalu nyalakan gerakan di tab Komponen."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The buzzer sounds only while motion is on.",
+        "id": "Buzzer berbunyi hanya saat ada gerakan."
+      },
+      "ref": "Arduino Beginner: Alarm Keamanan Rumah"
+    },
+    {
+      "id": "e32-gas",
+      "level": "intermediate",
+      "icon": [".#.#.", "#.#.#", ".#.#.", ".###.", "#####"],
+      "title": {
+        "en": "Gas warning",
+        "id": "Peringatan gas"
+      },
+      "goal": {
+        "en": "Warn with a light and a sound when the gas level is high.",
+        "id": "Beri peringatan lampu dan bunyi saat kadar gas tinggi."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a gas sensor (MQ-2), an LED and a passive buzzer.",
+            "id": "Tambahkan sensor gas (MQ-2), LED dan buzzer pasif."
+          },
+          "check": [
+            {
+              "part": "mq2"
+            },
+            {
+              "part": "led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if [pn_aread] is more than 2000, LED on and [pw_tone]. Else LED off.",
+            "id": "Di [mb_forever]: jika [pn_aread] lebih dari 2000, LED nyala dan [pw_tone]. Jika tidak, LED mati."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "pn_aread"
+            },
+            {
+              "usesBlock": "pw_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and raise the gas slider.",
+            "id": "Tekan Jalankan dan naikkan penggeser gas."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Above 2000 the light and the beep start.",
+        "id": "Di atas 2000 lampu dan bunyi menyala."
+      }
+    }
+  ]
+}

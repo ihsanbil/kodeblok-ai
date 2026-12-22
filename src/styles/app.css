@@ -716,3 +716,143 @@ body.pyopen .zoombar,body.pyopen #emptyHint{display:none!important}
  .consolebox{flex:1 0 240px;min-height:240px}
  body.bigsim .bench .simboard{max-height:none;width:100%}
 }
+
+/* ---------- missions: categories, levels, cards, a mission's page (owner 2026-12-22: "misi bertahap", per category) ---------- */
+.msheet{width:min(1060px,100%);max-height:min(92vh,760px);display:flex;flex-direction:column;gap:12px;padding:20px 22px 18px}
+.msheet h2{font-size:26px}
+.mcats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mcat{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;min-height:56px;padding:8px 12px;border:2px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);font:800 15px/1.1 var(--fd);text-align:left;cursor:pointer;overflow:hidden}
+.mcat::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:calc(var(--prog,0) * 100%);background:#2FBF71;transition:width .4s}
+.mcat[aria-selected=true]{background:#FFC400;border-color:#E6AE00;color:#1F2328;box-shadow:0 4px 0 #CC9A00}
+[data-theme=dark] .mcat[aria-selected=true]{background:#FFD54A;color:#14161C;box-shadow:0 4px 0 #9A7A10}
+.mcatart{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mcatname{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcatnum{font:700 12px/1 var(--fb);padding:4px 8px;border-radius:99px;background:var(--panel2);color:var(--mut)}
+.mcat[aria-selected=true] .mcatnum{background:rgba(31,35,40,.14);color:#1F2328}
+.mbrowse{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+.mbrowse[hidden],.mdetail[hidden]{display:none}
+.mabout{margin:-2px 0 0;color:var(--mut);font-size:14px}
+.mlevels{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.mlevels::-webkit-scrollbar{display:none}
+.mlevel{flex:1 0 auto;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 6px;border:2px solid transparent;border-radius:999px;background:var(--panel2);color:var(--ink);cursor:pointer;text-align:left}
+.mlevel[aria-selected=true]{border-color:#1F2328;background:var(--panel)}
+[data-theme=dark] .mlevel[aria-selected=true]{border-color:#FFD54A}
+.mlvn{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 0 var(--edge);font:800 15px/1 var(--fd);color:#3A2300}
+.mlevel[aria-selected=true] .mlvn{background:#FFC400}
+.mlevel.full .mlvn{background:#2FBF71;color:#fff}
+.mlvn svg{width:16px;height:16px}
+.mlvt{display:flex;flex-direction:column;line-height:1.1}
+.mlvt b{font:800 14px/1.1 var(--fd)}
+.mlvt small{color:var(--mut);font-size:12px;font-weight:700}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;overflow-y:auto;min-height:0;padding:2px 2px 6px;align-content:start}
+.mcard{position:relative;display:flex;gap:12px;align-items:center;min-height:88px;padding:10px 12px;border:2px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);text-align:left;cursor:pointer;transition:transform .2s var(--spring),border-color .2s,box-shadow .2s}
+.mcard:hover,.mcard:focus-visible{transform:translateY(-2px);border-color:#E6AE00;box-shadow:var(--sh);outline:none}
+.mcard.next{border-color:#FFC400;background:color-mix(in srgb,#FFC400 10%,var(--panel))}
+.mcard.done{background:color-mix(in srgb,#2FBF71 10%,var(--panel));border-color:color-mix(in srgb,#2FBF71 40%,var(--line))}
+.mcard.active{border-color:#1F2328}
+[data-theme=dark] .mcard.active{border-color:#FFD54A}
+.mcardpic{flex:none;display:grid;place-items:center;width:62px;height:62px;border-radius:14px;background:#22262E}
+.mpix{width:46px;height:46px}
+.mpix rect{fill:#3A2F2F}
+.mpix rect.on{fill:#FF4D4D}
+.mcard.done .mpix rect.on{fill:#3FE08A}
+.mcardtxt{display:flex;flex-direction:column;gap:2px;min-width:0;padding-right:28px}
+.mcardtxt small{font:800 11px/1 var(--fb);color:var(--mut);letter-spacing:.04em}
+.mcardtxt b{font:800 16px/1.2 var(--fd)}
+.mcardtxt span{color:var(--mut);font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mtag{position:absolute;top:8px;right:8px;display:grid;place-items:center;min-width:26px;height:24px;padding:0 8px;border-radius:99px;font:800 11px/1 var(--fb)}
+.mtag.ok{padding:0;width:28px;height:28px;background:#2FBF71;color:#fff}
+.mtag.ok svg{width:15px;height:15px;fill:currentColor}
+.mtag.nx{background:#FFC400;color:#1F2328}
+.mtag.on{background:#1F2328;color:#FFC400}
+/* a mission's page */
+.mdetail{display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0}
+.mback{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border:2px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-weight:800;cursor:pointer}
+.mback span:first-child{font-size:22px;line-height:1}
+.mdhead{display:flex;gap:16px;align-items:center}
+.mdpic{flex:none;display:grid;place-items:center;width:96px;height:96px;border-radius:20px;background:#22262E;box-shadow:0 6px 0 #0E1014}
+.mdpic .mpix{width:72px;height:72px}
+.mdchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.mchip{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:0 10px;border-radius:99px;background:var(--panel2);font:800 12px/1 var(--fb);color:var(--ink)}
+.mchip.lv{background:#FFC400;color:#1F2328}
+.mchip .mcatart{width:16px;height:16px}
+.mdhead h3{margin:0;font:800 24px/1.15 var(--fd);letter-spacing:-.01em}
+.mdgoal{margin:4px 0 0;color:var(--mut);font-size:15px;line-height:1.4}
+.msteps{list-style:none;counter-reset:st;margin:0;padding:0;display:grid;gap:8px}
+.msteps li{counter-increment:st;display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--panel2);font-size:15px;line-height:1.6}
+.msteps li::before{content:counter(st);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#1F2328;color:#FFC400;font:800 14px/1 var(--fd);margin-top:1px}
+.msteps li.ok::before{content:"✓";background:#2FBF71;color:#fff}
+.bchip{display:inline-block;padding:1px 9px;border-radius:7px;background:var(--bc,#888);color:#fff;font:700 13px/1.6 var(--fb);white-space:nowrap;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.mtest{display:flex;gap:12px;align-items:center;padding:12px 14px;border:2px dashed #E3CF84;border-radius:14px;background:#FFF8DB}
+[data-theme=dark] .mtest{background:var(--panel2);border-color:var(--line)}
+.mtesti{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1F2328;color:#FFC400}
+.mtesti svg{width:16px;height:16px}
+.mtest b{display:block;font:800 14px/1.2 var(--fd)}
+.mtest span{font-size:14px;color:var(--mut)}
+.madapt{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:13px;color:var(--mut);line-height:1.4}
+.madapt b{flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--panel2);color:var(--ink);font:800 12px/1 var(--fd)}
+.mdfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:4px}
+.mref{font:600 11px/1 var(--fm);color:var(--mut)}
+.mgo{min-height:50px;padding:0 24px 0 18px;border-radius:999px;font-size:16px;box-shadow:0 3px 0 #000}
+.mgo svg{fill:currentColor}
+/* the coach card beside the code */
+.mcoach{position:absolute;top:12px;right:14px;z-index:84;width:min(330px,calc(100% - var(--code-left,0px) - 28px));display:flex;flex-direction:column;gap:8px;padding:10px;border:2px solid #E6AE00;border-radius:18px;background:var(--panel);box-shadow:0 14px 30px -14px rgba(80,58,0,.55);max-height:calc(100% - 110px);overflow:auto}
+.mcoach[hidden]{display:none}
+.mcoach.win{border-color:#2FBF71}
+.mchead{display:flex;align-items:center;gap:8px}
+.mcpic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#22262E}
+.mcpic .mpix{width:28px;height:28px}
+.mcoach.win .mpix rect.on{fill:#3FE08A}
+.mctitle{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:2px 0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.mctitle small{font:700 11px/1.1 var(--fb);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mctitle b{font:800 15px/1.15 var(--fd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mcnum{flex:none;display:grid;place-items:center;min-width:40px;height:28px;padding:0 8px;border-radius:99px;background:conic-gradient(#2FBF71 calc(var(--prog,0) * 360deg),var(--panel2) 0);font:800 12px/1 var(--fb);color:var(--ink);position:relative}
+.mcnum{isolation:isolate}
+.mcnum::before{content:"";position:absolute;inset:3px;z-index:-1;border-radius:99px;background:var(--panel)}
+.mcnum svg{width:15px;height:15px;fill:#2FBF71;position:relative}
+.mcx{min-height:34px;min-width:34px;padding:0;border-radius:50%}
+.mcx svg{width:15px;height:15px}
+.mcsteps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mcsteps li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.55;padding:6px 8px;border-radius:12px;background:var(--panel2)}
+.mcsteps li i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 0 var(--edge);font:800 12px/1 var(--fd);font-style:normal;color:#3A2300}
+.mcsteps li.ok{background:color-mix(in srgb,#2FBF71 14%,var(--panel2))}
+.mcsteps li.ok i{background:#2FBF71;color:#fff;box-shadow:none}
+.mcsteps li.ok i svg{width:12px;height:12px}
+.mcsteps .bchip{font-size:12px;padding:0 7px}
+.mctest{display:flex;gap:8px;align-items:center;margin:0;font-size:13px;color:var(--mut)}
+.mctest span:first-child{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#1F2328;color:#FFC400}
+.mctest svg{width:11px;height:11px}
+.mcwarn{display:flex;flex-direction:column;gap:6px;margin:0;padding:8px;border-radius:12px;background:#FFF3BF;font-size:13px;font-weight:700}
+[data-theme=dark] .mcwarn{background:var(--panel2)}
+.mcwin{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:color-mix(in srgb,#2FBF71 14%,var(--panel))}
+.mcwin b{font:800 16px/1.2 var(--fd)}
+.mcwin .tbtn{justify-content:flex-start;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcall{align-self:flex-start;min-height:32px;padding:0 4px;border:0;background:none;color:var(--blueText);font-weight:800;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mcoach.min{width:auto;max-width:min(300px,calc(100% - var(--code-left,0px) - 28px));padding:6px 8px;border-radius:999px}
+.mcoach.min .mcpic{width:30px;height:30px;border-radius:50%}
+.mcoach.min .mcpic .mpix{width:22px;height:22px}
+.mcoach.min .mctitle small{display:none}
+/* the codeswitch sits centred at the top: keep the coach clear of it on mid-size screens */
+@media (max-width:1180px){ .mcoach{top:62px} }
+@media (max-width:900px){
+ .msheet{padding:16px 14px;max-height:94vh;border-radius:24px}
+ .mcats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mgrid{grid-template-columns:1fr}
+ .mdhead{gap:12px}.mdpic{width:72px;height:72px}.mdpic .mpix{width:54px;height:54px}
+ .mdhead h3{font-size:20px}
+ .mcoach{top:auto;bottom:76px;left:10px;right:10px;width:auto;max-height:46%}
+ .mcoach.min{left:auto}
+}
+@media (prefers-reduced-motion:reduce){ .mcard,.mcat::after{transition:none} }
+/* ---------- the micro:bit's sensors under the simulator ---------- */
+.simsense{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:470px;margin-top:12px}
+body.bigsim .simsense{max-width:760px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.sense{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:12px;background:var(--panel)}
+.sense svg,.simshake svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sense svg .fillp{fill:#FF5C61;stroke:#FF5C61}
+.sense[data-sensor=light] svg{stroke:#C98A00}
+.sense[data-sensor=temperature] svg{stroke:#E0483E}
+.sense input{width:100%;min-width:0;height:28px;accent-color:#1F2328;margin:0}
+[data-theme=dark] .sense input{accent-color:#FFD54A}
+.sense output{min-width:42px;text-align:right;font:700 12px/1 var(--fm);color:var(--mut)}
+.bench .simsense .simshake{margin:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;font-weight:800}

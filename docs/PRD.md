@@ -147,6 +147,7 @@ The Phase column refers to the [ROADMAP](ROADMAP.md).
 | ID | Requirement | Prio | Phase |
 | --- | --- | --- | --- |
 | E1 | Built-in missions (exist) moved to data, not code | P1 | ✅ 0 |
+| E1b | Staged missions per category, never mixed (micro:bit, ESP32, Arduino Uno, IoT), each in the curriculum's levels (Starter → Expert): goal, steps with block chips, how to check it in the simulator; a coach card ticks steps off live and only the started mission earns its star (owner 2026-12-22, from the teachers' curriculum sheet) | P1 | ✅ |
 | E2 | Teachers build **lesson modules**: steps with text, images and a starter project | P1 | 6 |
 | E3 | Interactive tutorials inside the editor (highlight blocks, automatic check per step) | P1 | 6 |
 | E4 | Ready-made lesson pack: 10 stage lessons + 10 micro:bit lessons | P1 | 6 |

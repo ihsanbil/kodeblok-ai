@@ -411,6 +411,7 @@ function makeApi(ctx: Ctx) {
     /* LED */
     async plot(x: unknown, y: unknown) {
       chk();
+      stats.shown++;
       const X = Math.floor(num(x)),
         Y = Math.floor(num(y));
       if (inScreen(X, Y)) board.leds[Y * 5 + X] = 255;
@@ -418,6 +419,7 @@ function makeApi(ctx: Ctx) {
     },
     async unplot(x: unknown, y: unknown) {
       chk();
+      stats.shown++;
       const X = Math.floor(num(x)),
         Y = Math.floor(num(y));
       if (inScreen(X, Y)) board.leds[Y * 5 + X] = 0;
@@ -425,6 +427,7 @@ function makeApi(ctx: Ctx) {
     },
     async toggle(x: unknown, y: unknown) {
       chk();
+      stats.shown++;
       const X = Math.floor(num(x)),
         Y = Math.floor(num(y));
       if (inScreen(X, Y)) board.leds[Y * 5 + X] = board.leds[Y * 5 + X] ? 0 : 255;
@@ -438,6 +441,7 @@ function makeApi(ctx: Ctx) {
     /** light up rows from the bottom: value 0 → nothing, value = high → all 25 */
     async barGraph(v: unknown, high: unknown) {
       chk();
+      stats.shown++;
       const h = num(high) > 0 ? num(high) : Math.max(1, Math.abs(num(v)));
       const lit = Math.round((Math.max(0, Math.min(num(v), h)) / h) * 25);
       for (let i = 0; i < 25; i++) board.leds[24 - i] = i < lit ? 255 : 0;
@@ -450,18 +454,21 @@ function makeApi(ctx: Ctx) {
     },
     brightness: () => board.brightness,
     /* Input */
-    buttonIs: (b: unknown) =>
-      b === 'AB' ? !!board.input.buttons.A && !!board.input.buttons.B : !!board.input.buttons[String(b)],
-    logoIs: () => board.input.logo,
-    pinIs: (p: unknown) => pinState(String(p))?.input?.digital === 1,
+    buttonIs: (b: unknown) => {
+      stats.sensed++;
+      return b === 'AB' ? !!board.input.buttons.A && !!board.input.buttons.B : !!board.input.buttons[String(b)];
+    },
+    logoIs: () => (stats.sensed++, board.input.logo),
+    pinIs: (p: unknown) => (stats.sensed++, pinState(String(p))?.input?.digital === 1),
     acceleration(d: unknown) {
+      stats.sensed++;
       const a = board.input.accel;
       if (d === 'strength') return Math.round(Math.hypot(a.x ?? 0, a.y ?? 0, a.z ?? 0));
       return a[String(d)] ?? 0;
     },
-    lightLevel: () => board.input.light,
-    compass: () => board.input.compass,
-    temperature: () => board.input.temperature,
+    lightLevel: () => (stats.sensed++, board.input.light),
+    compass: () => (stats.sensed++, board.input.compass),
+    temperature: () => (stats.sensed++, board.input.temperature),
     runningTime: () => Date.now() - startT0,
     /* Music */
     async playTone(hz: unknown, beats: unknown) {
@@ -500,9 +507,11 @@ function makeApi(ctx: Ctx) {
     /* Radio: needs a second micro:bit; in the browser nothing receives it */
     async radioSendNumber() {
       chk();
+      stats.sent++;
     },
     async radioSendString() {
       chk();
+      stats.sent++;
     },
     async radioGroup(g: unknown) {
       chk();
@@ -514,10 +523,12 @@ function makeApi(ctx: Ctx) {
        program output is retained underneath and restored when the input is released. */
     async digitalWrite(p: unknown, v: unknown) {
       chk();
+      stats.pinOut++;
       writeDigital(board.pinStates, board.profile, String(p), num(v));
       host.modules();
     },
     digitalRead: (p: unknown) => {
+      stats.sensed++;
       const state = pinState(String(p));
       if (state?.input?.active && state.input.digital !== null) return state.input.digital;
       if (state?.output?.mode === 'output') return state.output.digital ?? 0;
@@ -526,10 +537,12 @@ function makeApi(ctx: Ctx) {
     },
     async analogWrite(p: unknown, v: unknown) {
       chk();
+      stats.pinOut++;
       writePwmDuty(board.pinStates, board.profile, String(p), num(v));
       host.modules();
     },
     analogRead: (p: unknown) => {
+      stats.sensed++;
       const state = pinState(String(p));
       if (state?.input?.active && state.input.analogRaw !== null) return state.input.analogRaw;
       if (state?.input?.active && state.input.digital !== null) return state.input.digital ? board.analogMax : 0;
@@ -539,14 +552,16 @@ function makeApi(ctx: Ctx) {
     /** HIGH = 1, LOW = 0 */
     level: (l: unknown) => (num(l) ? 1 : 0),
     /** a push button wired to ground, read with the pull-up resistor: pressed in the simulator */
-    pinButton: (p: unknown) => pinState(String(p))?.input?.digital === 1,
+    pinButton: (p: unknown) => (stats.sensed++, pinState(String(p))?.input?.digital === 1),
     async servoWrite(p: unknown, v: unknown) {
       chk();
+      stats.pinOut++;
       writeServo(board.pinStates, board.profile, String(p), num(v));
       host.modules();
     },
     async builtinLed(on: unknown) {
       chk();
+      stats.pinOut++;
       /* Boards with a known LED pin share that pad's state; others use a synthetic LED state. */
       writeDigital(
         board.pinStates,
@@ -559,6 +574,7 @@ function makeApi(ctx: Ctx) {
     /* the other boards' pins, PWM, touch, time */
     async digitalToggle(p: unknown) {
       chk();
+      stats.pinOut++;
       const pin = String(p);
       const current = pinState(pin)?.output?.mode === 'output' ? (pinState(pin)?.output?.digital ?? 0) : 0;
       writeDigital(board.pinStates, board.profile, pin, current ? 0 : 1);
@@ -571,6 +587,7 @@ function makeApi(ctx: Ctx) {
       host.modules();
     },
     analogVolts: (p: unknown) => {
+      stats.sensed++;
       const state = pinState(String(p));
       if (state?.input?.active && state.input.analogVolts !== null) return state.input.analogVolts;
       if (state?.input?.active && state.input.digital !== null) return state.input.digital ? board.profile.volt : 0;
@@ -578,6 +595,7 @@ function makeApi(ctx: Ctx) {
     },
     async pwmWrite(p: unknown, v: unknown) {
       chk();
+      stats.pinOut++;
       writePwmDuty(board.pinStates, board.profile, String(p), num(v));
       host.modules();
     },
@@ -588,6 +606,7 @@ function makeApi(ctx: Ctx) {
     },
     async pinTone(p: unknown, hz: unknown, ms: unknown) {
       chk();
+      stats.pinOut++;
       const pin = String(p);
       const state = writeTone(board.pinStates, board.profile, pin, num(hz), num(ms));
       const until = state.output?.toneUntil ?? null;
@@ -601,10 +620,10 @@ function makeApi(ctx: Ctx) {
         host.modules();
       }
     },
-    touchRead: (p: unknown) => (pinState(String(p))?.input?.digital === 1 ? 20 : 400),
-    touchIs: (p: unknown) => pinState(String(p))?.input?.digital === 1,
+    touchRead: (p: unknown) => (stats.sensed++, pinState(String(p))?.input?.digital === 1 ? 20 : 400),
+    touchIs: (p: unknown) => (stats.sensed++, pinState(String(p))?.input?.digital === 1),
     seconds: () => Math.floor((Date.now() - startT0) / 1000),
-    boardTemp: () => board.net.temperature,
+    boardTemp: () => (stats.sensed++, board.net.temperature),
     /* WiFi, web, MQTT and Bluetooth are simulated in the browser: nothing is sent anywhere */
     async wifiConnect(ssid: unknown) {
       chk();
@@ -671,6 +690,7 @@ function makeApi(ctx: Ctx) {
       }
       const tp = String(topic ?? '').slice(0, 80),
         m = String(msg ?? '').slice(0, 200);
+      stats.sent++;
       serial(`MQTT ▶ ${tp}: ${m}`);
       await slp(20);
       /* the simulated broker sends it back to a program that subscribed to the topic */
@@ -686,6 +706,7 @@ function makeApi(ctx: Ctx) {
     },
     async bleSend(text: unknown) {
       chk();
+      if (board.net.ble) stats.sent++;
       serial(board.net.ble ? `Bluetooth ▶ ${String(text ?? '')}` : 'Bluetooth: not started');
     },
     bleConnected: () => board.net.bleConnected,

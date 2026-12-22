@@ -1,0 +1,751 @@
+{
+  "id": "iot",
+  "title": {
+    "en": "IoT",
+    "id": "IoT"
+  },
+  "about": {
+    "en": "WiFi, MQTT and Bluetooth: things that talk",
+    "id": "WiFi, MQTT dan Bluetooth: benda yang saling bicara"
+  },
+  "board": "esp32",
+  "boards": ["esp32", "esp32s3", "esp32c3", "esp8266", "d1mini", "picow"],
+  "levels": [
+    {
+      "id": "starter",
+      "title": {
+        "en": "Starter",
+        "id": "Starter"
+      }
+    },
+    {
+      "id": "beginner",
+      "title": {
+        "en": "Beginner",
+        "id": "Beginner"
+      }
+    },
+    {
+      "id": "intermediate",
+      "title": {
+        "en": "Intermediate",
+        "id": "Intermediate"
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "iot-wifi",
+      "level": "starter",
+      "icon": [".###.", "#...#", ".###.", "#...#", "..#.."],
+      "title": {
+        "en": "Connect to WiFi",
+        "id": "Sambung ke WiFi"
+      },
+      "goal": {
+        "en": "Connect to WiFi and light the LED when it worked.",
+        "id": "Sambung ke WiFi dan nyalakan LED kalau berhasil."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart], add [wf_connect].",
+            "id": "Di [mb_onstart], tambahkan [wf_connect]."
+          },
+          "check": [
+            {
+              "usesBlock": "wf_connect"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Then [controls_if] [wf_ok]: [pn_led] on.",
+            "id": "Lalu [controls_if] [wf_ok]: [pn_led] nyala."
+          },
+          "check": [
+            {
+              "usesBlock": "wf_ok"
+            },
+            {
+              "usesBlock": "pn_led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "\"Connected\" in the Serial Monitor and the LED on.",
+        "id": "\"Tersambung\" di Serial Monitor dan LED menyala."
+      },
+      "ref": "ESP8266 Materi 20: Connection WiFi"
+    },
+    {
+      "id": "iot-led-remote",
+      "level": "starter",
+      "icon": [".###.", "#...#", "#...#", ".###.", ".#.#."],
+      "title": {
+        "en": "Control an LED from afar",
+        "id": "Kendali LED jarak jauh"
+      },
+      "goal": {
+        "en": "Send \"on\" or \"off\" over MQTT to switch the LED.",
+        "id": "Kirim \"on\" atau \"off\" lewat MQTT untuk menyalakan LED."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart]: [wf_connect], [mq_connect], [mq_sub] \"home/lamp\".",
+            "id": "Di [mb_onstart]: [wf_connect], [mq_connect], [mq_sub] \"rumah/lampu\"."
+          },
+          "check": [
+            {
+              "usesBlock": "wf_connect"
+            },
+            {
+              "usesBlock": "mq_connect"
+            },
+            {
+              "usesBlock": "mq_sub"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mq_onmsg]: if [mq_msg] = \"on\", [pn_led] on, else off.",
+            "id": "Di [mq_onmsg]: jika [mq_msg] = \"on\", [pn_led] nyala, jika tidak mati."
+          },
+          "check": [
+            {
+              "usesBlock": "mq_onmsg"
+            },
+            {
+              "usesBlock": "mq_msg"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run. In the Components tab, send \"on\" to \"home/lamp\".",
+            "id": "Tekan Jalankan. Di tab Komponen, kirim \"on\" ke \"rumah/lampu\"."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The LED switches with every message you send.",
+        "id": "LED berubah setiap pesan yang kamu kirim."
+      },
+      "ref": "ESP8266 Materi 2: Kendali LED Blynk",
+      "adapted": {
+        "en": "The simulated MQTT broker replaces the Blynk app.",
+        "id": "Broker MQTT simulasi menggantikan aplikasi Blynk."
+      }
+    },
+    {
+      "id": "iot-smart-home",
+      "level": "starter",
+      "icon": ["..#..", ".###.", "#####", ".###.", ".#.#."],
+      "title": {
+        "en": "Smart home",
+        "id": "Rumah pintar"
+      },
+      "goal": {
+        "en": "One topic for the lamp, one for the fan.",
+        "id": "Satu topik untuk lampu, satu untuk kipas."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add an LED (lamp) and a relay (fan) in the Components tab.",
+            "id": "Tambahkan LED (lampu) dan relay (kipas) di tab Komponen."
+          },
+          "check": [
+            {
+              "part": "led"
+            },
+            {
+              "part": "relay"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Subscribe to \"home/lamp\" and \"home/fan\" with [mq_sub].",
+            "id": "Langganan \"rumah/lampu\" dan \"rumah/kipas\" dengan [mq_sub]."
+          },
+          "check": [
+            {
+              "usesBlock": "mq_sub"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mq_onmsg], check [mq_topic] and switch the right pin with [pn_dwrite].",
+            "id": "Di [mq_onmsg], cek [mq_topic] lalu ubah pin yang benar dengan [pn_dwrite]."
+          },
+          "check": [
+            {
+              "usesBlock": "mq_topic"
+            },
+            {
+              "usesBlock": "pn_dwrite"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and send messages to both topics.",
+            "id": "Tekan Jalankan dan kirim pesan ke kedua topik."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Each topic switches its own device.",
+        "id": "Setiap topik mengubah perangkatnya sendiri."
+      },
+      "ref": "ESP8266 Materi 3–4: Smart Home I & II"
+    },
+    {
+      "id": "iot-temp-monitor",
+      "level": "starter",
+      "icon": ["..#..", ".#.#.", ".#.#.", ".###.", ".###."],
+      "title": {
+        "en": "Temperature monitor",
+        "id": "Pemantau suhu"
+      },
+      "goal": {
+        "en": "Send the temperature to \"home/temp\" every 5 seconds.",
+        "id": "Kirim suhu ke \"rumah/suhu\" setiap 5 detik."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Connect to WiFi and MQTT in [mb_onstart].",
+            "id": "Sambung ke WiFi dan MQTT di [mb_onstart]."
+          },
+          "check": [
+            {
+              "usesBlock": "wf_connect"
+            },
+            {
+              "usesBlock": "mq_connect"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Use [lp_every] 5000 ms with [mq_pub] of [dv_temp].",
+            "id": "Pakai [lp_every] 5000 md berisi [mq_pub] dari [dv_temp]."
+          },
+          "check": [
+            {
+              "usesBlock": "lp_every"
+            },
+            {
+              "usesBlock": "mq_pub"
+            },
+            {
+              "usesBlock": "dv_temp"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and change the board temperature in the Components tab.",
+            "id": "Tekan Jalankan dan ubah suhu papan di tab Komponen."
+          },
+          "check": [
+            {
+              "stat": "sent",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "\"MQTT ▶ home/temp\" lines appear in the Serial Monitor.",
+        "id": "Baris \"MQTT ▶ rumah/suhu\" muncul di Serial Monitor."
+      },
+      "ref": "ESP8266 Materi 5: Monitoring Suhu dan Kelembapan",
+      "adapted": {
+        "en": "The board's own thermometer stands in for the DHT sensor.",
+        "id": "Termometer papan menggantikan sensor DHT."
+      },
+      "boards": ["esp32", "esp32s3", "esp32c3", "picow"]
+    },
+    {
+      "id": "iot-smart-trash",
+      "level": "beginner",
+      "icon": ["#####", ".###.", ".###.", ".###.", ".###."],
+      "title": {
+        "en": "Smart trash bin",
+        "id": "Tempat sampah pintar"
+      },
+      "goal": {
+        "en": "The lid opens by itself when a hand comes near.",
+        "id": "Tutup terbuka sendiri saat ada tangan mendekat."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a motion sensor (PIR).",
+            "id": "Tambahkan sensor gerak (PIR)."
+          },
+          "check": [
+            {
+              "part": "pir"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if [pn_dread] is 1, [pw_servo] to 90, else to 0.",
+            "id": "Di [mb_forever]: jika [pn_dread] bernilai 1, [pw_servo] ke 90, jika tidak ke 0."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "pn_dread"
+            },
+            {
+              "usesBlock": "pw_servo"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Also [mq_pub] \"open\" to \"bin/lid\". Press Run and switch motion on.",
+            "id": "Juga [mq_pub] \"buka\" ke \"sampah/tutup\". Tekan Jalankan dan nyalakan gerakan."
+          },
+          "check": [
+            {
+              "usesBlock": "mq_pub"
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Motion opens the lid; no motion closes it.",
+        "id": "Gerakan membuka tutup; tanpa gerakan tutup menutup."
+      },
+      "ref": "ESP8266 Materi 6: Smart Trash"
+    },
+    {
+      "id": "iot-parking",
+      "level": "beginner",
+      "icon": [".....", ".###.", "#####", "#####", ".#.#."],
+      "title": {
+        "en": "Smart parking",
+        "id": "Parkir pintar"
+      },
+      "goal": {
+        "en": "Count the cars that come in and send the number.",
+        "id": "Hitung mobil yang masuk dan kirim jumlahnya."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a button as the car sensor.",
+            "id": "Tambahkan tombol sebagai sensor mobil."
+          },
+          "check": [
+            {
+              "part": "button"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "When [bd_button] is pressed, [math_change] \"cars\" by 1.",
+            "id": "Saat [bd_button] ditekan, [math_change] \"mobil\" 1."
+          },
+          "check": [
+            {
+              "usesBlock": "bd_button"
+            },
+            {
+              "usesBlock": "math_change"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "[mq_pub] the number of cars to \"parking/cars\". Press Run and press a few times.",
+            "id": "[mq_pub] jumlah mobil ke \"parkir/mobil\". Tekan Jalankan dan tekan beberapa kali."
+          },
+          "check": [
+            {
+              "usesBlock": "mq_pub"
+            },
+            {
+              "stat": "sent",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Each press sends the new count.",
+        "id": "Setiap tekanan mengirim jumlah baru."
+      },
+      "ref": "ESP8266 Materi 7: Smart Parking",
+      "adapted": {
+        "en": "A button plays the car sensor.",
+        "id": "Tombol berperan sebagai sensor mobil."
+      }
+    },
+    {
+      "id": "iot-garden",
+      "level": "beginner",
+      "icon": ["...##", "..###", ".###.", "###..", "#...."],
+      "title": {
+        "en": "Smart garden",
+        "id": "Kebun pintar"
+      },
+      "goal": {
+        "en": "Water the plants when the soil is dry, and report it.",
+        "id": "Siram tanaman saat tanah kering, lalu laporkan."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a potentiometer (soil sensor) and a relay (pump).",
+            "id": "Tambahkan potensiometer (sensor tanah) dan relay (pompa)."
+          },
+          "check": [
+            {
+              "part": "potentiometer"
+            },
+            {
+              "part": "relay"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if [pn_aread] is low, pump on and [mq_pub] \"dry\". Else pump off.",
+            "id": "Di [mb_forever]: jika [pn_aread] rendah, pompa nyala dan [mq_pub] \"kering\". Jika tidak, pompa mati."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "pn_aread"
+            },
+            {
+              "usesBlock": "mq_pub"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and turn the soil knob down.",
+            "id": "Tekan Jalankan dan putar knop tanah ke bawah."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            },
+            {
+              "stat": "sent",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Dry soil turns the pump on and sends \"dry\".",
+        "id": "Tanah kering menyalakan pompa dan mengirim \"kering\"."
+      },
+      "ref": "ESP8266 Materi 8 & 24: Smart Garden / Smart Farm",
+      "adapted": {
+        "en": "The soil moisture sensor is played by a potentiometer.",
+        "id": "Sensor kelembapan tanah diperankan oleh potensiometer."
+      }
+    },
+    {
+      "id": "iot-gas",
+      "level": "beginner",
+      "icon": [".#.#.", "#.#.#", ".#.#.", ".###.", "#####"],
+      "title": {
+        "en": "Gas leak alert",
+        "id": "Peringatan kebocoran gas"
+      },
+      "goal": {
+        "en": "Send an alert when the gas sensor reads high.",
+        "id": "Kirim peringatan saat sensor gas membaca tinggi."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a gas sensor (MQ-2) and a passive buzzer.",
+            "id": "Tambahkan sensor gas (MQ-2) dan buzzer pasif."
+          },
+          "check": [
+            {
+              "part": "mq2"
+            },
+            {
+              "part": "passive-buzzer"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if [pn_aread] is high, [pw_tone] and [mq_pub] \"gas!\".",
+            "id": "Di [mb_forever]: jika [pn_aread] tinggi, [pw_tone] dan [mq_pub] \"gas!\"."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "pn_aread"
+            },
+            {
+              "usesBlock": "mq_pub"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and raise the gas slider.",
+            "id": "Tekan Jalankan dan naikkan penggeser gas."
+          },
+          "check": [
+            {
+              "stat": "sent",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "A beep and an MQTT message when there is gas.",
+        "id": "Bunyi dan pesan MQTT saat ada gas."
+      },
+      "ref": "ESP8266 Materi 13: Gas Sensor"
+    },
+    {
+      "id": "iot-relay-2ch",
+      "level": "intermediate",
+      "icon": ["##.##", "#...#", ".....", "#...#", "##.##"],
+      "title": {
+        "en": "Two relays",
+        "id": "Dua relay"
+      },
+      "goal": {
+        "en": "Two relays take turns every 5 seconds.",
+        "id": "Dua relay bergantian setiap 5 detik."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add two relays in the Components tab.",
+            "id": "Tambahkan dua relay di tab Komponen."
+          },
+          "check": [
+            {
+              "part": "relay"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: relay 1 on and relay 2 off, [bd_pause] 5000, then the other way.",
+            "id": "Di [mb_forever]: relay 1 nyala dan relay 2 mati, [bd_pause] 5000, lalu sebaliknya."
+          },
+          "check": [
+            {
+              "usesBlock": "pn_dwrite"
+            },
+            {
+              "usesBlock": "bd_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 4
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The two relays switch places every 5 seconds.",
+        "id": "Kedua relay bertukar setiap 5 detik."
+      },
+      "ref": "ESP8266 Materi 18: Relay 2 channel"
+    },
+    {
+      "id": "iot-dashboard",
+      "level": "intermediate",
+      "icon": [".....", "#....", "#..#.", "##.##", "#####"],
+      "title": {
+        "en": "Sensor dashboard",
+        "id": "Dasbor sensor"
+      },
+      "goal": {
+        "en": "Send light and gas readings to two topics, like a dashboard.",
+        "id": "Kirim bacaan cahaya dan gas ke dua topik, seperti dasbor."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a light sensor (LDR) and a gas sensor (MQ-2).",
+            "id": "Tambahkan sensor cahaya (LDR) dan sensor gas (MQ-2)."
+          },
+          "check": [
+            {
+              "part": "ldr"
+            },
+            {
+              "part": "mq2"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Use [lp_every] 2000 ms with two [mq_pub]: \"room/light\" and \"room/gas\".",
+            "id": "Pakai [lp_every] 2000 md berisi dua [mq_pub]: \"ruang/cahaya\" dan \"ruang/gas\"."
+          },
+          "check": [
+            {
+              "usesBlock": "lp_every"
+            },
+            {
+              "usesBlock": "mq_pub"
+            },
+            {
+              "usesBlock": "pn_aread"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and move both sliders.",
+            "id": "Tekan Jalankan dan geser kedua penggeser."
+          },
+          "check": [
+            {
+              "stat": "sent",
+              "min": 4
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Both topics get new numbers every 2 seconds.",
+        "id": "Kedua topik menerima angka baru setiap 2 detik."
+      },
+      "ref": "IoT Elecfreaks: Smart Environment Dashboard",
+      "adapted": {
+        "en": "The simulated MQTT broker replaces the cloud dashboard.",
+        "id": "Broker MQTT simulasi menggantikan dasbor cloud."
+      }
+    },
+    {
+      "id": "iot-ble-remote",
+      "level": "intermediate",
+      "icon": [".#...", ".##..", ".#.#.", ".##..", ".#..."],
+      "title": {
+        "en": "Bluetooth remote",
+        "id": "Remote Bluetooth"
+      },
+      "goal": {
+        "en": "Switch the LED from a phone over Bluetooth.",
+        "id": "Nyalakan LED dari HP lewat Bluetooth."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart], add [bt_start].",
+            "id": "Di [mb_onstart], tambahkan [bt_start]."
+          },
+          "check": [
+            {
+              "usesBlock": "bt_start"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [bt_onrecv]: if [bt_msg] = \"on\", [pn_led] on, else off.",
+            "id": "Di [bt_onrecv]: jika [bt_msg] = \"on\", [pn_led] nyala, jika tidak mati."
+          },
+          "check": [
+            {
+              "usesBlock": "bt_onrecv"
+            },
+            {
+              "usesBlock": "bt_msg"
+            },
+            {
+              "usesBlock": "pn_led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and send \"on\" in the Components tab.",
+            "id": "Tekan Jalankan dan kirim \"on\" di tab Komponen."
+          },
+          "check": [
+            {
+              "stat": "events",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The LED follows the Bluetooth messages.",
+        "id": "LED mengikuti pesan Bluetooth."
+      },
+      "ref": "IoT: Remote bluetooth",
+      "boards": ["esp32", "esp32s3", "esp32c3", "picow"]
+    }
+  ]
+}

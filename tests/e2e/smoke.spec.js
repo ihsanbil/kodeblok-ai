@@ -57,8 +57,9 @@ test('smoke: app, examples, board panel, security and audit regressions', async 
   await page.click('#clearConsole');
   ok((await lines(page)).length === 0, 'Clear empties the Console');
 
-  /* 2b. missions: an unchanged example gives no stars (before any imported project earns one) */
+  /* 2b. missions: an unchanged example gives no stars for the started mission (before any imported project earns one) */
   await page.evaluate(() => KB.__test.loadExample('hello'));
+  await page.evaluate(() => KB.__test.missions.start('mb-name-badge'));
   const doneBefore = (await page.evaluate(() => KB.__test.done)).length; await runFor(page, 2500);
   ok((await page.evaluate(() => KB.__test.done)).length === doneBefore, 'unchanged example gives no free missions');
   await page.evaluate(() => { const ws = KB.Blockly.getMainWorkspace(); const b = ws.newBlock('mb_clear'); b.initSvg(); b.render(); });

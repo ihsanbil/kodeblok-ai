@@ -1,0 +1,919 @@
+{
+  "id": "uno",
+  "title": {
+    "en": "Arduino Uno",
+    "id": "Arduino Uno"
+  },
+  "about": {
+    "en": "LEDs, buttons, buzzers, sensors and servos",
+    "id": "LED, tombol, buzzer, sensor dan servo"
+  },
+  "board": "uno",
+  "boards": ["uno", "nano", "mega"],
+  "levels": [
+    {
+      "id": "starter",
+      "title": {
+        "en": "Starter",
+        "id": "Starter"
+      }
+    },
+    {
+      "id": "beginner",
+      "title": {
+        "en": "Beginner",
+        "id": "Beginner"
+      }
+    }
+  ],
+  "missions": [
+    {
+      "id": "uno-hello",
+      "level": "starter",
+      "icon": ["#.#..", "#.#.#", "###..", "#.#.#", "#.#.#"],
+      "title": {
+        "en": "Hello, Arduino",
+        "id": "Halo, Arduino"
+      },
+      "goal": {
+        "en": "The first program: write a greeting to the Serial Monitor.",
+        "id": "Program pertama: tulis salam ke Serial Monitor."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_onstart], add [sr_line] \"Hello, Arduino!\".",
+            "id": "Di [mb_onstart], tambahkan [sr_line] \"Halo, Arduino!\"."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_onstart"
+            },
+            {
+              "usesBlock": "sr_line"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "printed",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The greeting shows in the Serial Monitor.",
+        "id": "Salamnya muncul di Serial Monitor."
+      },
+      "ref": "Arduino Starter: Introduction Arduino"
+    },
+    {
+      "id": "uno-blink",
+      "level": "starter",
+      "icon": [".###.", "#####", "#####", ".###.", "..#.."],
+      "title": {
+        "en": "Blink",
+        "id": "Blink"
+      },
+      "goal": {
+        "en": "The LED on pin 13 blinks: the classic first test.",
+        "id": "LED di pin 13 berkedip: uji pertama yang terkenal."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever]: [pn_led] on, [bd_pause] 1000, [pn_led] off, [bd_pause] 1000.",
+            "id": "Di [mb_forever]: [pn_led] nyala, [bd_pause] 1000, [pn_led] mati, [bd_pause] 1000."
+          },
+          "check": [
+            {
+              "usesBlock": "mb_forever"
+            },
+            {
+              "usesBlock": "pn_led"
+            },
+            {
+              "usesBlock": "bd_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The \"L\" LED on the board blinks once a second.",
+        "id": "LED \"L\" di papan berkedip sekali per detik."
+      },
+      "ref": "Arduino Starter: Instalasi dan Uji coba pertama"
+    },
+    {
+      "id": "uno-led",
+      "level": "starter",
+      "icon": [".###.", "#...#", "#...#", ".###.", ".#.#."],
+      "title": {
+        "en": "Light an LED",
+        "id": "Nyalakan LED"
+      },
+      "goal": {
+        "en": "Wire an LED to a pin and switch it on and off with code.",
+        "id": "Sambungkan LED ke pin lalu nyala-matikan dengan kode."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In the Components tab, add an LED.",
+            "id": "Di tab Komponen, tambahkan LED."
+          },
+          "check": [
+            {
+              "part": "led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: [pn_dwrite] its pin to 1, [bd_pause], then 0, [bd_pause].",
+            "id": "Di [mb_forever]: [pn_dwrite] pinnya ke 1, [bd_pause], lalu 0, [bd_pause]."
+          },
+          "check": [
+            {
+              "usesBlock": "pn_dwrite"
+            },
+            {
+              "usesBlock": "bd_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Your LED blinks in the Components tab.",
+        "id": "LED-mu berkedip di tab Komponen."
+      },
+      "ref": "Arduino Starter: Menyalakan LED dengan Kode Sederhana"
+    },
+    {
+      "id": "uno-button",
+      "level": "starter",
+      "icon": [".....", ".###.", "#####", "#####", "....."],
+      "title": {
+        "en": "Button LED",
+        "id": "LED tombol"
+      },
+      "goal": {
+        "en": "Press the button to light the LED.",
+        "id": "Tekan tombol untuk menyalakan LED."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a button and an LED in the Components tab.",
+            "id": "Tambahkan tombol dan LED di tab Komponen."
+          },
+          "check": [
+            {
+              "part": "button"
+            },
+            {
+              "part": "led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: [controls_if] [bd_button] is pressed, LED to 1, else 0.",
+            "id": "Di [mb_forever]: [controls_if] [bd_button] ditekan, LED ke 1, jika tidak 0."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "bd_button"
+            },
+            {
+              "usesBlock": "pn_dwrite"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run, then hold the button.",
+            "id": "Tekan Jalankan, lalu tahan tombolnya."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Held: on. Let go: off.",
+        "id": "Ditahan: nyala. Dilepas: mati."
+      },
+      "ref": "Arduino Starter: Button LED Control"
+    },
+    {
+      "id": "uno-traffic",
+      "level": "starter",
+      "icon": [".###.", ".#.#.", ".###.", ".#.#.", ".###."],
+      "title": {
+        "en": "Traffic light",
+        "id": "Lampu lalu lintas"
+      },
+      "goal": {
+        "en": "Red, yellow and green take turns like a real traffic light.",
+        "id": "Merah, kuning dan hijau bergantian seperti lampu lalu lintas."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add three LEDs on three pins.",
+            "id": "Tambahkan tiga LED di tiga pin."
+          },
+          "check": [
+            {
+              "part": "led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever], turn on one LED at a time with [pn_dwrite] and [bd_pause].",
+            "id": "Di [mb_forever], nyalakan satu LED setiap kali dengan [pn_dwrite] dan [bd_pause]."
+          },
+          "check": [
+            {
+              "usesBlock": "pn_dwrite"
+            },
+            {
+              "usesBlock": "bd_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 6
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The three LEDs light up in turn.",
+        "id": "Ketiga LED menyala bergiliran."
+      },
+      "ref": "Arduino Starter: Color Control LED RGB",
+      "adapted": {
+        "en": "An RGB LED is not in the components yet, so three LEDs make the colours.",
+        "id": "LED RGB belum ada di komponen, jadi tiga LED dipakai untuk warnanya."
+      }
+    },
+    {
+      "id": "uno-buzzer",
+      "level": "starter",
+      "icon": ["..#.#", ".##..", "###.#", ".##..", "..#.#"],
+      "title": {
+        "en": "Ringing alarm",
+        "id": "Alarm berdering"
+      },
+      "goal": {
+        "en": "Make a buzzer ring like an alarm clock.",
+        "id": "Buat buzzer berdering seperti jam weker."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a passive buzzer in the Components tab.",
+            "id": "Tambahkan buzzer pasif di tab Komponen."
+          },
+          "check": [
+            {
+              "part": "passive-buzzer"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Use [controls_repeat_ext] 3 times: [pw_tone] 1000 Hz for 200 ms, then [bd_pause] 200.",
+            "id": "Pakai [controls_repeat_ext] 3 kali: [pw_tone] 1000 Hz selama 200 md, lalu [bd_pause] 200."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_repeat_ext"
+            },
+            {
+              "usesBlock": "pw_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Three short rings.",
+        "id": "Tiga dering pendek."
+      },
+      "ref": "Arduino Starter: Ringing Alarm with Buzzer"
+    },
+    {
+      "id": "uno-ldr",
+      "level": "starter",
+      "icon": ["#.#.#", ".###.", "##.##", ".###.", "#.#.#"],
+      "title": {
+        "en": "Light sensor",
+        "id": "Sensor cahaya"
+      },
+      "goal": {
+        "en": "Read the light with an LDR and show it in the Serial Monitor.",
+        "id": "Baca cahaya dengan LDR dan tampilkan di Serial Monitor."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a light sensor (LDR) on an A pin.",
+            "id": "Tambahkan sensor cahaya (LDR) di pin A."
+          },
+          "check": [
+            {
+              "part": "ldr"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: [sr_value] \"light\" with [pn_aread], then [bd_pause] 500.",
+            "id": "Di [mb_forever]: [sr_value] \"cahaya\" berisi [pn_aread], lalu [bd_pause] 500."
+          },
+          "check": [
+            {
+              "usesBlock": "sr_value"
+            },
+            {
+              "usesBlock": "pn_aread"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and move the slider.",
+            "id": "Tekan Jalankan dan geser penggesernya."
+          },
+          "check": [
+            {
+              "stat": "printed",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Values from 0 to 1023 appear.",
+        "id": "Muncul nilai dari 0 sampai 1023."
+      },
+      "ref": "Arduino Starter: Membaca cahaya dengan sensor LDR"
+    },
+    {
+      "id": "uno-auto-lamp",
+      "level": "starter",
+      "icon": [".###.", "#####", ".###.", "..#..", ".###."],
+      "title": {
+        "en": "Automatic lamp",
+        "id": "Lampu otomatis"
+      },
+      "goal": {
+        "en": "Mini project: the lamp turns on when it is dark.",
+        "id": "Proyek mini: lampu menyala saat gelap."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a light sensor (LDR) and an LED.",
+            "id": "Tambahkan sensor cahaya (LDR) dan LED."
+          },
+          "check": [
+            {
+              "part": "ldr"
+            },
+            {
+              "part": "led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if [pn_aread] is less than 300, LED on, else off.",
+            "id": "Di [mb_forever]: jika [pn_aread] kurang dari 300, LED nyala, jika tidak mati."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "pn_aread"
+            },
+            {
+              "usesBlock": "pn_dwrite"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and slide the light.",
+            "id": "Tekan Jalankan dan geser cahayanya."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The LED follows the dark.",
+        "id": "LED mengikuti gelapnya."
+      },
+      "ref": "Arduino Starter: Mini proyek lampu otomatis"
+    },
+    {
+      "id": "uno-servo",
+      "level": "starter",
+      "icon": ["..#..", "..#..", ".###.", ".###.", "#####"],
+      "title": {
+        "en": "Move a servo",
+        "id": "Gerakkan servo"
+      },
+      "goal": {
+        "en": "Swing a servo between 0°, 90° and 180°.",
+        "id": "Gerakkan servo ke 0°, 90° dan 180°."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "In [mb_forever], use three [pw_servo] with 0, 90 and 180.",
+            "id": "Di [mb_forever], pakai tiga [pw_servo] dengan 0, 90 dan 180."
+          },
+          "check": [
+            {
+              "usesBlock": "pw_servo"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Put [bd_pause] 500 after each one. Press Run.",
+            "id": "Taruh [bd_pause] 500 setelah masing-masing. Tekan Jalankan."
+          },
+          "check": [
+            {
+              "usesBlock": "bd_pause"
+            },
+            {
+              "stat": "pinOut",
+              "min": 3
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The servo angle changes in the Components tab.",
+        "id": "Sudut servo berubah di tab Komponen."
+      },
+      "ref": "Arduino Starter: Menggerakkan objek dengan servo motor"
+    },
+    {
+      "id": "uno-flood",
+      "level": "starter",
+      "icon": ["..#..", ".###.", "#####", "#####", ".###."],
+      "title": {
+        "en": "Flood alarm",
+        "id": "Alarm banjir"
+      },
+      "goal": {
+        "en": "Mini project: ring and light up when the water is too high.",
+        "id": "Proyek mini: berbunyi dan menyala saat air terlalu tinggi."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a potentiometer as the water sensor, an LED and a passive buzzer.",
+            "id": "Tambahkan potensiometer sebagai sensor air, LED dan buzzer pasif."
+          },
+          "check": [
+            {
+              "part": "potentiometer"
+            },
+            {
+              "part": "led"
+            },
+            {
+              "part": "passive-buzzer"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if [pn_aread] is more than 700, LED on and [pw_tone]. Else LED off.",
+            "id": "Di [mb_forever]: jika [pn_aread] lebih dari 700, LED nyala dan [pw_tone]. Jika tidak, LED mati."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "pn_aread"
+            },
+            {
+              "usesBlock": "pw_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and turn the knob up.",
+            "id": "Tekan Jalankan dan putar knop ke atas."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "Above 700 the alarm starts.",
+        "id": "Di atas 700 alarm menyala."
+      },
+      "ref": "Arduino Starter: Mini proyek alarm banjir",
+      "adapted": {
+        "en": "The water level sensor is played by a potentiometer.",
+        "id": "Sensor ketinggian air diperankan oleh potensiometer."
+      }
+    },
+    {
+      "id": "uno-relay",
+      "level": "beginner",
+      "icon": ["##.##", "#...#", ".....", "#...#", "##.##"],
+      "title": {
+        "en": "How a relay works",
+        "id": "Cara kerja relay"
+      },
+      "goal": {
+        "en": "Switch a relay on and off every 2 seconds.",
+        "id": "Nyalakan dan matikan relay setiap 2 detik."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a relay in the Components tab.",
+            "id": "Tambahkan relay di tab Komponen."
+          },
+          "check": [
+            {
+              "part": "relay"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: [pn_dwrite] its pin to 1, [bd_pause] 2000, to 0, [bd_pause] 2000.",
+            "id": "Di [mb_forever]: [pn_dwrite] pinnya ke 1, [bd_pause] 2000, ke 0, [bd_pause] 2000."
+          },
+          "check": [
+            {
+              "usesBlock": "pn_dwrite"
+            },
+            {
+              "usesBlock": "bd_pause"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run.",
+            "id": "Tekan Jalankan."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The relay clicks on and off.",
+        "id": "Relay menyala dan mati bergantian."
+      },
+      "ref": "Arduino Beginner: Memahami Cara Kerja Relay"
+    },
+    {
+      "id": "uno-school-bell",
+      "level": "beginner",
+      "icon": ["..#..", ".###.", ".###.", "#####", "..#.."],
+      "title": {
+        "en": "School bell",
+        "id": "Bel sekolah"
+      },
+      "goal": {
+        "en": "Ring a bell every 10 seconds, like lesson times.",
+        "id": "Bunyikan bel setiap 10 detik, seperti pergantian jam pelajaran."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a passive buzzer.",
+            "id": "Tambahkan buzzer pasif."
+          },
+          "check": [
+            {
+              "part": "passive-buzzer"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Use [lp_every] 10000 ms with [pw_tone] inside.",
+            "id": "Pakai [lp_every] 10000 md berisi [pw_tone]."
+          },
+          "check": [
+            {
+              "usesBlock": "lp_every"
+            },
+            {
+              "usesBlock": "pw_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Write [bd_sec] to the Serial Monitor with [sr_value]. Press Run and wait.",
+            "id": "Tulis [bd_sec] ke Serial Monitor dengan [sr_value]. Tekan Jalankan dan tunggu."
+          },
+          "check": [
+            {
+              "usesBlock": "bd_sec"
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The bell rings at 10, 20, 30 seconds…",
+        "id": "Bel berbunyi di detik 10, 20, 30…"
+      },
+      "ref": "Arduino Beginner: Bel Sekolah Otomatis",
+      "adapted": {
+        "en": "Without a clock module, the bell counts seconds since start.",
+        "id": "Tanpa modul jam, bel menghitung detik sejak mulai."
+      }
+    },
+    {
+      "id": "uno-smart-lock",
+      "level": "beginner",
+      "icon": [".###.", ".#.#.", "#####", "##.##", "#####"],
+      "title": {
+        "en": "Smart door lock",
+        "id": "Kunci pintu pintar"
+      },
+      "goal": {
+        "en": "Press the button 3 times as a secret code to open the lock.",
+        "id": "Tekan tombol 3 kali sebagai kode rahasia untuk membuka kunci."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a button. Make a variable \"presses\".",
+            "id": "Tambahkan tombol. Buat variabel \"tekanan\"."
+          },
+          "check": [
+            {
+              "part": "button"
+            },
+            {
+              "usesBlock": "variables_set"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "When [bd_button] is pressed, [math_change] presses by 1 and wait.",
+            "id": "Saat [bd_button] ditekan, [math_change] tekanan 1 lalu tunggu."
+          },
+          "check": [
+            {
+              "usesBlock": "bd_button"
+            },
+            {
+              "usesBlock": "math_change"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "If presses = 3, [pw_servo] to 90 (open). Press Run and press 3 times.",
+            "id": "Jika tekanan = 3, [pw_servo] ke 90 (terbuka). Tekan Jalankan dan tekan 3 kali."
+          },
+          "check": [
+            {
+              "usesBlock": "pw_servo"
+            },
+            {
+              "stat": "pinOut",
+              "min": 1
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The servo turns after the third press.",
+        "id": "Servo berputar setelah tekanan ketiga."
+      },
+      "ref": "Arduino Beginner: Kunci Pintu Pintar",
+      "adapted": {
+        "en": "A button code replaces the RFID card.",
+        "id": "Kode tombol menggantikan kartu RFID."
+      }
+    },
+    {
+      "id": "uno-security",
+      "level": "beginner",
+      "icon": ["#...#", ".#.#.", "..#..", ".###.", "#####"],
+      "title": {
+        "en": "Home security alarm",
+        "id": "Alarm keamanan rumah"
+      },
+      "goal": {
+        "en": "Motion turns on a light and a siren.",
+        "id": "Gerakan menyalakan lampu dan sirene."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a motion sensor (PIR), an LED and a passive buzzer.",
+            "id": "Tambahkan sensor gerak (PIR), LED dan buzzer pasif."
+          },
+          "check": [
+            {
+              "part": "pir"
+            },
+            {
+              "part": "led"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: if [pn_dread] is 1, LED on and [pw_tone]. Else LED off.",
+            "id": "Di [mb_forever]: jika [pn_dread] bernilai 1, LED nyala dan [pw_tone]. Jika tidak, LED mati."
+          },
+          "check": [
+            {
+              "usesBlock": "controls_if"
+            },
+            {
+              "usesBlock": "pn_dread"
+            },
+            {
+              "usesBlock": "pw_tone"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and switch the motion on.",
+            "id": "Tekan Jalankan dan nyalakan gerakan."
+          },
+          "check": [
+            {
+              "stat": "sensed",
+              "min": 2
+            },
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The siren goes off with motion.",
+        "id": "Sirene berbunyi saat ada gerakan."
+      },
+      "ref": "Arduino Beginner: Alarm Keamanan Rumah"
+    },
+    {
+      "id": "uno-servo-pot",
+      "level": "beginner",
+      "icon": ["..#..", "..#..", ".###.", ".###.", "#####"],
+      "title": {
+        "en": "Servo with a knob",
+        "id": "Servo dengan potensio"
+      },
+      "goal": {
+        "en": "A potentiometer sets the servo angle.",
+        "id": "Potensiometer mengatur sudut servo."
+      },
+      "steps": [
+        {
+          "text": {
+            "en": "Add a potentiometer.",
+            "id": "Tambahkan potensiometer."
+          },
+          "check": [
+            {
+              "part": "potentiometer"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "In [mb_forever]: [pw_servo] to [mt_map] of [pn_aread] 0–1023 to 0–180.",
+            "id": "Di [mb_forever]: [pw_servo] ke [mt_map] dari [pn_aread] 0–1023 ke 0–180."
+          },
+          "check": [
+            {
+              "usesBlock": "pw_servo"
+            },
+            {
+              "usesBlock": "mt_map"
+            },
+            {
+              "usesBlock": "pn_aread"
+            }
+          ]
+        },
+        {
+          "text": {
+            "en": "Press Run and turn the knob.",
+            "id": "Tekan Jalankan dan putar knopnya."
+          },
+          "check": [
+            {
+              "stat": "pinOut",
+              "min": 2
+            }
+          ]
+        }
+      ],
+      "test": {
+        "en": "The servo follows the knob.",
+        "id": "Servo mengikuti knop."
+      },
+      "ref": "Arduino Beginner: Kontrol Servo dengan Potensio"
+    }
+  ]
+}

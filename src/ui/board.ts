@@ -23,6 +23,7 @@ import { $, toast } from './dom';
 import { app } from '../app/state';
 import { scheduleSave } from '../app/project';
 import { drawMicrobit } from './simulator';
+import { evalMissions } from './missions';
 import { drawGenericBoard, setModules } from './modules';
 import { render as renderDevice } from './device';
 import { boardChanged, consoleWrote } from './dock';
@@ -116,6 +117,8 @@ export function renderBoard(): void {
   renderComponents();
   renderDevice();
   boardChanged();
+  /* the mission count in the header follows the board's category */
+  evalMissions();
 }
 
 export function initBoard(): void {

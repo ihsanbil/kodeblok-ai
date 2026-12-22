@@ -1,0 +1,137 @@
+/* Missions (owner 2026-12-22): categories that never mix, levels in curriculum order, a mission's page, the coach
+   card that ticks steps off, the star for the started mission only, and the micro:bit sensor sliders. */
+import { test, expect, type Page } from '@playwright/test';
+import { boot } from './palette.helpers';
+
+declare const KB: {
+  Blockly: { getMainWorkspace(): Ws };
+  __test: {
+    run(): void;
+    stopAll(): void;
+    fireEvent(kind: string, arg: string | null): void;
+    done: string[];
+    loadExample(k: string): void;
+    missions: { start(id: string): void; active: string | null };
+    board: { input: { light: number } };
+  };
+};
+interface Blk {
+  setFieldValue(v: string, f: string): void;
+  initSvg(): void;
+  render(): void;
+  getInput(n: string): { connection: { connect(c: unknown): void } } | null;
+  previousConnection: unknown;
+}
+interface Ws {
+  clear(): void;
+  newBlock(t: string): Blk;
+}
+
+/** two button handlers, each showing an icon (the emotion badge) */
+const buildBadge = (page: Page) =>
+  page.evaluate(() => {
+    const ws = KB.Blockly.getMainWorkspace();
+    ws.clear();
+    for (const b of ['A', 'B']) {
+      const h = ws.newBlock('mb_onbutton');
+      h.setFieldValue(b, 'B');
+      h.initSvg();
+      h.render();
+      const s = ws.newBlock('mb_showicon');
+      s.initSvg();
+      s.render();
+      h.getInput('DO')?.connection.connect(s.previousConnection);
+    }
+  });
+
+test('missions: four categories, levels in order, a mission page in both steps and checks', async ({ page }) => {
+  const errors = await boot(page);
+  await page.selectOption('#boardSel', 'microbit');
+  await page.locator('#missionBtn').click();
+  await expect(page.locator('#mModal')).toHaveClass(/on/);
+  await expect(page.locator('#mCats .mcat')).toHaveCount(4);
+  await expect(page.locator('#mCats [aria-selected=true]')).toHaveAttribute('data-pack', 'microbit');
+  await expect(page.locator('#mLevels .mlevel')).toHaveCount(5);
+  await expect(page.locator('#mList .mcard').first()).toHaveClass(/next/);
+  await page.locator('#mLevels [data-level=advance]').click();
+  await expect(page.locator('#mList [data-mission=mb-frere-jacques]')).toBeVisible();
+  await expect(page.locator('#mList [data-mission=mb-dice]')).toHaveCount(0);
+  /* another category shows only its own missions */
+  await page.locator('#mCats [data-pack=esp32]').click();
+  await expect(page.locator('#mLevels .mlevel')).toHaveCount(3);
+  await expect(page.locator('#mList [data-mission^=mb-]')).toHaveCount(0);
+  await page.locator('#mList [data-mission=e32-blink]').click();
+  await expect(page.locator('#mDetail')).toBeVisible();
+  await expect(page.locator('#mDetail .msteps li')).toHaveCount(3);
+  await expect(page.locator('#mDetail .bchip').first()).toBeVisible();
+  await expect(page.locator('#mGo')).toContainText('ESP32');
+  /* starting it moves the project to the ESP32 and opens the coach */
+  await page.locator('#mGo').click();
+  await expect(page.locator('#mModal')).not.toHaveClass(/on/);
+  await expect(page.locator('#boardSel')).toHaveValue('esp32');
+  await expect(page.locator('#mCoach')).toBeVisible();
+  await expect(page.locator('#mCoach .mctitle b')).toHaveText('Blink the built-in LED');
+  await page.locator('#mcToggle').click();
+  await expect(page.locator('#mCoach')).toHaveClass(/min/);
+  await page.locator('#mcClose').click();
+  await expect(page.locator('#mCoach')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('missions: the coach ticks steps off and the started mission earns its star', async ({ page }) => {
+  const errors = await boot(page);
+  await page.selectOption('#boardSel', 'microbit');
+  await page.evaluate(() => KB.__test.missions.start('mb-emotion-badge'));
+  await expect(page.locator('#mCoach')).toBeVisible();
+  await expect(page.locator('#mCoach .mcsteps li.ok')).toHaveCount(0);
+  await buildBadge(page);
+  /* the block steps tick as soon as the blocks are there */
+  await expect(page.locator('#mCoach .mcsteps li').first()).toHaveClass(/ok/);
+  await expect(page.locator('#mCoach .mcnum')).toHaveText('1/2');
+  await page.evaluate(() => KB.__test.run());
+  await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    KB.__test.fireEvent('button', 'A');
+    KB.__test.fireEvent('button', 'B');
+  });
+  await expect(page.locator('#mCoach')).toHaveClass(/win/);
+  expect(await page.evaluate(() => KB.__test.done)).toContain('mb-emotion-badge');
+  await expect(page.locator('#mcNext')).toContainText('Get up!');
+  await expect(page.locator('#mBadge')).toHaveText('1/43');
+  await page.evaluate(() => KB.__test.stopAll());
+  /* another mission's steps were not given a star on the way */
+  expect(await page.evaluate(() => KB.__test.done)).toEqual(['mb-emotion-badge']);
+  expect(errors).toEqual([]);
+});
+
+test('missions: the micro:bit simulator has light, temperature and compass sliders', async ({ page }) => {
+  const errors = await boot(page);
+  await page.selectOption('#boardSel', 'microbit');
+  await expect(page.locator('.simsense .sense')).toHaveCount(3);
+  await page.locator('.sense[data-sensor=light] input').fill('200');
+  expect(await page.evaluate(() => KB.__test.board.input.light)).toBe(200);
+  await expect(page.locator('.sense[data-sensor=light] output')).toHaveText('200');
+  await expect(page.locator('.simsense .simshake')).toBeVisible();
+  await page.selectOption('#boardSel', 'esp32');
+  await expect(page.locator('.simsense')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('missions: the window fits a tablet in landscape', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const errors = await boot(page);
+  await page.selectOption('#boardSel', 'microbit');
+  await page.locator('#missionBtn').click();
+  const sheet = await page.locator('#mModal .msheet').boundingBox();
+  expect(sheet && sheet.height <= 800 && sheet.width <= 1280).toBe(true);
+  /* every category tab and level is on screen without scrolling sideways */
+  for (const el of await page.locator('#mCats .mcat, #mLevels .mlevel').all()) {
+    const b = await el.boundingBox();
+    expect(b && b.x >= 0 && b.x + b.width <= 1280).toBe(true);
+    expect(b && b.height >= 40).toBe(true);
+  }
+  await page.setViewportSize({ width: 960, height: 600 });
+  await page.locator('#mList .mcard').first().click();
+  await expect(page.locator('#mGo')).toBeInViewport();
+  expect(errors).toEqual([]);
+});

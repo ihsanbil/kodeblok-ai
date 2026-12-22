@@ -4,7 +4,6 @@ import { join } from 'node:path';
 import { t, useLang } from '../../src/i18n';
 import { ID } from '../../src/i18n/id';
 import { ALL_CATS, ROWS } from '../../src/blocks/catalog';
-import { MISSIONS } from '../../src/content/missions';
 import { STEPS } from '../../src/content/tour';
 import { COMPONENT_CATALOG } from '../../src/components/catalog';
 
@@ -48,7 +47,6 @@ describe('translations', () => {
       }
     }
     keys.push(...ALL_CATS.map((c) => c.name), 'Advanced');
-    for (const m of MISSIONS) keys.push(m.title, m.desc);
     for (const s of STEPS) keys.push(s.t, s.p);
     const ignore = new Set([
       'sin',
@@ -90,7 +88,7 @@ describe('translations', () => {
         if (v) keys.push(v);
       })
     );
-    const ignore = new Set(['EduBlock', 'x', 'y', 'EN', '0/8', '1', '–', '▾', '−', '+']);
+    const ignore = new Set(['EduBlock', 'x', 'y', 'EN', '0/8', '0/43', '1', '–', '▾', '−', '+']);
     expect(missing(keys.filter((k) => !ignore.has(k)))).toEqual([]);
   });
 

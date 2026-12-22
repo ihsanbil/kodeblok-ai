@@ -344,7 +344,14 @@ Decided in [ADR-0007](adr/0007-board-first.md) (`src/project/format.ts`). The sh
 - A `.kbk` file = a ZIP (`fflate`) containing `project.json` only. A `.kbk` with `assets/` or `edublock/` entries is
   an old project and is refused with a clear message. Limits: file ≤ 20 MB, each entry ≤ 10 MB.
 - New optional fields don't bump `schemaVersion`; incompatible changes bump it, with a migration and tests.
-- Mission progress is stored in `kb4-missions` as a list of mission IDs (the old missions were for the stage).
+- Mission progress is stored in `kb4-missions` as a list of mission IDs (the old missions were for the stage); the
+  first 8 micro:bit missions' IDs move to the mission that teaches the same thing. The started mission's ID is in
+  `kb4-mission-active`.
+- Missions live in `content/missions/<category>.json` (one category per file, validated by `parseMissionPack`):
+  `boards`, `levels`, and missions with `icon` (5×5), `title`/`goal`/`test` (`{en, id}`), `steps` (text with
+  `[block_type]` chips and a `check` list), optional `ref` (curriculum code), `adapted` and `boards`. Checks are
+  `usesBlock`, `anyBlock`, `part` (a component in the project) and `stat` (`printed`, `shown`, `tones`, `events`,
+  `pinOut`, `sensed`, `sent`, counted by the runtime). Mission texts carry both languages instead of `id.ts`.
 
 ### 7.1 Project format v4 (ADR-0011, implemented in R4.5)
 
