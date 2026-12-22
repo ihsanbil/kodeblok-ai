@@ -7,15 +7,15 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#FFC400">
 <title>EduBlock – Block coding for micro:bit and ESP32</title>
-  <script type="module" crossorigin src="./assets/index-WuRlGABQ.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-OwU6FZPY.css">
+  <script type="module" crossorigin src="./assets/index-Cd1bymQs.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-n8NImNIG.css">
 <link rel="manifest" href="./manifest.webmanifest"><script id="vite-plugin-pwa:register-sw" src="./registerSW.js" defer></script></head>
 <body data-view="code">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></symbol>
  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" fill="none"/></symbol>
- <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1-1.5 2M12 17v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 2.5l1.6 2.3 2.8-.6.6 2.8 2.3 1.6-1.2 2.4 1.2 2.4-2.3 1.6-.6 2.8-2.8-.6L12 21.5l-1.6-2.3-2.8.6-.6-2.8-2.3-1.6 1.2-2.4-1.2-2.4L7 6.9l.6-2.8 2.8.6zM15.2 12a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 0 1 6.4 0z" fill="currentColor" fill-rule="evenodd"/></symbol>
  <symbol id="i-zin" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
@@ -158,18 +158,18 @@
      <button role="tab" class="constab on" id="consTab" aria-selected="true" aria-controls="consPane"><span id="consLbl">Console</span><i class="unread" id="consUnread" hidden></i></button>
      <button role="tab" class="constab" id="pyTab" aria-selected="false" aria-controls="pyPane" hidden>MicroPython</button>
     </div>
-    <button class="tbtn" id="clearConsole">Clear</button>
-    <button class="tbtn" id="copyPy" hidden>Copy</button>
    </div>
    <div class="conspane" id="partsPane" role="tabpanel" aria-labelledby="partsTab" hidden>
     <div id="compHost"></div>
     <section class="modhost" id="modHost" aria-label="Modules" hidden></section>
    </div>
    <div class="conspane" id="consPane" role="tabpanel" aria-labelledby="consTab">
+    <button class="tbtn icob" id="clearConsole" aria-label="Clear" title="Clear"><svg><use href="#i-trash"/></svg></button>
     <p class="consempty" id="consoleEmpty">Lines from the Serial blocks show up here.</p>
     <div class="console" id="console" role="log" aria-live="polite"></div>
    </div>
    <div class="conspane" id="pyPane" role="tabpanel" aria-labelledby="pyTab" hidden>
+    <button class="tbtn icob" id="copyPy" aria-label="Copy" title="Copy" hidden><svg><use href="#i-copy"/></svg></button>
     <pre class="pycode" id="pyCode" tabindex="0" aria-label="MicroPython code (read only)"></pre>
    </div>
   </section>
