@@ -75,12 +75,13 @@ export function bindModal(modalId: string, closeId: string, onClose?: () => void
     if (on && i < 0) {
       openModals.push({ m, close });
       opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      /* a window that puts the focus somewhere itself (a search box) does so a moment later; otherwise the
-         first control inside, after the close button */
+      /* a window that puts the focus somewhere itself (a search box) does so a moment later; otherwise the box of
+         the window takes it, which stays put while the window redraws its contents (Missions does) */
       setTimeout(() => {
         if (!m.classList.contains('on') || m.contains(document.activeElement)) return;
-        const list = [...m.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((e) => e.offsetParent !== null);
-        (list.find((e) => e.id !== closeId) ?? list[0])?.focus();
+        const box = m.querySelector<HTMLElement>('.sheet') ?? m;
+        if (!box.hasAttribute('tabindex')) box.tabIndex = -1;
+        box.focus({ preventScroll: true });
       }, 80);
     } else if (!on && i >= 0) {
       openModals.splice(i, 1);

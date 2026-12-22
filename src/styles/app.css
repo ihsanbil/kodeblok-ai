@@ -864,3 +864,4 @@ body.bigsim .simsense{max-width:760px}
 .sensebar input{width:100%;height:30px;margin:0;accent-color:#1F2328}
 [data-theme=dark] .sensebar{border-color:#FFD54A}
 [data-theme=dark] .sensebar input{accent-color:#FFD54A}
+.modal .sheet:focus{outline:none}
