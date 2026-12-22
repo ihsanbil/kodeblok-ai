@@ -61,8 +61,17 @@ export function showStep(i: number): void {
     small() ? 80 : 0
   );
 }
+let whenDone: () => void = () => {};
+/** told when the student finishes the tour with Done (not Skip) */
+export const onTourDone = (fn: () => void): void => {
+  whenDone = fn;
+};
 export function initTour(): void {
-  $('tipNext').onclick = () => showStep(step + 1);
+  $('tipNext').onclick = () => {
+    const last = step === STEPS.length - 1;
+    showStep(step + 1);
+    if (last) whenDone();
+  };
   $('tipSkip').onclick = () => showStep(99);
   $('helpBtn').onclick = () => showStep(0);
 }

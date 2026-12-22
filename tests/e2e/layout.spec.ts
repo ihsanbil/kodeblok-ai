@@ -73,7 +73,7 @@ test('phone and tablet portrait: the code area is the whole width', async ({ pag
   }
 });
 
-test('the panel under the simulator has tabs: Components, the Console, MicroPython', async ({ page }) => {
+test('the panel under the simulator has tabs: Components and the Console', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await boot(page);
   await page.evaluate(() => KB.__test.loadExample('blink'));
@@ -142,7 +142,7 @@ for (const size of SIZES.slice(0, 3)) {
     );
     expect(right).toBeLessThanOrEqual(size.width + 0.5);
     /* the output tabs and their action button never sit on each other, whichever tab is open */
-    for (const tab of ['#consTab', '#pyTab', '#partsTab']) {
+    for (const tab of ['#consTab', '#partsTab']) {
       await page.click(tab);
       const tabs = page.locator('.constabs .constab:visible');
       const action = page.locator('.consolebox .icob:visible');
@@ -163,3 +163,59 @@ for (const size of SIZES.slice(0, 3)) {
     expect(errors).toEqual([]);
   });
 }
+
+/* Proposals after the re-check (owner: "Okey lanjut", 2026-12-22) */
+test('Blocks / MicroPython switch above the code area', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const errors = await boot(page);
+  await page.evaluate(() => KB.__test.loadExample('blink'));
+  await page.waitForTimeout(300);
+  /* one place for the code: no MicroPython tab under the simulator */
+  await expect(page.locator('.constabs #pyTab')).toHaveCount(0);
+  await expect(page.locator('#codeSwitch')).toBeVisible();
+  await expect(page.locator('#blocksTab')).toHaveAttribute('aria-selected', 'true');
+  await page.click('#pyTab');
+  await expect(page.locator('#pyPane')).toBeVisible();
+  await expect(page.locator('#pyCode')).toContainText('from machine import Pin');
+  /* the code fills the code area */
+  const area = await page.locator('#codeView').boundingBox();
+  const pane = await page.locator('#pyPane').boundingBox();
+  expect(pane && area && pane.width >= area.width - 1 && pane.height >= area.height - 1).toBe(true);
+  await expect(page.locator('.zoombar')).toBeHidden();
+  await page.click('#blocksTab');
+  await expect(page.locator('#pyPane')).toBeHidden();
+  await expect(page.locator('.zoombar')).toBeVisible();
+  /* a C++ board has no MicroPython: no switch, and the blocks stay */
+  await page.click('#pyTab');
+  await page.selectOption('#boardSel', 'uno');
+  await page.waitForTimeout(300);
+  await expect(page.locator('#codeSwitch')).toBeHidden();
+  await expect(page.locator('#pyPane')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('example projects open as picture cards', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const errors = await boot(page);
+  await page.click('#fileBtn');
+  await page.click('[data-act=examples]');
+  await expect(page.locator('#exModal')).toBeVisible();
+  await expect(page.locator('#exCards .excard')).toHaveCount(8);
+  await expect(page.locator('#exCards .excard svg').first()).toBeVisible();
+  await page.click('#exCards [data-card=blink]');
+  await expect(page.locator('#exModal')).toBeHidden();
+  await expect(page.locator('#pname')).toHaveValue('Blinking light');
+  await expect(page.locator('#boardSel')).toHaveValue('esp32');
+  expect(errors).toEqual([]);
+});
+
+test('1280 × 800: the output panel gets room under a smaller board', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const errors = await boot(page);
+  await page.evaluate(() => KB.__test.loadExample('blink'));
+  await page.waitForTimeout(300);
+  const out = await page.locator('#consoleBox').boundingBox();
+  expect(out && out.height).toBeGreaterThanOrEqual(240);
+  expect(out && out.y + out.height).toBeLessThanOrEqual(800);
+  expect(errors).toEqual([]);
+});

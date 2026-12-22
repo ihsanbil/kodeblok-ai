@@ -2,6 +2,7 @@
 import { toProject, ProjectError } from '../project/format';
 import { KBK_EXT, MAX_KBK_BYTES, packKbk, projectFileName, unpackProject } from '../project/kbk';
 import { $, $in, toast } from './dom';
+import { openExamples } from './gallery';
 import { t } from '../i18n';
 import {
   currentDef,
@@ -98,6 +99,7 @@ export function downloadUnreadable(): void {
 export function fileAction(b: HTMLElement): void {
   const act = b.dataset.act;
   if (b.dataset.ex) loadExample(b.dataset.ex);
+  else if (act === 'examples') openExamples();
   else if (act === 'save') saveFile();
   else if (act === 'old') downloadOld();
   else if (act === 'unreadable') downloadUnreadable();

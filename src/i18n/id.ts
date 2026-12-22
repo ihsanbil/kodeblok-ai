@@ -1130,6 +1130,24 @@ export const ID: Readonly<Record<string, string>> = {
   'Decide later': 'Putuskan nanti',
   'Keep this project': 'Simpan proyek ini',
   val: 'nilai',
+  /* Blocks / MicroPython switch and example cards (2026-12-22) */
+  Blocks: 'Blok',
+  'Code view': 'Tampilan kode',
+  'Copy code': 'Salin kode',
+  'This is the MicroPython made from your blocks. Change the blocks to change it.':
+    'Ini kode MicroPython dari blok-blokmu. Ubah bloknya untuk mengubah kode ini.',
+  'Example projects…': 'Contoh proyek…',
+  'What shall we make?': 'Mau bikin apa hari ini?',
+  'Pick a project. Each one already has blocks: press Run, then change them.':
+    'Pilih proyek. Semuanya sudah berisi blok: tekan Jalankan, lalu ubah sesukamu.',
+  'Start with an empty "on start" and "forever".': 'Mulai dari blok "saat mulai" dan "selamanya" yang masih kosong.',
+  'Show a heart and a hello on the LED screen.': 'Tampilkan hati dan sapaan di layar LED.',
+  'Press A to count up, B to go back to 0.': 'Tekan A untuk menambah hitungan, B untuk kembali ke 0.',
+  'Shake the board to get a number from 1 to 6.': 'Goyangkan papan untuk dapat angka 1 sampai 6.',
+  'Press A to play a short song.': 'Tekan A untuk memainkan lagu pendek.',
+  'Read the temperature and show it.': 'Baca suhu lalu tampilkan.',
+  'Turn the light on the board on and off.': 'Nyalakan dan matikan lampu di papan bergantian.',
+  'Light an LED when the sensor reads a high value.': 'Nyalakan LED saat nilai sensor tinggi.',
   GND: 'GND',
   VCC: 'VCC'
 };

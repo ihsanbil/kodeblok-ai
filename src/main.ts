@@ -26,11 +26,13 @@ import { downloadOld, downloadUnreadable, fileAction, initFileMenu, openFile } f
 import { initMenubar } from './ui/menubar';
 import { initMakeBlock } from './ui/makeblock';
 import { editAction } from './editor/workspace';
-import { initTour, showStep, tourSeen } from './ui/tour';
+import { initTour, onTourDone, showStep, tourSeen } from './ui/tour';
+import { initExamples, openExamples } from './ui/gallery';
 import { initBoard } from './ui/board';
 import { initComponents } from './ui/components';
 import { initDevice } from './ui/device';
 import { initDock } from './ui/dock';
+import { initCodeView } from './ui/codeview';
 import { sim } from './ui/simulator';
 import {
   checkEmpty,
@@ -95,6 +97,7 @@ function boot() {
   initComponents(scheduleSave);
   initBoard();
   initDock();
+  initCodeView();
   initDevice();
   initExtensions();
   initMissions();
@@ -112,6 +115,11 @@ function boot() {
   });
   markChoice('setMenu', 'size', largeBlocks() ? 'large' : 'normal');
   initTour();
+  initExamples();
+  /* after the first tour, the example cards: a first project to open */
+  onTourDone(() => {
+    if (app.proj?.pristine) openExamples();
+  });
   initLang();
   applyTheme();
   const loaded = loadSaved();

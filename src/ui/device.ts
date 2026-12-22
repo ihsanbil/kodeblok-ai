@@ -20,7 +20,8 @@ import { app } from '../app/state';
 import { t } from '../i18n';
 import { $, bindModal, toast } from './dom';
 import { clearConsole, printLine } from './board';
-import { onPane, openPane, setPaneAvailable, showPane } from './dock';
+import { showPane } from './dock';
+import { codeView, onCodeView, setPyAvailable } from './codeview';
 import { registerDeviceGuard } from '../app/safety';
 
 let link: EspLink | MicrobitLink | null = null;
@@ -492,9 +493,9 @@ function note(text: string, warn = false): void {
   el.classList.toggle('warn', warn);
 }
 
-/* ---------- the MicroPython tab ---------- */
+/* ---------- the MicroPython view ---------- */
 let pyT: ReturnType<typeof setTimeout> | undefined;
-const pyOpen = () => openPane() === 'py';
+const pyOpen = () => codeView() === 'py';
 /** the code panel follows the blocks (read only) */
 export function refreshCode(): void {
   if (!canDevice()) return;
@@ -533,7 +534,7 @@ export function render(): void {
   if (flashPct !== null) prog.value = flashPct;
   /* changing board disconnects the physical board first (ui/board.ts), so the picker stays usable */
   $<HTMLSelectElement>('boardSel').disabled = busy;
-  setPaneAvailable('py', dev);
+  setPyAvailable(dev);
   $('consLbl').textContent = dev ? t('Serial Monitor') : t('Console');
   document.body.classList.toggle('ondevice', on);
   listener();
@@ -605,8 +606,8 @@ export function initDevice(): void {
     closeFw();
     void installFirmware();
   };
-  onPane((p) => {
-    if (p === 'py') refreshCode();
+  onCodeView((v) => {
+    if (v === 'py') refreshCode();
   });
   $('copyPy').onclick = () => {
     const text = $('pyCode').textContent ?? '';

@@ -1,10 +1,10 @@
-/* The panel under the simulator: tabs for the board's parts and inputs, the Console (Serial Monitor) and the
-   MicroPython code. One pane shows at a time, so the board panel never grows into a long scroll on a tablet. */
-export type Pane = 'parts' | 'console' | 'py';
+/* The panel under the simulator: tabs for the board's parts and inputs and the Console (Serial Monitor). One pane
+   shows at a time, so the board panel never grows into a long scroll on a tablet. The MicroPython code has its own
+   view above the code area (ui/codeview.ts). */
+export type Pane = 'parts' | 'console';
 const IDS: Record<Pane, [tab: string, pane: string]> = {
   parts: ['partsTab', 'partsPane'],
-  console: ['consTab', 'consPane'],
-  py: ['pyTab', 'pyPane']
+  console: ['consTab', 'consPane']
 };
 const el = (id: string) => document.getElementById(id);
 let current: Pane = 'console';
@@ -29,15 +29,13 @@ export function showPane(p: Pane, byStudent = false): void {
     const pn = el(pane);
     if (pn) pn.hidden = !on;
   }
-  const clear = el('clearConsole'),
-    copy = el('copyPy');
+  const clear = el('clearConsole');
   if (clear) clear.hidden = p !== 'console';
-  if (copy) copy.hidden = p !== 'py';
   if (p === 'console') el('consUnread')?.setAttribute('hidden', '');
   for (const f of listeners) f(p);
 }
 
-/** a tab can be used or not (Parts needs a board with inputs or an extension; MicroPython an ESP board) */
+/** a tab can be used or not */
 export function setPaneAvailable(p: Pane, on: boolean): void {
   const tab = el(IDS[p][0]);
   if (!tab || tab.hidden === !on) return;
@@ -58,7 +56,7 @@ export function consoleWrote(): void {
 }
 
 export function initDock(): void {
-  const order: Pane[] = ['parts', 'console', 'py'];
+  const order: Pane[] = ['parts', 'console'];
   for (const p of order) {
     const tab = el(IDS[p][0]);
     if (!tab) continue;
