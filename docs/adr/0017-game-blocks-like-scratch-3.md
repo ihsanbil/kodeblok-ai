@@ -1,4 +1,4 @@
-# ADR-0016: EduBlock Game blocks follow Scratch 3
+# ADR-0017: EduBlock Game blocks follow Scratch 3
 
 - Status: Accepted (owner's request, 2026-12-22)
 

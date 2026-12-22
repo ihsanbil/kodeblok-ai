@@ -25,7 +25,8 @@ Write a new ADR when a change is hard to reverse or affects many modules
 | [0013](0013-esp8266-pico-serial.md) | Connect ESP8266, D1 mini, Pico and Pico W over Web Serial | Accepted |
 | [0014](0014-esp8266-install-micropython.md) | Install MicroPython on ESP8266 from the browser, backup first | Accepted |
 | [0015](0015-two-editors-one-site.md) | Two editors on one site (EduBlock Game and EduBlock Hardware), with a landing page | Accepted |
-| [0016](0016-game-blocks-like-scratch-3.md) | EduBlock Game blocks follow Scratch 3 (names, order, inputs) | Accepted |
+| [0016](0016-code-view-both-ways.md) | Edit a program as blocks, Python or JavaScript, both ways | Proposed |
+| [0017](0017-game-blocks-like-scratch-3.md) | EduBlock Game blocks follow Scratch 3 (names, order, inputs) | Accepted |
 
 Template:
 

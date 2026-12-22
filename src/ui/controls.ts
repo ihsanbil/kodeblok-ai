@@ -15,6 +15,7 @@ import {
 import { storage } from '../storage/local';
 import { t } from '../i18n';
 import { $, toast } from './dom';
+import { flushCode } from './codepane';
 import { scheduleSave } from '../app/project';
 import { deviceBusy } from '../app/safety';
 import { evalMissions } from './missions';
@@ -122,6 +123,8 @@ const host: RuntimeHost = {
 
 /** quiet = started again by itself after a change (no messages, no switch to the board view) */
 export function runProject(quiet = false): void {
+  /* code typed a moment ago in the code view becomes blocks first; code that can't yet runs the last blocks */
+  if (!flushCode() && !quiet) toast(t('Some code is not blocks yet, so your last blocks run. Fix the marked line.'));
   stopAll();
   if (onDevice()) {
     /* a real board is connected: the program runs there (the simulator stays still) */

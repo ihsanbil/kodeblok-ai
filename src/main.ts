@@ -33,6 +33,7 @@ import { initComponents } from './ui/components';
 import { initDevice } from './ui/device';
 import { initDock } from './ui/dock';
 import { initCodeView } from './ui/codeview';
+import { initCodePane } from './ui/codepane';
 import { sim } from './ui/simulator';
 import {
   checkEmpty,
@@ -100,6 +101,7 @@ function boot() {
   initBoard();
   initDock();
   initCodeView();
+  initCodePane();
   initDevice();
   initExtensions();
   initMissions(useExtensions, (board, name, note) => {

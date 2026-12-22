@@ -37,6 +37,8 @@ rebuild happens on the branch `rombak/hardware` (ROADMAP R0–R6).
 | `src/assets/` | Fonts (OFL) |
 | `src/blocks/` | `catalog.ts` (block table `ROWS`, categories `CATS`), `register.ts` (registers with Blockly), `myblocks.ts` (My Blocks made with "Make a Block") |
 | `src/codegen/js-runtime.ts` | Block → JavaScript generator that calls `api` |
+| `src/codegen/js-text.ts` | Block → the JavaScript a student reads and edits in the code view (never run) |
+| `src/codetext/` | Code view readers (ADR-0016): Python and JavaScript text → blocks, patterns made from the MicroPython generator |
 | `src/runtime/` | `engine.ts` (compile, scheduler, `api`): the browser runtime; `print` goes to the Console |
 | `src/hardware/` | `boards.ts` (board profiles: transports, upload method, phase); later transports, drivers, generators |
 | `src/editor/` | Blockly workspace, theme, palette contents (`toolbox.ts`) and always-open palette (`palette.ts`), save/load the program as Blockly JSON |
@@ -68,7 +70,8 @@ npm run format                     # format the code (Prettier)
 - All project data (import, file, localStorage, cloud) is **untrusted input**: validate it first through
   `readProject()` in `src/project/format.ts` (the one entry point; it also detects old v1/v2 projects).
 - Never put user data into `innerHTML` without `esc()`. Prefer `textContent`.
-- Code that runs comes only from the **block generator**, never from text inside a project.
+- Code that runs comes only from the **block generator**, never from text inside a project. Code a student types in
+  the code view is only read back into blocks (ADR-0016).
 - No secrets (service-role keys, tokens) in client code or in the repo. Use environment variables / secrets.
 - No analytics, ads, trackers or third-party CDNs. Every asset is self-hosted.
 - Minimal student data: never ask for a student's email, address, school or photo.

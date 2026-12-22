@@ -1,5 +1,5 @@
 /* The core blocks have the names, order and behaviour students know from Scratch 3 (owner's request 2026-12-22,
-   ADR-0016). Run through the real generator and engine. */
+   ADR-0017). Run through the real generator and engine. */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { compile, run, setHost, start, stopAll, type RuntimeHost } from '../../src/runtime/engine';
 import { mkSprite, mkStage, type Project } from '../../src/runtime/model';

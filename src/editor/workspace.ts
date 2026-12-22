@@ -319,6 +319,38 @@ export function loadJson(json: object | null): LoadResult {
   return { ok, dropped };
 }
 
+/** Put in a program the code view read back from code: one step the student can undo, like any block change.
+ *  The view (the blocks are hidden behind the code then) keeps its zoom and scroll. */
+export function applyProgram(json: object): void {
+  const copy = structuredClone(json);
+  dropUnknownBlocks(copy);
+  Blockly.Events.setGroup(true);
+  try {
+    ws.clear();
+    withLegacyPinOptions(() =>
+      Blockly.serialization.workspaces.load(copy as Record<string, unknown>, ws, { recordUndo: true })
+    );
+    markUnsupported(ws, paletteBoard());
+    unstack();
+  } finally {
+    Blockly.Events.setGroup(false);
+  }
+}
+
+/** a stack that grew from code can reach the one under it: move the lower one down, so no blocks overlap */
+function unstack(): void {
+  const tops = ws.getTopBlocks(true);
+  for (let i = 1; i < tops.length; i++) {
+    const b = tops[i] as Blockly.BlockSvg;
+    for (let j = 0; j < i; j++) {
+      const a = (tops[j] as Blockly.BlockSvg).getBoundingRectangle();
+      const r = b.getBoundingRectangle();
+      if (r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top)
+        b.moveBy(0, a.bottom + 24 - r.top);
+    }
+  }
+}
+
 /** every block type in the program (for missions) */
 export const usedBlockTypes = (): Set<string> => new Set(ws ? ws.getAllBlocks(false).map((b) => b.type) : []);
 /** block types that would run: switched-off blocks (and blocks inside them) don't count for missions */

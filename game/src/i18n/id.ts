@@ -792,7 +792,7 @@ export const ID: Readonly<Record<string, string>> = {
   Paint: 'Gambar',
   'Delete {name}': 'Hapus {name}',
   '{name} deleted.': '{name} dihapus.',
-  /* block texts as students know them from Scratch 3 (ADR-0016) */
+  /* block texts as students know them from Scratch 3 (ADR-0017) */
   'mouse-pointer': 'pointer-mouse',
   'random direction': 'arah sembarang',
   'switch backdrop to %1 and wait': 'ganti latar ke %1 dan tunggu',

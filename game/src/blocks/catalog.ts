@@ -135,7 +135,7 @@ export const SAME_AS: Readonly<Record<string, string>> = {
 };
 
 /* The core blocks have the names, order, inputs and defaults students know from Scratch 3 (owner's request
-   2026-12-22, ADR-0016). Rows marked "old" stay only so projects made before keep working; they are not in the
+   2026-12-22, ADR-0017). Rows marked "old" stay only so projects made before keep working; they are not in the
    palette. */
 export const ROWS: Row[] = [
   /* Motion */

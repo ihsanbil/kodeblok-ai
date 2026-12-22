@@ -476,19 +476,29 @@ export interface MicroPython {
   code: string;
   /** block types that can't run on the real board yet */
   unsupported: string[];
+  /** the pieces the program was put together from (the code view reads code back with them) */
+  parts: ProgramParts;
 }
+/** the sections of a generated program, before they are put together */
+export interface ProgramParts {
+  /** objects set up once at the top, by name (a name can hold more than one line) */
+  setup: [string, string][];
+  /** helper functions, by name */
+  helpers: [string, string][];
+  /** the "on start" code of each on start block */
+  start: string[];
+  /** one entry of the main loop per forever/event block (indented one level) */
+  loop: string[];
+  /** state kept between rounds of the main loop, by name */
+  loopState: [string, string][];
+}
+type Handler = (b: B, g: Gen) => string | [string, number] | null;
 
-/** Turn a project's blocks (the saved workspace JSON) into a MicroPython program for the board. */
-export function toMicroPython(blocks: object | null, boardId: string): MicroPython {
-  target = boardById(boardId);
-  const isMicrobit = target.family === 'microbit';
-  for (const s of [machine, modules, notes]) s.clear();
-  for (const m of [setup, helpers, loopState]) m.clear();
-  /* the pin lists of the board, so the project's pin names load as they were saved. The general list also
-     carries every other board's pin names: loading widens the dropdowns to the union (withLegacyPinOptions),
-     so a pin from another board's project (GPIO2 on a micro:bit, P0 on an ESP32) survives loading and is then
-     reported as unsupported, instead of being silently rewritten to this board's first pin. */
-  const saved = { ...dynamicOptions };
+/** the dropdown lists of a board while code is made for it. The general pin list also carries every other
+    board's pin names: loading widens the dropdowns to the union (withLegacyPinOptions), so a pin from another
+    board's project (GPIO2 on a micro:bit, P0 on an ESP32) survives loading and is then reported as
+    unsupported, instead of being silently rewritten to this board's first pin. */
+export function boardOptions(target: BoardProfile): typeof dynamicOptions {
   const otherPins = BOARDS.flatMap((b) => [
     ...pinsOf(b),
     ...analogPinsOf(b),
@@ -499,7 +509,7 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
     ...pullPinsOf(b),
     ...pwmPinsOf(b)
   ]);
-  Object.assign(dynamicOptions, {
+  return {
     pins: () => [...pinsOf(target), ...otherPins],
     analogPins: () => [...analogPinsOf(target)],
     touchPins: () => [...touchPinsOf(target)],
@@ -509,7 +519,30 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
     pullPins: () => [...pullPinsOf(target)],
     pwmPins: () => [...pwmPinsOf(target)],
     pinRole: (role: string) => [...pinsWithRole(target, role as PinChoiceRole)]
-  });
+  };
+}
+/** every name the generated program uses itself, on any board (never a student's variable) */
+export const PROGRAM_NAMES: ReadonlySet<string> = new Set(
+  [espReserved, MICROBIT_RESERVED].join(',').split(',').filter(Boolean)
+);
+
+/** Turn a project's blocks (the saved workspace JSON) into a MicroPython program for the board. */
+export function toMicroPython(
+  blocks: object | null,
+  boardId: string,
+  /** extra handlers for this run only (the code view's probe blocks, src/codetext/pytemplates.ts) */
+  extra: Readonly<Record<string, Handler>> = {}
+): MicroPython {
+  target = boardById(boardId);
+  const isMicrobit = target.family === 'microbit';
+  for (const s of [machine, modules, notes]) s.clear();
+  for (const m of [setup, helpers, loopState]) m.clear();
+  /* the pin lists of the board, so the project's pin names load as they were saved. The general list also
+     carries every other board's pin names: loading widens the dropdowns to the union (withLegacyPinOptions),
+     so a pin from another board's project (GPIO2 on a micro:bit, P0 on an ESP32) survives loading and is then
+     reported as unsupported, instead of being silently rewritten to this board's first pin. */
+  const saved = { ...dynamicOptions };
+  Object.assign(dynamicOptions, boardOptions(target));
   const hw = new Blockly.Workspace();
   const start: string[] = [];
   const loop: string[] = [];
@@ -532,6 +565,7 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
           hw.getTopBlocks(true)
         )
       : null;
+    Object.assign(gen.forBlock, extra);
     /* a block type with no handler at all (an extension block x_*): a stand-in, never an error */
     for (const b of hw.getAllBlocks(false)) if (!gen.forBlock[b.type]) gen.forBlock[b.type] = standIn;
     const genState = gen as unknown as { RESERVED_WORDS_: string; nameDB_?: unknown };
@@ -632,7 +666,17 @@ export function toMicroPython(blocks: object | null, boardId: string): MicroPyth
       isMicrobit ? `${gen.INDENT}sleep(20)` : `${gen.INDENT}time.sleep(0.02)`
     ]);
   }
-  return { code: fixImports(out).join('\n') + '\n', unsupported: [...notes] };
+  return {
+    code: fixImports(out).join('\n') + '\n',
+    unsupported: [...notes],
+    parts: {
+      setup: [...setup.entries()],
+      helpers: [...helpers.entries()],
+      start: start.slice(),
+      loop: loop.slice(),
+      loopState: [...loopState.entries()]
+    }
+  };
 }
 
 /** the words of blocks, as the student sees them (e.g. "web get …") */
