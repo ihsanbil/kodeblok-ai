@@ -233,10 +233,10 @@ export const ID: Readonly<Record<string, string>> = {
   'Pong!': 'Pong!',
   'This is a Scratch project. EduBlock programs boards now, so it cannot open it.':
     'Ini proyek Scratch. EduBlock sekarang untuk memprogram papan, jadi tidak bisa membukanya.',
-  'This project was made with the old EduBlock that had a stage and sprites. It cannot be opened here.':
-    'Proyek ini dibuat dengan EduBlock lama yang punya panggung dan sprite. Proyek ini tidak bisa dibuka di sini.',
-  'This file was made with the old EduBlock that had a stage and sprites. It cannot be opened here.':
-    'File ini dibuat dengan EduBlock lama yang punya panggung dan sprite. File ini tidak bisa dibuka di sini.',
+  'This project was made with the old EduBlock that had a stage and sprites. Open it in EduBlock Game.':
+    'Proyek ini dibuat dengan EduBlock lama yang punya panggung dan sprite. Buka proyek ini di EduBlock Game.',
+  'This file was made with the old EduBlock that had a stage and sprites. Open it in EduBlock Game.':
+    'File ini dibuat dengan EduBlock lama yang punya panggung dan sprite. Buka file ini di EduBlock Game.',
   'A simulator for this board is coming in a later update.': 'Simulator untuk papan ini hadir di pembaruan berikutnya.',
   'Connecting a real board comes in the next update. For now, try your program here.':
     'Menyambungkan papan asli hadir di pembaruan berikutnya. Untuk sekarang, coba programmu di sini.',
@@ -287,7 +287,10 @@ export const ID: Readonly<Record<string, string>> = {
     'Coba programmu di layar sebelum dipasang ke papan asli.',
   Console: 'Konsol',
   'What the “print” block writes shows up here.': 'Tulisan dari blok “tulis” muncul di sini.',
-  'EduBlock – Block coding for micro:bit and ESP32': 'EduBlock – Coding blok untuk micro:bit dan ESP32',
+  'EduBlock Hardware – Block coding for micro:bit and ESP32':
+    'EduBlock Hardware – Coding blok untuk micro:bit dan ESP32',
+  'EduBlock home': 'Beranda EduBlock',
+  Hardware: 'Hardware',
   'Download old project (stage and sprites)': 'Unduh proyek lama (panggung dan sprite)',
   Board: 'Papan',
   Connect: 'Sambungkan',

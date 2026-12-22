@@ -1,19 +1,45 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import type { Plugin } from 'vite';
+
+/* The editors live one folder down (hardware/, game/). The PWA plugin writes links as if every page were at the
+   site root, so point the manifest there and register the one service worker through public/sw-register.js. */
+function sitePages(): Plugin {
+  return {
+    name: 'edublock-site-pages',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const up = /^\/(hardware|game)\//.test(ctx.path) ? '../' : './';
+        return html
+          .replace('href="./manifest.webmanifest"', `href="${up}manifest.webmanifest"`)
+          .replace('</head>', `<script src="${up}sw-register.js" defer></script>\n</head>`);
+      }
+    }
+  };
+}
 
 export default defineConfig({
   /* relative paths: the app can be hosted in a subfolder (GitHub Pages, staging per branch) */
   base: './',
-  build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
+  build: {
+    target: 'es2022',
+    chunkSizeWarningLimit: 1500,
+    /* three pages on one site: the landing page, the hardware editor and EduBlock Game (stage and sprites) */
+    rollupOptions: {
+      input: { landing: 'index.html', hardware: 'hardware/index.html', game: 'game/index.html' }
+    }
+  },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'script-defer',
+      injectRegister: false,
       includeAssets: ['icon.svg', 'blockly-media/**/*'],
       manifest: {
-        name: 'EduBlock – Block coding for micro:bit and ESP32',
+        name: 'EduBlock – Block coding for games and boards',
         short_name: 'EduBlock',
-        description: 'Block coding for boards like micro:bit and ESP32, for kids and teens, in English and Indonesian.',
+        description: 'Block coding for games, animations and boards like micro:bit and ESP32, for kids and teens.',
         lang: 'en',
         start_url: './',
         scope: './',
@@ -35,6 +61,7 @@ export default defineConfig({
         skipWaiting: true,
         cleanupOutdatedCaches: true
       }
-    })
+    }),
+    sitePages()
   ]
 });

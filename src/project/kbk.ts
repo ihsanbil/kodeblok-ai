@@ -13,7 +13,7 @@ export const packKbk = (p: ProjectFile): Uint8Array =>
   zipSync({ 'project.json': [strToU8(JSON.stringify(p)), { level: 6 }] });
 
 const OLD_MSG = (): string =>
-  t('This file was made with the old EduBlock that had a stage and sprites. It cannot be opened here.');
+  t('This file was made with the old EduBlock that had a stage and sprites. Open it in EduBlock Game.');
 
 /** Open a project file. Returns the raw (unvalidated) project object; readProject() checks it. */
 export function unpackProject(bytes: Uint8Array): unknown {

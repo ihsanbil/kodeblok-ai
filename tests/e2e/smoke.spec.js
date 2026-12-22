@@ -1,7 +1,7 @@
 /* EduBlock regression tests: run with `npm test` (needs Playwright + Chromium).
    Every network request is blocked: the app must work fully offline. */
 import { test, expect } from '@playwright/test';
-const URL = 'http://localhost:4173/';
+const URL = 'http://localhost:4173/hardware/';
 /* only the local server may be reached; outside requests are blocked */
 const external = u => /^https?:/.test(u.href) && !/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u.href);
 const ok = (cond, name, extra) => expect.soft(!!cond, name + (cond || extra === undefined ? '' : '  -> ' + JSON.stringify(extra))).toBe(true);

@@ -129,7 +129,7 @@ test('the app is called EduBlock and its icon is the elephant', async ({ page })
   });
   /* the top bar is yellow with dark writing */
   expect(look).toEqual({ same: true, bar: 'rgb(255, 196, 0)', gradient: 'none', moving: 'none' });
-  const icon = await (await page.request.get('icon.svg')).text();
+  const icon = await (await page.request.get('../icon.svg')).text();
   expect(icon).toContain('#FFC400'); /* the yellow elephant */
   expect(icon).not.toContain('<rect'); /* just the character, no card behind it */
   expect(await page.locator('body').innerText()).not.toContain('KodeBlok');

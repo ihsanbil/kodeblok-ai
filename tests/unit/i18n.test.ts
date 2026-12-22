@@ -74,7 +74,7 @@ describe('translations', () => {
   });
 
   it('every text in index.html has a translation', () => {
-    const doc = new DOMParser().parseFromString(readFileSync('index.html', 'utf8'), 'text/html');
+    const doc = new DOMParser().parseFromString(readFileSync('hardware/index.html', 'utf8'), 'text/html');
     const keys: string[] = [doc.title];
     doc.querySelectorAll('[data-t-html]').forEach((e) => keys.push(e.innerHTML.trim()));
     const w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);

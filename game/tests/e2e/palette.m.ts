@@ -1,0 +1,84 @@
+/* Phase 0B.2 on a phone: the palette opens when a category is tapped and closes after a block is dragged out. */
+import { test, expect } from '@playwright/test';
+import { boot, dragFromPalette, palette, tapCategory } from './palette.helpers';
+
+test('phone: the palette opens on a category tap and closes after dragging a block out', async ({ page }) => {
+  const errors = await boot(page);
+  expect(await palette(page)).toMatchObject({ open: false, selected: null });
+  await tapCategory(page, 'Motion');
+  await page.waitForTimeout(500);
+  expect(await palette(page)).toMatchObject({ open: true, selected: 'Motion' });
+  const before = (await palette(page)).blocks;
+  await dragFromPalette(page, 'mo_blocks');
+  const after = await palette(page);
+  expect(after.blocks).toBeGreaterThan(before);
+  expect(after.open).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+for (const lang of ['en', 'id'])
+  test(`phone: the menu bar fits the screen and its menus stay inside it (${lang})`, async ({ page }) => {
+    await page.addInitScript((l) => localStorage.setItem('kb3-lang', l), lang);
+    await menuBarFits(page);
+  });
+async function menuBarFits(page: import('@playwright/test').Page) {
+  const errors = await boot(page);
+  const width = page.viewportSize()?.width ?? 0;
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  for (const id of [
+    '#setBtn',
+    '#fileBtn',
+    '#editBtn',
+    '#helpMenuBtn',
+    '#missionBtn',
+    '.top .flagBtn',
+    '.top .stopBtn',
+    '#zIn',
+    '#zOut',
+    '#zReset'
+  ]) {
+    const b = await page.locator(id).boundingBox();
+    expect(b && b.x + b.width).toBeLessThanOrEqual(width);
+    expect(b?.height).toBeGreaterThanOrEqual(40);
+  }
+  await page.click('#editBtn');
+  const dd = await page.locator('#editDD').boundingBox();
+  expect(dd && dd.x >= 0 && dd.x + dd.width <= width).toBe(true);
+  await page.click('[data-edit=clean]');
+  await expect(page.locator('#editDD')).toBeHidden();
+  expect(errors).toEqual([]);
+}
+
+test('phone: the code is not hidden under the palette when a project opens', async ({ page }) => {
+  const errors = await boot(page);
+  /* the left edge of the first script is right of the category column */
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const ws = KB.Blockly.getMainWorkspace() as unknown as {
+          getTopBlocks(o: boolean): { getSvgRoot(): SVGElement }[];
+        };
+        const first = ws.getTopBlocks(false)[0]?.getSvgRoot().getBoundingClientRect();
+        const box = document.querySelector('#blocklyDiv .blocklyToolbox')?.getBoundingClientRect();
+        return !!first && !!box && first.width > 0 && first.left >= box.right;
+      })
+    )
+    .toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('phone: the first tap on a lower category scrolls the palette to it (regression)', async ({ page }) => {
+  const errors = await boot(page);
+  await tapCategory(page, 'My Blocks');
+  await expect(page.locator('.blocklyFlyout:visible').getByText('Make a Block')).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
+test('phone: blocks stay big enough to tap (≥ 40 px), a little bigger than on a desktop', async ({ page }) => {
+  const errors = await boot(page);
+  await tapCategory(page, 'Motion');
+  await page.waitForTimeout(600);
+  const move = await page.locator('.blocklyFlyout g.mo_move > path.blocklyPath').first().boundingBox();
+  expect(move?.height ?? 0).toBeGreaterThanOrEqual(40);
+  expect(errors).toEqual([]);
+});

@@ -2,9 +2,14 @@ dist
 node_modules
 public/blockly-media
 index.html
+hardware/index.html
+game/index.html
 *.md
 package-lock.json
 src/styles
 src/assets
+game/src/styles
+game/src/assets
 tests/e2e/smoke.spec.js
+game/tests/e2e/smoke.spec.js
 public

@@ -75,7 +75,7 @@ export function readProject(raw: unknown): CleanResult {
     throw new ProjectError(t('This is a Scratch project. EduBlock programs boards now, so it cannot open it.'));
   if (isOldProject(raw))
     throw new OldProjectError(
-      t('This project was made with the old EduBlock that had a stage and sprites. It cannot be opened here.')
+      t('This project was made with the old EduBlock that had a stage and sprites. Open it in EduBlock Game.')
     );
   const v = raw.schemaVersion;
   if (typeof v !== 'number' || !Number.isInteger(v) || v < MIN_SCHEMA_VERSION)

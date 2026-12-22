@@ -45,7 +45,7 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
   Blockly.FlyoutButton.BORDER_RADIUS = 12;
   ws = Blockly.inject(el, {
     /* media is self-hosted; Blockly's click sounds are loaded with fetch, which doesn't work on file:// */
-    media: 'blockly-media/',
+    media: '../blockly-media/',
     sounds: location.protocol !== 'file:',
     toolbox: buildToolbox(false),
     renderer: 'kb',

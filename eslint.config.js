@@ -49,8 +49,74 @@ export default tseslint.config(
       ]
     }
   },
+  /* EduBlock Game (game/) keeps the same boundaries */
   {
-    files: ['tests/e2e/**'],
+    files: ['game/src/runtime/**', 'game/src/codegen/**', 'game/src/blocks/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/editor/*', '**/ui/*', '**/app/*'],
+              message: 'runtime/codegen/blocks must not depend on the editor or UI.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    files: [
+      'game/src/project/**',
+      'game/src/content/**',
+      'game/src/storage/**',
+      'game/src/assets/**',
+      'game/src/i18n/**'
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/editor/*', '**/ui/*', '**/app/*', '**/runtime/*'],
+              message: 'Data/pure-logic modules must not depend on the UI, editor or runtime.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    files: ['game/src/editor/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [{ group: ['**/ui/*', '**/app/*'], message: 'The editor must not depend on the app UI.' }] }
+      ]
+    }
+  },
+  /* the landing page must stay small: it never loads an editor */
+  {
+    files: ['landing/**'],
+    ignores: ['landing/**/*.test.ts', 'landing/e2e/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['blockly', 'blockly/*', '**/editor/*', '**/runtime/*', '**/ui/*', '**/app/*', '**/blocks/*'],
+              message: 'The landing page loads no editor code.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    files: ['tests/e2e/**', 'game/tests/e2e/**'],
     languageOptions: { globals: { KB: 'readonly' } },
     rules: { 'no-useless-assignment': 'off' }
   }

@@ -9,7 +9,9 @@ and propose an update to this file.
 EduBlock is a block coding studio for programming boards in kids' and teens' coding classes: micro:bit first, then
 ESP32 and its variants, ESP8266, Raspberry Pi Pico and Arduino, plus IoT (MQTT). Students build one program per
 project, run it in the browser (Console + on-screen micro:bit simulator) and, phase by phase, upload it to the board
-or run it live over USB/Bluetooth. The stage and sprites were removed on 2026-12-19 (ADR-0007).
+or run it live over USB/Bluetooth. The stage and sprites were removed on 2026-12-19 (ADR-0007) and came back on
+2026-12-22 as a separate editor, **EduBlock Game** in `game/` (ADR-0015). The site root is a landing page that leads to
+both editors; this board editor is **EduBlock Hardware** at `hardware/`.
 Main users: **children aged 8–17** and **teachers**. The app is in **English** by default with
 **Bahasa Indonesia** as a built-in second language.
 
@@ -28,7 +30,9 @@ rebuild happens on the branch `rombak/hardware` (ROADMAP R0–R6).
 
 | Folder | Contents |
 | --- | --- |
-| `index.html` | Page skeleton (English text), SVG icons; loads `src/main.ts` (wires all modules) |
+| `index.html` + `landing/` | Landing page at the site root: chooses EduBlock Game or EduBlock Hardware; loads no editor code |
+| `hardware/index.html` | The board editor's page skeleton (English text), SVG icons; loads `src/main.ts` (wires all modules) |
+| `game/` | EduBlock Game (stage and sprites, restored from `arsip/scratch-v0.2.0`): its own `src/`, `tests/`, `content/`; pictures in `public/game/library/`; saves under `kbg-*` keys |
 | `src/i18n/` | `t()` (English source text → current language) and `id.ts`, the Indonesian dictionary |
 | `src/assets/` | Fonts (OFL) |
 | `src/blocks/` | `catalog.ts` (block table `ROWS`, categories `CATS`), `register.ts` (registers with Blockly), `myblocks.ts` (My Blocks made with "Make a Block") |
