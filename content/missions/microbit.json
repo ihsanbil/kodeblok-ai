@@ -1,2657 +1,2927 @@
 {
-  "id": "microbit",
-  "title": {
-    "en": "micro:bit",
-    "id": "micro:bit"
+ "id": "microbit",
+ "title": {
+  "en": "micro:bit",
+  "id": "micro:bit"
+ },
+ "about": {
+  "en": "LED screen, buttons, sensors and music",
+  "id": "Layar LED, tombol, sensor dan musik"
+ },
+ "board": "microbit",
+ "boards": [
+  "microbit"
+ ],
+ "levels": [
+  {
+   "id": "starter",
+   "title": {
+    "en": "Starter",
+    "id": "Starter"
+   }
   },
-  "about": {
-    "en": "LED screen, buttons, sensors and music",
-    "id": "Layar LED, tombol, sensor dan musik"
+  {
+   "id": "beginner",
+   "title": {
+    "en": "Beginner",
+    "id": "Beginner"
+   }
   },
-  "board": "microbit",
-  "boards": ["microbit"],
-  "levels": [
+  {
+   "id": "intermediate",
+   "title": {
+    "en": "Intermediate",
+    "id": "Intermediate"
+   }
+  },
+  {
+   "id": "advance",
+   "title": {
+    "en": "Advance",
+    "id": "Advance"
+   }
+  },
+  {
+   "id": "expert",
+   "title": {
+    "en": "Expert",
+    "id": "Expert"
+   }
+  }
+ ],
+ "missions": [
+  {
+   "id": "mb-intro",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-000",
+   "icon": [
+    ".....",
+    ".#.#.",
+    ".....",
+    "#...#",
+    ".###."
+   ],
+   "title": {
+    "en": "Meet the micro:bit",
+    "id": "Kenalan dengan micro:bit"
+   },
+   "goal": {
+    "en": "Show a picture when it starts, and a number when you press button A.",
+    "id": "Tampilkan gambar saat mulai, dan angka saat tombol A ditekan."
+   },
+   "steps": [
     {
-      "id": "starter",
-      "title": {
-        "en": "Starter",
-        "id": "Starter"
+     "text": {
+      "en": "Put [mb_showicon] inside [mb_onstart].",
+      "id": "Taruh [mb_showicon] di dalam [mb_onstart]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_showicon"
+      },
+      {
+       "usesBlock": "mb_onstart"
       }
+     ]
     },
     {
-      "id": "beginner",
-      "title": {
-        "en": "Beginner",
-        "id": "Beginner"
+     "text": {
+      "en": "Add [mb_onbutton:A] with [mb_shownum] inside.",
+      "id": "Tambahkan [mb_onbutton:A] berisi [mb_shownum]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onbutton"
+      },
+      {
+       "usesBlock": "mb_shownum"
       }
+     ]
     },
     {
-      "id": "intermediate",
-      "title": {
-        "en": "Intermediate",
-        "id": "Intermediate"
+     "text": {
+      "en": "Press Run, then press button A.",
+      "id": "Tekan Jalankan, lalu tekan tombol A."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 1
       }
-    },
-    {
-      "id": "advance",
-      "title": {
-        "en": "Advance",
-        "id": "Advance"
-      }
-    },
-    {
-      "id": "expert",
-      "title": {
-        "en": "Expert",
-        "id": "Expert"
-      }
+     ]
     }
-  ],
-  "missions": [
+   ],
+   "test": {
+    "en": "The picture shows first. Button A shows the number.",
+    "id": "Gambar muncul duluan. Tombol A memunculkan angka."
+   }
+  },
+  {
+   "id": "mb-emotion-badge",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-001",
+   "icon": [
+    ".....",
+    ".#.#.",
+    ".....",
+    "#...#",
+    ".###."
+   ],
+   "title": {
+    "en": "Emotion badge",
+    "id": "Lencana emosi"
+   },
+   "goal": {
+    "en": "Button A shows a happy face, button B a sad face.",
+    "id": "Tombol A menampilkan wajah senang, tombol B wajah sedih."
+   },
+   "steps": [
     {
-      "id": "mb-intro",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-000",
-      "icon": [".....", ".#.#.", ".....", "#...#", ".###."],
-      "title": {
-        "en": "Meet the micro:bit",
-        "id": "Kenalan dengan micro:bit"
+     "text": {
+      "en": "Add [mb_onbutton:A] with [mb_showicon:happy].",
+      "id": "Tambahkan [mb_onbutton:A] berisi [mb_showicon:senang]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onbutton"
       },
-      "goal": {
-        "en": "Show a picture when it starts, and a number when you press button A.",
-        "id": "Tampilkan gambar saat mulai, dan angka saat tombol A ditekan."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Put [mb_showicon] inside [mb_onstart].",
-            "id": "Taruh [mb_showicon] di dalam [mb_onstart]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_showicon"
-            },
-            {
-              "usesBlock": "mb_onstart"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Add [mb_onbutton] with [mb_shownum] inside.",
-            "id": "Tambahkan [mb_onbutton] berisi [mb_shownum]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onbutton"
-            },
-            {
-              "usesBlock": "mb_shownum"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then press button A.",
-            "id": "Tekan Jalankan, lalu tekan tombol A."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The picture shows first. Button A shows the number.",
-        "id": "Gambar muncul duluan. Tombol A memunculkan angka."
+      {
+       "usesBlock": "mb_showicon"
       }
+     ]
     },
     {
-      "id": "mb-emotion-badge",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-001",
-      "icon": [".....", ".#.#.", ".....", "#...#", ".###."],
-      "title": {
-        "en": "Emotion badge",
-        "id": "Lencana emosi"
-      },
-      "goal": {
-        "en": "Button A shows a happy face, button B a sad face.",
-        "id": "Tombol A menampilkan wajah senang, tombol B wajah sedih."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Add [mb_onbutton:A] with [mb_showicon:happy].",
-            "id": "Tambahkan [mb_onbutton:A] berisi [mb_showicon:senang]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onbutton"
-            },
-            {
-              "usesBlock": "mb_showicon"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Add a second [mb_onbutton], choose B and a sad face.",
-            "id": "Tambahkan [mb_onbutton] kedua, pilih B dan wajah sedih."
-          }
-        },
-        {
-          "text": {
-            "en": "Press Run, then press A and B.",
-            "id": "Tekan Jalankan, lalu tekan A dan B."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The face changes every time you press a button.",
-        "id": "Wajah berganti setiap kali tombol ditekan."
-      }
+     "text": {
+      "en": "Add [mb_onbutton:B] with [mb_showicon:sad].",
+      "id": "Tambahkan [mb_onbutton:B] berisi [mb_showicon:sedih]."
+     }
     },
     {
-      "id": "mb-get-up",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-002",
-      "icon": ["#.#.#", ".###.", "##.##", ".###.", "#.#.#"],
-      "title": {
-        "en": "Get up!",
-        "id": "Bangun pagi!"
-      },
-      "goal": {
-        "en": "When the sun comes up, show a sun and play an alarm.",
-        "id": "Saat matahari terbit, tampilkan matahari dan bunyikan alarm."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_forever], put [controls_if] that checks [mb_light] is more than 100.",
-            "id": "Di [mb_forever], taruh [controls_if] yang mengecek [mb_light] lebih dari 100."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_forever"
-            },
-            {
-              "usesBlock": "controls_if"
-            },
-            {
-              "usesBlock": "mb_light"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Inside \"if\", show [mb_showleds] of a sun and [mu_tone].",
-            "id": "Di dalam \"jika\", tampilkan [mb_showleds] matahari dan [mu_tone]."
-          },
-          "check": [
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then slide the light slider to the right.",
-            "id": "Tekan Jalankan, lalu geser penggeser cahaya ke kanan."
-          },
-          "check": [
-            {
-              "stat": "sensed",
-              "min": 1
-            },
-            {
-              "stat": "tones",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Bright light makes the sun appear and the alarm ring.",
-        "id": "Cahaya terang membuat matahari muncul dan alarm berbunyi."
+     "text": {
+      "en": "Press Run, then press A and B.",
+      "id": "Tekan Jalankan, lalu tekan A dan B."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 2
       }
-    },
-    {
-      "id": "mb-sensory-toy",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-003",
-      "icon": ["..#..", ".###.", "#####", ".###.", "..#.."],
-      "title": {
-        "en": "Sensory toy",
-        "id": "Mainan sensorik"
-      },
-      "goal": {
-        "en": "The micro:bit reacts when you shake it or touch its logo.",
-        "id": "micro:bit bereaksi saat digoyang atau logonya disentuh."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Add [mb_ongesture] with a picture and [mu_tone].",
-            "id": "Tambahkan [mb_ongesture] berisi gambar dan [mu_tone]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_ongesture"
-            },
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Add [mb_onlogo] with another picture.",
-            "id": "Tambahkan [mb_onlogo] berisi gambar lain."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onlogo"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then press Shake and touch the logo.",
-            "id": "Tekan Jalankan, lalu tekan Goyang dan sentuh logo."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Each touch or shake gives its own picture.",
-        "id": "Setiap sentuhan atau guncangan punya gambar sendiri."
-      }
-    },
-    {
-      "id": "mb-name-badge",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-004",
-      "icon": ["#...#", "##..#", "#.#.#", "#..##", "#...#"],
-      "title": {
-        "en": "Name badge",
-        "id": "Lencana nama"
-      },
-      "goal": {
-        "en": "Your name scrolls across the LEDs.",
-        "id": "Namamu berjalan di layar LED."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Put [mb_showstr] inside [mb_forever].",
-            "id": "Taruh [mb_showstr] di dalam [mb_forever]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_showstr"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Type your name in the block.",
-            "id": "Ketik namamu di blok itu."
-          }
-        },
-        {
-          "text": {
-            "en": "Press Run.",
-            "id": "Tekan Jalankan."
-          },
-          "check": [
-            {
-              "stat": "shown",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Your name scrolls again and again.",
-        "id": "Namamu berjalan terus-menerus."
-      }
-    },
-    {
-      "id": "mb-get-silly",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-005",
-      "icon": ["#...#", ".....", "#####", "...##", "...##"],
-      "title": {
-        "en": "Get silly",
-        "id": "Wajah lucu"
-      },
-      "goal": {
-        "en": "Show three faces one after another, again and again.",
-        "id": "Tampilkan tiga wajah bergantian terus-menerus."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Put three [mb_showicon] inside [mb_forever].",
-            "id": "Taruh tiga [mb_showicon] di dalam [mb_forever]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_forever"
-            },
-            {
-              "usesBlock": "mb_showicon"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Choose a different face in each one.",
-            "id": "Pilih wajah yang berbeda di setiap blok."
-          }
-        },
-        {
-          "text": {
-            "en": "Press Run.",
-            "id": "Tekan Jalankan."
-          },
-          "check": [
-            {
-              "stat": "shown",
-              "min": 3
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The faces take turns on the screen.",
-        "id": "Wajah-wajah bergantian di layar."
-      }
-    },
-    {
-      "id": "mb-sunlight",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-007",
-      "icon": ["....#", "...##", "..###", ".####", "#####"],
-      "title": {
-        "en": "Sunlight sensor",
-        "id": "Sensor cahaya matahari"
-      },
-      "goal": {
-        "en": "The more light, the more LEDs turn on.",
-        "id": "Makin terang, makin banyak LED yang menyala."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_forever], add [ld_bar].",
-            "id": "Di [mb_forever], tambahkan [ld_bar]."
-          },
-          "check": [
-            {
-              "usesBlock": "ld_bar"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Put [mb_light] in it, up to 255.",
-            "id": "Masukkan [mb_light] ke dalamnya, sampai 255."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_light"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then move the light slider.",
-            "id": "Tekan Jalankan, lalu geser penggeser cahaya."
-          },
-          "check": [
-            {
-              "stat": "sensed",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The bars grow when you slide to the right.",
-        "id": "Batang makin tinggi saat digeser ke kanan."
-      }
-    },
-    {
-      "id": "mb-dice",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-008",
-      "icon": ["#...#", ".....", "..#..", ".....", "#...#"],
-      "title": {
-        "en": "Graphical dice",
-        "id": "Dadu digital"
-      },
-      "goal": {
-        "en": "Shake the micro:bit to roll a number from 1 to 6.",
-        "id": "Guncang micro:bit untuk mengocok angka 1 sampai 6."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Add [mb_ongesture].",
-            "id": "Tambahkan [mb_ongesture]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_ongesture"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Inside, show [mb_shownum] with [mt_random:1|6].",
-            "id": "Di dalamnya, tampilkan [mb_shownum] berisi [mt_random:1|6]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_shownum"
-            },
-            {
-              "usesBlock": "mt_random"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then press Shake a few times.",
-            "id": "Tekan Jalankan, lalu tekan Goyang beberapa kali."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "A new number shows after every shake.",
-        "id": "Angka baru muncul setiap kali diguncang."
-      }
-    },
-    {
-      "id": "mb-counter",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-009",
-      "icon": ["..#..", ".##..", "..#..", "..#..", ".###."],
-      "title": {
-        "en": "Counter",
-        "id": "Penghitung"
-      },
-      "goal": {
-        "en": "Button A adds 1. Button B starts again from 0.",
-        "id": "Tombol A menambah 1. Tombol B mulai lagi dari 0."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Make a variable \"count\". In [mb_onbutton:A], use [math_change] by 1.",
-            "id": "Buat variabel \"hitung\". Di [mb_onbutton:A], pakai [math_change] 1."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onbutton"
-            },
-            {
-              "usesBlock": "math_change"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Show the count with [mb_shownum].",
-            "id": "Tampilkan hitungan dengan [mb_shownum]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_shownum"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_onbutton:B], use [variables_set] to 0.",
-            "id": "Di [mb_onbutton:B], pakai [variables_set] ke 0."
-          },
-          "check": [
-            {
-              "usesBlock": "variables_set"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, press A three times, then B.",
-            "id": "Tekan Jalankan, tekan A tiga kali, lalu B."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 4
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The number goes up with A and back to 0 with B.",
-        "id": "Angka naik dengan A dan kembali 0 dengan B."
-      }
-    },
-    {
-      "id": "mb-sun",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-010",
-      "icon": ["#.#.#", ".###.", "##.##", ".###.", "#.#.#"],
-      "title": {
-        "en": "Here comes the sun",
-        "id": "Matahari terbit"
-      },
-      "goal": {
-        "en": "Draw your own sun on the LEDs.",
-        "id": "Gambar mataharimu sendiri di LED."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Put [mb_showleds] inside [mb_onstart].",
-            "id": "Taruh [mb_showleds] di dalam [mb_onstart]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_showleds"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Tap the squares to draw a sun.",
-            "id": "Ketuk kotak-kotaknya untuk menggambar matahari."
-          }
-        },
-        {
-          "text": {
-            "en": "Press Run.",
-            "id": "Tekan Jalankan."
-          },
-          "check": [
-            {
-              "stat": "shown",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Your sun shows on the simulator.",
-        "id": "Mataharimu muncul di simulator."
-      }
-    },
-    {
-      "id": "mb-touch-heart",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-011",
-      "icon": [".#.#.", "#####", "#####", ".###.", "..#.."],
-      "title": {
-        "en": "Touch heart",
-        "id": "Hati sentuh"
-      },
-      "goal": {
-        "en": "Touch the logo and a heart lights up.",
-        "id": "Sentuh logo dan hati menyala."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Add [mb_onlogo:pressed].",
-            "id": "Tambahkan [mb_onlogo:ditekan]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onlogo"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Inside, show [mb_showicon:heart], then [mb_clear].",
-            "id": "Di dalamnya, tampilkan [mb_showicon:hati], lalu [mb_clear]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_showicon"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then touch the logo.",
-            "id": "Tekan Jalankan, lalu sentuh logo."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The heart shows every time the logo is touched.",
-        "id": "Hati muncul setiap kali logo disentuh."
-      }
-    },
-    {
-      "id": "mb-animal",
-      "level": "starter",
-      "ref": "RM-STR-STEAM-012",
-      "icon": [".##..", "###..", ".####", ".###.", "....."],
-      "title": {
-        "en": "Animal animation",
-        "id": "Animasi hewan"
-      },
-      "goal": {
-        "en": "Draw an animal in two poses so it moves.",
-        "id": "Gambar hewan dalam dua gaya supaya bergerak."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Put two [mb_showleds] inside [mb_forever].",
-            "id": "Taruh dua [mb_showleds] di dalam [mb_forever]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_forever"
-            },
-            {
-              "usesBlock": "mb_showleds"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Draw the animal a little different in each one.",
-            "id": "Gambar hewannya sedikit berbeda di setiap blok."
-          }
-        },
-        {
-          "text": {
-            "en": "Press Run.",
-            "id": "Tekan Jalankan."
-          },
-          "check": [
-            {
-              "stat": "shown",
-              "min": 4
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The animal moves between the two pictures.",
-        "id": "Hewan bergerak di antara dua gambar."
-      }
-    },
-    {
-      "id": "mb-flashing-emotions",
-      "level": "beginner",
-      "ref": "RM-BEG-STEAM-001",
-      "icon": [".....", ".#.#.", ".###.", "..#..", "....."],
-      "title": {
-        "en": "Flashing emotions",
-        "id": "Emosi berkedip"
-      },
-      "goal": {
-        "en": "Button A makes a happy face flash three times.",
-        "id": "Tombol A membuat wajah senang berkedip tiga kali."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_onbutton:A], add [controls_repeat_ext:3].",
-            "id": "Di [mb_onbutton:A], tambahkan [controls_repeat_ext:3]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onbutton"
-            },
-            {
-              "usesBlock": "controls_repeat_ext"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Inside the loop: [mb_showicon:happy], then [mb_clear].",
-            "id": "Di dalam perulangan: [mb_showicon:senang], lalu [mb_clear]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_showicon"
-            },
-            {
-              "usesBlock": "mb_clear"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Do the same for B with a sad face. Press Run and A.",
-            "id": "Buat yang sama untuk B dengan wajah sedih. Tekan Jalankan dan A."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 1
-            },
-            {
-              "stat": "shown",
-              "min": 3
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The face flashes on and off three times.",
-        "id": "Wajah menyala dan mati tiga kali."
-      }
-    },
-    {
-      "id": "mb-times-table",
-      "level": "beginner",
-      "ref": "RM-BEG-STEAM-002",
-      "icon": ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
-      "title": {
-        "en": "Times table tester",
-        "id": "Uji perkalian"
-      },
-      "goal": {
-        "en": "Button A gives two random numbers. Button B shows the answer.",
-        "id": "Tombol A memberi dua angka acak. Tombol B menunjukkan jawabannya."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_onbutton:A], use [variables_set] for \"a\" and \"b\" with [mt_random:1|12].",
-            "id": "Di [mb_onbutton:A], pakai [variables_set] untuk \"a\" dan \"b\" dengan [mt_random:1|12]."
-          },
-          "check": [
-            {
-              "usesBlock": "variables_set"
-            },
-            {
-              "usesBlock": "mt_random"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Show \"a\" and \"b\" with [mb_shownum].",
-            "id": "Tampilkan \"a\" dan \"b\" dengan [mb_shownum]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_shownum"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_onbutton:B], show a × b with [math_arithmetic].",
-            "id": "Di [mb_onbutton:B], tampilkan a × b dengan [math_arithmetic]."
-          },
-          "check": [
-            {
-              "usesBlock": "math_arithmetic"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, guess the answer, then press B.",
-            "id": "Tekan Jalankan, tebak jawabannya, lalu tekan B."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "B shows the right answer for the two numbers.",
-        "id": "B menunjukkan jawaban yang benar untuk dua angka itu."
-      }
-    },
-    {
-      "id": "mb-sunbeams",
-      "level": "beginner",
-      "ref": "RM-BEG-STEAM-003",
-      "icon": ["..#..", "#.#.#", ".###.", "#.#.#", "..#.."],
-      "title": {
-        "en": "Shining sunbeams",
-        "id": "Sinar matahari"
-      },
-      "goal": {
-        "en": "Make the sun's rays blink by turning single LEDs on and off.",
-        "id": "Buat sinar matahari berkedip dengan menyalakan dan mematikan satu per satu LED."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Show the middle of the sun with [ld_plot:2|2].",
-            "id": "Nyalakan tengah matahari dengan [ld_plot:2|2]."
-          },
-          "check": [
-            {
-              "usesBlock": "ld_plot"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_forever], use [ld_toggle] on the corners, then [mb_pause].",
-            "id": "Di [mb_forever], pakai [ld_toggle] di sudut-sudut, lalu [mb_pause]."
-          },
-          "check": [
-            {
-              "usesBlock": "ld_toggle"
-            },
-            {
-              "usesBlock": "mb_pause"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run.",
-            "id": "Tekan Jalankan."
-          },
-          "check": [
-            {
-              "stat": "shown",
-              "min": 5
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The corner LEDs blink around the middle.",
-        "id": "LED di sudut berkedip di sekitar titik tengah."
-      }
-    },
-    {
-      "id": "mb-beating-heart",
-      "level": "beginner",
-      "ref": "RM-BEG-STEAM-004",
-      "icon": [".#.#.", "#####", "#####", ".###.", "..#.."],
-      "title": {
-        "en": "Beating heart",
-        "id": "Detak jantung"
-      },
-      "goal": {
-        "en": "A big heart and a small heart take turns, like a heartbeat.",
-        "id": "Hati besar dan hati kecil bergantian, seperti detak jantung."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_forever], add [mb_showicon:heart], then small heart.",
-            "id": "Di [mb_forever], tambahkan [mb_showicon:hati], lalu hati kecil."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_forever"
-            },
-            {
-              "usesBlock": "mb_showicon"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Add [mb_pause] to set the speed of the beat.",
-            "id": "Tambahkan [mb_pause] untuk mengatur kecepatan detaknya."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_pause"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run.",
-            "id": "Tekan Jalankan."
-          },
-          "check": [
-            {
-              "stat": "shown",
-              "min": 4
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The heart beats again and again.",
-        "id": "Hati berdetak terus-menerus."
-      }
-    },
-    {
-      "id": "mb-send-smile",
-      "level": "beginner",
-      "ref": "RM-BEG-STEAM-005",
-      "icon": [".....", ".#.#.", ".....", "#...#", ".###."],
-      "title": {
-        "en": "Send a smile",
-        "id": "Kirim senyum"
-      },
-      "goal": {
-        "en": "Draw a smile with button A and clear it with button B.",
-        "id": "Gambar senyum dengan tombol A dan hapus dengan tombol B."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_onbutton:A], draw a smile with [mb_showleds].",
-            "id": "Di [mb_onbutton:A], gambar senyum dengan [mb_showleds]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onbutton"
-            },
-            {
-              "usesBlock": "mb_showleds"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_onbutton:B], use [mb_clear].",
-            "id": "Di [mb_onbutton:B], pakai [mb_clear]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_clear"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then A and B.",
-            "id": "Tekan Jalankan, lalu A dan B."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "A shows your smile, B clears the screen.",
-        "id": "A menampilkan senyummu, B menghapus layar."
-      },
-      "adapted": {
-        "en": "Sending the smile by radio needs a second micro:bit, so this mission draws it on one board.",
-        "id": "Mengirim senyum lewat radio butuh micro:bit kedua, jadi misi ini menggambarnya di satu papan."
-      }
-    },
-    {
-      "id": "mb-thermometer",
-      "level": "beginner",
-      "ref": "RM-BEG-STEAM-006",
-      "icon": ["..#..", ".#.#.", ".#.#.", ".###.", ".###."],
-      "title": {
-        "en": "Thermometer",
-        "id": "Termometer"
-      },
-      "goal": {
-        "en": "Show the temperature, and a sun when it is hot.",
-        "id": "Tampilkan suhu, dan matahari saat panas."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_forever], show [mb_shownum] with [mb_temp].",
-            "id": "Di [mb_forever], tampilkan [mb_shownum] berisi [mb_temp]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_forever"
-            },
-            {
-              "usesBlock": "mb_temp"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Add [controls_if]: if [mb_temp] is more than 30, show a sun.",
-            "id": "Tambahkan [controls_if]: jika [mb_temp] lebih dari 30, tampilkan matahari."
-          },
-          "check": [
-            {
-              "usesBlock": "controls_if"
-            },
-            {
-              "usesBlock": "logic_compare"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then move the temperature slider.",
-            "id": "Tekan Jalankan, lalu geser penggeser suhu."
-          },
-          "check": [
-            {
-              "stat": "sensed",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The number follows the slider, and the sun shows above 30 °C.",
-        "id": "Angkanya mengikuti penggeser, dan matahari muncul di atas 30 °C."
-      }
-    },
-    {
-      "id": "mb-compass",
-      "level": "beginner",
-      "ref": "RM-BEG-STEAM-009",
-      "icon": ["..#..", ".###.", "#.#.#", "..#..", "..#.."],
-      "title": {
-        "en": "Compass north",
-        "id": "Kompas utara"
-      },
-      "goal": {
-        "en": "Show N when the micro:bit points north.",
-        "id": "Tampilkan U saat micro:bit menghadap utara."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_forever], add [controls_if] with [mb_compass].",
-            "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_compass]."
-          },
-          "check": [
-            {
-              "usesBlock": "controls_if"
-            },
-            {
-              "usesBlock": "mb_compass"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "If the heading is less than 45, show [mb_showstr:N]. Else [mb_clear].",
-            "id": "Jika arahnya kurang dari 45, tampilkan [mb_showstr:U]. Jika tidak, [mb_clear]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_showstr"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then turn the compass slider.",
-            "id": "Tekan Jalankan, lalu putar penggeser kompas."
-          },
-          "check": [
-            {
-              "stat": "sensed",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The letter shows only near 0°.",
-        "id": "Hurufnya muncul hanya di dekat 0°."
-      }
-    },
-    {
-      "id": "mb-conductivity",
-      "level": "beginner",
-      "ref": "RM-BEG-STEAM-010",
-      "icon": ["...#.", "..#..", ".###.", "..#..", ".#..."],
-      "title": {
-        "en": "Conductivity tester",
-        "id": "Uji penghantar listrik"
-      },
-      "goal": {
-        "en": "Find out which things let electricity through pin 0.",
-        "id": "Cari tahu benda apa yang menghantarkan listrik lewat pin 0."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Add [mb_onpin:P0].",
-            "id": "Tambahkan [mb_onpin:P0]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onpin"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Inside, show [mb_showicon:yes] and play [mu_tone].",
-            "id": "Di dalamnya, tampilkan [mb_showicon:ya] dan mainkan [mu_tone]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_showicon"
-            },
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then press pin 0 (like touching it with a key).",
-            "id": "Tekan Jalankan, lalu tekan pin 0 (seperti menyentuhnya dengan kunci)."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "A tick and a beep mean the thing conducts.",
-        "id": "Tanda centang dan bunyi berarti benda itu menghantarkan listrik."
-      }
-    },
-    {
-      "id": "mb-activity-arrays",
-      "level": "beginner",
-      "ref": "RM-BEG-STEAM-012",
-      "icon": ["#.###", ".....", "#.###", ".....", "#.###"],
-      "title": {
-        "en": "Activity arrays",
-        "id": "Daftar kegiatan"
-      },
-      "goal": {
-        "en": "Keep a list of activities and pick one at random.",
-        "id": "Simpan daftar kegiatan dan pilih satu secara acak."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_onstart], use [ls_add] three times: \"run\", \"jump\", \"dance\".",
-            "id": "Di [mb_onstart], pakai [ls_add] tiga kali: \"lari\", \"lompat\", \"menari\"."
-          },
-          "check": [
-            {
-              "usesBlock": "ls_add"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_onbutton:A], show [mb_showstr] of [ls_item] at [mt_random:0|2].",
-            "id": "Di [mb_onbutton:A], tampilkan [mb_showstr] dari [ls_item] di [mt_random:0|2]."
-          },
-          "check": [
-            {
-              "usesBlock": "ls_item"
-            },
-            {
-              "usesBlock": "mt_random"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then press A.",
-            "id": "Tekan Jalankan, lalu tekan A."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Each press shows one activity from the list.",
-        "id": "Setiap tekanan menampilkan satu kegiatan dari daftar."
-      }
-    },
-    {
-      "id": "mb-touch-timer",
-      "level": "intermediate",
-      "ref": "RM-INT-STEAM-001",
-      "icon": [".###.", "#.#.#", "#.###", "#...#", ".###."],
-      "title": {
-        "en": "Touch timer",
-        "id": "Pengatur waktu sentuh"
-      },
-      "goal": {
-        "en": "Touch the logo to count down from 5 and beep at 0.",
-        "id": "Sentuh logo untuk menghitung mundur dari 5 dan berbunyi di 0."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_onlogo], use [lp_for] or [controls_repeat_ext] to count 5 times.",
-            "id": "Di [mb_onlogo], pakai [lp_for] atau [controls_repeat_ext] untuk menghitung 5 kali."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onlogo"
-            },
-            {
-              "anyBlock": ["lp_for", "controls_repeat_ext", "lp_while"]
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Show the number with [mb_shownum] and wait [mb_pause:1000].",
-            "id": "Tampilkan angkanya dengan [mb_shownum] dan tunggu [mb_pause:1000]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_shownum"
-            },
-            {
-              "usesBlock": "mb_pause"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "After the loop, play [mu_tone]. Press Run and touch the logo.",
-            "id": "Setelah perulangan, mainkan [mu_tone]. Tekan Jalankan dan sentuh logo."
-          },
-          "check": [
-            {
-              "usesBlock": "mu_tone"
-            },
-            {
-              "stat": "events",
-              "min": 1
-            },
-            {
-              "stat": "tones",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The numbers count down, then a beep.",
-        "id": "Angka berhitung mundur, lalu berbunyi."
-      }
-    },
-    {
-      "id": "mb-movement-logger",
-      "level": "intermediate",
-      "ref": "RM-INT-STEAM-003",
-      "icon": ["..#..", ".###.", "#####", ".###.", "..#.."],
-      "title": {
-        "en": "Movement data logger",
-        "id": "Pencatat gerakan"
-      },
-      "goal": {
-        "en": "Write how the micro:bit moves to the Console every half second.",
-        "id": "Tulis gerakan micro:bit ke Konsol setiap setengah detik."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Add [lp_every:500].",
-            "id": "Tambahkan [lp_every:500]."
-          },
-          "check": [
-            {
-              "usesBlock": "lp_every"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Inside, use [sr_value:x] with [mb_accel:x].",
-            "id": "Di dalamnya, pakai [sr_value:x] berisi [mb_accel:x]."
-          },
-          "check": [
-            {
-              "usesBlock": "sr_value"
-            },
-            {
-              "usesBlock": "mb_accel"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then press Shake.",
-            "id": "Tekan Jalankan, lalu tekan Goyang."
-          },
-          "check": [
-            {
-              "stat": "printed",
-              "min": 3
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Numbers appear in the Console. They jump when you shake.",
-        "id": "Angka muncul di Konsol. Angkanya melonjak saat digoyang."
-      },
-      "adapted": {
-        "en": "The board's own memory is not in the simulator, so the data goes to the Console.",
-        "id": "Memori papan tidak ada di simulator, jadi datanya ditulis ke Konsol."
-      }
-    },
-    {
-      "id": "mb-door-alarm",
-      "level": "intermediate",
-      "ref": "RM-INT-STEAM-004",
-      "icon": ["..#..", ".###.", "#####", ".###.", ".#.#."],
-      "title": {
-        "en": "Simple door alarm",
-        "id": "Alarm pintu sederhana"
-      },
-      "goal": {
-        "en": "Sound an alarm when the door opens.",
-        "id": "Bunyikan alarm saat pintu terbuka."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_forever], add [controls_if] with [mb_pinis:P1] (door closed).",
-            "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_pinis:P1] (pintu tertutup)."
-          },
-          "check": [
-            {
-              "usesBlock": "controls_if"
-            },
-            {
-              "usesBlock": "mb_pinis"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "If closed, [mb_clear]. Else show [mb_showicon:no] and [mu_tone].",
-            "id": "Jika tertutup, [mb_clear]. Jika tidak, tampilkan [mb_showicon:tidak] dan [mu_tone]."
-          },
-          "check": [
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run. Hold pin 1 to close the door, let go to open it.",
-            "id": "Tekan Jalankan. Tahan pin 1 untuk menutup pintu, lepas untuk membukanya."
-          },
-          "check": [
-            {
-              "stat": "sensed",
-              "min": 2
-            },
-            {
-              "stat": "tones",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The alarm rings only while pin 1 is not held.",
-        "id": "Alarm berbunyi hanya saat pin 1 tidak ditahan."
-      },
-      "adapted": {
-        "en": "A magnet sensor is not in the simulator, so pin 1 plays the door switch.",
-        "id": "Sensor magnet tidak ada di simulator, jadi pin 1 berperan sebagai sakelar pintu."
-      }
-    },
-    {
-      "id": "mb-step-counter",
-      "level": "intermediate",
-      "ref": "RM-INT-STEAM-006",
-      "icon": [".##..", ".##..", ".....", "..##.", "..##."],
-      "title": {
-        "en": "Sensitive step counter",
-        "id": "Penghitung langkah"
-      },
-      "goal": {
-        "en": "Count steps, and set how hard a step must be.",
-        "id": "Hitung langkah, dan atur seberapa kuat langkah dihitung."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Make variables \"steps\" and \"limit\". Set \"limit\" to 1500 with [variables_set].",
-            "id": "Buat variabel \"langkah\" dan \"batas\". Atur \"batas\" ke 1500 dengan [variables_set]."
-          },
-          "check": [
-            {
-              "usesBlock": "variables_set"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_forever]: if [mb_accel:strength] is more than \"limit\", [math_change] steps by 1.",
-            "id": "Di [mb_forever]: jika [mb_accel:kekuatan] lebih dari \"batas\", [math_change] langkah 1."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_accel"
-            },
-            {
-              "usesBlock": "controls_if"
-            },
-            {
-              "usesBlock": "math_change"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Show the steps with [mb_shownum]. Press Run and Shake.",
-            "id": "Tampilkan langkah dengan [mb_shownum]. Tekan Jalankan dan Goyang."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_shownum"
-            },
-            {
-              "stat": "sensed",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Each shake adds one step.",
-        "id": "Setiap goyangan menambah satu langkah."
-      }
-    },
-    {
-      "id": "mb-make-sound",
-      "level": "intermediate",
-      "ref": "RM-INT-STEAM-007",
-      "icon": ["..##.", "..#.#", "..#..", "###..", "###.."],
-      "title": {
-        "en": "Make a sound",
-        "id": "Buat suara"
-      },
-      "goal": {
-        "en": "Play a short tune of four notes with button A.",
-        "id": "Mainkan lagu pendek empat nada dengan tombol A."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Add [mb_onbutton:A].",
-            "id": "Tambahkan [mb_onbutton:A]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onbutton"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Inside, put four [mu_tone] with different notes.",
-            "id": "Di dalamnya, taruh empat [mu_tone] dengan nada berbeda."
-          },
-          "check": [
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then A. Turn the sound on to hear it.",
-            "id": "Tekan Jalankan, lalu A. Nyalakan suara untuk mendengarnya."
-          },
-          "check": [
-            {
-              "stat": "tones",
-              "min": 4
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Four notes play one after another.",
-        "id": "Empat nada berbunyi berurutan."
-      }
-    },
-    {
-      "id": "mb-stopwatch",
-      "level": "intermediate",
-      "ref": "RM-INT-STEAM-008",
-      "icon": [".###.", "#.#.#", "#.###", "#...#", ".###."],
-      "title": {
-        "en": "Touch stopwatch",
-        "id": "Stopwatch"
-      },
-      "goal": {
-        "en": "A starts the stopwatch, B shows how many seconds went by.",
-        "id": "A memulai stopwatch, B menunjukkan berapa detik telah lewat."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_onbutton:A], [variables_set] \"start\" to [mb_runtime].",
-            "id": "Di [mb_onbutton:A], [variables_set] \"mulai\" ke [mb_runtime]."
-          },
-          "check": [
-            {
-              "usesBlock": "variables_set"
-            },
-            {
-              "usesBlock": "mb_runtime"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_onbutton:B], show ([mb_runtime] − start) ÷ 1000 with [math_arithmetic].",
-            "id": "Di [mb_onbutton:B], tampilkan ([mb_runtime] − mulai) ÷ 1000 dengan [math_arithmetic]."
-          },
-          "check": [
-            {
-              "usesBlock": "math_arithmetic"
-            },
-            {
-              "usesBlock": "mb_shownum"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, press A, wait, then press B.",
-            "id": "Tekan Jalankan, tekan A, tunggu, lalu tekan B."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "B shows the seconds since you pressed A.",
-        "id": "B menunjukkan detik sejak kamu menekan A."
-      }
-    },
-    {
-      "id": "mb-jukebox",
-      "level": "intermediate",
-      "ref": "RM-INT-STEAM-009",
-      "icon": ["..##.", "..#.#", "..#..", "###..", "###.."],
-      "title": {
-        "en": "Jukebox",
-        "id": "Kotak musik"
-      },
-      "goal": {
-        "en": "Button A plays one song, button B another.",
-        "id": "Tombol A memainkan satu lagu, tombol B lagu lain."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_onbutton:A], play three [mu_tone] or more.",
-            "id": "Di [mb_onbutton:A], mainkan tiga [mu_tone] atau lebih."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onbutton"
-            },
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_onbutton:B], use [mu_settempo] and play another song.",
-            "id": "Di [mb_onbutton:B], pakai [mu_settempo] dan mainkan lagu lain."
-          },
-          "check": [
-            {
-              "usesBlock": "mu_settempo"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then A and B.",
-            "id": "Tekan Jalankan, lalu A dan B."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 2
-            },
-            {
-              "stat": "tones",
-              "min": 6
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Each button plays its own song.",
-        "id": "Setiap tombol memainkan lagunya sendiri."
-      }
-    },
-    {
-      "id": "mb-nightlight",
-      "level": "intermediate",
-      "ref": "RM-INT-STEAM-010",
-      "icon": [".###.", "##...", "#....", "##...", ".###."],
-      "title": {
-        "en": "Nightlight",
-        "id": "Lampu tidur"
-      },
-      "goal": {
-        "en": "All the LEDs turn on when it gets dark.",
-        "id": "Semua LED menyala saat gelap."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_forever], add [controls_if] with an \"else\".",
-            "id": "Di [mb_forever], tambahkan [controls_if] dengan \"jika tidak\"."
-          },
-          "check": [
-            {
-              "usesBlock": "controls_if"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "If [mb_light] is less than 50, show a full [mb_showleds]. Else [mb_clear].",
-            "id": "Jika [mb_light] kurang dari 50, tampilkan [mb_showleds] penuh. Jika tidak, [mb_clear]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_light"
-            },
-            {
-              "usesBlock": "mb_clear"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then slide the light slider to the left.",
-            "id": "Tekan Jalankan, lalu geser penggeser cahaya ke kiri."
-          },
-          "check": [
-            {
-              "stat": "sensed",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The LEDs light up in the dark and go off in the light.",
-        "id": "LED menyala saat gelap dan mati saat terang."
-      }
-    },
-    {
-      "id": "mb-sound-compass",
-      "level": "intermediate",
-      "ref": "RM-INT-STEAM-012",
-      "icon": ["..#..", ".###.", "#.#.#", "..#..", "..#.."],
-      "title": {
-        "en": "Sound compass",
-        "id": "Kompas bersuara"
-      },
-      "goal": {
-        "en": "Beep when the micro:bit points north.",
-        "id": "Berbunyi saat micro:bit menghadap utara."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_forever], add [controls_if] with [mb_compass].",
-            "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_compass]."
-          },
-          "check": [
-            {
-              "usesBlock": "controls_if"
-            },
-            {
-              "usesBlock": "mb_compass"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "If the heading is less than 20, play [mu_tone]. Else [mu_stop].",
-            "id": "Jika arahnya kurang dari 20, mainkan [mu_tone]. Jika tidak, [mu_stop]."
-          },
-          "check": [
-            {
-              "anyBlock": ["mu_tone", "mu_ring"]
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then turn the compass slider to 0.",
-            "id": "Tekan Jalankan, lalu putar penggeser kompas ke 0."
-          },
-          "check": [
-            {
-              "stat": "sensed",
-              "min": 2
-            },
-            {
-              "stat": "tones",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "It beeps only near north.",
-        "id": "Bunyinya hanya di dekat utara."
-      }
-    },
-    {
-      "id": "mb-maxmin-thermo",
-      "level": "advance",
-      "ref": "RM-ADV-STEAM-001",
-      "icon": ["..#..", ".#.#.", ".#.#.", ".###.", ".###."],
-      "title": {
-        "en": "Max-min thermometer",
-        "id": "Termometer tertinggi-terendah"
-      },
-      "goal": {
-        "en": "Remember the highest and lowest temperature.",
-        "id": "Ingat suhu tertinggi dan terendah."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_onstart], set \"high\" and \"low\" to [mb_temp] with [variables_set].",
-            "id": "Di [mb_onstart], atur \"tinggi\" dan \"rendah\" ke [mb_temp] dengan [variables_set]."
-          },
-          "check": [
-            {
-              "usesBlock": "variables_set"
-            },
-            {
-              "usesBlock": "mb_temp"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_forever], update them with [mt_minmax] (or [controls_if]).",
-            "id": "Di [mb_forever], perbarui keduanya dengan [mt_minmax] (atau [controls_if])."
-          },
-          "check": [
-            {
-              "anyBlock": ["mt_minmax", "controls_if"]
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Button A shows \"high\", button B shows \"low\".",
-            "id": "Tombol A menampilkan \"tinggi\", tombol B menampilkan \"rendah\"."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onbutton"
-            },
-            {
-              "usesBlock": "mb_shownum"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, move the temperature slider, then press A and B.",
-            "id": "Tekan Jalankan, geser penggeser suhu, lalu tekan A dan B."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 2
-            },
-            {
-              "stat": "sensed",
-              "min": 3
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "A and B show the highest and lowest values you slid to.",
-        "id": "A dan B menunjukkan nilai tertinggi dan terendah yang kamu geser."
-      }
-    },
-    {
-      "id": "mb-frere-jacques",
-      "level": "advance",
-      "ref": "RM-ADV-STEAM-002",
-      "icon": ["..##.", "..#.#", "..#..", "###..", "###.."],
-      "title": {
-        "en": "Frère Jacques loops",
-        "id": "Lagu dengan perulangan"
-      },
-      "goal": {
-        "en": "Play a round song using loops, so each line is written once.",
-        "id": "Mainkan lagu dengan perulangan, jadi tiap baris ditulis sekali saja."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Put each line of the song in [controls_repeat_ext:2].",
-            "id": "Taruh tiap baris lagu di dalam [controls_repeat_ext:2]."
-          },
-          "check": [
-            {
-              "usesBlock": "controls_repeat_ext"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Use four [mu_tone] for the first line.",
-            "id": "Pakai empat [mu_tone] untuk baris pertama."
-          },
-          "check": [
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run.",
-            "id": "Tekan Jalankan."
-          },
-          "check": [
-            {
-              "stat": "tones",
-              "min": 8
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Every line of the song plays twice.",
-        "id": "Setiap baris lagu berbunyi dua kali."
-      }
-    },
-    {
-      "id": "mb-pressure-alarm",
-      "level": "advance",
-      "ref": "RM-ADV-STEAM-004",
-      "icon": ["..#..", ".###.", ".###.", "#####", "..#.."],
-      "title": {
-        "en": "Pressure switch alarm",
-        "id": "Alarm tekanan"
-      },
-      "goal": {
-        "en": "Stepping on a pad at pin 0 starts an alarm. Button A stops it.",
-        "id": "Menginjak alas di pin 0 menyalakan alarm. Tombol A mematikannya."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_onpin:P0], set \"alarm\" to true with [variables_set].",
-            "id": "Di [mb_onpin:P0], atur \"alarm\" ke benar dengan [variables_set]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onpin"
-            },
-            {
-              "usesBlock": "variables_set"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_forever]: if \"alarm\", show [mb_showicon:no] and play [mu_tone].",
-            "id": "Di [mb_forever]: jika \"alarm\", tampilkan [mb_showicon:tidak] dan mainkan [mu_tone]."
-          },
-          "check": [
-            {
-              "usesBlock": "controls_if"
-            },
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_onbutton:A], set \"alarm\" to false. Press Run, pin 0, then A.",
-            "id": "Di [mb_onbutton:A], atur \"alarm\" ke salah. Tekan Jalankan, pin 0, lalu A."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onbutton"
-            },
-            {
-              "stat": "events",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The alarm keeps going until you press A.",
-        "id": "Alarm terus berbunyi sampai kamu menekan A."
-      }
-    },
-    {
-      "id": "mb-guitar-touch",
-      "level": "advance",
-      "ref": "RM-ADV-STEAM-005",
-      "icon": ["....#", "...#.", ".##..", "###..", ".#..."],
-      "title": {
-        "en": "Guitar 1: touch tune",
-        "id": "Gitar 1: nada sentuh"
-      },
-      "goal": {
-        "en": "Each pin plays its own note.",
-        "id": "Setiap pin memainkan nadanya sendiri."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Add [mb_onpin] for P0, P1 and P2.",
-            "id": "Tambahkan [mb_onpin] untuk P0, P1 dan P2."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onpin"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In each one, play a different [mu_tone].",
-            "id": "Di setiap blok, mainkan [mu_tone] yang berbeda."
-          },
-          "check": [
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then tap the three pins.",
-            "id": "Tekan Jalankan, lalu ketuk ketiga pin."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 3
-            },
-            {
-              "stat": "tones",
-              "min": 3
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Three pins give three notes.",
-        "id": "Tiga pin memberi tiga nada."
-      }
-    },
-    {
-      "id": "mb-guitar-chord",
-      "level": "advance",
-      "ref": "RM-ADV-STEAM-006",
-      "icon": ["....#", "...#.", ".##..", "###..", ".#..."],
-      "title": {
-        "en": "Guitar 2: hold a note",
-        "id": "Gitar 2: tahan nada"
-      },
-      "goal": {
-        "en": "A note rings as long as you hold a pin.",
-        "id": "Nada berbunyi selama pin ditahan."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_forever], add [controls_if] with [mb_pinis:P0].",
-            "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_pinis:P0]."
-          },
-          "check": [
-            {
-              "usesBlock": "controls_if"
-            },
-            {
-              "usesBlock": "mb_pinis"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "If pressed, [mu_ring] a note. Else [mu_stop].",
-            "id": "Jika ditekan, [mu_ring] sebuah nada. Jika tidak, [mu_stop]."
-          },
-          "check": [
-            {
-              "usesBlock": "mu_ring"
-            },
-            {
-              "usesBlock": "mu_stop"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Add an \"else if\" for P1 with another note. Press Run and hold the pins.",
-            "id": "Tambahkan \"jika tidak, jika\" untuk P1 dengan nada lain. Tekan Jalankan dan tahan pinnya."
-          },
-          "check": [
-            {
-              "stat": "sensed",
-              "min": 3
-            },
-            {
-              "stat": "tones",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The note lasts while the pin is held.",
-        "id": "Nada bertahan selama pin ditahan."
-      }
-    },
-    {
-      "id": "mb-light-meter",
-      "level": "advance",
-      "ref": "RM-ADV-STEAM-009",
-      "icon": [".....", "#....", "#..#.", "##.##", "#####"],
-      "title": {
-        "en": "Energy light meter",
-        "id": "Pengukur cahaya"
-      },
-      "goal": {
-        "en": "Show the light as bars and write the number to the Console.",
-        "id": "Tampilkan cahaya sebagai batang dan tulis angkanya ke Konsol."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_forever], use [ld_bar] with [mb_light] up to 255.",
-            "id": "Di [mb_forever], pakai [ld_bar] berisi [mb_light] sampai 255."
-          },
-          "check": [
-            {
-              "usesBlock": "ld_bar"
-            },
-            {
-              "usesBlock": "mb_light"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Add [sr_value:light] with [mb_light] and [mb_pause:500].",
-            "id": "Tambahkan [sr_value:cahaya] berisi [mb_light] dan [mb_pause:500]."
-          },
-          "check": [
-            {
-              "usesBlock": "sr_value"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then move the light slider.",
-            "id": "Tekan Jalankan, lalu geser penggeser cahaya."
-          },
-          "check": [
-            {
-              "stat": "printed",
-              "min": 2
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The bars and the Console change together.",
-        "id": "Batang dan Konsol berubah bersamaan."
-      }
-    },
-    {
-      "id": "mb-datalogger",
-      "level": "advance",
-      "ref": "RM-ADV-STEAM-010",
-      "icon": [".....", "#....", "#..#.", "##.##", "#####"],
-      "title": {
-        "en": "Weather data logger",
-        "id": "Pencatat data cuaca"
-      },
-      "goal": {
-        "en": "Every second, write the temperature and the light to the Console.",
-        "id": "Setiap detik, tulis suhu dan cahaya ke Konsol."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Add [lp_every:1000].",
-            "id": "Tambahkan [lp_every:1000]."
-          },
-          "check": [
-            {
-              "usesBlock": "lp_every"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Inside, two [sr_value]: \"temp\" with [mb_temp], \"light\" with [mb_light].",
-            "id": "Di dalamnya, dua [sr_value]: \"suhu\" berisi [mb_temp], \"cahaya\" berisi [mb_light]."
-          },
-          "check": [
-            {
-              "usesBlock": "sr_value"
-            },
-            {
-              "usesBlock": "mb_temp"
-            },
-            {
-              "usesBlock": "mb_light"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run and move both sliders.",
-            "id": "Tekan Jalankan dan geser kedua penggeser."
-          },
-          "check": [
-            {
-              "stat": "printed",
-              "min": 4
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Pairs of numbers fill the Console like a log.",
-        "id": "Pasangan angka memenuhi Konsol seperti catatan."
-      },
-      "adapted": {
-        "en": "Without a second micro:bit and the board's memory, the log goes to the Console.",
-        "id": "Tanpa micro:bit kedua dan memori papan, catatannya ditulis ke Konsol."
-      }
-    },
-    {
-      "id": "mb-tilt-alarm",
-      "level": "advance",
-      "ref": "RM-ADV-STEAM-011",
-      "icon": ["#...#", ".#.#.", ".....", "#####", "#.#.#"],
-      "title": {
-        "en": "Tilt alarm",
-        "id": "Alarm guncang"
-      },
-      "goal": {
-        "en": "If someone shakes the micro:bit, show an angry face and ring.",
-        "id": "Jika ada yang menggoyang micro:bit, tampilkan wajah marah dan berbunyi."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Add [mb_ongesture].",
-            "id": "Tambahkan [mb_ongesture]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_ongesture"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Inside: [mb_showicon:angry] and [controls_repeat_ext:3] [mu_tone].",
-            "id": "Di dalamnya: [mb_showicon:marah] dan [controls_repeat_ext:3] [mu_tone]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_showicon"
-            },
-            {
-              "usesBlock": "controls_repeat_ext"
-            },
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then Shake.",
-            "id": "Tekan Jalankan, lalu Goyang."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 1
-            },
-            {
-              "stat": "tones",
-              "min": 3
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Shaking makes the face angry and the alarm ring.",
-        "id": "Goyangan membuat wajah marah dan alarm berbunyi."
-      }
-    },
-    {
-      "id": "mb-light-timer",
-      "level": "advance",
-      "ref": "RM-ADV-STEAM-012",
-      "icon": [".###.", "#.#.#", "#.###", "#...#", ".###."],
-      "title": {
-        "en": "Energy light timer",
-        "id": "Pengatur waktu lampu"
-      },
-      "goal": {
-        "en": "Measure how many seconds the light was on.",
-        "id": "Ukur berapa detik lampu menyala."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "When [mb_light] goes above 100, [variables_set] \"start\" to [mb_runtime].",
-            "id": "Saat [mb_light] lebih dari 100, [variables_set] \"mulai\" ke [mb_runtime]."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_light"
-            },
-            {
-              "usesBlock": "variables_set"
-            },
-            {
-              "usesBlock": "mb_runtime"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "When it gets dark again, show the seconds with [mb_shownum].",
-            "id": "Saat gelap lagi, tampilkan detiknya dengan [mb_shownum]."
-          },
-          "check": [
-            {
-              "usesBlock": "controls_if"
-            },
-            {
-              "usesBlock": "mb_shownum"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, slide the light up, wait, then down.",
-            "id": "Tekan Jalankan, geser cahaya naik, tunggu, lalu turunkan."
-          },
-          "check": [
-            {
-              "stat": "sensed",
-              "min": 3
-            },
-            {
-              "stat": "shown",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "After dark, the screen shows how long the light was on.",
-        "id": "Setelah gelap, layar menunjukkan berapa lama lampu menyala."
-      }
-    },
-    {
-      "id": "mb-reaction-game",
-      "level": "expert",
-      "ref": "RM-EXP-STEAM-002",
-      "icon": ["..#..", "..#..", "..#..", ".....", "..#.."],
-      "title": {
-        "en": "Reaction game",
-        "id": "Game reaksi"
-      },
-      "goal": {
-        "en": "A picture appears after a surprise wait. Press A as fast as you can.",
-        "id": "Gambar muncul setelah jeda kejutan. Tekan A secepat mungkin."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_onstart], wait [mb_pause] for [mt_random:1000|4000] ms, then show a picture.",
-            "id": "Di [mb_onstart], tunggu [mb_pause] selama [mt_random:1000|4000] md, lalu tampilkan gambar."
-          },
-          "check": [
-            {
-              "usesBlock": "mt_random"
-            },
-            {
-              "usesBlock": "mb_pause"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Right after the picture, [variables_set] \"start\" to [mb_runtime].",
-            "id": "Tepat setelah gambar, [variables_set] \"mulai\" ke [mb_runtime]."
-          },
-          "check": [
-            {
-              "usesBlock": "variables_set"
-            },
-            {
-              "usesBlock": "mb_runtime"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_onbutton:A], show [mb_runtime] − start: your time in ms.",
-            "id": "Di [mb_onbutton:A], tampilkan [mb_runtime] − mulai: waktumu dalam md."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onbutton"
-            },
-            {
-              "usesBlock": "math_arithmetic"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run and react!",
-            "id": "Tekan Jalankan dan bereaksilah!"
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "A small number means a fast reaction.",
-        "id": "Angka kecil berarti reaksimu cepat."
-      },
-      "adapted": {
-        "en": "The physical switch is button A in the simulator.",
-        "id": "Sakelar fisik diganti tombol A di simulator."
-      }
-    },
-    {
-      "id": "mb-guitar-octaves",
-      "level": "expert",
-      "ref": "RM-EXP-STEAM-003",
-      "icon": ["....#", "...#.", ".##..", "###..", ".#..."],
-      "title": {
-        "en": "Guitar 3: octaves",
-        "id": "Gitar 3: oktaf"
-      },
-      "goal": {
-        "en": "Button A plays low notes, button B the same notes high.",
-        "id": "Tombol A memainkan nada rendah, tombol B nada yang sama versi tinggi."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_onbutton:A], play three low [mu_tone].",
-            "id": "Di [mb_onbutton:A], mainkan tiga [mu_tone] rendah."
-          },
-          "check": [
-            {
-              "usesBlock": "mb_onbutton"
-            },
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "In [mb_onbutton:B], play the same notes one octave higher.",
-            "id": "Di [mb_onbutton:B], mainkan nada yang sama satu oktaf lebih tinggi."
-          }
-        },
-        {
-          "text": {
-            "en": "Make a function for the tune and use it in both buttons.",
-            "id": "Buat fungsi untuk lagunya dan pakai di kedua tombol."
-          },
-          "check": [
-            {
-              "usesBlock": "my_define"
-            },
-            {
-              "usesBlock": "my_call"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then A and B.",
-            "id": "Tekan Jalankan, lalu A dan B."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 2
-            },
-            {
-              "stat": "tones",
-              "min": 6
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "Same tune, two heights.",
-        "id": "Lagu yang sama, dua ketinggian nada."
-      }
-    },
-    {
-      "id": "mb-energy-cost",
-      "level": "expert",
-      "ref": "RM-EXP-STEAM-004",
-      "icon": ["...#.", "..#..", ".###.", "..#..", ".#..."],
-      "title": {
-        "en": "Energy cost calculator",
-        "id": "Kalkulator biaya listrik"
-      },
-      "goal": {
-        "en": "Work out what a lamp costs: watts × hours × price.",
-        "id": "Hitung biaya lampu: watt × jam × harga."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "Set \"watts\" to 10 and \"price\" to 1500 with [variables_set].",
-            "id": "Atur \"watt\" ke 10 dan \"harga\" ke 1500 dengan [variables_set]."
-          },
-          "check": [
-            {
-              "usesBlock": "variables_set"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Button A adds one hour with [math_change].",
-            "id": "Tombol A menambah satu jam dengan [math_change]."
-          },
-          "check": [
-            {
-              "usesBlock": "math_change"
-            },
-            {
-              "usesBlock": "mb_onbutton"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Button B shows watts × hours × price ÷ 1000 with [math_arithmetic].",
-            "id": "Tombol B menampilkan watt × jam × harga ÷ 1000 dengan [math_arithmetic]."
-          },
-          "check": [
-            {
-              "usesBlock": "math_arithmetic"
-            },
-            {
-              "usesBlock": "mb_shownum"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, press A a few times, then B.",
-            "id": "Tekan Jalankan, tekan A beberapa kali, lalu B."
-          },
-          "check": [
-            {
-              "stat": "events",
-              "min": 3
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The cost grows with every hour you add.",
-        "id": "Biaya bertambah setiap jam yang kamu tambahkan."
-      }
-    },
-    {
-      "id": "mb-pir-alarm",
-      "level": "expert",
-      "ref": "RM-EXP-STEAM-005",
-      "icon": ["#...#", ".#.#.", "..#..", ".###.", "#####"],
-      "title": {
-        "en": "Movement alarm",
-        "id": "Alarm gerakan"
-      },
-      "goal": {
-        "en": "A motion sensor on pin 1 starts an alarm.",
-        "id": "Sensor gerak di pin 1 menyalakan alarm."
-      },
-      "steps": [
-        {
-          "text": {
-            "en": "In [mb_forever], read the sensor with [pn_dread:P1].",
-            "id": "Di [mb_forever], baca sensor dengan [pn_dread:P1]."
-          },
-          "check": [
-            {
-              "usesBlock": "pn_dread"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "If it is 1, show [mb_showicon:no] and play [mu_tone]. Else [mb_clear].",
-            "id": "Jika nilainya 1, tampilkan [mb_showicon:tidak] dan mainkan [mu_tone]. Jika tidak, [mb_clear]."
-          },
-          "check": [
-            {
-              "usesBlock": "controls_if"
-            },
-            {
-              "usesBlock": "mu_tone"
-            }
-          ]
-        },
-        {
-          "text": {
-            "en": "Press Run, then press pin 1 (someone walks by).",
-            "id": "Tekan Jalankan, lalu tekan pin 1 (ada orang lewat)."
-          },
-          "check": [
-            {
-              "stat": "sensed",
-              "min": 2
-            },
-            {
-              "stat": "tones",
-              "min": 1
-            }
-          ]
-        }
-      ],
-      "test": {
-        "en": "The alarm goes off only while pin 1 is pressed.",
-        "id": "Alarm menyala hanya saat pin 1 ditekan."
-      },
-      "adapted": {
-        "en": "Pressing pin 1 stands in for the motion sensor.",
-        "id": "Menekan pin 1 menggantikan sensor gerak."
-      }
+     ]
     }
-  ]
+   ],
+   "test": {
+    "en": "The face changes every time you press a button.",
+    "id": "Wajah berganti setiap kali tombol ditekan."
+   }
+  },
+  {
+   "id": "mb-get-up",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-002",
+   "icon": [
+    "#.#.#",
+    ".###.",
+    "##.##",
+    ".###.",
+    "#.#.#"
+   ],
+   "title": {
+    "en": "Get up!",
+    "id": "Bangun pagi!"
+   },
+   "goal": {
+    "en": "When the sun comes up, show a sun and play an alarm.",
+    "id": "Saat matahari terbit, tampilkan matahari dan bunyikan alarm."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_forever], put [controls_if] that checks [mb_light] is more than 100.",
+      "id": "Di [mb_forever], taruh [controls_if] yang mengecek [mb_light] lebih dari 100."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_forever"
+      },
+      {
+       "usesBlock": "controls_if"
+      },
+      {
+       "usesBlock": "mb_light"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Inside \"if\", show [mb_showleds] of a sun and [mu_tone].",
+      "id": "Di dalam \"jika\", tampilkan [mb_showleds] matahari dan [mu_tone]."
+     },
+     "check": [
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then slide the light slider to the right.",
+      "id": "Tekan Jalankan, lalu geser penggeser cahaya ke kanan."
+     },
+     "check": [
+      {
+       "stat": "sensed",
+       "min": 1
+      },
+      {
+       "stat": "tones",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Bright light makes the sun appear and the alarm ring.",
+    "id": "Cahaya terang membuat matahari muncul dan alarm berbunyi."
+   }
+  },
+  {
+   "id": "mb-sensory-toy",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-003",
+   "icon": [
+    "..#..",
+    ".###.",
+    "#####",
+    ".###.",
+    "..#.."
+   ],
+   "title": {
+    "en": "Sensory toy",
+    "id": "Mainan sensorik"
+   },
+   "goal": {
+    "en": "The micro:bit reacts when you shake it or touch its logo.",
+    "id": "micro:bit bereaksi saat digoyang atau logonya disentuh."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Add [mb_ongesture] with a picture and [mu_tone].",
+      "id": "Tambahkan [mb_ongesture] berisi gambar dan [mu_tone]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_ongesture"
+      },
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Add [mb_onlogo:pressed] with another picture.",
+      "id": "Tambahkan [mb_onlogo:ditekan] berisi gambar lain."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onlogo"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then press Shake and touch the logo.",
+      "id": "Tekan Jalankan, lalu tekan Goyang dan sentuh logo."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Each touch or shake gives its own picture.",
+    "id": "Setiap sentuhan atau guncangan punya gambar sendiri."
+   }
+  },
+  {
+   "id": "mb-name-badge",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-004",
+   "icon": [
+    "#...#",
+    "##..#",
+    "#.#.#",
+    "#..##",
+    "#...#"
+   ],
+   "title": {
+    "en": "Name badge",
+    "id": "Lencana nama"
+   },
+   "goal": {
+    "en": "Your name scrolls across the LEDs.",
+    "id": "Namamu berjalan di layar LED."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Put [mb_showstr] inside [mb_forever].",
+      "id": "Taruh [mb_showstr] di dalam [mb_forever]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_showstr"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Type your name in the block.",
+      "id": "Ketik namamu di blok itu."
+     }
+    },
+    {
+     "text": {
+      "en": "Press Run.",
+      "id": "Tekan Jalankan."
+     },
+     "check": [
+      {
+       "stat": "shown",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Your name scrolls again and again.",
+    "id": "Namamu berjalan terus-menerus."
+   }
+  },
+  {
+   "id": "mb-get-silly",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-005",
+   "icon": [
+    "#...#",
+    ".....",
+    "#####",
+    "...##",
+    "...##"
+   ],
+   "title": {
+    "en": "Get silly",
+    "id": "Wajah lucu"
+   },
+   "goal": {
+    "en": "Show three faces one after another, again and again.",
+    "id": "Tampilkan tiga wajah bergantian terus-menerus."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Put three [mb_showicon] inside [mb_forever].",
+      "id": "Taruh tiga [mb_showicon] di dalam [mb_forever]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_forever"
+      },
+      {
+       "usesBlock": "mb_showicon"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Choose a different face in each one.",
+      "id": "Pilih wajah yang berbeda di setiap blok."
+     }
+    },
+    {
+     "text": {
+      "en": "Press Run.",
+      "id": "Tekan Jalankan."
+     },
+     "check": [
+      {
+       "stat": "shown",
+       "min": 3
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The faces take turns on the screen.",
+    "id": "Wajah-wajah bergantian di layar."
+   }
+  },
+  {
+   "id": "mb-sunlight",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-007",
+   "icon": [
+    "....#",
+    "...##",
+    "..###",
+    ".####",
+    "#####"
+   ],
+   "title": {
+    "en": "Sunlight sensor",
+    "id": "Sensor cahaya matahari"
+   },
+   "goal": {
+    "en": "The more light, the more LEDs turn on.",
+    "id": "Makin terang, makin banyak LED yang menyala."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_forever], add [ld_bar].",
+      "id": "Di [mb_forever], tambahkan [ld_bar]."
+     },
+     "check": [
+      {
+       "usesBlock": "ld_bar"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Put [mb_light] in it, up to 255.",
+      "id": "Masukkan [mb_light] ke dalamnya, sampai 255."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_light"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then move the light slider.",
+      "id": "Tekan Jalankan, lalu geser penggeser cahaya."
+     },
+     "check": [
+      {
+       "stat": "sensed",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The bars grow when you slide to the right.",
+    "id": "Batang makin tinggi saat digeser ke kanan."
+   }
+  },
+  {
+   "id": "mb-dice",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-008",
+   "icon": [
+    "#...#",
+    ".....",
+    "..#..",
+    ".....",
+    "#...#"
+   ],
+   "title": {
+    "en": "Graphical dice",
+    "id": "Dadu digital"
+   },
+   "goal": {
+    "en": "Shake the micro:bit to roll a number from 1 to 6.",
+    "id": "Guncang micro:bit untuk mengocok angka 1 sampai 6."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Add [mb_ongesture].",
+      "id": "Tambahkan [mb_ongesture]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_ongesture"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Inside, show [mb_shownum] with [mt_random:1|6].",
+      "id": "Di dalamnya, tampilkan [mb_shownum] berisi [mt_random:1|6]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_shownum"
+      },
+      {
+       "usesBlock": "mt_random"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then press Shake a few times.",
+      "id": "Tekan Jalankan, lalu tekan Goyang beberapa kali."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "A new number shows after every shake.",
+    "id": "Angka baru muncul setiap kali diguncang."
+   }
+  },
+  {
+   "id": "mb-counter",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-009",
+   "icon": [
+    "..#..",
+    ".##..",
+    "..#..",
+    "..#..",
+    ".###."
+   ],
+   "title": {
+    "en": "Counter",
+    "id": "Penghitung"
+   },
+   "goal": {
+    "en": "Button A adds 1. Button B starts again from 0.",
+    "id": "Tombol A menambah 1. Tombol B mulai lagi dari 0."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Make a variable \"count\". In [mb_onbutton:A], use [math_change] by 1.",
+      "id": "Buat variabel \"hitung\". Di [mb_onbutton:A], pakai [math_change] 1."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onbutton"
+      },
+      {
+       "usesBlock": "math_change"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Show the count with [mb_shownum].",
+      "id": "Tampilkan hitungan dengan [mb_shownum]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_shownum"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_onbutton:B], use [variables_set] to 0.",
+      "id": "Di [mb_onbutton:B], pakai [variables_set] ke 0."
+     },
+     "check": [
+      {
+       "usesBlock": "variables_set"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, press A three times, then B.",
+      "id": "Tekan Jalankan, tekan A tiga kali, lalu B."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 4
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The number goes up with A and back to 0 with B.",
+    "id": "Angka naik dengan A dan kembali 0 dengan B."
+   }
+  },
+  {
+   "id": "mb-sun",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-010",
+   "icon": [
+    "#.#.#",
+    ".###.",
+    "##.##",
+    ".###.",
+    "#.#.#"
+   ],
+   "title": {
+    "en": "Here comes the sun",
+    "id": "Matahari terbit"
+   },
+   "goal": {
+    "en": "Draw your own sun on the LEDs.",
+    "id": "Gambar mataharimu sendiri di LED."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Put [mb_showleds] inside [mb_onstart].",
+      "id": "Taruh [mb_showleds] di dalam [mb_onstart]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_showleds"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Tap the squares to draw a sun.",
+      "id": "Ketuk kotak-kotaknya untuk menggambar matahari."
+     }
+    },
+    {
+     "text": {
+      "en": "Press Run.",
+      "id": "Tekan Jalankan."
+     },
+     "check": [
+      {
+       "stat": "shown",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Your sun shows on the simulator.",
+    "id": "Mataharimu muncul di simulator."
+   }
+  },
+  {
+   "id": "mb-touch-heart",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-011",
+   "icon": [
+    ".#.#.",
+    "#####",
+    "#####",
+    ".###.",
+    "..#.."
+   ],
+   "title": {
+    "en": "Touch heart",
+    "id": "Hati sentuh"
+   },
+   "goal": {
+    "en": "Touch the logo and a heart lights up.",
+    "id": "Sentuh logo dan hati menyala."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Add [mb_onlogo:pressed].",
+      "id": "Tambahkan [mb_onlogo:ditekan]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onlogo"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Inside, show [mb_showicon:heart], then [mb_clear].",
+      "id": "Di dalamnya, tampilkan [mb_showicon:hati], lalu [mb_clear]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_showicon"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then touch the logo.",
+      "id": "Tekan Jalankan, lalu sentuh logo."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The heart shows every time the logo is touched.",
+    "id": "Hati muncul setiap kali logo disentuh."
+   }
+  },
+  {
+   "id": "mb-animal",
+   "level": "starter",
+   "ref": "RM-STR-STEAM-012",
+   "icon": [
+    ".##..",
+    "###..",
+    ".####",
+    ".###.",
+    "....."
+   ],
+   "title": {
+    "en": "Animal animation",
+    "id": "Animasi hewan"
+   },
+   "goal": {
+    "en": "Draw an animal in two poses so it moves.",
+    "id": "Gambar hewan dalam dua gaya supaya bergerak."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Put two [mb_showleds] inside [mb_forever].",
+      "id": "Taruh dua [mb_showleds] di dalam [mb_forever]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_forever"
+      },
+      {
+       "usesBlock": "mb_showleds"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Draw the animal a little different in each one.",
+      "id": "Gambar hewannya sedikit berbeda di setiap blok."
+     }
+    },
+    {
+     "text": {
+      "en": "Press Run.",
+      "id": "Tekan Jalankan."
+     },
+     "check": [
+      {
+       "stat": "shown",
+       "min": 4
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The animal moves between the two pictures.",
+    "id": "Hewan bergerak di antara dua gambar."
+   }
+  },
+  {
+   "id": "mb-flashing-emotions",
+   "level": "beginner",
+   "ref": "RM-BEG-STEAM-001",
+   "icon": [
+    ".....",
+    ".#.#.",
+    ".###.",
+    "..#..",
+    "....."
+   ],
+   "title": {
+    "en": "Flashing emotions",
+    "id": "Emosi berkedip"
+   },
+   "goal": {
+    "en": "Button A makes a happy face flash three times.",
+    "id": "Tombol A membuat wajah senang berkedip tiga kali."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_onbutton:A], add [controls_repeat_ext:3].",
+      "id": "Di [mb_onbutton:A], tambahkan [controls_repeat_ext:3]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onbutton"
+      },
+      {
+       "usesBlock": "controls_repeat_ext"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Inside the loop: [mb_showicon:happy], then [mb_clear].",
+      "id": "Di dalam perulangan: [mb_showicon:senang], lalu [mb_clear]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_showicon"
+      },
+      {
+       "usesBlock": "mb_clear"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Do the same for B with a sad face. Press Run and A.",
+      "id": "Buat yang sama untuk B dengan wajah sedih. Tekan Jalankan dan A."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 1
+      },
+      {
+       "stat": "shown",
+       "min": 3
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The face flashes on and off three times.",
+    "id": "Wajah menyala dan mati tiga kali."
+   }
+  },
+  {
+   "id": "mb-times-table",
+   "level": "beginner",
+   "ref": "RM-BEG-STEAM-002",
+   "icon": [
+    "#...#",
+    ".#.#.",
+    "..#..",
+    ".#.#.",
+    "#...#"
+   ],
+   "title": {
+    "en": "Times table tester",
+    "id": "Uji perkalian"
+   },
+   "goal": {
+    "en": "Button A gives two random numbers. Button B shows the answer.",
+    "id": "Tombol A memberi dua angka acak. Tombol B menunjukkan jawabannya."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_onbutton:A], use [variables_set] for \"a\" and \"b\" with [mt_random:1|12].",
+      "id": "Di [mb_onbutton:A], pakai [variables_set] untuk \"a\" dan \"b\" dengan [mt_random:1|12]."
+     },
+     "check": [
+      {
+       "usesBlock": "variables_set"
+      },
+      {
+       "usesBlock": "mt_random"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Show \"a\" and \"b\" with [mb_shownum].",
+      "id": "Tampilkan \"a\" dan \"b\" dengan [mb_shownum]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_shownum"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_onbutton:B], show a × b with [math_arithmetic].",
+      "id": "Di [mb_onbutton:B], tampilkan a × b dengan [math_arithmetic]."
+     },
+     "check": [
+      {
+       "usesBlock": "math_arithmetic"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, guess the answer, then press B.",
+      "id": "Tekan Jalankan, tebak jawabannya, lalu tekan B."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "B shows the right answer for the two numbers.",
+    "id": "B menunjukkan jawaban yang benar untuk dua angka itu."
+   }
+  },
+  {
+   "id": "mb-sunbeams",
+   "level": "beginner",
+   "ref": "RM-BEG-STEAM-003",
+   "icon": [
+    "..#..",
+    "#.#.#",
+    ".###.",
+    "#.#.#",
+    "..#.."
+   ],
+   "title": {
+    "en": "Shining sunbeams",
+    "id": "Sinar matahari"
+   },
+   "goal": {
+    "en": "Make the sun's rays blink by turning single LEDs on and off.",
+    "id": "Buat sinar matahari berkedip dengan menyalakan dan mematikan satu per satu LED."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Show the middle of the sun with [ld_plot:2|2].",
+      "id": "Nyalakan tengah matahari dengan [ld_plot:2|2]."
+     },
+     "check": [
+      {
+       "usesBlock": "ld_plot"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_forever], use [ld_toggle] on the corners, then [mb_pause].",
+      "id": "Di [mb_forever], pakai [ld_toggle] di sudut-sudut, lalu [mb_pause]."
+     },
+     "check": [
+      {
+       "usesBlock": "ld_toggle"
+      },
+      {
+       "usesBlock": "mb_pause"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run.",
+      "id": "Tekan Jalankan."
+     },
+     "check": [
+      {
+       "stat": "shown",
+       "min": 5
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The corner LEDs blink around the middle.",
+    "id": "LED di sudut berkedip di sekitar titik tengah."
+   }
+  },
+  {
+   "id": "mb-beating-heart",
+   "level": "beginner",
+   "ref": "RM-BEG-STEAM-004",
+   "icon": [
+    ".#.#.",
+    "#####",
+    "#####",
+    ".###.",
+    "..#.."
+   ],
+   "title": {
+    "en": "Beating heart",
+    "id": "Detak jantung"
+   },
+   "goal": {
+    "en": "A big heart and a small heart take turns, like a heartbeat.",
+    "id": "Hati besar dan hati kecil bergantian, seperti detak jantung."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_forever], add [mb_showicon:heart], then small heart.",
+      "id": "Di [mb_forever], tambahkan [mb_showicon:hati], lalu hati kecil."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_forever"
+      },
+      {
+       "usesBlock": "mb_showicon"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Add [mb_pause] to set the speed of the beat.",
+      "id": "Tambahkan [mb_pause] untuk mengatur kecepatan detaknya."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_pause"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run.",
+      "id": "Tekan Jalankan."
+     },
+     "check": [
+      {
+       "stat": "shown",
+       "min": 4
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The heart beats again and again.",
+    "id": "Hati berdetak terus-menerus."
+   }
+  },
+  {
+   "id": "mb-send-smile",
+   "level": "beginner",
+   "ref": "RM-BEG-STEAM-005",
+   "icon": [
+    ".....",
+    ".#.#.",
+    ".....",
+    "#...#",
+    ".###."
+   ],
+   "title": {
+    "en": "Send a smile",
+    "id": "Kirim senyum"
+   },
+   "goal": {
+    "en": "Draw a smile with button A and clear it with button B.",
+    "id": "Gambar senyum dengan tombol A dan hapus dengan tombol B."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_onbutton:A], draw a smile with [mb_showleds].",
+      "id": "Di [mb_onbutton:A], gambar senyum dengan [mb_showleds]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onbutton"
+      },
+      {
+       "usesBlock": "mb_showleds"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_onbutton:B], use [mb_clear].",
+      "id": "Di [mb_onbutton:B], pakai [mb_clear]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_clear"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then A and B.",
+      "id": "Tekan Jalankan, lalu A dan B."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "A shows your smile, B clears the screen.",
+    "id": "A menampilkan senyummu, B menghapus layar."
+   },
+   "adapted": {
+    "en": "Sending the smile by radio needs a second micro:bit, so this mission draws it on one board.",
+    "id": "Mengirim senyum lewat radio butuh micro:bit kedua, jadi misi ini menggambarnya di satu papan."
+   }
+  },
+  {
+   "id": "mb-thermometer",
+   "level": "beginner",
+   "ref": "RM-BEG-STEAM-006",
+   "icon": [
+    "..#..",
+    ".#.#.",
+    ".#.#.",
+    ".###.",
+    ".###."
+   ],
+   "title": {
+    "en": "Thermometer",
+    "id": "Termometer"
+   },
+   "goal": {
+    "en": "Show the temperature, and a sun when it is hot.",
+    "id": "Tampilkan suhu, dan matahari saat panas."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_forever], show [mb_shownum] with [mb_temp].",
+      "id": "Di [mb_forever], tampilkan [mb_shownum] berisi [mb_temp]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_forever"
+      },
+      {
+       "usesBlock": "mb_temp"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Add [controls_if]: if [mb_temp] is more than 30, show a sun.",
+      "id": "Tambahkan [controls_if]: jika [mb_temp] lebih dari 30, tampilkan matahari."
+     },
+     "check": [
+      {
+       "usesBlock": "controls_if"
+      },
+      {
+       "usesBlock": "logic_compare"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then move the temperature slider.",
+      "id": "Tekan Jalankan, lalu geser penggeser suhu."
+     },
+     "check": [
+      {
+       "stat": "sensed",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The number follows the slider, and the sun shows above 30 °C.",
+    "id": "Angkanya mengikuti penggeser, dan matahari muncul di atas 30 °C."
+   }
+  },
+  {
+   "id": "mb-compass",
+   "level": "beginner",
+   "ref": "RM-BEG-STEAM-009",
+   "icon": [
+    "..#..",
+    ".###.",
+    "#.#.#",
+    "..#..",
+    "..#.."
+   ],
+   "title": {
+    "en": "Compass north",
+    "id": "Kompas utara"
+   },
+   "goal": {
+    "en": "Show N when the micro:bit points north.",
+    "id": "Tampilkan U saat micro:bit menghadap utara."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_forever], add [controls_if] with [mb_compass].",
+      "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_compass]."
+     },
+     "check": [
+      {
+       "usesBlock": "controls_if"
+      },
+      {
+       "usesBlock": "mb_compass"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "If the heading is less than 45, show [mb_showstr:N]. Else [mb_clear].",
+      "id": "Jika arahnya kurang dari 45, tampilkan [mb_showstr:U]. Jika tidak, [mb_clear]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_showstr"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then turn the compass slider.",
+      "id": "Tekan Jalankan, lalu putar penggeser kompas."
+     },
+     "check": [
+      {
+       "stat": "sensed",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The letter shows only near 0°.",
+    "id": "Hurufnya muncul hanya di dekat 0°."
+   }
+  },
+  {
+   "id": "mb-conductivity",
+   "level": "beginner",
+   "ref": "RM-BEG-STEAM-010",
+   "icon": [
+    "...#.",
+    "..#..",
+    ".###.",
+    "..#..",
+    ".#..."
+   ],
+   "title": {
+    "en": "Conductivity tester",
+    "id": "Uji penghantar listrik"
+   },
+   "goal": {
+    "en": "Find out which things let electricity through pin 0.",
+    "id": "Cari tahu benda apa yang menghantarkan listrik lewat pin 0."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Add [mb_onpin:P0].",
+      "id": "Tambahkan [mb_onpin:P0]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onpin"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Inside, show [mb_showicon:yes] and play [mu_tone].",
+      "id": "Di dalamnya, tampilkan [mb_showicon:ya] dan mainkan [mu_tone]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_showicon"
+      },
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then press pin 0 (like touching it with a key).",
+      "id": "Tekan Jalankan, lalu tekan pin 0 (seperti menyentuhnya dengan kunci)."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "A tick and a beep mean the thing conducts.",
+    "id": "Tanda centang dan bunyi berarti benda itu menghantarkan listrik."
+   }
+  },
+  {
+   "id": "mb-activity-arrays",
+   "level": "beginner",
+   "ref": "RM-BEG-STEAM-012",
+   "icon": [
+    "#.###",
+    ".....",
+    "#.###",
+    ".....",
+    "#.###"
+   ],
+   "title": {
+    "en": "Activity arrays",
+    "id": "Daftar kegiatan"
+   },
+   "goal": {
+    "en": "Keep a list of activities and pick one at random.",
+    "id": "Simpan daftar kegiatan dan pilih satu secara acak."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_onstart], use [ls_add] three times: \"run\", \"jump\", \"dance\".",
+      "id": "Di [mb_onstart], pakai [ls_add] tiga kali: \"lari\", \"lompat\", \"menari\"."
+     },
+     "check": [
+      {
+       "usesBlock": "ls_add"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_onbutton:A], show [mb_showstr] of [ls_item] at [mt_random:0|2].",
+      "id": "Di [mb_onbutton:A], tampilkan [mb_showstr] dari [ls_item] di [mt_random:0|2]."
+     },
+     "check": [
+      {
+       "usesBlock": "ls_item"
+      },
+      {
+       "usesBlock": "mt_random"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then press A.",
+      "id": "Tekan Jalankan, lalu tekan A."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Each press shows one activity from the list.",
+    "id": "Setiap tekanan menampilkan satu kegiatan dari daftar."
+   }
+  },
+  {
+   "id": "mb-touch-timer",
+   "level": "intermediate",
+   "ref": "RM-INT-STEAM-001",
+   "icon": [
+    ".###.",
+    "#.#.#",
+    "#.###",
+    "#...#",
+    ".###."
+   ],
+   "title": {
+    "en": "Touch timer",
+    "id": "Pengatur waktu sentuh"
+   },
+   "goal": {
+    "en": "Touch the logo to count down from 5 and beep at 0.",
+    "id": "Sentuh logo untuk menghitung mundur dari 5 dan berbunyi di 0."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_onlogo:pressed], use [lp_for] or [controls_repeat_ext] to count 5 times.",
+      "id": "Di [mb_onlogo:ditekan], pakai [lp_for] atau [controls_repeat_ext] untuk menghitung 5 kali."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onlogo"
+      },
+      {
+       "anyBlock": [
+        "lp_for",
+        "controls_repeat_ext",
+        "lp_while"
+       ]
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Show the number with [mb_shownum] and wait [mb_pause:1000].",
+      "id": "Tampilkan angkanya dengan [mb_shownum] dan tunggu [mb_pause:1000]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_shownum"
+      },
+      {
+       "usesBlock": "mb_pause"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "After the loop, play [mu_tone]. Press Run and touch the logo.",
+      "id": "Setelah perulangan, mainkan [mu_tone]. Tekan Jalankan dan sentuh logo."
+     },
+     "check": [
+      {
+       "usesBlock": "mu_tone"
+      },
+      {
+       "stat": "events",
+       "min": 1
+      },
+      {
+       "stat": "tones",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The numbers count down, then a beep.",
+    "id": "Angka berhitung mundur, lalu berbunyi."
+   }
+  },
+  {
+   "id": "mb-movement-logger",
+   "level": "intermediate",
+   "ref": "RM-INT-STEAM-003",
+   "icon": [
+    "..#..",
+    ".###.",
+    "#####",
+    ".###.",
+    "..#.."
+   ],
+   "title": {
+    "en": "Movement data logger",
+    "id": "Pencatat gerakan"
+   },
+   "goal": {
+    "en": "Write how the micro:bit moves to the Console every half second.",
+    "id": "Tulis gerakan micro:bit ke Konsol setiap setengah detik."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Add [lp_every:500].",
+      "id": "Tambahkan [lp_every:500]."
+     },
+     "check": [
+      {
+       "usesBlock": "lp_every"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Inside, use [sr_value:x] with [mb_accel:x].",
+      "id": "Di dalamnya, pakai [sr_value:x] berisi [mb_accel:x]."
+     },
+     "check": [
+      {
+       "usesBlock": "sr_value"
+      },
+      {
+       "usesBlock": "mb_accel"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then press Shake.",
+      "id": "Tekan Jalankan, lalu tekan Goyang."
+     },
+     "check": [
+      {
+       "stat": "printed",
+       "min": 3
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Numbers appear in the Console. They jump when you shake.",
+    "id": "Angka muncul di Konsol. Angkanya melonjak saat digoyang."
+   },
+   "adapted": {
+    "en": "The board's own memory is not in the simulator, so the data goes to the Console.",
+    "id": "Memori papan tidak ada di simulator, jadi datanya ditulis ke Konsol."
+   }
+  },
+  {
+   "id": "mb-door-alarm",
+   "level": "intermediate",
+   "ref": "RM-INT-STEAM-004",
+   "icon": [
+    "..#..",
+    ".###.",
+    "#####",
+    ".###.",
+    ".#.#."
+   ],
+   "title": {
+    "en": "Simple door alarm",
+    "id": "Alarm pintu sederhana"
+   },
+   "goal": {
+    "en": "Sound an alarm when the door opens.",
+    "id": "Bunyikan alarm saat pintu terbuka."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_forever], add [controls_if] with [mb_pinis:P1] (door closed).",
+      "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_pinis:P1] (pintu tertutup)."
+     },
+     "check": [
+      {
+       "usesBlock": "controls_if"
+      },
+      {
+       "usesBlock": "mb_pinis"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "If closed, [mb_clear]. Else show [mb_showicon:no] and [mu_tone].",
+      "id": "Jika tertutup, [mb_clear]. Jika tidak, tampilkan [mb_showicon:tidak] dan [mu_tone]."
+     },
+     "check": [
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run. Hold pin 1 to close the door, let go to open it.",
+      "id": "Tekan Jalankan. Tahan pin 1 untuk menutup pintu, lepas untuk membukanya."
+     },
+     "check": [
+      {
+       "stat": "sensed",
+       "min": 2
+      },
+      {
+       "stat": "tones",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The alarm rings only while pin 1 is not held.",
+    "id": "Alarm berbunyi hanya saat pin 1 tidak ditahan."
+   },
+   "adapted": {
+    "en": "A magnet sensor is not in the simulator, so pin 1 plays the door switch.",
+    "id": "Sensor magnet tidak ada di simulator, jadi pin 1 berperan sebagai sakelar pintu."
+   }
+  },
+  {
+   "id": "mb-step-counter",
+   "level": "intermediate",
+   "ref": "RM-INT-STEAM-006",
+   "icon": [
+    ".##..",
+    ".##..",
+    ".....",
+    "..##.",
+    "..##."
+   ],
+   "title": {
+    "en": "Sensitive step counter",
+    "id": "Penghitung langkah"
+   },
+   "goal": {
+    "en": "Count steps, and set how hard a step must be.",
+    "id": "Hitung langkah, dan atur seberapa kuat langkah dihitung."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Make variables \"steps\" and \"limit\". Set \"limit\" to 1500 with [variables_set].",
+      "id": "Buat variabel \"langkah\" dan \"batas\". Atur \"batas\" ke 1500 dengan [variables_set]."
+     },
+     "check": [
+      {
+       "usesBlock": "variables_set"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_forever]: if [mb_accel:strength] is more than \"limit\", [math_change] steps by 1.",
+      "id": "Di [mb_forever]: jika [mb_accel:kekuatan] lebih dari \"batas\", [math_change] langkah 1."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_accel"
+      },
+      {
+       "usesBlock": "controls_if"
+      },
+      {
+       "usesBlock": "math_change"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Show the steps with [mb_shownum]. Press Run and Shake.",
+      "id": "Tampilkan langkah dengan [mb_shownum]. Tekan Jalankan dan Goyang."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_shownum"
+      },
+      {
+       "stat": "sensed",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Each shake adds one step.",
+    "id": "Setiap goyangan menambah satu langkah."
+   }
+  },
+  {
+   "id": "mb-make-sound",
+   "level": "intermediate",
+   "ref": "RM-INT-STEAM-007",
+   "icon": [
+    "..##.",
+    "..#.#",
+    "..#..",
+    "###..",
+    "###.."
+   ],
+   "title": {
+    "en": "Make a sound",
+    "id": "Buat suara"
+   },
+   "goal": {
+    "en": "Play a short tune of four notes with button A.",
+    "id": "Mainkan lagu pendek empat nada dengan tombol A."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Add [mb_onbutton:A].",
+      "id": "Tambahkan [mb_onbutton:A]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onbutton"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Inside, put four [mu_tone] with different notes.",
+      "id": "Di dalamnya, taruh empat [mu_tone] dengan nada berbeda."
+     },
+     "check": [
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then A. Turn the sound on to hear it.",
+      "id": "Tekan Jalankan, lalu A. Nyalakan suara untuk mendengarnya."
+     },
+     "check": [
+      {
+       "stat": "tones",
+       "min": 4
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Four notes play one after another.",
+    "id": "Empat nada berbunyi berurutan."
+   }
+  },
+  {
+   "id": "mb-stopwatch",
+   "level": "intermediate",
+   "ref": "RM-INT-STEAM-008",
+   "icon": [
+    ".###.",
+    "#.#.#",
+    "#.###",
+    "#...#",
+    ".###."
+   ],
+   "title": {
+    "en": "Touch stopwatch",
+    "id": "Stopwatch"
+   },
+   "goal": {
+    "en": "A starts the stopwatch, B shows how many seconds went by.",
+    "id": "A memulai stopwatch, B menunjukkan berapa detik telah lewat."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_onbutton:A], [variables_set] \"start\" to [mb_runtime].",
+      "id": "Di [mb_onbutton:A], [variables_set] \"mulai\" ke [mb_runtime]."
+     },
+     "check": [
+      {
+       "usesBlock": "variables_set"
+      },
+      {
+       "usesBlock": "mb_runtime"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_onbutton:B], show ([mb_runtime] − start) ÷ 1000 with [math_arithmetic].",
+      "id": "Di [mb_onbutton:B], tampilkan ([mb_runtime] − mulai) ÷ 1000 dengan [math_arithmetic]."
+     },
+     "check": [
+      {
+       "usesBlock": "math_arithmetic"
+      },
+      {
+       "usesBlock": "mb_shownum"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, press A, wait, then press B.",
+      "id": "Tekan Jalankan, tekan A, tunggu, lalu tekan B."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "B shows the seconds since you pressed A.",
+    "id": "B menunjukkan detik sejak kamu menekan A."
+   }
+  },
+  {
+   "id": "mb-jukebox",
+   "level": "intermediate",
+   "ref": "RM-INT-STEAM-009",
+   "icon": [
+    "..##.",
+    "..#.#",
+    "..#..",
+    "###..",
+    "###.."
+   ],
+   "title": {
+    "en": "Jukebox",
+    "id": "Kotak musik"
+   },
+   "goal": {
+    "en": "Button A plays one song, button B another.",
+    "id": "Tombol A memainkan satu lagu, tombol B lagu lain."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_onbutton:A], play three [mu_tone] or more.",
+      "id": "Di [mb_onbutton:A], mainkan tiga [mu_tone] atau lebih."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onbutton"
+      },
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_onbutton:B], use [mu_settempo] and play another song.",
+      "id": "Di [mb_onbutton:B], pakai [mu_settempo] dan mainkan lagu lain."
+     },
+     "check": [
+      {
+       "usesBlock": "mu_settempo"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then A and B.",
+      "id": "Tekan Jalankan, lalu A dan B."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 2
+      },
+      {
+       "stat": "tones",
+       "min": 6
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Each button plays its own song.",
+    "id": "Setiap tombol memainkan lagunya sendiri."
+   }
+  },
+  {
+   "id": "mb-nightlight",
+   "level": "intermediate",
+   "ref": "RM-INT-STEAM-010",
+   "icon": [
+    ".###.",
+    "##...",
+    "#....",
+    "##...",
+    ".###."
+   ],
+   "title": {
+    "en": "Nightlight",
+    "id": "Lampu tidur"
+   },
+   "goal": {
+    "en": "All the LEDs turn on when it gets dark.",
+    "id": "Semua LED menyala saat gelap."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_forever], add [controls_if] with an \"else\".",
+      "id": "Di [mb_forever], tambahkan [controls_if] dengan \"jika tidak\"."
+     },
+     "check": [
+      {
+       "usesBlock": "controls_if"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "If [mb_light] is less than 50, show a full [mb_showleds]. Else [mb_clear].",
+      "id": "Jika [mb_light] kurang dari 50, tampilkan [mb_showleds] penuh. Jika tidak, [mb_clear]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_light"
+      },
+      {
+       "usesBlock": "mb_clear"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then slide the light slider to the left.",
+      "id": "Tekan Jalankan, lalu geser penggeser cahaya ke kiri."
+     },
+     "check": [
+      {
+       "stat": "sensed",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The LEDs light up in the dark and go off in the light.",
+    "id": "LED menyala saat gelap dan mati saat terang."
+   }
+  },
+  {
+   "id": "mb-sound-compass",
+   "level": "intermediate",
+   "ref": "RM-INT-STEAM-012",
+   "icon": [
+    "..#..",
+    ".###.",
+    "#.#.#",
+    "..#..",
+    "..#.."
+   ],
+   "title": {
+    "en": "Sound compass",
+    "id": "Kompas bersuara"
+   },
+   "goal": {
+    "en": "Beep when the micro:bit points north.",
+    "id": "Berbunyi saat micro:bit menghadap utara."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_forever], add [controls_if] with [mb_compass].",
+      "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_compass]."
+     },
+     "check": [
+      {
+       "usesBlock": "controls_if"
+      },
+      {
+       "usesBlock": "mb_compass"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "If the heading is less than 20, play [mu_tone]. Else [mu_stop].",
+      "id": "Jika arahnya kurang dari 20, mainkan [mu_tone]. Jika tidak, [mu_stop]."
+     },
+     "check": [
+      {
+       "anyBlock": [
+        "mu_tone",
+        "mu_ring"
+       ]
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then turn the compass slider to 0.",
+      "id": "Tekan Jalankan, lalu putar penggeser kompas ke 0."
+     },
+     "check": [
+      {
+       "stat": "sensed",
+       "min": 2
+      },
+      {
+       "stat": "tones",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "It beeps only near north.",
+    "id": "Bunyinya hanya di dekat utara."
+   }
+  },
+  {
+   "id": "mb-maxmin-thermo",
+   "level": "advance",
+   "ref": "RM-ADV-STEAM-001",
+   "icon": [
+    "..#..",
+    ".#.#.",
+    ".#.#.",
+    ".###.",
+    ".###."
+   ],
+   "title": {
+    "en": "Max-min thermometer",
+    "id": "Termometer tertinggi-terendah"
+   },
+   "goal": {
+    "en": "Remember the highest and lowest temperature.",
+    "id": "Ingat suhu tertinggi dan terendah."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_onstart], set \"high\" and \"low\" to [mb_temp] with [variables_set].",
+      "id": "Di [mb_onstart], atur \"tinggi\" dan \"rendah\" ke [mb_temp] dengan [variables_set]."
+     },
+     "check": [
+      {
+       "usesBlock": "variables_set"
+      },
+      {
+       "usesBlock": "mb_temp"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_forever], update them with [mt_minmax] (or [controls_if]).",
+      "id": "Di [mb_forever], perbarui keduanya dengan [mt_minmax] (atau [controls_if])."
+     },
+     "check": [
+      {
+       "anyBlock": [
+        "mt_minmax",
+        "controls_if"
+       ]
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Button A shows \"high\", button B shows \"low\".",
+      "id": "Tombol A menampilkan \"tinggi\", tombol B menampilkan \"rendah\"."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onbutton"
+      },
+      {
+       "usesBlock": "mb_shownum"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, move the temperature slider, then press A and B.",
+      "id": "Tekan Jalankan, geser penggeser suhu, lalu tekan A dan B."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 2
+      },
+      {
+       "stat": "sensed",
+       "min": 3
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "A and B show the highest and lowest values you slid to.",
+    "id": "A dan B menunjukkan nilai tertinggi dan terendah yang kamu geser."
+   }
+  },
+  {
+   "id": "mb-frere-jacques",
+   "level": "advance",
+   "ref": "RM-ADV-STEAM-002",
+   "icon": [
+    "..##.",
+    "..#.#",
+    "..#..",
+    "###..",
+    "###.."
+   ],
+   "title": {
+    "en": "Frère Jacques loops",
+    "id": "Lagu dengan perulangan"
+   },
+   "goal": {
+    "en": "Play a round song using loops, so each line is written once.",
+    "id": "Mainkan lagu dengan perulangan, jadi tiap baris ditulis sekali saja."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Put each line of the song in [controls_repeat_ext:2].",
+      "id": "Taruh tiap baris lagu di dalam [controls_repeat_ext:2]."
+     },
+     "check": [
+      {
+       "usesBlock": "controls_repeat_ext"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Use four [mu_tone] for the first line.",
+      "id": "Pakai empat [mu_tone] untuk baris pertama."
+     },
+     "check": [
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run.",
+      "id": "Tekan Jalankan."
+     },
+     "check": [
+      {
+       "stat": "tones",
+       "min": 8
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Every line of the song plays twice.",
+    "id": "Setiap baris lagu berbunyi dua kali."
+   }
+  },
+  {
+   "id": "mb-pressure-alarm",
+   "level": "advance",
+   "ref": "RM-ADV-STEAM-004",
+   "icon": [
+    "..#..",
+    ".###.",
+    ".###.",
+    "#####",
+    "..#.."
+   ],
+   "title": {
+    "en": "Pressure switch alarm",
+    "id": "Alarm tekanan"
+   },
+   "goal": {
+    "en": "Stepping on a pad at pin 0 starts an alarm. Button A stops it.",
+    "id": "Menginjak alas di pin 0 menyalakan alarm. Tombol A mematikannya."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_onpin:P0], set \"alarm\" to true with [variables_set].",
+      "id": "Di [mb_onpin:P0], atur \"alarm\" ke benar dengan [variables_set]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onpin"
+      },
+      {
+       "usesBlock": "variables_set"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_forever]: if \"alarm\", show [mb_showicon:no] and play [mu_tone].",
+      "id": "Di [mb_forever]: jika \"alarm\", tampilkan [mb_showicon:tidak] dan mainkan [mu_tone]."
+     },
+     "check": [
+      {
+       "usesBlock": "controls_if"
+      },
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_onbutton:A], set \"alarm\" to false. Press Run, pin 0, then A.",
+      "id": "Di [mb_onbutton:A], atur \"alarm\" ke salah. Tekan Jalankan, pin 0, lalu A."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onbutton"
+      },
+      {
+       "stat": "events",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The alarm keeps going until you press A.",
+    "id": "Alarm terus berbunyi sampai kamu menekan A."
+   }
+  },
+  {
+   "id": "mb-guitar-touch",
+   "level": "advance",
+   "ref": "RM-ADV-STEAM-005",
+   "icon": [
+    "....#",
+    "...#.",
+    ".##..",
+    "###..",
+    ".#..."
+   ],
+   "title": {
+    "en": "Guitar 1: touch tune",
+    "id": "Gitar 1: nada sentuh"
+   },
+   "goal": {
+    "en": "Each pin plays its own note.",
+    "id": "Setiap pin memainkan nadanya sendiri."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Add [mb_onpin] for P0, P1 and P2.",
+      "id": "Tambahkan [mb_onpin] untuk P0, P1 dan P2."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onpin"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In each one, play a different [mu_tone].",
+      "id": "Di setiap blok, mainkan [mu_tone] yang berbeda."
+     },
+     "check": [
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then tap the three pins.",
+      "id": "Tekan Jalankan, lalu ketuk ketiga pin."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 3
+      },
+      {
+       "stat": "tones",
+       "min": 3
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Three pins give three notes.",
+    "id": "Tiga pin memberi tiga nada."
+   }
+  },
+  {
+   "id": "mb-guitar-chord",
+   "level": "advance",
+   "ref": "RM-ADV-STEAM-006",
+   "icon": [
+    "....#",
+    "...#.",
+    ".##..",
+    "###..",
+    ".#..."
+   ],
+   "title": {
+    "en": "Guitar 2: hold a note",
+    "id": "Gitar 2: tahan nada"
+   },
+   "goal": {
+    "en": "A note rings as long as you hold a pin.",
+    "id": "Nada berbunyi selama pin ditahan."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_forever], add [controls_if] with [mb_pinis:P0].",
+      "id": "Di [mb_forever], tambahkan [controls_if] berisi [mb_pinis:P0]."
+     },
+     "check": [
+      {
+       "usesBlock": "controls_if"
+      },
+      {
+       "usesBlock": "mb_pinis"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "If pressed, [mu_ring] a note. Else [mu_stop].",
+      "id": "Jika ditekan, [mu_ring] sebuah nada. Jika tidak, [mu_stop]."
+     },
+     "check": [
+      {
+       "usesBlock": "mu_ring"
+      },
+      {
+       "usesBlock": "mu_stop"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Add an \"else if\" for P1 with another note. Press Run and hold the pins.",
+      "id": "Tambahkan \"jika tidak, jika\" untuk P1 dengan nada lain. Tekan Jalankan dan tahan pinnya."
+     },
+     "check": [
+      {
+       "stat": "sensed",
+       "min": 3
+      },
+      {
+       "stat": "tones",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The note lasts while the pin is held.",
+    "id": "Nada bertahan selama pin ditahan."
+   }
+  },
+  {
+   "id": "mb-light-meter",
+   "level": "advance",
+   "ref": "RM-ADV-STEAM-009",
+   "icon": [
+    ".....",
+    "#....",
+    "#..#.",
+    "##.##",
+    "#####"
+   ],
+   "title": {
+    "en": "Energy light meter",
+    "id": "Pengukur cahaya"
+   },
+   "goal": {
+    "en": "Show the light as bars and write the number to the Console.",
+    "id": "Tampilkan cahaya sebagai batang dan tulis angkanya ke Konsol."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_forever], use [ld_bar] with [mb_light] up to 255.",
+      "id": "Di [mb_forever], pakai [ld_bar] berisi [mb_light] sampai 255."
+     },
+     "check": [
+      {
+       "usesBlock": "ld_bar"
+      },
+      {
+       "usesBlock": "mb_light"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Add [sr_value:light] with [mb_light] and [mb_pause:500].",
+      "id": "Tambahkan [sr_value:cahaya] berisi [mb_light] dan [mb_pause:500]."
+     },
+     "check": [
+      {
+       "usesBlock": "sr_value"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then move the light slider.",
+      "id": "Tekan Jalankan, lalu geser penggeser cahaya."
+     },
+     "check": [
+      {
+       "stat": "printed",
+       "min": 2
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The bars and the Console change together.",
+    "id": "Batang dan Konsol berubah bersamaan."
+   }
+  },
+  {
+   "id": "mb-datalogger",
+   "level": "advance",
+   "ref": "RM-ADV-STEAM-010",
+   "icon": [
+    ".....",
+    "#....",
+    "#..#.",
+    "##.##",
+    "#####"
+   ],
+   "title": {
+    "en": "Weather data logger",
+    "id": "Pencatat data cuaca"
+   },
+   "goal": {
+    "en": "Every second, write the temperature and the light to the Console.",
+    "id": "Setiap detik, tulis suhu dan cahaya ke Konsol."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Add [lp_every:1000].",
+      "id": "Tambahkan [lp_every:1000]."
+     },
+     "check": [
+      {
+       "usesBlock": "lp_every"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Inside, two [sr_value]: \"temp\" with [mb_temp], \"light\" with [mb_light].",
+      "id": "Di dalamnya, dua [sr_value]: \"suhu\" berisi [mb_temp], \"cahaya\" berisi [mb_light]."
+     },
+     "check": [
+      {
+       "usesBlock": "sr_value"
+      },
+      {
+       "usesBlock": "mb_temp"
+      },
+      {
+       "usesBlock": "mb_light"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run and move both sliders.",
+      "id": "Tekan Jalankan dan geser kedua penggeser."
+     },
+     "check": [
+      {
+       "stat": "printed",
+       "min": 4
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Pairs of numbers fill the Console like a log.",
+    "id": "Pasangan angka memenuhi Konsol seperti catatan."
+   },
+   "adapted": {
+    "en": "Without a second micro:bit and the board's memory, the log goes to the Console.",
+    "id": "Tanpa micro:bit kedua dan memori papan, catatannya ditulis ke Konsol."
+   }
+  },
+  {
+   "id": "mb-tilt-alarm",
+   "level": "advance",
+   "ref": "RM-ADV-STEAM-011",
+   "icon": [
+    "#...#",
+    ".#.#.",
+    ".....",
+    "#####",
+    "#.#.#"
+   ],
+   "title": {
+    "en": "Tilt alarm",
+    "id": "Alarm guncang"
+   },
+   "goal": {
+    "en": "If someone shakes the micro:bit, show an angry face and ring.",
+    "id": "Jika ada yang menggoyang micro:bit, tampilkan wajah marah dan berbunyi."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Add [mb_ongesture].",
+      "id": "Tambahkan [mb_ongesture]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_ongesture"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Inside: [mb_showicon:angry] and [controls_repeat_ext:3] [mu_tone].",
+      "id": "Di dalamnya: [mb_showicon:marah] dan [controls_repeat_ext:3] [mu_tone]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_showicon"
+      },
+      {
+       "usesBlock": "controls_repeat_ext"
+      },
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then Shake.",
+      "id": "Tekan Jalankan, lalu Goyang."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 1
+      },
+      {
+       "stat": "tones",
+       "min": 3
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Shaking makes the face angry and the alarm ring.",
+    "id": "Goyangan membuat wajah marah dan alarm berbunyi."
+   }
+  },
+  {
+   "id": "mb-light-timer",
+   "level": "advance",
+   "ref": "RM-ADV-STEAM-012",
+   "icon": [
+    ".###.",
+    "#.#.#",
+    "#.###",
+    "#...#",
+    ".###."
+   ],
+   "title": {
+    "en": "Energy light timer",
+    "id": "Pengatur waktu lampu"
+   },
+   "goal": {
+    "en": "Measure how many seconds the light was on.",
+    "id": "Ukur berapa detik lampu menyala."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "When [mb_light] goes above 100, [variables_set] \"start\" to [mb_runtime].",
+      "id": "Saat [mb_light] lebih dari 100, [variables_set] \"mulai\" ke [mb_runtime]."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_light"
+      },
+      {
+       "usesBlock": "variables_set"
+      },
+      {
+       "usesBlock": "mb_runtime"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "When it gets dark again, show the seconds with [mb_shownum].",
+      "id": "Saat gelap lagi, tampilkan detiknya dengan [mb_shownum]."
+     },
+     "check": [
+      {
+       "usesBlock": "controls_if"
+      },
+      {
+       "usesBlock": "mb_shownum"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, slide the light up, wait, then down.",
+      "id": "Tekan Jalankan, geser cahaya naik, tunggu, lalu turunkan."
+     },
+     "check": [
+      {
+       "stat": "sensed",
+       "min": 3
+      },
+      {
+       "stat": "shown",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "After dark, the screen shows how long the light was on.",
+    "id": "Setelah gelap, layar menunjukkan berapa lama lampu menyala."
+   }
+  },
+  {
+   "id": "mb-reaction-game",
+   "level": "expert",
+   "ref": "RM-EXP-STEAM-002",
+   "icon": [
+    "..#..",
+    "..#..",
+    "..#..",
+    ".....",
+    "..#.."
+   ],
+   "title": {
+    "en": "Reaction game",
+    "id": "Game reaksi"
+   },
+   "goal": {
+    "en": "A picture appears after a surprise wait. Press A as fast as you can.",
+    "id": "Gambar muncul setelah jeda kejutan. Tekan A secepat mungkin."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_onstart], wait [mb_pause] for [mt_random:1000|4000] ms, then show a picture.",
+      "id": "Di [mb_onstart], tunggu [mb_pause] selama [mt_random:1000|4000] md, lalu tampilkan gambar."
+     },
+     "check": [
+      {
+       "usesBlock": "mt_random"
+      },
+      {
+       "usesBlock": "mb_pause"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Right after the picture, [variables_set] \"start\" to [mb_runtime].",
+      "id": "Tepat setelah gambar, [variables_set] \"mulai\" ke [mb_runtime]."
+     },
+     "check": [
+      {
+       "usesBlock": "variables_set"
+      },
+      {
+       "usesBlock": "mb_runtime"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_onbutton:A], show [mb_runtime] − start: your time in ms.",
+      "id": "Di [mb_onbutton:A], tampilkan [mb_runtime] − mulai: waktumu dalam md."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onbutton"
+      },
+      {
+       "usesBlock": "math_arithmetic"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run and react!",
+      "id": "Tekan Jalankan dan bereaksilah!"
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "A small number means a fast reaction.",
+    "id": "Angka kecil berarti reaksimu cepat."
+   },
+   "adapted": {
+    "en": "The physical switch is button A in the simulator.",
+    "id": "Sakelar fisik diganti tombol A di simulator."
+   }
+  },
+  {
+   "id": "mb-guitar-octaves",
+   "level": "expert",
+   "ref": "RM-EXP-STEAM-003",
+   "icon": [
+    "....#",
+    "...#.",
+    ".##..",
+    "###..",
+    ".#..."
+   ],
+   "title": {
+    "en": "Guitar 3: octaves",
+    "id": "Gitar 3: oktaf"
+   },
+   "goal": {
+    "en": "Button A plays low notes, button B the same notes high.",
+    "id": "Tombol A memainkan nada rendah, tombol B nada yang sama versi tinggi."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_onbutton:A], play three low [mu_tone].",
+      "id": "Di [mb_onbutton:A], mainkan tiga [mu_tone] rendah."
+     },
+     "check": [
+      {
+       "usesBlock": "mb_onbutton"
+      },
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "In [mb_onbutton:B], play the same notes one octave higher.",
+      "id": "Di [mb_onbutton:B], mainkan nada yang sama satu oktaf lebih tinggi."
+     }
+    },
+    {
+     "text": {
+      "en": "Make a function for the tune and use it in both buttons.",
+      "id": "Buat fungsi untuk lagunya dan pakai di kedua tombol."
+     },
+     "check": [
+      {
+       "usesBlock": "my_define"
+      },
+      {
+       "usesBlock": "my_call"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then A and B.",
+      "id": "Tekan Jalankan, lalu A dan B."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 2
+      },
+      {
+       "stat": "tones",
+       "min": 6
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "Same tune, two heights.",
+    "id": "Lagu yang sama, dua ketinggian nada."
+   }
+  },
+  {
+   "id": "mb-energy-cost",
+   "level": "expert",
+   "ref": "RM-EXP-STEAM-004",
+   "icon": [
+    "...#.",
+    "..#..",
+    ".###.",
+    "..#..",
+    ".#..."
+   ],
+   "title": {
+    "en": "Energy cost calculator",
+    "id": "Kalkulator biaya listrik"
+   },
+   "goal": {
+    "en": "Work out what a lamp costs: watts × hours × price.",
+    "id": "Hitung biaya lampu: watt × jam × harga."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "Set \"watts\" to 10 and \"price\" to 1500 with [variables_set].",
+      "id": "Atur \"watt\" ke 10 dan \"harga\" ke 1500 dengan [variables_set]."
+     },
+     "check": [
+      {
+       "usesBlock": "variables_set"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Button A adds one hour with [math_change].",
+      "id": "Tombol A menambah satu jam dengan [math_change]."
+     },
+     "check": [
+      {
+       "usesBlock": "math_change"
+      },
+      {
+       "usesBlock": "mb_onbutton"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Button B shows watts × hours × price ÷ 1000 with [math_arithmetic].",
+      "id": "Tombol B menampilkan watt × jam × harga ÷ 1000 dengan [math_arithmetic]."
+     },
+     "check": [
+      {
+       "usesBlock": "math_arithmetic"
+      },
+      {
+       "usesBlock": "mb_shownum"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, press A a few times, then B.",
+      "id": "Tekan Jalankan, tekan A beberapa kali, lalu B."
+     },
+     "check": [
+      {
+       "stat": "events",
+       "min": 3
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The cost grows with every hour you add.",
+    "id": "Biaya bertambah setiap jam yang kamu tambahkan."
+   }
+  },
+  {
+   "id": "mb-pir-alarm",
+   "level": "expert",
+   "ref": "RM-EXP-STEAM-005",
+   "icon": [
+    "#...#",
+    ".#.#.",
+    "..#..",
+    ".###.",
+    "#####"
+   ],
+   "title": {
+    "en": "Movement alarm",
+    "id": "Alarm gerakan"
+   },
+   "goal": {
+    "en": "A motion sensor on pin 1 starts an alarm.",
+    "id": "Sensor gerak di pin 1 menyalakan alarm."
+   },
+   "steps": [
+    {
+     "text": {
+      "en": "In [mb_forever], read the sensor with [pn_dread:P1].",
+      "id": "Di [mb_forever], baca sensor dengan [pn_dread:P1]."
+     },
+     "check": [
+      {
+       "usesBlock": "pn_dread"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "If it is 1, show [mb_showicon:no] and play [mu_tone]. Else [mb_clear].",
+      "id": "Jika nilainya 1, tampilkan [mb_showicon:tidak] dan mainkan [mu_tone]. Jika tidak, [mb_clear]."
+     },
+     "check": [
+      {
+       "usesBlock": "controls_if"
+      },
+      {
+       "usesBlock": "mu_tone"
+      }
+     ]
+    },
+    {
+     "text": {
+      "en": "Press Run, then press pin 1 (someone walks by).",
+      "id": "Tekan Jalankan, lalu tekan pin 1 (ada orang lewat)."
+     },
+     "check": [
+      {
+       "stat": "sensed",
+       "min": 2
+      },
+      {
+       "stat": "tones",
+       "min": 1
+      }
+     ]
+    }
+   ],
+   "test": {
+    "en": "The alarm goes off only while pin 1 is pressed.",
+    "id": "Alarm menyala hanya saat pin 1 ditekan."
+   },
+   "adapted": {
+    "en": "Pressing pin 1 stands in for the motion sensor.",
+    "id": "Menekan pin 1 menggantikan sensor gerak."
+   }
+  }
+ ]
 }
