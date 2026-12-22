@@ -221,3 +221,30 @@ test('1280 × 800: the output panel gets room under a smaller board', async ({ p
   expect(out && out.y + out.height).toBeLessThanOrEqual(800);
   expect(errors).toEqual([]);
 });
+
+/* Bug check 2026-12-22 (owner: "apakah project kita masih ada bug?"): windows close with Escape and take the focus */
+test('Missions, Extensions and Examples close with Escape; the focus goes into the window and back', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const errors = await boot(page);
+  for (const [open, modal] of [
+    ['#missionBtn', '#mModal'],
+    ['button.extbtn', '#extModal']
+  ] as const) {
+    await page.click(open);
+    await expect(page.locator(modal)).toHaveClass(/\bon\b/);
+    await expect
+      .poll(() => page.evaluate((m) => !!document.querySelector(m)?.contains(document.activeElement), modal))
+      .toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.locator(modal)).not.toHaveClass(/\bon\b/);
+    await expect(page.locator(open)).toBeFocused();
+  }
+  await page.click('#fileBtn');
+  await page.click('[data-act=examples]');
+  await expect(page.locator('#exModal')).toHaveClass(/\bon\b/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#exModal')).not.toHaveClass(/\bon\b/);
+  expect(errors).toEqual([]);
+});

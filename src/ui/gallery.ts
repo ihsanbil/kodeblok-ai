@@ -139,7 +139,4 @@ export function initExamples(): void {
       return b;
     })
   );
-  $('exModal').addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') close();
-  });
 }

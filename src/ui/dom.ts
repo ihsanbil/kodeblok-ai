@@ -50,9 +50,17 @@ export function caption(text: string): void {
   );
 }
 
-/** a simple modal: close with the button or by clicking outside the box */
+/* the windows that are open, newest last: Escape closes the newest one */
+const openModals: { m: HTMLElement; close: () => void }[] = [];
+let escBound = false;
+const FOCUSABLE =
+  'input:not([type=hidden]):not([disabled]),select,textarea,button:not([disabled]),[href],[tabindex]:not([tabindex="-1"])';
+
+/** a simple modal: close with the button, by clicking outside the box or with Escape. When it opens, the focus moves
+ *  into it (keyboard and screen reader users land in the window, not behind it), and goes back when it closes. */
 export function bindModal(modalId: string, closeId: string, onClose?: () => void): () => void {
   const m = $(modalId);
+  let opener: HTMLElement | null = null;
   const close = () => {
     m.classList.remove('on');
     onClose?.();
@@ -61,5 +69,35 @@ export function bindModal(modalId: string, closeId: string, onClose?: () => void
   m.onclick = (e) => {
     if (e.target === m) close();
   };
+  new MutationObserver(() => {
+    const on = m.classList.contains('on');
+    const i = openModals.findIndex((x) => x.m === m);
+    if (on && i < 0) {
+      openModals.push({ m, close });
+      opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      /* a window that puts the focus somewhere itself (a search box) does so a moment later; otherwise the
+         first control inside, after the close button */
+      setTimeout(() => {
+        if (!m.classList.contains('on') || m.contains(document.activeElement)) return;
+        const list = [...m.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((e) => e.offsetParent !== null);
+        (list.find((e) => e.id !== closeId) ?? list[0])?.focus();
+      }, 80);
+    } else if (!on && i >= 0) {
+      openModals.splice(i, 1);
+      if (opener?.isConnected && m.contains(document.activeElement)) opener.focus();
+      else if (opener?.isConnected && document.activeElement === document.body) opener.focus();
+      opener = null;
+    }
+  }).observe(m, { attributes: true, attributeFilter: ['class'] });
+  if (!escBound) {
+    escBound = true;
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const top = openModals[openModals.length - 1];
+      if (!top) return;
+      e.preventDefault();
+      top.close();
+    });
+  }
   return close;
 }
