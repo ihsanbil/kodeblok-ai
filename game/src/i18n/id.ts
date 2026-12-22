@@ -138,6 +138,8 @@ export const ID: Readonly<Record<string, string>> = {
   'day of week (Sunday=1)': 'hari ke- (Minggu=1)',
   'Day sky': 'Langit siang',
   Delete: 'Hapus',
+  Duplicate: 'Duplikat',
+  Select: 'Pilih',
   'delete %1 of %2': 'hapus %1 dari %2',
   'delete all of %1': 'hapus semua dari %1',
   'Delete sprite': 'Hapus sprite',
@@ -865,6 +867,8 @@ export const ID: Readonly<Record<string, string>> = {
   kitten: 'anak kucing',
   'Text to Speech': 'Teks ke Ucapan',
   'Duplicate sprite': 'Duplikat sprite',
+  'Duplicate selection': 'Duplikat bagian yang dipilih',
+  'Delete selection': 'Hapus bagian yang dipilih',
   'Show variable {name} on the stage': 'Tampilkan variabel {name} di panggung',
   'Show list {name} on the stage': 'Tampilkan daftar {name} di panggung',
   /* Sounds tab (ADR-0018) */

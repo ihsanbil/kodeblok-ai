@@ -392,6 +392,7 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
 .pboard canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 .pboard[data-tool=text] canvas{cursor:text}
 .pboard[data-tool=fill] canvas{cursor:cell}
+.pboard[data-tool=select] canvas{cursor:default}
 .ptext{position:absolute;z-index:2;min-width:6em;padding:0 2px;border:1px dashed var(--blue);background:rgba(255,255,255,.85);font-family:var(--fb);font-weight:700;line-height:1;outline:0}
 .pzoom{display:flex;gap:4px;justify-content:flex-end}
 @media (max-width:900px){

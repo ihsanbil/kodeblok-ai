@@ -1,8 +1,21 @@
 /* Paint editor for costumes (ROADMAP 0C.1, part 1: bitmap tools).
-   One picture (320x320 for costumes, 480x360 for backdrops): brush, eraser, paint bucket, text, line, circle, rectangle; fill and outline colours,
+   One picture (320x320 for costumes, 480x360 for backdrops): select, brush, eraser, paint bucket, text, line, circle, rectangle; fill and outline colours,
    thickness, undo/redo, flip, clear and zoom. Every finished stroke is handed to `commit` as a PNG data URI. */
 import { $, $in } from './dom';
-import { floodFill, hexToRgba } from './paintcore';
+import {
+  alphaBounds,
+  floodFill,
+  gripPoints,
+  halfSize,
+  hexToRgba,
+  inside,
+  rotateBox,
+  scaleBox,
+  SCALE_GRIPS,
+  toWorld,
+  type Box,
+  type Grip
+} from './paintcore';
 
 /** costumes are square; backdrops have the stage's shape */
 export const COSTUME_SIZE: Size = [320, 320];
@@ -13,8 +26,8 @@ let W = 320,
 /** a clear 1x1 picture: the start of a new painted costume */
 export const BLANK_PNG =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=';
-type Tool = 'brush' | 'eraser' | 'fill' | 'text' | 'line' | 'circle' | 'rect';
-const TOOLS: readonly Tool[] = ['brush', 'eraser', 'fill', 'text', 'line', 'circle', 'rect'];
+type Tool = 'select' | 'brush' | 'eraser' | 'fill' | 'text' | 'line' | 'circle' | 'rect';
+const TOOLS: readonly Tool[] = ['select', 'brush', 'eraser', 'fill', 'text', 'line', 'circle', 'rect'];
 const MAX_UNDO = 30;
 
 let can: HTMLCanvasElement, over: HTMLCanvasElement, cx: CanvasRenderingContext2D, ox: CanvasRenderingContext2D;
@@ -30,10 +43,20 @@ const line = () => $in('pLine').value;
 const thick = () => Math.max(1, Math.min(40, Number($in('pThick').value) || 1));
 const snap = () => cx.getImageData(0, 0, W, H);
 
-/** the picture as it is now */
-export const paintPng = (): string => can.toDataURL('image/png');
+/** the picture as it is now, with a lifted part drawn where it floats */
+export function paintPng(): string {
+  if (!sel) return can.toDataURL('image/png');
+  const t = document.createElement('canvas');
+  t.width = W;
+  t.height = H;
+  const g = t.getContext('2d');
+  if (!g) return can.toDataURL('image/png');
+  g.drawImage(can, 0, 0);
+  paintSel(g, sel);
+  return t.toDataURL('image/png');
+}
 function save() {
-  commit(can.toDataURL('image/png'));
+  commit(paintPng());
   updateButtons();
 }
 /** remember the picture before a change, so it can be undone */
@@ -55,7 +78,9 @@ function step(from: ImageData[], to: ImageData[]) {
 }
 
 function setTool(t: Tool) {
+  if (t !== 'select') endSelection();
   tool = t;
+  over.style.cursor = '';
   document
     .querySelectorAll<HTMLElement>('.ptools button')
     .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === t)));
@@ -78,6 +103,7 @@ export function layoutPaint(): void {
 function setZoom(z: number) {
   zoom = Math.max(0.5, Math.min(4, z));
   layoutPaint();
+  if (sel) drawSel(); /* handles keep their size on screen */
 }
 
 /** picture coordinates of a pointer event */
@@ -108,6 +134,264 @@ function shape(g: CanvasRenderingContext2D, t: Tool, x0: number, y0: number, x1:
   else g.ellipse((x0 + x1) / 2, (y0 + y1) / 2, Math.abs(x1 - x0) / 2, Math.abs(y1 - y0) / 2, 0, 0, Math.PI * 2);
   g.fill();
   g.stroke();
+}
+
+/* ---------- select: drag a box round part of the picture (or tap to take the whole drawing),
+   then move it, resize it from its handles, turn it, flip, duplicate or delete it ---------- */
+type Sel = Box & { img: HTMLCanvasElement };
+let sel: Sel | null = null;
+let selDrag: {
+  grip: Grip | 'marquee';
+  id: number;
+  x0: number;
+  y0: number;
+  b0: Sel | null;
+  a0: number;
+  moved: boolean;
+} | null = null;
+const HANDLE = 9; /* handle radius and turn-handle gap, in screen pixels */
+/** picture pixels per screen pixel, so handles stay the same size at every zoom */
+const unit = () => W / (over.getBoundingClientRect().width || W);
+const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--blue').trim() || '#3D7BE0';
+/** handles near the edge are drawn (and caught) just inside the picture */
+const keepIn = ([x, y]: [number, number], r: number): [number, number] => [
+  Math.min(Math.max(x, r), W - r),
+  Math.min(Math.max(y, r), H - r)
+];
+
+function paintSel(g: CanvasRenderingContext2D, b: Sel) {
+  g.save();
+  g.translate(b.x, b.y);
+  g.rotate(b.rot);
+  g.scale(b.sx, b.sy);
+  g.drawImage(b.img, -b.w / 2, -b.h / 2);
+  g.restore();
+}
+function drawSel(marquee?: [number, number, number, number]) {
+  ox.clearRect(0, 0, W, H);
+  const k = unit(),
+    blue = accent();
+  if (marquee) {
+    const [x0, y0, x1, y1] = marquee;
+    ox.save();
+    ox.strokeStyle = blue;
+    ox.lineWidth = 1.5 * k;
+    ox.setLineDash([5 * k, 4 * k]);
+    ox.fillStyle = 'rgba(61,123,224,.08)';
+    ox.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+    ox.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+    ox.restore();
+  }
+  if (!sel) return;
+  paintSel(ox, sel);
+  const [hw, hh] = halfSize(sel),
+    r = HANDLE * k;
+  ox.save();
+  ox.translate(sel.x, sel.y);
+  ox.rotate(sel.rot);
+  ox.strokeStyle = blue;
+  ox.lineWidth = 1.5 * k;
+  ox.setLineDash([5 * k, 4 * k]);
+  ox.strokeRect(-hw, -hh, hw * 2, hh * 2);
+  ox.restore();
+  const g = gripPoints(sel, HANDLE * 3 * k);
+  const s = keepIn(toWorld(sel, 0, hh), r),
+    rot = keepIn(g.rot, r);
+  ox.save();
+  ox.strokeStyle = blue;
+  ox.lineWidth = 1.5 * k;
+  ox.beginPath();
+  ox.moveTo(...s);
+  ox.lineTo(...rot);
+  ox.stroke();
+  for (const name of [...SCALE_GRIPS, 'rot'] as const) {
+    const [x, y] = keepIn(g[name as Exclude<Grip, 'move'>], r);
+    ox.beginPath();
+    ox.arc(x, y, name === 'rot' ? r : r * 0.75, 0, Math.PI * 2);
+    ox.fillStyle = name === 'rot' ? blue : '#fff';
+    ox.fill();
+    ox.stroke();
+    if (name === 'rot') {
+      /* a little turn arrow inside the handle */
+      ox.strokeStyle = '#fff';
+      ox.lineWidth = 1.6 * k;
+      ox.beginPath();
+      ox.arc(x, y, r * 0.5, -Math.PI * 0.9, Math.PI * 0.5);
+      ox.stroke();
+      ox.strokeStyle = blue;
+      ox.lineWidth = 1.5 * k;
+    }
+  }
+  ox.restore();
+}
+/** which handle (or the box itself) is under the pointer */
+function hitSel(px: number, py: number): Grip | null {
+  if (!sel) return null;
+  const k = unit(),
+    r = HANDLE * k * 1.4,
+    g = gripPoints(sel, HANDLE * 3 * k);
+  for (const name of ['rot', ...SCALE_GRIPS] as const) {
+    const [x, y] = keepIn(g[name as Exclude<Grip, 'move'>], HANDLE * k);
+    if (Math.hypot(px - x, py - y) <= r) return name as Grip;
+  }
+  return inside(sel, px, py) ? 'move' : null;
+}
+const CURSOR: Record<Grip, string> = {
+  move: 'move',
+  rot: 'grab',
+  n: 'ns-resize',
+  s: 'ns-resize',
+  e: 'ew-resize',
+  w: 'ew-resize',
+  ne: 'nesw-resize',
+  sw: 'nesw-resize',
+  nw: 'nwse-resize',
+  se: 'nwse-resize'
+};
+
+/** take a part of the picture off the page so it can be moved; trimmed to what is drawn there */
+function lift(x0: number, y0: number, x1: number, y1: number): boolean {
+  const x = Math.max(0, Math.floor(Math.min(x0, x1))),
+    y = Math.max(0, Math.floor(Math.min(y0, y1))),
+    w = Math.min(W, Math.ceil(Math.max(x0, x1))) - x,
+    h = Math.min(H, Math.ceil(Math.max(y0, y1))) - y;
+  if (w < 1 || h < 1) return false;
+  const area = cx.getImageData(x, y, w, h),
+    bb = alphaBounds(area.data, w, h);
+  if (!bb) return false;
+  const [bx, by, bw, bh] = bb;
+  const img = document.createElement('canvas');
+  img.width = bw;
+  img.height = bh;
+  img.getContext('2d')?.putImageData(cx.getImageData(x + bx, y + by, bw, bh), 0, 0);
+  before();
+  cx.clearRect(x + bx, y + by, bw, bh);
+  sel = { img, x: x + bx + bw / 2, y: y + by + bh / 2, w: bw, h: bh, sx: 1, sy: 1, rot: 0 };
+  showSelButtons();
+  drawSel();
+  return true;
+}
+/** put the lifted part back down on the picture */
+export function endSelection(): void {
+  if (!sel || !cx) return;
+  paintSel(cx, sel);
+  sel = null;
+  selDrag = null;
+  ox.clearRect(0, 0, W, H);
+  showSelButtons();
+  save();
+}
+function deleteSelection() {
+  if (!sel) return;
+  sel = null;
+  ox.clearRect(0, 0, W, H);
+  showSelButtons();
+  save();
+}
+function duplicateSelection() {
+  if (!sel) return;
+  paintSel(cx, sel); /* the copy stays where it was, the lifted part moves a little */
+  const k = 16;
+  sel.x = Math.min(W, sel.x + k);
+  sel.y = Math.min(H, sel.y + k);
+  drawSel();
+  save();
+}
+function flipSelection(h: boolean) {
+  if (!sel) return;
+  const t = document.createElement('canvas');
+  t.width = sel.w;
+  t.height = sel.h;
+  const g = t.getContext('2d');
+  if (!g) return;
+  g.translate(h ? sel.w : 0, h ? 0 : sel.h);
+  g.scale(h ? -1 : 1, h ? 1 : -1);
+  g.drawImage(sel.img, 0, 0);
+  sel.img = t;
+  drawSel();
+  save();
+}
+function showSelButtons() {
+  const g = document.getElementById('pSelBtns');
+  if (g) g.hidden = !sel;
+}
+
+function selDown(e: PointerEvent, x: number, y: number) {
+  const hit = hitSel(x, y);
+  if (sel && hit) {
+    selDrag = {
+      grip: hit,
+      id: e.pointerId,
+      x0: x,
+      y0: y,
+      b0: { ...sel },
+      a0: Math.atan2(y - sel.y, x - sel.x),
+      moved: false
+    };
+    if (hit === 'rot') over.style.cursor = 'grabbing';
+  } else {
+    endSelection(); /* a press outside puts the part down and starts a new box */
+    selDrag = { grip: 'marquee', id: e.pointerId, x0: x, y0: y, b0: null, a0: 0, moved: false };
+  }
+  over.setPointerCapture(e.pointerId);
+}
+function selMove(e: PointerEvent, x: number, y: number) {
+  if (!selDrag || e.pointerId !== selDrag.id) {
+    if (!selDrag) {
+      const hit = hitSel(x, y);
+      over.style.cursor = hit ? CURSOR[hit] : '';
+    }
+    return;
+  }
+  const d = selDrag;
+  if (Math.hypot(x - d.x0, y - d.y0) > 1.5 * unit()) d.moved = true;
+  if (d.grip === 'marquee') return drawSel([d.x0, d.y0, x, y]);
+  if (!sel || !d.b0) return;
+  const img = sel.img;
+  let b: Box;
+  if (d.grip === 'move') b = { ...d.b0, x: d.b0.x + x - d.x0, y: d.b0.y + y - d.y0 };
+  else if (d.grip === 'rot') b = rotateBox(d.b0, d.a0, x, y);
+  else b = scaleBox(d.b0, d.grip, x, y);
+  sel = { ...b, img };
+  drawSel();
+}
+function selUp(e: PointerEvent, x: number, y: number) {
+  const d = selDrag;
+  if (!d || e.pointerId !== d.id) return;
+  selDrag = null;
+  if (d.grip === 'marquee') {
+    ox.clearRect(0, 0, W, H);
+    /* a tap takes the whole drawing; a drag takes what is inside the box */
+    if (d.moved) lift(d.x0, d.y0, x, y);
+    else lift(0, 0, W, H);
+    return;
+  }
+  over.style.cursor = CURSOR[d.grip];
+  if (d.moved) save();
+}
+function selKey(e: KeyboardEvent) {
+  if (!sel) return;
+  const t = e.target as HTMLElement | null;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  const step = e.shiftKey ? 10 : 1;
+  const moves: Record<string, [number, number]> = {
+    ArrowLeft: [-step, 0],
+    ArrowRight: [step, 0],
+    ArrowUp: [0, -step],
+    ArrowDown: [0, step]
+  };
+  if (e.key === 'Delete' || e.key === 'Backspace') deleteSelection();
+  else if (e.key === 'Escape' || e.key === 'Enter') endSelection();
+  else if (moves[e.key]) {
+    const [dx, dy] = moves[e.key] ?? [0, 0];
+    sel.x += dx;
+    sel.y += dy;
+    drawSel();
+    save();
+  } else return;
+  /* these keys belong to the picture now, not to "when key pressed" scripts */
+  e.preventDefault();
+  e.stopImmediatePropagation();
 }
 
 /* ---------- text: typed into a box on the picture, drawn when Enter is pressed or the box is left ---------- */
@@ -146,6 +430,7 @@ function finishText() {
 /** show a picture in the editor; `onCommit` gets the new PNG after every change */
 export function openPaint(src: string, onCommit: (uri: string) => void, size: Size = COSTUME_SIZE): void {
   finishText();
+  endSelection();
   [W, H] = size;
   for (const c of [can, over]) {
     c.width = W; /* also clears the picture */
@@ -197,6 +482,7 @@ export function initPaint(): void {
   over.onpointerdown = (e) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     const [x, y] = point(e);
+    if (tool === 'select') return selDown(e, x, y);
     if (tool === 'text') {
       e.preventDefault(); /* keep the focus in the text box that opens now */
       return startText(x, y);
@@ -230,6 +516,7 @@ export function initPaint(): void {
     }
   };
   over.onpointermove = (e) => {
+    if (tool === 'select') return selMove(e, ...point(e));
     if (!down || e.pointerId !== down.id) return;
     const [x, y] = point(e);
     if (tool === 'brush' || tool === 'eraser') {
@@ -243,6 +530,7 @@ export function initPaint(): void {
     }
   };
   const up = (e: PointerEvent) => {
+    if (tool === 'select') return selUp(e, ...point(e));
     if (!down || e.pointerId !== down.id) return;
     const [x, y] = point(e);
     if (tool === 'brush' || tool === 'eraser') cx.restore();
@@ -272,9 +560,19 @@ export function initPaint(): void {
   };
   t.onblur = finishText;
 
-  $('pUndo').onclick = () => step(undo, redo);
-  $('pRedo').onclick = () => step(redo, undo);
+  $('pUndo').onclick = () => {
+    endSelection(); /* the whole move, resize and turn comes back as one step */
+    step(undo, redo);
+  };
+  $('pRedo').onclick = () => {
+    endSelection();
+    step(redo, undo);
+  };
+  $('pSelDup').onclick = duplicateSelection;
+  $('pSelDel').onclick = deleteSelection;
+  addEventListener('keydown', selKey, true);
   const flip = (h: boolean) => {
+    if (sel) return flipSelection(h);
     before();
     const img = snap(),
       tmp = document.createElement('canvas');
@@ -292,6 +590,7 @@ export function initPaint(): void {
   $('pFlipH').onclick = () => flip(true);
   $('pFlipV').onclick = () => flip(false);
   $('pClear').onclick = () => {
+    endSelection();
     before();
     cx.clearRect(0, 0, W, H);
     save();
@@ -304,6 +603,7 @@ export function initPaint(): void {
   };
   addEventListener('resize', () => {
     if (!zoom) layoutPaint();
+    if (sel) drawSel();
   });
   updateButtons();
 }

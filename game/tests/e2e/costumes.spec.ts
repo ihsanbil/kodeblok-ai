@@ -216,3 +216,89 @@ test('the paint brush on the sprite and stage + buttons opens the editor on a ne
   expect(await page.evaluate(() => (document.getElementById('pCan') as HTMLCanvasElement).width)).toBe(480);
   expect(errors).toEqual([]);
 });
+
+test('the select tool lifts part of the picture to move, resize, duplicate and delete it', async ({ page }) => {
+  const errors = await boot(page);
+  await openCostumes(page);
+  await page.click('#costAdd');
+  await page.click('#costMenu [data-f=paint]');
+  await page.click('[data-tool=rect]');
+  await drag(page, [0.1, 0.1], [0.3, 0.3]);
+  /* where the drawing is, in picture pixels */
+  const bounds = () =>
+    page.evaluate(() => {
+      const c = document.getElementById('pCan') as HTMLCanvasElement,
+        d = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data;
+      let x0 = 1e9,
+        y0 = 1e9,
+        x1 = -1,
+        y1 = -1;
+      for (let i = 3; d && i < d.length; i += 4)
+        if ((d[i] ?? 0) > 0) {
+          const p = (i - 3) / 4,
+            x = p % c.width,
+            y = Math.floor(p / c.width);
+          x0 = Math.min(x0, x);
+          y0 = Math.min(y0, y);
+          x1 = Math.max(x1, x);
+          y1 = Math.max(y1, y);
+        }
+      return x1 < 0 ? null : { x0, y0, x1, y1 };
+    });
+  const start = await bounds();
+  expect(start).not.toBeNull();
+
+  await page.click('[data-tool=select]');
+  await expect(page.locator('[data-tool=select]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#pSelBtns')).toBeHidden();
+  /* a box drawn round the square lifts it off the page */
+  await drag(page, [0.05, 0.05], [0.4, 0.4]);
+  await expect(page.locator('#pSelBtns')).toBeVisible();
+  expect(await alphaAt(page, 64, 64)).toBe(0);
+  /* dragging inside it moves it; Escape puts it down */
+  await drag(page, [0.2, 0.2], [0.7, 0.7]);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pSelBtns')).toBeHidden();
+  expect(await alphaAt(page, 64, 64)).toBe(0);
+  expect(await alphaAt(page, 224, 224)).toBeGreaterThan(0);
+  /* the whole move is one undo step */
+  await page.click('#pUndo');
+  expect(await alphaAt(page, 64, 64)).toBeGreaterThan(0);
+  expect(await alphaAt(page, 224, 224)).toBe(0);
+
+  /* a tap takes the whole drawing; the corner handle makes it bigger and keeps it square */
+  const b = await page.locator('#pOver').boundingBox();
+  if (!b || !start) throw new Error('no drawing area');
+  const k = b.width / 320;
+  await page.mouse.click(b.x + b.width * 0.8, b.y + b.height * 0.8);
+  await expect(page.locator('#pSelBtns')).toBeVisible();
+  await page.mouse.move(b.x + (start.x1 + 1) * k, b.y + (start.y1 + 1) * k);
+  await page.mouse.down();
+  await page.mouse.move(b.x + (start.x1 + 61) * k, b.y + (start.y1 + 61) * k, { steps: 6 });
+  await page.mouse.up();
+  await page.click('[data-tool=brush]'); /* another tool puts it down too */
+  const big = await bounds();
+  expect(big).not.toBeNull();
+  const w0 = start.x1 - start.x0,
+    w1 = (big?.x1 ?? 0) - (big?.x0 ?? 0),
+    h1 = (big?.y1 ?? 0) - (big?.y0 ?? 0);
+  expect(w1).toBeGreaterThan(w0 + 40);
+  expect(Math.abs(w1 - h1)).toBeLessThan(3);
+  expect(big?.x0).toBe(start.x0); /* the opposite corner stayed put */
+
+  /* duplicate leaves a copy behind; Delete removes the lifted part */
+  await page.click('[data-tool=select]');
+  await page.mouse.click(b.x + b.width * 0.95, b.y + b.height * 0.95);
+  await page.click('#pSelDup');
+  await page.keyboard.press('Delete');
+  await expect(page.locator('#pSelBtns')).toBeHidden();
+  expect(await bounds()).toEqual(big);
+  /* the project keeps the picture */
+  expect(
+    await page.evaluate(() => {
+      const s = KB.__test.proj.sprites[0];
+      return KB.custom[s?.live.costume ?? '']?.uri.startsWith('data:image/png') ?? false;
+    })
+  ).toBe(true);
+  expect(errors).toEqual([]);
+});
