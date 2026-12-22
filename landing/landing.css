@@ -15,7 +15,8 @@
   box-sizing: border-box;
 }
 html {
-  background: var(--sun);
+  /* the dotted grid of a block workspace, very faint */
+  background: var(--sun) radial-gradient(#e6ae00 1.3px, transparent 1.6px) 0 0 / 26px 26px;
   color: var(--ink);
   font-family: var(--fb);
   font-size: 17px;
@@ -88,13 +89,18 @@ svg {
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   grid-template-areas: 'intro stack' 'facts stack';
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto auto;
   column-gap: clamp(28px, 5vw, 80px);
   row-gap: 28px;
   align-items: start;
+  align-content: center;
+  width: 100%;
   max-width: 1320px;
   margin: 0 auto;
   padding: clamp(24px, 5vh, 56px) clamp(18px, 4vw, 56px) 40px;
+}
+main {
+  display: grid;
 }
 .intro {
   grid-area: intro;
@@ -144,6 +150,7 @@ h1 {
 /* ---------- the block stack ---------- */
 .stack {
   grid-area: stack;
+  align-self: center;
   display: flex;
   flex-direction: column;
   /* one hard shadow under the whole stack, like a sticker */
@@ -166,6 +173,13 @@ h1 {
   font-size: 22px;
   letter-spacing: -0.01em;
   z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.hat svg {
+  width: 22px;
+  height: 22px;
 }
 /* the tab under a block fits into the block below it */
 .hat::after,
@@ -186,7 +200,7 @@ h1 {
 }
 .blk {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
   gap: clamp(14px, 2vw, 24px);
   align-items: center;
   margin-top: calc(-1 * var(--line));
@@ -236,7 +250,7 @@ h1 {
 .name {
   font-family: var(--fd);
   font-weight: 600;
-  font-size: clamp(26px, 2.6vw, 36px);
+  font-size: clamp(24px, 2.3vw, 34px);
   line-height: 1;
   letter-spacing: -0.025em;
 }
