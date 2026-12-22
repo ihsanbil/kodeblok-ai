@@ -202,7 +202,7 @@ test('example projects open as picture cards', async ({ page }) => {
   await expect(page.locator('#exModal')).toBeVisible();
   await expect(page.locator('#exCards .excard')).toHaveCount(8);
   await expect(page.locator('#exCards .excard svg').first()).toBeVisible();
-  await page.click('#exCards [data-card=blink]');
+  await page.click('#exCards [data-ex=blink]');
   await expect(page.locator('#exModal')).toBeHidden();
   await expect(page.locator('#pname')).toHaveValue('Blinking light');
   await expect(page.locator('#boardSel')).toHaveValue('esp32');

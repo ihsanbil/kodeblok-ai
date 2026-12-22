@@ -65,7 +65,8 @@ export async function addComponent(page: Page, type: string, suggestedPin: strin
 /** Load the MQ2 + LED starter through the File menu, like a student does. */
 export async function loadMq2Example(page: Page): Promise<void> {
   await page.locator('#fileBtn').click();
-  await page.locator('[data-ex="mq2led"]').click();
+  await page.locator('[data-act=examples]').click();
+  await page.locator('#exCards [data-ex="mq2led"]').click();
   await expect(page.locator('#boardSel')).toHaveValue('esp8266');
   await showBoard(page);
   await expect(benchItem(page, 'mq2')).toBeVisible();

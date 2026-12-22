@@ -123,7 +123,7 @@ export function initExamples(): void {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'excard';
-      b.dataset.card = c.id;
+      b.dataset.ex = c.id;
       b.innerHTML = `<span class="exart" style="background:${c.bg}"><svg viewBox="0 0 160 100" aria-hidden="true">${c.art}</svg></span><span class="extext"><b></b><small></small><i></i></span>`;
       const put = (sel: string, text: string) => {
         const n = b.querySelector(sel);

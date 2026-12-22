@@ -211,7 +211,8 @@ test('components survive save, reload, .kbk download and import as schemaVersion
 
   /* open another example, then import the file back: the components return */
   await page.locator('#fileBtn').click();
-  await page.locator('[data-ex="dice"]').click();
+  await page.locator('[data-act=examples]').click();
+  await page.locator('#exCards [data-ex="dice"]').click();
   await expect(page.locator('#boardSel')).toHaveValue('microbit');
   await page.setInputFiles('#fileIn', { name: 'mq2.kbk', mimeType: 'application/octet-stream', buffer: bytes });
   await expect(page.locator('#toast')).toContainText('Project opened');

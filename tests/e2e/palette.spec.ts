@@ -186,7 +186,8 @@ test('pressing button A on the simulator runs "on button A pressed"; quick press
 }) => {
   const errors = await boot(page);
   await page.click('#fileBtn');
-  await page.click('[data-ex=count]');
+  await page.click('[data-act=examples]');
+  await page.click('#exCards [data-ex=count]');
   await page.click('#flagBtn');
   await page.waitForTimeout(800);
   const a = page.getByRole('button', { name: 'Button A' });
