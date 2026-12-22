@@ -75,9 +75,22 @@ export function injectEditor(el: HTMLElement, dark: boolean, ev: EditorEvents): 
   ws.updateToolbox(buildToolbox());
   attachSearch(ws, () => buildToolbox());
   if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(el);
+  watchFlyout(el);
   addEventListener('resize', () => resize());
 }
 let unreadable: (dropped: number) => void = () => {};
+
+/* While the palette's block list is open, the buttons floating over the code area (Blocks/MicroPython, zoom)
+   step aside: on a narrow code area they would sit on top of the blocks the student is picking (owner's
+   tablet screenshot, Dec 22). The list opens and closes by a style change on its SVG. */
+function watchFlyout(el: HTMLElement): void {
+  const sync = () => document.body.classList.toggle('flyopen', !!ws.getFlyout()?.isVisible());
+  const watch = new MutationObserver(sync);
+  for (const f of el.querySelectorAll('.blocklyFlyout'))
+    watch.observe(f, { attributes: true, attributeFilter: ['style', 'display', 'class'] });
+  ws.addChangeListener(() => setTimeout(sync, 0));
+  sync();
+}
 
 export const resize = (): void => {
   Blockly.svgResize(ws);

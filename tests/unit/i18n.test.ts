@@ -110,3 +110,20 @@ describe('translations', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('pickLang', () => {
+  it('keeps the language the student chose', async () => {
+    const { pickLang } = await import('../../src/i18n');
+    expect(pickLang('en', ['id-ID'], 'Asia/Jakarta')).toBe('en');
+    expect(pickLang('id', ['en-US'], 'UTC')).toBe('id');
+  });
+  it('starts in Indonesian on an Indonesian device or in an Indonesian time zone, else English', async () => {
+    const { pickLang } = await import('../../src/i18n');
+    expect(pickLang(null, ['id-ID', 'en'], 'UTC')).toBe('id');
+    expect(pickLang(null, ['in'], 'UTC')).toBe('id');
+    expect(pickLang(null, ['en-US'], 'Asia/Jakarta')).toBe('id');
+    expect(pickLang(null, ['en-GB'], 'Asia/Makassar')).toBe('id');
+    expect(pickLang(null, ['en-US'], 'Europe/London')).toBe('en');
+    expect(pickLang(null, ['ind'], 'UTC')).toBe('en');
+  });
+});

@@ -11,7 +11,30 @@ export const LANGS: readonly (readonly [Lang, string])[] = [
 ];
 const DICTS: Readonly<Record<Lang, Readonly<Record<string, string>> | null>> = { en: null, id: ID };
 
-export let lang: Lang = storage.get(KEY_LANG) === 'id' ? 'id' : 'en';
+/** The language to start in: the one the student chose, else Indonesian on a device set to Indonesian or in an
+    Indonesian time zone (a school tablet often keeps English as its system language), else English. */
+export function pickLang(stored: string | null, langs: readonly string[], timeZone: string): Lang {
+  if (stored === 'id' || stored === 'en') return stored;
+  if (langs.some((l) => /^(id|in)(-|$)/i.test(l))) return 'id';
+  if (/^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(timeZone)) return 'id';
+  return 'en';
+}
+const zone = (): string => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+  } catch {
+    return '';
+  }
+};
+export let lang: Lang = pickLang(
+  storage.get(KEY_LANG),
+  typeof navigator === 'undefined'
+    ? []
+    : navigator.languages?.length
+      ? navigator.languages
+      : [navigator.language ?? ''],
+  zone()
+);
 
 /** Change the language for this page only (tests). Users switch with saveLang() + reload. */
 export function useLang(l: Lang): void {
