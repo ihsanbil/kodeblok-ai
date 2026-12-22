@@ -115,6 +115,16 @@ const catArt = (id: string) =>
   `<svg class="mcatart" viewBox="0 0 32 32" aria-hidden="true">${CAT_ART[id] ?? CAT_ART.microbit}</svg>`;
 
 /* ---------- progress ---------- */
+/** which steps are ticked: a step with checks when they hold; a step that only tells what to do ticks with the
+ *  next step that has checks (or with the whole mission when it is the last) */
+function stepsTicked(m: Mission, ctx: MissionContext, won: boolean): boolean[] {
+  const out = m.steps.map((s) => won || stepDone(s, ctx));
+  for (let i = m.steps.length - 1, next = won; i >= 0; i--) {
+    if ((m.steps[i]?.check.length ?? 0) === 0) out[i] = next;
+    next = out[i] ?? false;
+  }
+  return out;
+}
 const packDone = (p: MissionPack) => p.missions.filter((m) => done.has(m.id)).length;
 const levelMissions = (p: MissionPack, level: string) => p.missions.filter((m) => m.level === level);
 /** the first mission not done yet, in level order */
@@ -250,9 +260,10 @@ function drawDetail(m: Mission) {
   q('h3').textContent = L(m.title);
   q('.mdgoal').textContent = L(m.goal);
   const ol = q('.msteps');
-  m.steps.forEach((s) => {
+  const ticked = m === active ? stepsTicked(m, ctx, won) : [];
+  m.steps.forEach((s, i) => {
     const li = document.createElement('li');
-    if (m === active && stepDone(s, ctx)) li.className = 'ok';
+    if (ticked[i]) li.className = 'ok';
     li.innerHTML = `<span>${stepHtml(L(s.text))}</span>`;
     ol.append(li);
   });
@@ -332,25 +343,24 @@ function drawCoach() {
   }
   const m = active;
   const ctx = context();
-  const ok = m.steps.map((s) => (s.check.length ? stepDone(s, ctx) : null));
-  const checks = ok.filter((x) => x !== null);
-  const n = checks.filter(Boolean).length;
   const finished = won;
+  const ok = stepsTicked(m, ctx, finished);
+  const n = ok.filter(Boolean).length;
   host.hidden = false;
   host.classList.toggle('min', !coachOpen);
   host.classList.toggle('win', finished);
-  host.style.setProperty('--prog', String(finished ? 1 : n / Math.max(1, checks.length)));
+  host.style.setProperty('--prog', String(n / Math.max(1, ok.length)));
   const head =
     `<div class="mchead"><span class="mcpic">${pixels(m.icon)}</span>` +
     `<button type="button" class="mctitle" id="mcToggle" aria-expanded="${coachOpen}"><small></small><b></b></button>` +
-    `<span class="mcnum">${finished ? icon('star') : `${n}/${checks.length}`}</span>` +
+    `<span class="mcnum">${finished ? icon('star') : `${n}/${ok.length}`}</span>` +
     `<button type="button" class="ibtn mcx" id="mcClose" aria-label="${esc(t('Stop this mission'))}" title="${esc(t('Stop this mission'))}">${icon('x')}</button></div>`;
   let body = '';
   if (coachOpen) {
     const items = m.steps
       .map(
         (s, i) =>
-          `<li class="${finished || ok[i] ? 'ok' : ''}"><i aria-hidden="true">${finished || ok[i] ? icon('check') : i + 1}</i><span>${stepHtml(L(s.text))}</span></li>`
+          `<li class="${ok[i] ? 'ok' : ''}"><i aria-hidden="true">${ok[i] ? icon('check') : i + 1}</i><span>${stepHtml(L(s.text))}</span></li>`
       )
       .join('');
     const wrong = !boardOk(m)

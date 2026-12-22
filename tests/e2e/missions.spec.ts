@@ -87,7 +87,7 @@ test('missions: the coach ticks steps off and the started mission earns its star
   await buildBadge(page);
   /* the block steps tick as soon as the blocks are there */
   await expect(page.locator('#mCoach .mcsteps li').first()).toHaveClass(/ok/);
-  await expect(page.locator('#mCoach .mcnum')).toHaveText('1/2');
+  await expect(page.locator('#mCoach .mcnum')).toHaveText('1/3');
   await page.evaluate(() => KB.__test.run());
   await page.waitForTimeout(300);
   await page.evaluate(() => {
