@@ -1,0 +1,1 @@
+var e=new URL(`ESP32_GENERIC_C3-20260824-v1.29.0-CLDuf88j.bin`,import.meta.url).href;export{e as default};
