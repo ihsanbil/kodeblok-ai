@@ -1,0 +1,1 @@
+export{n as ESP32S2ROM}from"./lib-BskJHv0p.js";
