@@ -868,6 +868,8 @@ export const ID: Readonly<Record<string, string>> = {
   'Text to Speech': 'Teks ke Ucapan',
   'Duplicate sprite': 'Duplikat sprite',
   'Duplicate selection': 'Duplikat bagian yang dipilih',
+  'Move selection to the center': 'Pindahkan bagian yang dipilih ke tengah',
+  Center: 'Tengah',
   'Delete selection': 'Hapus bagian yang dipilih',
   'Show variable {name} on the stage': 'Tampilkan variabel {name} di panggung',
   'Show list {name} on the stage': 'Tampilkan daftar {name} di panggung',

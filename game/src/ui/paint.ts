@@ -166,9 +166,25 @@ const keepIn = ([x, y]: [number, number], r: number): [number, number] => [
   Math.min(Math.max(y, r), H - r)
 ];
 
+/** costumes have a centre the sprite turns round and stands on; backdrops do not */
+const hasCenter = () => W === H;
+const SNAP = 10; /* how near the centre (screen pixels) a moved part jumps onto it */
+function markCenter(on: boolean) {
+  document.getElementById('pCenter')?.classList.toggle('on', on);
+}
+/** a part moved near the costume's centre lands exactly on it */
+function snapToCenter(b: Box): Box {
+  const near = hasCenter() && Math.hypot(b.x - W / 2, b.y - H / 2) <= SNAP * unit();
+  markCenter(near);
+  return near ? { ...b, x: W / 2, y: H / 2 } : b;
+}
+
 function paintSel(g: CanvasRenderingContext2D, b: Sel) {
   g.save();
-  g.translate(b.x, b.y);
+  /* an unturned part at its own size lands on whole pixels, so moving it never blurs it */
+  const crisp = b.rot === 0 && Math.abs(b.sx) === 1 && Math.abs(b.sy) === 1,
+    px = (c: number, n: number) => (crisp ? Math.round(c - n / 2) + n / 2 : c);
+  g.translate(px(b.x, b.w), px(b.y, b.h));
   g.rotate(b.rot);
   g.scale(b.sx, b.sy);
   g.drawImage(b.img, -b.w / 2, -b.h / 2);
@@ -210,6 +226,15 @@ function drawSel(marquee?: [number, number, number, number]) {
   ox.translate(sel.x, sel.y);
   ox.rotate(sel.rot);
   dashed(() => ox.strokeRect(-hw, -hh, hw * 2, hh * 2));
+  /* the part's own middle: lay it on the costume's centre to centre the sprite */
+  ox.beginPath();
+  ox.arc(0, 0, 3.2 * k, 0, Math.PI * 2);
+  ox.fillStyle = '#fff';
+  ox.fill();
+  ox.lineWidth = 1.5 * k;
+  ox.setLineDash([]);
+  ox.strokeStyle = dark;
+  ox.stroke();
   ox.restore();
   const g = gripPoints(sel, HANDLE * 3 * k);
   const s = keepIn(toWorld(sel, 0, hh), r),
@@ -301,6 +326,7 @@ export function endSelection(): void {
   sel = null;
   selDrag = null;
   selChanged = false;
+  markCenter(false);
   ox.clearRect(0, 0, W, H);
   showSelButtons();
   if (changed) save();
@@ -310,6 +336,7 @@ function deleteSelection() {
   if (!sel) return;
   sel = null;
   selChanged = false;
+  markCenter(false);
   ox.clearRect(0, 0, W, H);
   showSelButtons();
   save();
@@ -321,6 +348,17 @@ function duplicateSelection() {
   const k = 16;
   sel.x = Math.min(W, sel.x + k);
   sel.y = Math.min(H, sel.y + k);
+  drawSel();
+  save();
+}
+/** move the lifted part so its middle sits on the picture's centre */
+function centerSelection() {
+  if (!sel) return;
+  if (sel.x === W / 2 && sel.y === H / 2) return markCenter(true);
+  sel.x = W / 2;
+  sel.y = H / 2;
+  selChanged = true;
+  markCenter(true);
   drawSel();
   save();
 }
@@ -346,7 +384,7 @@ function showSelButtons() {
   if (!g) return;
   g.hidden = tool !== 'select';
   $('paint').dataset.tool = tool;
-  for (const id of ['pSelDup', 'pSelDel']) $<HTMLButtonElement>(id).disabled = !sel;
+  for (const id of ['pSelCenter', 'pSelDup', 'pSelDel']) $<HTMLButtonElement>(id).disabled = !sel;
 }
 
 function selDown(e: PointerEvent, x: number, y: number) {
@@ -382,7 +420,7 @@ function selMove(e: PointerEvent, x: number, y: number) {
   if (!sel || !d.b0) return;
   const img = sel.img;
   let b: Box;
-  if (d.grip === 'move') b = { ...d.b0, x: d.b0.x + x - d.x0, y: d.b0.y + y - d.y0 };
+  if (d.grip === 'move') b = snapToCenter({ ...d.b0, x: d.b0.x + x - d.x0, y: d.b0.y + y - d.y0 });
   else if (d.grip === 'rot') b = rotateBox(d.b0, d.a0, x, y);
   else b = scaleBox(d.b0, d.grip, x, y);
   sel = { ...b, img };
@@ -400,6 +438,7 @@ function selUp(e: PointerEvent, x: number, y: number) {
     return;
   }
   over.style.cursor = CURSOR[d.grip];
+  if (sel?.x !== W / 2 || sel?.y !== H / 2) markCenter(false);
   if (d.moved) {
     selChanged = true;
     save();
@@ -422,6 +461,7 @@ function selKey(e: KeyboardEvent) {
     const [dx, dy] = moves[e.key] ?? [0, 0];
     sel.x += dx;
     sel.y += dy;
+    markCenter(hasCenter() && sel.x === W / 2 && sel.y === H / 2);
     selChanged = true;
     drawSel();
     save();
@@ -605,6 +645,7 @@ export function initPaint(): void {
     endSelection();
     step(redo, undo);
   };
+  $('pSelCenter').onclick = centerSelection;
   $('pSelDup').onclick = duplicateSelection;
   $('pSelDel').onclick = deleteSelection;
   addEventListener('keydown', selKey, true);

@@ -316,3 +316,71 @@ test('the select tool lifts part of the picture to move, resize, duplicate and d
   ).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('a costume shows its centre, and a moved part jumps onto it or is put there with one button', async ({ page }) => {
+  const errors = await boot(page);
+  await openCostumes(page);
+  await page.click('#costAdd');
+  await page.click('#costMenu [data-f=paint]');
+  await expect(page.locator('#pCenter')).toBeVisible();
+  await page.click('[data-tool=rect]');
+  await drag(page, [0.1, 0.1], [0.3, 0.3]);
+  /* the middle of the drawing, in picture pixels */
+  const middle = () =>
+    page.evaluate(() => {
+      const c = document.getElementById('pCan') as HTMLCanvasElement,
+        d = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data;
+      let x0 = 1e9,
+        y0 = 1e9,
+        x1 = -1,
+        y1 = -1;
+      for (let i = 3; d && i < d.length; i += 4)
+        if ((d[i] ?? 0) > 0) {
+          const p = (i - 3) / 4,
+            x = p % c.width,
+            y = Math.floor(p / c.width);
+          x0 = Math.min(x0, x);
+          y0 = Math.min(y0, y);
+          x1 = Math.max(x1, x);
+          y1 = Math.max(y1, y);
+        }
+      return [(x0 + x1 + 1) / 2, (y0 + y1 + 1) / 2];
+    });
+  const [mx, my] = await middle();
+
+  /* the Center button puts the whole drawing on the centre */
+  await page.click('.ptools [data-tool=select]');
+  await expect(page.locator('#pSelCenter')).toBeDisabled();
+  const b = await page.locator('#pOver').boundingBox();
+  if (!b) throw new Error('no drawing area');
+  const k = b.width / 320;
+  await page.mouse.click(b.x + b.width * 0.8, b.y + b.height * 0.8);
+  await page.click('#pSelCenter');
+  await expect(page.locator('#pCenter')).toHaveClass(/on/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pCenter')).not.toHaveClass(/on/);
+  const near = async () => {
+    const [x, y] = await middle();
+    expect(Math.abs((x ?? 0) - 160)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs((y ?? 0) - 160)).toBeLessThanOrEqual(0.5);
+  };
+  await near();
+
+  /* dragging it near the centre makes it land exactly there */
+  await page.click('#pUndo');
+  expect(await middle()).toEqual([mx, my]);
+  await page.mouse.click(b.x + b.width * 0.8, b.y + b.height * 0.8);
+  await page.mouse.move(b.x + (mx ?? 0) * k, b.y + (my ?? 0) * k);
+  await page.mouse.down();
+  await page.mouse.move(b.x + (157 + 0.4) * k, b.y + (162 + 0.4) * k, { steps: 8 });
+  await expect(page.locator('#pCenter')).toHaveClass(/on/);
+  await page.mouse.up();
+  await page.keyboard.press('Escape');
+  await near();
+
+  /* backdrops have no centre to show */
+  await page.click('#addBd');
+  await page.click('#bdMenu [data-f=paint]');
+  await expect(page.locator('#pCenter')).toBeHidden();
+  expect(errors).toEqual([]);
+});

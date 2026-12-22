@@ -61,6 +61,7 @@
  <symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6.5" cy="17.5" r="3" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="17.5" cy="17.5" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M8.5 15L18 3M15.5 15L6 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
  <symbol id="i-crop" viewBox="0 0 24 24"><path d="M6 2v16h16M2 6h16v16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 5.5V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="i-center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/></symbol>
  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0l-5-5m5 5l5-5M4 20h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
 </svg>
 
@@ -182,6 +183,7 @@
        <label class="pcol"><span>Outline</span><input type="color" id="pLine" value="#1B2540" aria-label="Outline"></label>
        <label class="psize"><span>Thickness</span><input type="number" id="pThick" min="1" max="40" value="6" inputmode="numeric" aria-label="Thickness"></label>
        <div class="pgroup" id="pSelBtns" hidden>
+        <button class="pbtn lab" id="pSelCenter" aria-label="Move selection to the center"><svg><use href="#i-center"/></svg><span>Center</span></button>
         <button class="pbtn lab" id="pSelDup" aria-label="Duplicate selection"><svg><use href="#i-copy"/></svg><span>Duplicate</span></button>
         <button class="pbtn lab" id="pSelDel" aria-label="Delete selection"><svg><use href="#i-trash"/></svg><span>Delete</span></button>
        </div>
@@ -201,6 +203,7 @@
         <div class="pboard" id="pBoard">
          <canvas id="pCan" width="320" height="320" aria-label="Drawing area"></canvas>
          <canvas id="pOver" width="320" height="320" aria-hidden="true"></canvas>
+         <svg class="pcenter" id="pCenter" viewBox="0 0 28 28" aria-hidden="true"><g class="halo"><circle cx="14" cy="14" r="6"/><path d="M14 2v7M14 19v7M2 14h7M19 14h7"/></g><g class="mark"><circle cx="14" cy="14" r="6"/><path d="M14 2v7M14 19v7M2 14h7M19 14h7"/></g></svg>
          <input class="ptext" id="pText" hidden aria-label="Text to add" maxlength="40">
         </div>
        </div>

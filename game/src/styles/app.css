@@ -393,6 +393,13 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
 .pboard[data-tool=text] canvas{cursor:text}
 .pboard[data-tool=fill] canvas{cursor:cell}
 .pboard[data-tool=select] canvas{cursor:default}
+/* the costume's centre: the point the sprite turns round and stands on in the stage */
+.pcenter{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;pointer-events:none;fill:none;stroke-linecap:round;transition:transform .12s}
+.pcenter .halo{stroke:#fff;stroke-width:4;opacity:.9}
+.pcenter .mark{stroke:var(--ink);stroke-width:1.6;opacity:.75}
+.pcenter.on{transform:scale(1.25)}
+.pcenter.on .mark{stroke:var(--blue);stroke-width:2.2;opacity:1}
+.pboard[data-shape=wide] .pcenter{display:none}
 .paint[data-tool=select] .pcol,.paint[data-tool=select] .psize{display:none}
 .ptext{position:absolute;z-index:2;min-width:6em;padding:0 2px;border:1px dashed var(--blue);background:rgba(255,255,255,.85);font-family:var(--fb);font-weight:700;line-height:1;outline:0}
 .pzoom{display:flex;gap:4px;justify-content:flex-end}
