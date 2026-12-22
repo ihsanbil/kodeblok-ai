@@ -33,6 +33,22 @@ test('Python typed on the micro:bit becomes blocks, and the blocks become Python
   await expect(page.locator('#pyPane')).toBeHidden();
   const types = await blockTypes(page);
   expect(types).toEqual(expect.arrayContaining(['mb_onstart', 'mb_showstr', 'mb_forever', 'mb_showicon', 'mb_pause']));
+  /* stacks that grew from the code never lie over each other */
+  const overlaps = await page.evaluate(() => {
+    type R = { left: number; right: number; top: number; bottom: number };
+    const ws = KB.Blockly.getMainWorkspace() as unknown as {
+      getTopBlocks(o: boolean): { getBoundingRectangle(): R }[];
+    };
+    const rs = ws.getTopBlocks(true).map((b) => b.getBoundingRectangle());
+    let n = 0;
+    for (let i = 0; i < rs.length; i++)
+      for (let j = 0; j < i; j++) {
+        const [a, b] = [rs[j] as R, rs[i] as R];
+        if (b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) n++;
+      }
+    return n;
+  });
+  expect(overlaps).toBe(0);
   /* one undo takes the whole code change back */
   await page.evaluate(() => KB.Blockly.getMainWorkspace().undo(false));
   expect(await blockTypes(page)).toEqual(before);

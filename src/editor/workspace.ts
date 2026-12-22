@@ -331,8 +331,23 @@ export function applyProgram(json: object): void {
       Blockly.serialization.workspaces.load(copy as Record<string, unknown>, ws, { recordUndo: true })
     );
     markUnsupported(ws, paletteBoard());
+    unstack();
   } finally {
     Blockly.Events.setGroup(false);
+  }
+}
+
+/** a stack that grew from code can reach the one under it: move the lower one down, so no blocks overlap */
+function unstack(): void {
+  const tops = ws.getTopBlocks(true);
+  for (let i = 1; i < tops.length; i++) {
+    const b = tops[i] as Blockly.BlockSvg;
+    for (let j = 0; j < i; j++) {
+      const a = (tops[j] as Blockly.BlockSvg).getBoundingRectangle();
+      const r = b.getBoundingRectangle();
+      if (r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top)
+        b.moveBy(0, a.bottom + 24 - r.top);
+    }
   }
 }
 
