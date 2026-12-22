@@ -124,3 +124,42 @@ test('one place for each action: one Run and one Stop on screen, undo and redo o
     expect(errors).toEqual([]);
   }
 });
+
+/* Re-check 2026-12-22 (owner: "Analisa kembali"): the header, the output bar and the components chooser */
+for (const size of SIZES.slice(0, 3)) {
+  test(`${size.name}: header and output bar fit, the components chooser shows`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    const errors = await boot(page);
+    await page.evaluate(() => KB.__test.loadExample('blink'));
+    await page.waitForTimeout(400);
+    /* every header item stays on screen */
+    const right = await page.evaluate(() =>
+      Math.max(
+        ...[...document.querySelectorAll<HTMLElement>('.top > *')]
+          .filter((e) => e.offsetParent)
+          .map((e) => e.getBoundingClientRect().right)
+      )
+    );
+    expect(right).toBeLessThanOrEqual(size.width + 0.5);
+    /* the output tabs and their action button never sit on each other, whichever tab is open */
+    for (const tab of ['#consTab', '#pyTab', '#partsTab']) {
+      await page.click(tab);
+      const tabs = page.locator('.constabs .constab:visible');
+      const action = page.locator('.conshead > .tbtn:visible');
+      for (const a of await action.all()) {
+        const ab = await a.boundingBox();
+        for (const tb of await tabs.all()) {
+          const t = await tb.boundingBox();
+          if (ab && t) expect(overlap(ab, t)).toBe(false);
+        }
+      }
+      /* all tabs fit: none is pushed out of sight */
+      const hidden = await page.locator('.constabs').evaluate((e) => e.scrollWidth - e.clientWidth);
+      expect(hidden).toBeLessThanOrEqual(1);
+    }
+    /* Add component opens a chooser the student can see */
+    await page.click('[data-testid="component-add"]');
+    await expect(page.locator('[data-testid="component-gallery"]')).toBeInViewport();
+    expect(errors).toEqual([]);
+  });
+}

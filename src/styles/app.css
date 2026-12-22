@@ -50,8 +50,9 @@ svg{flex:none}
 .ibtn.sm{min-height:34px;min-width:34px;border-radius:12px;padding:0 8px}
 .badge{background:#1F2328;color:#FFC400;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:800}
 .runwrap{display:flex;gap:6px}
-.tbtn.run{background:#2FBF71;color:#fff;border-color:#1E9A57;border-radius:8px;padding:0 18px 0 14px;font-size:15px}
-.tbtn.run:hover{background:#28AC65}
+.tbtn.run{background:#1F2328;color:#FFC400;border-color:#000;border-radius:8px;padding:0 18px 0 14px;font-size:15px}
+.tbtn.run:hover{background:#2B2F36}
+[data-theme=dark] .tbtn.run{background:#FFD54A;color:#14161C;border-color:#9A7A10}
 .tbtn.stopb{border-radius:8px;padding:0 12px}
 .tbtn.stopb:not(:disabled){background:#FF5C61;color:#fff;border-color:#D63A40}
 .tbtn:disabled{opacity:.6;cursor:default;transform:none}
@@ -559,9 +560,14 @@ body.running .bench .simboard{transform:translateY(-3px);filter:drop-shadow(0 16
 .conspane .modcard + .modcard{border-top:1px dashed var(--line)}
 /* a narrow panel: the three tabs still fit */
 .consolebox{container-type:inline-size}
-@container (max-width:340px){
- .constab{padding:0 10px;font-size:13px}
+@container (max-width:400px){
+ .constab{padding:0 8px;font-size:13px;gap:4px}
+ .constabs{gap:2px}
  .conshead{gap:2px;padding:6px 4px}
+}
+@container (max-width:320px){
+ .constab{padding:0 6px;font-size:12px}
+ .conshead .tbtn.icob{width:32px;min-width:32px;min-height:32px}
 }
 
 /* ===== R4.6 guided components: panel, bench, wires ===== */
@@ -656,3 +662,19 @@ body.running .bench .simboard{transform:translateY(-3px);filter:drop-shadow(0 16
 .comp-bench-grid{grid-template-columns:repeat(2,1fr)}
 .bench:has(.comp-bench) .simboard{max-width:350px}
 @media (max-width:900px){.bench:has(.comp-bench) .simboard{max-width:100%}}
+
+/* Re-check 2026-12-22 ("Analisa kembali"): nothing in the output bar, board row or header may overlap */
+.conshead .tbtn.icob{flex:none;width:36px;min-width:36px;min-height:36px;padding:0;justify-content:center;border-radius:10px}
+.conshead .tbtn.icob svg{width:18px;height:18px}
+.boardpick .row .devsave{min-height:38px;padding:0 12px;font-size:13px}
+.boardpick .row .devsave svg{width:16px;height:16px}
+@media (min-width:901px){
+ #boardSel{flex:1 1 120px}
+}
+@media (min-width:901px) and (max-width:1180px){
+ .mbtn .car{display:none}
+ #helpMenuBtn .lbl,#setBtn .lbl{display:none}
+ .saved:not([data-state=failed]){display:none}
+ .pbox{margin-left:4px}
+}
+.comp-panel .comp-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}

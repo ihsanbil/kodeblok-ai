@@ -662,6 +662,9 @@ export function renderComponents(): void {
   if (host) {
     host.innerHTML = panelHtml();
     wirePanel(host);
+    /* the panel under the simulator is short: bring the chooser that just opened into view */
+    const open = host.querySelector<HTMLElement>('[data-testid="component-gallery"], .comp-picker');
+    open?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }
   /* Modals live on the body: inside the panel the Blockly toolbox paints over them. */
   let modalHost = document.getElementById('compModalHost');
