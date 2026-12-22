@@ -168,3 +168,60 @@ test('missions: a kit category adds its kit blocks when a mission starts', async
   await expect(page.locator('#modHost [data-ext=rekabit]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+/* Bug check 2026-12-22: a mission for another board does not move the open project to that board */
+test('missions: a mission for another board opens a new project; Undo brings the old one back', async ({ page }) => {
+  const errors = await boot(page);
+  await page.evaluate(() => KB.__test.loadExample('blink'));
+  await expect(page.locator('#boardSel')).toHaveValue('esp32');
+  await expect(page.locator('#pname')).toHaveValue('Blinking light');
+  await page.evaluate(() => KB.__test.missions.start('mb-emotion-badge'));
+  await expect(page.locator('#boardSel')).toHaveValue('microbit');
+  await expect(page.locator('#pname')).toHaveValue('Emotion badge');
+  /* nothing of the old project is greyed out on the new board */
+  expect(
+    await page.evaluate(
+      () =>
+        (KB.Blockly.getMainWorkspace() as unknown as { getAllBlocks(o: boolean): { isEnabled(): boolean }[] })
+          .getAllBlocks(false)
+          .filter((b) => !b.isEnabled()).length
+    )
+  ).toBe(0);
+  await expect(page.locator('#mCoach')).toBeVisible();
+  await expect(page.locator('#toast')).toContainText('new project for this mission');
+  await page.click('#toast button');
+  await expect(page.locator('#pname')).toHaveValue('Blinking light');
+  await expect(page.locator('#boardSel')).toHaveValue('esp32');
+  expect(errors).toEqual([]);
+});
+
+test('missions on a short screen and a phone: level tabs are whole, the card leaves the categories free', async ({
+  page
+}) => {
+  for (const [w, h] of [
+    [960, 600],
+    [390, 844]
+  ] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    const errors = await boot(page);
+    await page.locator('#missionBtn').click();
+    const covered = await page.evaluate(
+      () =>
+        [...document.querySelectorAll<HTMLElement>('#mLevels .mlevel')].filter((t) => {
+          const r = t.getBoundingClientRect();
+          if (r.right > innerWidth || r.left < 0) return false; /* scrolled out sideways is fine */
+          const at = document.elementFromPoint(r.left + r.width / 2, r.bottom - 3);
+          return !!at && !t.contains(at);
+        }).length
+    );
+    expect(covered, `${w}x${h}`).toBe(0);
+    await page.locator('#mClose').click();
+    await page.evaluate(() => KB.__test.missions.start('mb-intro'));
+    if (w < 900) {
+      const card = await page.locator('#mCoach').boundingBox();
+      const cats = await page.locator('.blocklyToolbox').boundingBox();
+      expect(card && cats && card.x >= cats.x + cats.width - 1).toBe(true);
+    }
+    expect(errors).toEqual([]);
+  }
+});

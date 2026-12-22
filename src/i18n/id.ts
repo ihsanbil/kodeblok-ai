@@ -1171,6 +1171,8 @@ export const ID: Readonly<Record<string, string>> = {
   'Mission categories': 'Kategori misi',
   Levels: 'Level',
   Mission: 'Misi',
+  'A new project for this mission is open. Undo brings back the one you had.':
+    'Proyek baru untuk misi ini sudah dibuka. Tekan Urungkan untuk kembali ke proyekmu tadi.',
   GND: 'GND',
   VCC: 'VCC'
 };

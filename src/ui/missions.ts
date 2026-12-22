@@ -345,17 +345,37 @@ export function startMission(m: Mission): void {
   storage.set(KEY_ACTIVE, m.id);
   /* only what happens from now on counts for the mission's run steps */
   resetStats();
-  if (!boardOk(m)) switchBoard(packOf(m).board);
-  addKits(m);
   $('mModal').classList.remove('on');
   coachOpen = true;
-  drawCoach();
-  badge();
+  const show = () => {
+    drawCoach();
+    badge();
+  };
+  if (boardOk(m)) {
+    addKits(m);
+    show();
+    return;
+  }
+  /* a mission for another board starts in a new project on that board: the open project is not moved to a board it
+     was not made for (its blocks would turn grey). The toast's Undo brings the old project back. */
+  const kits = m.exts.map((id) => extById(id)).filter((x): x is Manifest => !!x);
+  const note = [
+    t('A new project for this mission is open. Undo brings back the one you had.'),
+    ...(kits.length
+      ? [t('The {name} blocks are in the palette now.', { name: kits.map((x) => tx(x.name)).join(' + ') })]
+      : [])
+  ].join(' ');
+  void newProjectOn(packOf(m).board, L(m.title), note).then(() => {
+    useExtensions(m.exts);
+    show();
+  });
 }
 
 /** adds extensions to the project (the gallery's, given by initMissions so this module stays free of the UI
  *  around it) */
 let useExtensions: (ids: readonly string[]) => Manifest[] = () => [];
+/** opens a new empty project on a board (given by initMissions, like useExtensions) */
+let newProjectOn: (board: string, name: string, note: string) => Promise<void> = () => Promise.resolve();
 /** the mission's kit blocks go into the palette, so the student finds them where the steps say */
 function addKits(m: Mission) {
   const added = useExtensions(m.exts);
@@ -518,8 +538,12 @@ export const missionCodeChanged = (): void => {
   if (active) evalMissions();
 };
 
-export function initMissions(addExtensions: (ids: readonly string[]) => Manifest[]): void {
+export function initMissions(
+  addExtensions: (ids: readonly string[]) => Manifest[],
+  newProject: (board: string, name: string, note: string) => Promise<void>
+): void {
   useExtensions = addExtensions;
+  newProjectOn = newProject;
   try {
     migrateDoneList(JSON.parse(storage.get(KEY_MISSIONS) || '[]'), MISSIONS).forEach((i) => done.add(i));
   } catch {

@@ -865,3 +865,7 @@ body.bigsim .simsense{max-width:760px}
 [data-theme=dark] .sensebar{border-color:#FFD54A}
 [data-theme=dark] .sensebar input{accent-color:#FFD54A}
 .modal .sheet:focus{outline:none}
+/* Bug check 2026-12-22: the level tabs keep their height when the window is short (960 × 600, phones), and on a
+   phone the mission card leaves the block categories on the left free */
+.mcats,.mabout,.mlevels{flex-shrink:0}
+@media (max-width:900px){ .mcoach{left:74px} .mcoach.min{left:auto} }

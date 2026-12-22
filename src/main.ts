@@ -39,6 +39,7 @@ import {
   loadExample,
   loadSaved,
   replaceProject,
+  exampleProject,
   saveNow,
   savesHeld,
   scheduleSave,
@@ -101,7 +102,10 @@ function boot() {
   initCodeView();
   initDevice();
   initExtensions();
-  initMissions(useExtensions);
+  initMissions(useExtensions, (board, name, note) => {
+    const p = exampleProject('blank');
+    return p ? replaceProject({ ...p, board, name, pristine: false }, note) : Promise.resolve();
+  });
   initFileMenu();
   initMakeBlock();
   initHelp();
