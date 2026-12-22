@@ -1,0 +1,1 @@
+var e=new URL(`ESP8266_GENERIC-20260824-v1.29.0-Cixqd59g.bin`,import.meta.url).href;export{e as default};
