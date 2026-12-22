@@ -182,6 +182,8 @@ test('Blocks / MicroPython switch above the code area', async ({ page }) => {
   const pane = await page.locator('#pyPane').boundingBox();
   expect(pane && area && pane.width >= area.width - 1 && pane.height >= area.height - 1).toBe(true);
   await expect(page.locator('.zoombar')).toBeHidden();
+  /* the rest of the page stays where it was */
+  expect((await page.locator('.top').boundingBox())?.y).toBe(0);
   await page.click('#blocksTab');
   await expect(page.locator('#pyPane')).toBeHidden();
   await expect(page.locator('.zoombar')).toBeVisible();
