@@ -153,7 +153,11 @@ let selDrag: {
 const HANDLE = 9; /* handle radius and turn-handle gap, in screen pixels */
 /** picture pixels per screen pixel, so handles stay the same size at every zoom */
 const unit = () => W / (over.getBoundingClientRect().width || W);
-const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--blue').trim() || '#3D7BE0';
+const cssVar = (name: string, or: string) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || or;
+/* the theme's accent fills the turn handle; lines and rims use the dark ink so they show on any picture */
+const accent = () => cssVar('--blue', '#3D7BE0');
+const ink = () => cssVar('--ink', '#1B2540');
 /** handles near the edge are drawn (and caught) just inside the picture */
 const keepIn = ([x, y]: [number, number], r: number): [number, number] => [
   Math.min(Math.max(x, r), W - r),
@@ -171,16 +175,29 @@ function paintSel(g: CanvasRenderingContext2D, b: Sel) {
 function drawSel(marquee?: [number, number, number, number]) {
   ox.clearRect(0, 0, W, H);
   const k = unit(),
-    blue = accent();
-  if (marquee) {
-    const [x0, y0, x1, y1] = marquee;
-    ox.save();
-    ox.strokeStyle = blue;
+    blue = accent(),
+    dark = ink();
+  /* a dashed dark line over a white one: easy to see on light and dark drawings alike */
+  const dashed = (draw: () => void) => {
+    ox.lineWidth = 3 * k;
+    ox.setLineDash([]);
+    ox.strokeStyle = 'rgba(255,255,255,.9)';
+    draw();
     ox.lineWidth = 1.5 * k;
     ox.setLineDash([5 * k, 4 * k]);
-    ox.fillStyle = 'rgba(61,123,224,.08)';
-    ox.fillRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
-    ox.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0));
+    ox.strokeStyle = dark;
+    draw();
+  };
+  if (marquee) {
+    const [x0, y0, x1, y1] = marquee,
+      x = Math.min(x0, x1),
+      y = Math.min(y0, y1),
+      w = Math.abs(x1 - x0),
+      h = Math.abs(y1 - y0);
+    ox.save();
+    ox.fillStyle = 'rgba(27,37,64,.06)';
+    ox.fillRect(x, y, w, h);
+    dashed(() => ox.strokeRect(x, y, w, h));
     ox.restore();
   }
   if (!sel) return;
@@ -190,16 +207,13 @@ function drawSel(marquee?: [number, number, number, number]) {
   ox.save();
   ox.translate(sel.x, sel.y);
   ox.rotate(sel.rot);
-  ox.strokeStyle = blue;
-  ox.lineWidth = 1.5 * k;
-  ox.setLineDash([5 * k, 4 * k]);
-  ox.strokeRect(-hw, -hh, hw * 2, hh * 2);
+  dashed(() => ox.strokeRect(-hw, -hh, hw * 2, hh * 2));
   ox.restore();
   const g = gripPoints(sel, HANDLE * 3 * k);
   const s = keepIn(toWorld(sel, 0, hh), r),
     rot = keepIn(g.rot, r);
   ox.save();
-  ox.strokeStyle = blue;
+  ox.strokeStyle = dark;
   ox.lineWidth = 1.5 * k;
   ox.beginPath();
   ox.moveTo(...s);
@@ -214,12 +228,10 @@ function drawSel(marquee?: [number, number, number, number]) {
     ox.stroke();
     if (name === 'rot') {
       /* a little turn arrow inside the handle */
-      ox.strokeStyle = '#fff';
       ox.lineWidth = 1.6 * k;
       ox.beginPath();
       ox.arc(x, y, r * 0.5, -Math.PI * 0.9, Math.PI * 0.5);
       ox.stroke();
-      ox.strokeStyle = blue;
       ox.lineWidth = 1.5 * k;
     }
   }
