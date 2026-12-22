@@ -69,6 +69,11 @@ test('a gesture other than shake gets its own chip, and the chip fires it', asyn
   const chip = page.locator('#simGest .gest[data-gesture="tilt left"]');
   await expect(chip).toBeVisible();
   await expect(chip).toHaveText('Tilt left');
+  /* the chip is back after a reload, with the saved project */
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
+  await expect(chip).toBeVisible();
   await page.evaluate(() => KB.__test.run());
   /* Shake does nothing for "on tilt left"; the chip does */
   await page.locator('.simsense .simshake').click();

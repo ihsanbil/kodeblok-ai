@@ -170,6 +170,7 @@ export function codeChanged(): void {
 export function initControls(): void {
   setHost(host);
   setDeviceListener(status);
+  addEventListener('kb:projectloaded', () => setGestures(gesturesOf(compile(saveJson()).scripts)));
   document.querySelectorAll<HTMLElement>('.flagBtn').forEach((b) => (b.onclick = () => runProject()));
   document.querySelectorAll<HTMLElement>('.stopBtn').forEach(
     (b) =>

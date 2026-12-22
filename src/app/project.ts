@@ -158,6 +158,8 @@ export function loadDef(raw: unknown, undo?: () => void): number {
   resetStats();
   resetMissionHint();
   renderBoard();
+  /* parts of the page that follow the program (the gesture chips under the board) read it again */
+  dispatchEvent(new Event('kb:projectloaded'));
   if (lost) confirmDropped(loaded.dropped, undo);
   else scheduleSave();
   return loaded.dropped;
