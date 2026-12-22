@@ -248,8 +248,8 @@ test('the select tool lifts part of the picture to move, resize, duplicate and d
   const start = await bounds();
   expect(start).not.toBeNull();
 
-  await page.click('[data-tool=select]');
-  await expect(page.locator('[data-tool=select]')).toHaveAttribute('aria-pressed', 'true');
+  await page.click('.ptools [data-tool=select]');
+  await expect(page.locator('.ptools [data-tool=select]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#pSelBtns')).toBeHidden();
   /* a box drawn round the square lifts it off the page */
   await drag(page, [0.05, 0.05], [0.4, 0.4]);
@@ -287,7 +287,7 @@ test('the select tool lifts part of the picture to move, resize, duplicate and d
   expect(big?.x0).toBe(start.x0); /* the opposite corner stayed put */
 
   /* duplicate leaves a copy behind; Delete removes the lifted part */
-  await page.click('[data-tool=select]');
+  await page.click('.ptools [data-tool=select]');
   await page.mouse.click(b.x + b.width * 0.95, b.y + b.height * 0.95);
   await page.click('#pSelDup');
   await page.keyboard.press('Delete');
