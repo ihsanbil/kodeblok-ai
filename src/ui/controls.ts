@@ -20,7 +20,7 @@ import { deviceBusy } from '../app/safety';
 import { evalMissions } from './missions';
 import { markChoice } from './menubar';
 import { clearConsole, print } from './board';
-import { showLeds } from './simulator';
+import { onSimInput, setGestures, showLeds } from './simulator';
 import { isMuted, setMuted, tone } from './audio';
 import {
   codeEdited,
@@ -133,6 +133,7 @@ export function runProject(quiet = false): void {
     return;
   }
   const { scripts, loose } = compile(saveJson());
+  setGestures(gesturesOf(scripts));
   if (!scripts.length) {
     if (!quiet)
       toast(
@@ -149,10 +150,16 @@ export function runProject(quiet = false): void {
   if (loose) toast(t('Some blocks do nothing because they are not inside "on start", "forever" or an event block.'));
   if (innerWidth <= 900) setView('board');
 }
+const gesturesOf = (scripts: readonly { kind: string; arg: string | null }[]) =>
+  scripts.filter((s) => s.kind === 'gesture' && s.arg).map((s) => s.arg as string);
 let restartT: ReturnType<typeof setTimeout> | undefined;
+let gestT: ReturnType<typeof setTimeout> | undefined;
 /** The code changed: like the board after a new upload, a running simulator starts the new program by itself. */
 export function codeChanged(): void {
   codeEdited();
+  /* the gesture chips under the board follow the blocks, running or not */
+  clearTimeout(gestT);
+  gestT = setTimeout(() => setGestures(gesturesOf(compile(saveJson()).scripts)), 700);
   if (!run.armed && !isActive()) return;
   clearTimeout(restartT);
   restartT = setTimeout(() => {
@@ -163,6 +170,12 @@ export function codeChanged(): void {
 export function initControls(): void {
   setHost(host);
   setDeviceListener(status);
+  /* a press on the simulator runs the program when nothing runs yet (not while a real board is connected) */
+  onSimInput(() => {
+    if (onDevice()) return false;
+    runProject(true);
+    return run.armed;
+  });
   document.querySelectorAll<HTMLElement>('.flagBtn').forEach((b) => (b.onclick = () => runProject()));
   document.querySelectorAll<HTMLElement>('.stopBtn').forEach(
     (b) =>

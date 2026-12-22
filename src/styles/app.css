@@ -869,3 +869,9 @@ body.bigsim .simsense{max-width:760px}
    phone the mission card leaves the block categories on the left free */
 .mcats,.mabout,.mlevels{flex-shrink:0}
 @media (max-width:900px){ .mcoach{left:74px} .mcoach.min{left:auto} }
+/* gesture chips: one for each gesture the program listens for besides shake */
+.gestrow{display:flex;flex-wrap:wrap;gap:6px}
+.gestrow[hidden]{display:none}
+.gest{min-height:38px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:800 13px/1 var(--fb);cursor:pointer;touch-action:manipulation}
+.gest:hover{border-color:var(--blue2)}
+.gest:active,.bench .simsense .simshake:active{transform:translateY(1px);border-color:var(--blue2)}

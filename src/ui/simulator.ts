@@ -2,7 +2,8 @@
    The blocks drive it through the runtime (src/runtime/engine.ts): the LEDs show the board's screen, and pressing
    the buttons, logo or pins starts the event blocks. Not a copy of any other editor's simulator or artwork. */
 import { t } from '../i18n';
-import { board, fireEvent, simulatorDigital } from '../runtime/engine';
+import type { HatKind } from '../blocks/catalog';
+import { afterStart, board, fireEvent, run, simulatorDigital } from '../runtime/engine';
 
 const NS = 'http://www.w3.org/2000/svg';
 /** what the simulator shows and what is pressed (for tests and the board panel) */
@@ -54,12 +55,32 @@ const redraw = () => {
   showLeds(now);
 };
 
+/* Pressing the simulator runs the program, like a micro:bit that runs its program as soon as it has power:
+   a child who presses Shake or A before Run still sees the event happen. The controls set the starter. */
+let starter: () => boolean = () => false;
+/** set what starts the program when the simulator is pressed and nothing runs; it says whether it started it */
+export function onSimInput(start: () => boolean): void {
+  starter = start;
+}
+/** the program was just started by a press: events wait until "on start" has shown what it shows */
+let held = false;
+function wake(): void {
+  if (run.armed || !starter()) return;
+  held = true;
+  void afterStart().finally(() => (held = false));
+}
+function send(kind: HatKind, arg: string): void {
+  if (held) void afterStart().finally(() => fireEvent(kind, arg));
+  else fireEvent(kind, arg);
+}
+
 type Part = 'A' | 'B' | 'logo' | 'P0' | 'P1' | 'P2';
 function press(name: Part, down: boolean) {
+  if (down) wake();
   if (name === 'logo') {
     if (board.input.logo === down) return;
     board.input.logo = down;
-    fireEvent('logo', down ? 'pressed' : 'released');
+    send('logo', down ? 'pressed' : 'released');
     return;
   }
   if (name === 'A' || name === 'B') {
@@ -69,20 +90,82 @@ function press(name: Part, down: boolean) {
     if (board.input.buttons.A && board.input.buttons.B) both = true;
     /* a press counts when the button is let go, like on the board */
     if (!down && !board.input.buttons.A && !board.input.buttons.B) {
-      fireEvent('button', both ? 'AB' : name);
+      send('button', both ? 'AB' : name);
       both = false;
     }
     return;
   }
   if (!!board.input.pins[name] === down) return;
   simulatorDigital(name, down ? 1 : null);
-  if (!down) fireEvent('pin', name);
+  if (!down) send('pin', name);
 }
-/** the Shake button under the board */
-export function shake(): void {
-  board.input.accel = { x: 900, y: -700, z: 1500 };
-  fireEvent('gesture', 'shake');
-  setTimeout(() => (board.input.accel = { x: 0, y: 0, z: -1023 }), 300);
+/* what the accelerometer reads (milli-g) during each gesture; lying flat, screen up, is the resting state */
+const FLAT = { x: 0, y: 0, z: -1023 };
+const POSE: Readonly<Record<string, { x: number; y: number; z: number }>> = {
+  shake: { x: 900, y: -700, z: 1500 },
+  'logo up': { x: 0, y: -1023, z: 0 },
+  'logo down': { x: 0, y: 1023, z: 0 },
+  'screen up': FLAT,
+  'screen down': { x: 0, y: 0, z: 1023 },
+  'tilt left': { x: -1023, y: 0, z: 0 },
+  'tilt right': { x: 1023, y: 0, z: 0 },
+  'free fall': { x: 0, y: 0, z: 0 }
+};
+let poseT: ReturnType<typeof setTimeout> | undefined;
+/** move the simulated board: the Shake button, a gesture chip, or a real shake of the tablet */
+export function shake(gesture = 'shake'): void {
+  wake();
+  board.input.accel = { ...(POSE[gesture] ?? POSE.shake) };
+  send('gesture', gesture);
+  clearTimeout(poseT);
+  poseT = setTimeout(() => (board.input.accel = { ...FLAT }), gesture === 'shake' ? 300 : 1000);
+}
+
+/** Tells a real shake from ordinary handling: the device's acceleration with gravity, in m/s². At rest it reads
+    about 9.8; a shake goes well past twice that. One shake fires once, then waits `gap` ms. */
+export function shakeDetector(limit = 20, gap = 800): (x: number, y: number, z: number, now: number) => boolean {
+  let last = -Infinity;
+  return (x, y, z, now) => {
+    if (Math.hypot(x, y, z) < limit || now - last < gap) return false;
+    last = now;
+    return true;
+  };
+}
+/* A tablet or phone has its own accelerometer: shaking it shakes the micro:bit on screen while a program runs.
+   It never starts a program by itself, so carrying the tablet around does nothing. */
+const shaken = shakeDetector();
+if (typeof window !== 'undefined')
+  window.addEventListener('devicemotion', (e) => {
+    const a = e.accelerationIncludingGravity;
+    if (!a || !run.armed || document.hidden || !document.getElementById('simLeds')) return;
+    if (shaken(a.x ?? 0, a.y ?? 0, a.z ?? 0, e.timeStamp)) shake('shake');
+  });
+
+/* the gestures the program listens for, other than shake: each gets its own chip next to Shake */
+let gestures: string[] = [];
+/** the program's gesture blocks changed (the controls read them from the blocks) */
+export function setGestures(list: readonly string[]): void {
+  const next = [...new Set(list)].filter((g) => g !== 'shake' && g in POSE);
+  if (next.join() === gestures.join()) return;
+  gestures = next;
+  drawGestures();
+}
+function drawGestures(): void {
+  const box = document.getElementById('simGest');
+  if (!box) return;
+  box.hidden = !gestures.length;
+  box.replaceChildren(
+    ...gestures.map((g) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gest';
+      b.dataset.gesture = g;
+      const label = t(g);
+      b.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+      b.onclick = () => shake(g);
+      return b;
+    })
+  );
 }
 
 function pressable(g: SVGGElement, name: Part, label: string) {
@@ -257,8 +340,15 @@ function sensorControls(): HTMLElement {
   shakeBtn.className = 'simshake';
   shakeBtn.innerHTML = sensorIcon('shake') + '<span></span>';
   (shakeBtn.querySelector('span') as HTMLElement).textContent = t('Shake');
-  shakeBtn.onclick = shake;
+  shakeBtn.onclick = () => shake('shake');
   row.append(shakeBtn);
-  box.append(row, bar);
+  const gest = document.createElement('div');
+  gest.className = 'gestrow';
+  gest.id = 'simGest';
+  gest.hidden = true;
+  gest.setAttribute('role', 'group');
+  gest.setAttribute('aria-label', t('Gestures'));
+  box.append(row, gest, bar);
+  queueMicrotask(drawGestures);
   return box;
 }
