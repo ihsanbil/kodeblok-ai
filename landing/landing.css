@@ -308,8 +308,9 @@ h1 {
 
 /* ---------- motion: the blocks snap in once, then each picture plays when you point at it ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .hat,
-  .blk {
+  /* hidden only when the page script runs, so the choices never stay invisible */
+  .js .hat,
+  .js .blk {
     opacity: 0;
     transform: translateY(-28px);
   }

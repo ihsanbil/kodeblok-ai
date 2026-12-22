@@ -61,4 +61,6 @@ resume('goHardware', hardwareProject(get));
 
 apply();
 /* the blocks snap together once the fonts are ready, so nothing jumps */
-void document.fonts.ready.then(() => document.body.classList.add('ready'));
+const ready = (): void => document.body.classList.add('ready');
+void document.fonts.ready.then(ready);
+setTimeout(ready, 1200);
