@@ -99,9 +99,9 @@ test('a sprite has a sound with a wave, and effects make it the sprite’s own c
   await page.fill('#sndName', 'Pop keras');
   await page.press('#sndName', 'Enter');
   await expect(page.locator('#sTiles .nm').first()).toHaveText('Pop keras');
-  /* the sound menu in the blocks follows the new name */
   await page.click('[data-tab=code]');
   await page.click('[data-tab=sound]');
+  await expect(page.locator('#saveState')).toHaveAttribute('data-state', 'saved');
   await page.reload();
   await page.waitForFunction(() => typeof KB !== 'undefined' && !!KB.__test);
   s = await sounds(page);

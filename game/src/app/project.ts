@@ -128,10 +128,13 @@ function showSaved(state: 'saving' | 'saved' | 'failed') {
   el.dataset.state = state;
   el.textContent = state === 'saving' ? tr('Saving…') : state === 'saved' ? tr('Saved') : tr('Not saved');
 }
+let savePending = false;
 export function scheduleSave(): void {
   clearTimeout(saveT);
   showSaved('saving');
+  savePending = true;
   saveT = setTimeout(() => {
+    savePending = false;
     if (storage.set(KEY_STORE, serialize())) {
       saveWarned = false;
       showSaved('saved');
@@ -152,10 +155,20 @@ export function scheduleSave(): void {
 /** Save right away (e.g. before reloading the page). Returns false if the browser storage is full or blocked. */
 export function saveNow(): boolean {
   clearTimeout(saveT);
+  savePending = false;
   saveCur();
   const ok = storage.set(KEY_STORE, serialize());
   showSaved(ok ? 'saved' : 'failed');
   return ok;
+}
+
+/** a change made just before the tab is closed or hidden is saved at once, not lost with the waiting save */
+export function saveOnLeave(): void {
+  const flush = () => {
+    if (savePending) saveNow();
+  };
+  addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && flush());
 }
 
 export const checkEmpty = (): void => {

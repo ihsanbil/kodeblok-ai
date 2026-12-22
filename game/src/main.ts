@@ -35,7 +35,7 @@ import { initMenubar } from './ui/menubar';
 import { initMakeBlock } from './ui/makeblock';
 import { editAction } from './editor/workspace';
 import { initTour, showStep, tourSeen } from './ui/tour';
-import { checkEmpty, loadExample, loadSaved, scheduleSave, serialize } from './app/project';
+import { checkEmpty, loadExample, loadSaved, saveOnLeave, scheduleSave, serialize } from './app/project';
 import { project } from './app/state';
 import { t } from './i18n';
 import { initLang, switchLang, translatePage } from './ui/lang';
@@ -89,6 +89,7 @@ function boot() {
   initLang();
   applyTheme();
   const loadedSaved = loadSaved();
+  saveOnLeave();
   status();
   evalMissions();
   setTab('code');
