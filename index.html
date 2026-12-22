@@ -156,18 +156,18 @@
      <button role="tab" class="constab on" id="consTab" aria-selected="true" aria-controls="consPane"><span id="consLbl">Console</span><i class="unread" id="consUnread" hidden></i></button>
      <button role="tab" class="constab" id="pyTab" aria-selected="false" aria-controls="pyPane" hidden>MicroPython</button>
     </div>
-    <button class="tbtn icob" id="clearConsole" aria-label="Clear" title="Clear"><svg><use href="#i-trash"/></svg></button>
-    <button class="tbtn icob" id="copyPy" aria-label="Copy" title="Copy" hidden><svg><use href="#i-copy"/></svg></button>
    </div>
    <div class="conspane" id="partsPane" role="tabpanel" aria-labelledby="partsTab" hidden>
     <div id="compHost"></div>
     <section class="modhost" id="modHost" aria-label="Modules" hidden></section>
    </div>
    <div class="conspane" id="consPane" role="tabpanel" aria-labelledby="consTab">
+    <button class="tbtn icob" id="clearConsole" aria-label="Clear" title="Clear"><svg><use href="#i-trash"/></svg></button>
     <p class="consempty" id="consoleEmpty">Lines from the Serial blocks show up here.</p>
     <div class="console" id="console" role="log" aria-live="polite"></div>
    </div>
    <div class="conspane" id="pyPane" role="tabpanel" aria-labelledby="pyTab" hidden>
+    <button class="tbtn icob" id="copyPy" aria-label="Copy" title="Copy" hidden><svg><use href="#i-copy"/></svg></button>
     <pre class="pycode" id="pyCode" tabindex="0" aria-label="MicroPython code (read only)"></pre>
    </div>
   </section>

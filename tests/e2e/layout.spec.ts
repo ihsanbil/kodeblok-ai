@@ -145,7 +145,7 @@ for (const size of SIZES.slice(0, 3)) {
     for (const tab of ['#consTab', '#pyTab', '#partsTab']) {
       await page.click(tab);
       const tabs = page.locator('.constabs .constab:visible');
-      const action = page.locator('.conshead > .tbtn:visible');
+      const action = page.locator('.consolebox .icob:visible');
       for (const a of await action.all()) {
         const ab = await a.boundingBox();
         for (const tb of await tabs.all()) {
