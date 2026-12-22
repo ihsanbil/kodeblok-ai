@@ -329,6 +329,12 @@ const blocks: JsonBlock[] = ROWS.map(([type, msg, args, cat, , kind, out]) => {
   } else b.output = out ?? null; /* null = output of any type */
   return b;
 });
+/** the green flag of the run button (our own drawing), shown in "when [flag] clicked" */
+export const GREEN_FLAG =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.5 3v18" stroke="#1E7A31" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M6.5 4.6c2.6-1.4 4.9 1.3 7.5 0 2.1-1 3.6-.9 4.8-.4v8.6c-1.2-.5-2.7-.6-4.8.4-2.6 1.3-4.9-1.4-7.5 0z" fill="#3DBE4F" stroke="#1E7A31" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+  );
 /* hat blocks (start of a script), the C blocks, stop, and "of" */
 const mouthUnder = (label: string, name = 'DO') => ({
   message0: label,
@@ -336,7 +342,13 @@ const mouthUnder = (label: string, name = 'DO') => ({
   args1: [{ type: 'input_statement', name }]
 });
 blocks.push(
-  { type: 'ev_start', message0: t('when ▶ clicked'), nextStatement: null, style: 'ev_blocks' },
+  {
+    type: 'ev_start',
+    message0: t('when %1 clicked'),
+    args0: [{ type: 'field_image', src: GREEN_FLAG, width: 24, height: 24, alt: t('green flag') }],
+    nextStatement: null,
+    style: 'ev_blocks'
+  },
   {
     type: 'ev_key',
     message0: t('when %1 key pressed'),
