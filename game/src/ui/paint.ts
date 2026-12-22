@@ -312,12 +312,13 @@ function flipSelection(h: boolean) {
   drawSel();
   save();
 }
-/** the Duplicate and Delete buttons keep their place (so the picture never jumps):
- *  seen only with the select tool, usable only while a part is lifted */
+/** with the select tool, Duplicate and Delete take the place of the colours and thickness in the same row,
+ *  so the picture never jumps; they are usable only while a part is lifted */
 function showSelButtons() {
   const g = document.getElementById('pSelBtns');
   if (!g) return;
-  g.style.visibility = tool === 'select' ? 'visible' : 'hidden';
+  g.hidden = tool !== 'select';
+  $('paint').dataset.tool = tool;
   for (const id of ['pSelDup', 'pSelDel']) $<HTMLButtonElement>(id).disabled = !sel;
 }
 
