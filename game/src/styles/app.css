@@ -276,6 +276,7 @@ body[data-view=code] .bnav button[data-v=code],body[data-view=stage] .bnav butto
  .mbtn .car,#missionBtn .badge{display:none}
  .mobile-run{gap:4px}
  .mobile-run .tbtn{min-width:40px;padding:0 10px}
+ .mobile-run .tbtn.run{padding:0 8px}.mobile-run .tbtn.run svg{width:20px;height:20px}
  .pbox,.saved,.brand small,.bt,.lbl{display:none}
  .dd{position:fixed;top:60px;left:8px;right:8px;min-width:0}
  .mobile-run{display:flex}
