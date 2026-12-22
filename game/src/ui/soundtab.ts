@@ -52,6 +52,8 @@ const changed = () => {
 };
 
 /* ---------- tiles ---------- */
+/** quiet sounds are drawn bigger, so their shape can be seen (at most 4 times, never past the edge) */
+const fit = (pk: number[]) => Math.min(4, 0.95 / Math.max(0.05, ...pk));
 function miniWave(c: HTMLCanvasElement, p: number[] | undefined) {
   const w = (c.width = 112),
     h = (c.height = 64),
@@ -59,10 +61,11 @@ function miniWave(c: HTMLCanvasElement, p: number[] | undefined) {
   if (!g) return;
   g.clearRect(0, 0, w, h);
   g.fillStyle = getComputedStyle(c).color || '#9966FF';
-  const bars = p ?? [];
+  const bars = p ?? [],
+    k = fit(bars);
   const bw = w / Math.max(1, bars.length);
   bars.forEach((v, i) => {
-    const bh = Math.max(2, v * (h - 6));
+    const bh = Math.max(2, v * k * (h - 6));
     g.fillRect(i * bw + 0.5, (h - bh) / 2, Math.max(1, bw - 1.5), bh);
   });
 }
@@ -261,7 +264,9 @@ function drawEditor() {
   }
   /* the wave: the loudest sample of each column, mirrored above and below the middle line */
   const cols = Math.min(w, 600),
-    pk = peaks(s, cols),
+    raw = peaks(s, cols),
+    k = fit(raw),
+    pk = raw.map((v) => v * k),
     mid = h / 2;
   g.fillStyle = css.color || '#9966FF';
   g.beginPath();
