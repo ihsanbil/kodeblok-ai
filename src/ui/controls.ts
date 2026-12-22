@@ -20,7 +20,7 @@ import { deviceBusy } from '../app/safety';
 import { evalMissions } from './missions';
 import { markChoice } from './menubar';
 import { clearConsole, print } from './board';
-import { onSimInput, setGestures, showLeds } from './simulator';
+import { setGestures, showLeds } from './simulator';
 import { isMuted, setMuted, tone } from './audio';
 import {
   codeEdited,
@@ -170,12 +170,6 @@ export function codeChanged(): void {
 export function initControls(): void {
   setHost(host);
   setDeviceListener(status);
-  /* a press on the simulator runs the program when nothing runs yet (not while a real board is connected) */
-  onSimInput(() => {
-    if (onDevice()) return false;
-    runProject(true);
-    return run.armed;
-  });
   document.querySelectorAll<HTMLElement>('.flagBtn').forEach((b) => (b.onclick = () => runProject()));
   document.querySelectorAll<HTMLElement>('.stopBtn').forEach(
     (b) =>

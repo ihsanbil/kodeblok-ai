@@ -862,10 +862,6 @@ export function stopAll(): void {
 
 /** An event from the simulator (button A pressed, shake…): start the scripts that wait for it. If a script is
  *  still running from the last time, the event waits and runs after it, like on the board. */
-/** settles when the newest program's "on start" has finished (at once when it has none) */
-let startDone: Promise<unknown> = Promise.resolve();
-export const afterStart = (): Promise<unknown> => startDone;
-
 export function fireEvent(kind: HatKind, arg: string | null): void {
   if (!run.armed) return;
   for (const s of run.scripts) {
@@ -906,8 +902,7 @@ export function start(compiled: Script[]): void {
     compiled.filter((s) => s.kind === 'forever' || s.kind === 'every').forEach((s) => void startScript(s));
   };
   const first = compiled.filter((s) => s.kind === 'start').map((s) => startScript(s));
-  startDone = first.length ? Promise.all(first) : Promise.resolve();
-  if (first.length) void startDone.then(loops);
+  if (first.length) void Promise.all(first).then(loops);
   else loops();
   host.changed();
 }

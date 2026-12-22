@@ -1,7 +1,7 @@
 /* The micro:bit simulator's shake: a real shake of the tablet, the Shake button before Run, and the
    gesture chips (src/ui/simulator.ts). */
-import { describe, expect, it } from 'vitest';
-import { drawMicrobit, onSimInput, setGestures, shake, shakeDetector } from '../../src/ui/simulator';
+import { describe, expect, it, vi } from 'vitest';
+import { drawMicrobit, setGestures, shake, shakeDetector } from '../../src/ui/simulator';
 import { board, run, start, stopAll } from '../../src/runtime/engine';
 
 describe('shakeDetector', () => {
@@ -21,6 +21,8 @@ describe('shakeDetector', () => {
 
 describe('the simulated board', () => {
   it('a gesture moves the accelerometer to that pose', () => {
+    const toastEl = Object.assign(document.createElement('div'), { id: 'toast' });
+    document.body.append(toastEl);
     shake('tilt left');
     expect(board.input.accel.x).toBeLessThan(-900);
     shake('logo up');
@@ -28,23 +30,35 @@ describe('the simulated board', () => {
     shake('shake');
     const a = board.input.accel;
     expect(Math.hypot(a.x ?? 0, a.y ?? 0, a.z ?? 0)).toBeGreaterThan(1500);
+    toastEl.remove();
   });
-  it('Shake before Run starts the program through the starter', () => {
+  it('Shake before Run moves the board on screen but does not start the program', () => {
     stopAll();
-    let asked = 0;
-    onSimInput(() => {
-      asked++;
-      return false;
-    });
+    const toastEl = document.createElement('div');
+    toastEl.id = 'toast';
+    const host = document.createElement('div');
+    document.body.append(toastEl, host);
+    drawMicrobit(host);
+    /* the hint shows at most every few seconds: step past the one the test above caused */
+    const later = Date.now() + 10_000;
+    vi.spyOn(Date, 'now').mockReturnValue(later);
     shake('shake');
-    expect(asked).toBe(1);
-    /* a running program is not started again */
+    const svg = host.querySelector('.simboard') as SVGSVGElement;
+    expect(svg.classList.contains('moving')).toBe(true);
+    expect(svg.dataset.move).toBe('shake');
+    expect(run.armed).toBe(false);
+    expect(toastEl.textContent).toContain('Press Run');
+    /* while a program runs, no hint */
+    toastEl.textContent = '';
     start([]);
     run.armed = true;
-    shake('shake');
-    expect(asked).toBe(1);
+    shake('tilt left');
+    expect(svg.dataset.move).toBe('tilt left');
+    expect(toastEl.textContent).toBe('');
     stopAll();
-    onSimInput(() => false);
+    vi.restoreAllMocks();
+    host.remove();
+    toastEl.remove();
   });
   it('a chip shows for each gesture the program listens for, besides shake', async () => {
     const host = document.createElement('div');

@@ -362,6 +362,8 @@ export const ID: Readonly<Record<string, string>> = {
     'Pakai “saat tombol A ditekan”, lalu tekan tombol A di simulator.',
   'Waiting for a button': 'Menunggu tombol',
   Gestures: 'Gerakan',
+  'The program is not running yet. Press Run, then try again.':
+    'Program belum berjalan. Tekan Jalankan, lalu coba lagi.',
   'What the Serial blocks write shows up here.': 'Yang ditulis blok Serial muncul di sini.',
   'Your blocks are not inside "on start", "forever" or a block that starts with "on".':
     'Blokmu tidak berada di dalam “saat mulai”, “selamanya” atau blok yang diawali “saat”.',

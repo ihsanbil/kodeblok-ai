@@ -875,3 +875,33 @@ body.bigsim .simsense{max-width:760px}
 .gest{min-height:38px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:800 13px/1 var(--fb);cursor:pointer;touch-action:manipulation}
 .gest:hover{border-color:var(--blue2)}
 .gest:active,.bench .simsense .simshake:active{transform:translateY(1px);border-color:var(--blue2)}
+/* the board on screen moves like the real one: shaken, tilted, turned or dropped. This is the simulator doing
+   its job, not decoration, so it also plays when the system asks for less motion (the class beats the * rule). */
+.simboard{transform-origin:50% 60%}
+.simboard.moving[data-move="shake"]{animation:simShake .6s ease-in-out!important}
+.simboard.moving[data-move="tilt left"]{animation:simTiltL 1s ease-in-out!important}
+.simboard.moving[data-move="tilt right"]{animation:simTiltR 1s ease-in-out!important}
+.simboard.moving[data-move="logo up"]{animation:simLogoUp 1s ease-in-out!important}
+.simboard.moving[data-move="logo down"]{animation:simLogoDown 1s ease-in-out!important}
+.simboard.moving[data-move="screen up"]{animation:simLift 1s ease-in-out!important}
+.simboard.moving[data-move="screen down"]{animation:simFlip 1s ease-in-out!important}
+.simboard.moving[data-move="free fall"]{animation:simFall 1s ease-in!important}
+@keyframes simShake{
+  0%,100%{transform:none}
+  10%{transform:translate(-14px,4px) rotate(-7deg)}
+  20%{transform:translate(13px,-5px) rotate(6deg)}
+  30%{transform:translate(-12px,6px) rotate(-6deg)}
+  40%{transform:translate(12px,-4px) rotate(5deg)}
+  50%{transform:translate(-10px,3px) rotate(-5deg)}
+  60%{transform:translate(9px,-3px) rotate(4deg)}
+  70%{transform:translate(-6px,2px) rotate(-3deg)}
+  80%{transform:translate(5px,-1px) rotate(2deg)}
+  90%{transform:translate(-2px,0) rotate(-1deg)}
+}
+@keyframes simTiltL{0%,100%{transform:none}25%,75%{transform:rotate(-16deg)}}
+@keyframes simTiltR{0%,100%{transform:none}25%,75%{transform:rotate(16deg)}}
+@keyframes simLogoUp{0%,100%{transform:none}25%,75%{transform:perspective(700px) rotateX(38deg)}}
+@keyframes simLogoDown{0%,100%{transform:none}25%,75%{transform:perspective(700px) rotateX(-38deg)}}
+@keyframes simLift{0%,100%{transform:none}25%,75%{transform:scale(1.05)}}
+@keyframes simFlip{0%,100%{transform:none}25%,75%{transform:perspective(700px) rotateY(70deg) scale(.95)}}
+@keyframes simFall{0%{transform:none}55%{transform:translateY(60px) scale(.88);opacity:.85}56%{transform:translateY(-20px) scale(.96);opacity:.3}100%{transform:none;opacity:1}}

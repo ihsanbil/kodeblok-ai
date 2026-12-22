@@ -3,7 +3,8 @@
    the buttons, logo or pins starts the event blocks. Not a copy of any other editor's simulator or artwork. */
 import { t } from '../i18n';
 import type { HatKind } from '../blocks/catalog';
-import { afterStart, board, fireEvent, run, simulatorDigital } from '../runtime/engine';
+import { board, fireEvent, run, simulatorDigital } from '../runtime/engine';
+import { toast } from './dom';
 
 const NS = 'http://www.w3.org/2000/svg';
 /** what the simulator shows and what is pressed (for tests and the board panel) */
@@ -55,28 +56,23 @@ const redraw = () => {
   showLeds(now);
 };
 
-/* Pressing the simulator runs the program, like a micro:bit that runs its program as soon as it has power:
-   a child who presses Shake or A before Run still sees the event happen. The controls set the starter. */
-let starter: () => boolean = () => false;
-/** set what starts the program when the simulator is pressed and nothing runs; it says whether it started it */
-export function onSimInput(start: () => boolean): void {
-  starter = start;
+/* The simulator is a board in your hand: pressing it does not start the program (that is Run's job).
+   When nothing runs yet, a press says so once in a while, so the child knows why nothing happens. */
+let hintAt = -Infinity;
+function notRunning(): boolean {
+  if (run.armed) return false;
+  const now = Date.now();
+  if (now - hintAt > 4000) {
+    hintAt = now;
+    toast(t('The program is not running yet. Press Run, then try again.'));
+  }
+  return true;
 }
-/** the program was just started by a press: events wait until "on start" has shown what it shows */
-let held = false;
-function wake(): void {
-  if (run.armed || !starter()) return;
-  held = true;
-  void afterStart().finally(() => (held = false));
-}
-function send(kind: HatKind, arg: string): void {
-  if (held) void afterStart().finally(() => fireEvent(kind, arg));
-  else fireEvent(kind, arg);
-}
+const send = (kind: HatKind, arg: string) => fireEvent(kind, arg);
 
 type Part = 'A' | 'B' | 'logo' | 'P0' | 'P1' | 'P2';
 function press(name: Part, down: boolean) {
-  if (down) wake();
+  if (down) notRunning();
   if (name === 'logo') {
     if (board.input.logo === down) return;
     board.input.logo = down;
@@ -112,13 +108,32 @@ const POSE: Readonly<Record<string, { x: number; y: number; z: number }>> = {
   'free fall': { x: 0, y: 0, z: 0 }
 };
 let poseT: ReturnType<typeof setTimeout> | undefined;
-/** move the simulated board: the Shake button, a gesture chip, or a real shake of the tablet */
+/** how long each move takes on screen, in ms; the accelerometer holds the pose that long */
+const MOVE_MS = (g: string) => (g === 'shake' ? 600 : 1000);
+/** the board on screen moves like the real one in your hand: it shakes, tilts, turns or drops */
+function move(gesture: string): void {
+  const svg = document.querySelector<SVGSVGElement>('.simboard');
+  if (!svg) return;
+  svg.classList.remove('moving');
+  void svg.getBoundingClientRect(); /* start the animation again on a second press */
+  svg.dataset.move = gesture;
+  svg.classList.add('moving');
+  clearTimeout(moveT);
+  moveT = setTimeout(() => {
+    svg.classList.remove('moving');
+    delete svg.dataset.move;
+  }, MOVE_MS(gesture));
+}
+let moveT: ReturnType<typeof setTimeout> | undefined;
+/** move the simulated board: the Shake button, a gesture chip, or a real shake of the tablet. The board on
+    screen always moves; the program hears the gesture only while it runs, like a micro:bit with power. */
 export function shake(gesture = 'shake'): void {
-  wake();
+  move(gesture);
   board.input.accel = { ...(POSE[gesture] ?? POSE.shake) };
-  send('gesture', gesture);
   clearTimeout(poseT);
-  poseT = setTimeout(() => (board.input.accel = { ...FLAT }), gesture === 'shake' ? 300 : 1000);
+  poseT = setTimeout(() => (board.input.accel = { ...FLAT }), MOVE_MS(gesture));
+  if (notRunning()) return;
+  send('gesture', gesture);
 }
 
 /** Tells a real shake from ordinary handling: the device's acceleration with gravity, in m/s². At rest it reads
