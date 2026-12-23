@@ -196,3 +196,22 @@ test('pressing button A on the simulator runs "on button A pressed"; quick press
   await expect.poll(() => page.evaluate(() => KB.__test.console)).toEqual(['1', '2']);
   expect(errors).toEqual([]);
 });
+
+test('a chosen category stays filled with its colour under the pointer (white text stays readable)', async ({
+  page
+}) => {
+  const errors = await boot(page);
+  await tapCategory(page, 'Loops');
+  const row = page.locator('#blocklyDiv .kbCatSelected').first();
+  await row.hover();
+  const [bg, cat] = await row.evaluate((el) => {
+    const probe = document.createElement('div');
+    probe.style.color = getComputedStyle(el).getPropertyValue('--cat');
+    document.body.append(probe);
+    const want = getComputedStyle(probe).color;
+    probe.remove();
+    return [getComputedStyle(el).backgroundColor, want];
+  });
+  expect(bg).toBe(cat);
+  expect(errors).toEqual([]);
+});

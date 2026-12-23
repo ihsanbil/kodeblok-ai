@@ -99,7 +99,8 @@ body.running .flagBtn svg{animation:bob 1s ease-in-out infinite}
 .kbCatIcon{display:inline-grid;place-items:center;width:22px;height:22px;color:var(--cat,#6E675A);flex:none}
 .blocklyToolboxCategoryLabel{font-size:14px!important;font-weight:600;color:var(--ink)!important;line-height:1.15;margin:0!important;padding:0!important;white-space:nowrap}
 .blocklyToolboxCategory:hover{background:color-mix(in srgb,var(--cat,#6E675A) 12%,transparent)!important}
-.kbCatSelected{background:var(--cat,#6E675A)!important}
+/* chosen stays filled under the pointer too (a tablet keeps :hover after a tap): white text needs the full colour */
+.blocklyToolboxCategory.kbCatSelected,.blocklyToolboxCategory.kbCatSelected:hover{background:var(--cat,#6E675A)!important}
 .kbCatSelected .blocklyToolboxCategoryLabel,.kbCatSelected .kbCatIcon{color:#FFFFFF!important}
 .blocklyToolboxCategoryGroup .blocklyToolboxCategoryGroup .blocklyToolboxCategory{padding-left:10px!important}
 .blocklyTreeIcon,.blocklyToolboxCategoryIcon{display:none!important}
