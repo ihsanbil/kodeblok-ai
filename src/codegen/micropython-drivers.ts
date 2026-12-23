@@ -200,10 +200,49 @@ export const DHT: [string, string] = [
   )
 ];
 
+/** two DC motors on a two-pin driver: per motor one pin pulls forward, the other backward (PWM 0-1023) */
+export function motors(
+  write: (pin: string, duty: string) => string,
+  say: (text: string) => string
+): [string, string][] {
+  const hint = JSON.stringify(t('Add the motor pins block first'));
+  return [
+    [
+      '_motor_start',
+      lines(
+        'def _motor_start(*pins):',
+        '    global _motor_pins',
+        '    _motor_pins = pins',
+        '    for p in pins:',
+        `        ${write('p', '0')}`
+      )
+    ],
+    [
+      '_motor',
+      lines(
+        'def _motor(side, speed):',
+        '    # side 0 = left, 1 = right; speed -100 to 100 (%), below 0 runs backward, 0 stops',
+        '    global _motor_warned',
+        '    if _motor_pins is None:',
+        '        if not _motor_warned:',
+        `            ${say(hint)}`,
+        '            _motor_warned = True',
+        '        return',
+        '    speed = max(-100, min(100, int(speed)))',
+        '    duty = abs(speed) * 1023 // 100',
+        `    ${write('_motor_pins[2 * side]', 'duty if speed > 0 else 0')}`,
+        `    ${write('_motor_pins[2 * side + 1]', 'duty if speed < 0 else 0')}`
+      )
+    ]
+  ];
+}
+export const MOTOR_SETUP: [string, string] = ['_motor_pins', '_motor_pins = None\n_motor_warned = False'];
+
 /** generated names a student's variable may never take */
 export const DRIVER_NAMES = [
   '_np,_np_count,_np_start,_np_pixel,_np_fill,neopixel',
   '_lcd_addr,_lcd_out,_lcd_ready,_lcd_show,_lcd_clear',
   '_oled,_oled_buf,_oled_ready,_oled_send,_oled_text,_oled_clear,framebuf',
-  '_dht,_dht_read,dht,_i2c'
+  '_dht,_dht_read,dht,_i2c',
+  '_motor_pins,_motor_warned,_motor_start,_motor'
 ].join(',');

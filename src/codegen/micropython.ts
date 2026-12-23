@@ -17,10 +17,12 @@ import {
   DHT,
   DRIVER_NAMES,
   LCD_SETUP,
+  MOTOR_SETUP,
   NEOPIXEL,
   NEOPIXEL_SETUP,
   OLED_SETUP,
   lcd,
+  motors,
   oled,
   type Bus
 } from './micropython-drivers';
@@ -617,6 +619,27 @@ const oledReady = (b: B, code: () => string) => {
 gen.forBlock['x_oled_text'] = (b: B, g: Gen) =>
   oledReady(b, () => `_oled_text(${v(b, g, 'A0', "''")}, ${v(b, g, 'A1', '0')}, ${v(b, g, 'A2', '0')})\n`);
 gen.forBlock['x_oled_clear'] = (b: B) => oledReady(b, () => '_oled_clear()\n');
+
+/* robot motors on a two-pin driver */
+const motorReady = () => {
+  use(...MOTOR_SETUP);
+  addHelpers(motors((p, d) => (isRp2() ? `${p}.duty_u16((${d}) * 64)` : `${p}.duty(${d})`), espBus.say));
+};
+gen.forBlock['x_motor_pins'] = (b: B) => {
+  const pins = [0, 1, 2, 3].map((i) => resolvePin(f(b, `A${i}`), ['pwm'])?.gpio);
+  if (pins.some((g) => g === undefined) || new Set(pins).size < 4) return standIn(b);
+  machine.add('Pin');
+  machine.add('PWM');
+  motorReady();
+  return `_motor_start(${pins.map((g) => `PWM(Pin(${g}), freq=1000)`).join(', ')})\n`;
+};
+const SIDES: Record<string, number[]> = { left: [0], right: [1], both: [0, 1] };
+gen.forBlock['x_motor_run'] = (b: B, g: Gen) => {
+  motorReady();
+  const s = v(b, g, 'A1', '50');
+  return (SIDES[f(b, 'A0')] ?? [0, 1]).map((i) => `_motor(${i}, ${s})\n`).join('');
+};
+gen.forBlock['x_motor_stop'] = () => (motorReady(), '_motor(0, 0)\n_motor(1, 0)\n');
 
 const espHandlers = { ...gen.forBlock };
 const espReserved = (gen as unknown as { RESERVED_WORDS_: string }).RESERVED_WORDS_;

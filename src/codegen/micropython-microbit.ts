@@ -15,7 +15,16 @@ import type * as Blockly from 'blockly/core';
 import { Order, type pythonGenerator } from 'blockly/python';
 import { HAT_KINDS, type HatKind } from '../blocks/catalog';
 import { CYTRON_NAMES, installCytron } from './micropython-cytron';
-import { DRIVER_NAMES, LCD_SETUP, NEOPIXEL, NEOPIXEL_SETUP, lcd, type Bus } from './micropython-drivers';
+import {
+  DRIVER_NAMES,
+  LCD_SETUP,
+  MOTOR_SETUP,
+  NEOPIXEL,
+  NEOPIXEL_SETUP,
+  lcd,
+  motors,
+  type Bus
+} from './micropython-drivers';
 
 type Gen = typeof pythonGenerator;
 type B = Blockly.Block;
@@ -516,6 +525,25 @@ export function installMicrobit(ctx: MicrobitContext, tops: readonly B[]): Micro
   };
   on('x_lcd_show', (b, g) => (lcdReady(), `_lcd_show(${v(b, g, 'A0', "''")}, ${v(b, g, 'A1', '1')})\n`));
   on('x_lcd_clear', () => (lcdReady(), '_lcd_clear()\n'));
+  const motorReady = () => {
+    use(...MOTOR_SETUP);
+    addHelpers(motors((p, d) => `${p}.write_analog(${d})`, microbitBus.say));
+  };
+  on('x_motor_pins', (b) => {
+    const pins = [0, 1, 2, 3].map((i) => pinNumber(f(b, `A${i}`)));
+    if (pins.some((n) => n === null) || new Set(pins).size < 4) return standIn(b);
+    motorReady();
+    return `_motor_start(${pins.map((n) => `pin${n}`).join(', ')})\n`;
+  });
+  const sides = (which: string) => (which === 'left' ? [0] : which === 'right' ? [1] : [0, 1]);
+  on('x_motor_run', (b, g) => {
+    motorReady();
+    const s = v(b, g, 'A1', '50');
+    return sides(f(b, 'A0'))
+      .map((i) => `_motor(${i}, ${s})\n`)
+      .join('');
+  });
+  on('x_motor_stop', () => (motorReady(), '_motor(0, 0)\n_motor(1, 0)\n'));
   on(
     'pn_dread',
     withPin((_b, _g, n) => [`pin${n}.read_digital()`, Order.FUNCTION_CALL])

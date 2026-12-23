@@ -13,16 +13,15 @@ Object.assign(dynamicOptions, {
   pinRole: (role: string) => [...new Set(BOARDS.flatMap((b) => pinsWithRole(boardById(b), role as PinChoiceRole)))]
 });
 /** a pin of the board that can do the job */
-const pinFor = (board: string, role: string, i: number) =>
-  pinsWithRole(boardById(board), role as PinChoiceRole)[2 + i] ?? '';
+const pinFor = (board: string, role: string, i: number) => {
+  const list = pinsWithRole(boardById(board), role as PinChoiceRole);
+  return list[(2 + i) % list.length] ?? '';
+};
 
 /* blocks that cannot run honestly on a board */
 const STAND_IN: Record<string, string[]> = {
-  /* "motor left speed 50" names no driver and no pins */
-  microbit: ['x_motor_run', 'x_motor_stop', 'x_oled_text', 'x_oled_clear'],
-  esp32: ['x_motor_run', 'x_motor_stop'],
-  esp8266: ['x_motor_run', 'x_motor_stop'],
-  pico: ['x_motor_run', 'x_motor_stop']
+  /* the micro:bit's MicroPython has no framebuf */
+  microbit: ['x_oled_text', 'x_oled_clear']
 };
 
 /** an extension block by its position in the manifest */
@@ -103,5 +102,16 @@ describe('built-in extensions on real boards', () => {
     expect(code).toContain('import dht');
     expect(code).toMatch(/print\(_dht_read\(\d+, 't'\)\)/);
     expect(code).toContain('time.ticks_diff(now, s[1]) >= 1000');
+  });
+
+  it('robot motors: the pins block names the driver inputs; a run before it says so once', () => {
+    const pins = block('motor', nth('motor', 0), 'esp32');
+    expect(pins).toMatch(/<field name="A0">([^<]+)<\/field><field name="A1">(?!\1)/);
+    const esp = py(pins, 'esp32', true).code;
+    expect(esp).toMatch(/_motor_start\(PWM\(Pin\(\d+\), freq=1000\)(, PWM\(Pin\(\d+\), freq=1000\)){3}\)/);
+    const run = py(block('motor', nth('motor', 1), 'microbit'), 'microbit', true).code;
+    expect(run).toContain('_motor(0, 50)');
+    expect(run).toContain('display.scroll("Add the motor pins block first")');
+    expect(run).toContain('_motor_pins[2 * side].write_analog(duty if speed > 0 else 0)');
   });
 });

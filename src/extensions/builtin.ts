@@ -189,12 +189,28 @@ export const BUILTIN: readonly unknown[] = [
     id: 'motor',
     name: { en: 'Robot motors', id: 'Motor robot' },
     description: {
-      en: 'Drive two DC motors of a robot car through a motor driver.',
-      id: 'Gerakkan dua motor DC mobil robot lewat driver motor.'
+      en: 'Drive two DC motors of a robot car through a two-pin motor driver (L9110S, DRV8833, L298N).',
+      id: 'Gerakkan dua motor DC mobil robot lewat driver motor dua pin (L9110S, DRV8833, L298N).'
     },
     color: '#C2185B',
     boards: ALL,
     blocks: [
+      {
+        /* on a real board the motors need their driver's input pins: two per motor, one PWM pin pulls each way */
+        id: 'pins',
+        kind: 'statement',
+        text: {
+          en: 'motor pins: left %1 %2 right %3 %4',
+          id: 'pin motor: kiri %1 %2 kanan %3 %4'
+        },
+        args: [
+          { type: 'pin', pinRole: 'pwm' },
+          { type: 'pin', pinRole: 'pwm' },
+          { type: 'pin', pinRole: 'pwm' },
+          { type: 'pin', pinRole: 'pwm' }
+        ],
+        sim: { action: 'print', format: 'Motor pins: left %1 %2, right %3 %4' }
+      },
       {
         id: 'run',
         kind: 'statement',

@@ -108,7 +108,15 @@ export function redefineAll(): void {
 /** the palette block of an extension block, with its default values */
 function blockXml(m: Manifest, b: ExtBlock): string {
   let inner = '';
+  /* a block with several pins starts with different ones (motor pins, trig and echo), not the same pin four times */
+  const pinArgs = b.args.filter((a) => a.type === 'pin').length;
+  let k = 0;
   b.args.forEach((a, i) => {
+    if (a.type === 'pin' && pinArgs > 1) {
+      const options = dynamicOptions.pinRole(a.pinRole ?? 'any');
+      const pin = options[Math.min(k++, options.length - 1)];
+      if (pin) inner += `<field name="${VALUE(i)}">${escXml(pin)}</field>`;
+    }
     if (a.type === 'number') inner += `<value name="${VALUE(i)}">${nb(a.default ?? 0)}</value>`;
     if (a.type === 'text') inner += `<value name="${VALUE(i)}">${tb(escXml(String(a.default ?? '')))}</value>`;
   });

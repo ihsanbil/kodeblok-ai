@@ -76,3 +76,17 @@ test('the ESP32 example blinks the built-in LED of the drawn board', async ({ pa
   await expect.poll(() => page.evaluate(() => KB.__test.console)).toContain('Blinking!');
   expect(errors).toEqual([]);
 });
+
+test('Robot motors: the motor pins block starts with four different pins', async ({ page }) => {
+  const errors = await boot(page);
+  await page.locator('#extBtn').click();
+  await page.locator('#extModal button[data-ext="motor"]').click();
+  await page.locator('#extClose').click();
+  await tapCategory(page, 'Robot motors');
+  const block = page.locator('.blocklyFlyout:visible .blocklyDraggable').filter({ hasText: 'motor pins' }).first();
+  await expect(block).toBeVisible();
+  const pins = (await block.locator('.blocklyDropdownText').allTextContents()).map((s) => s.replace(/\W/g, ''));
+  expect(pins).toHaveLength(4);
+  expect(new Set(pins).size).toBe(4);
+  expect(errors).toEqual([]);
+});

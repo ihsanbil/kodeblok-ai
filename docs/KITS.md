@@ -48,10 +48,11 @@ the chips' datasheets):
 | DHT | — (not offered) | ✅ DHT11, at most one reading per second |
 | LCD 16×2 | ✅ I2C backpack PCF8574 at 0x27 or 0x3F | ✅ on the board's own SDA/SCL pins |
 | OLED | ⬜ stand-in: the micro:bit's MicroPython has no framebuf | ✅ SSD1306 128×64 at 0x3C |
-| Robot motors | ⬜ stand-in: the block names no driver and no pins | ⬜ same |
+| Robot motors | ✅ new block "motor pins: left … right …" for a two-pin driver (L9110S, DRV8833, L298N with ENA/ENB jumpers): one PWM pin per direction; speed −100 to 100 % | ✅ same, PWM at 1 kHz |
 
 A screen that does not answer says "Check the screen cable" once (on the micro:bit's display, or in the Console)
-instead of stopping the program. DHT22 is not read yet (its data format differs). Arduino boards (C++) are not
+instead of stopping the program; a motor block before the pins block says "Add the motor pins block first" once. A
+block with several pins starts with different pins in the palette. DHT22 is not read yet (its data format differs). Arduino boards (C++) are not
 covered. Not yet tested on real modules.
 
 Not yet in the kits: EDU:BIT's event blocks ("on IR sensor triggered", "on potentiometer…"); they need event
