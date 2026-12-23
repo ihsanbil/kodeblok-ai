@@ -1,1 +1,0 @@
-export{n as ESP32S2ROM}from"./lib-TXx5UKQA.js";
