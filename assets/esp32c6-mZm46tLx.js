@@ -1,0 +1,1 @@
+export{s as ESP32C6ROM}from"./lib-ROufMEs7.js";
