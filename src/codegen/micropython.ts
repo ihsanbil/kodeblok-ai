@@ -14,6 +14,17 @@ import { pythonGenerator as gen, Order } from 'blockly/python';
 import { HAT_KINDS, ROWS, dynamicOptions, withLegacyPinOptions } from '../blocks/catalog';
 import { argsOf, partsOf, proccodeOf } from '../blocks/myblocks';
 import {
+  DHT,
+  DRIVER_NAMES,
+  LCD_SETUP,
+  NEOPIXEL,
+  NEOPIXEL_SETUP,
+  OLED_SETUP,
+  lcd,
+  oled,
+  type Bus
+} from './micropython-drivers';
+import {
   BOARDS,
   analogPinsOf,
   boardById,
@@ -461,7 +472,8 @@ gen.forBlock['my_argb'] = myArg('False');
 gen.INDENT = '    ';
 /* names the program uses itself: a variable of the student never takes them */
 gen.addReservedWords(
-  'machine,Pin,ADC,PWM,TouchPad,time,random,math,esp32,network,wlan,hotspot,start_ms,servo_angle,play_tone,wifi_connect,inputs,now,sonar_cm,time_pulse_us'
+  'machine,Pin,ADC,PWM,TouchPad,time,random,math,esp32,network,wlan,hotspot,start_ms,servo_angle,play_tone,wifi_connect,inputs,now,sonar_cm,time_pulse_us,SoftI2C,I2C,' +
+    DRIVER_NAMES
 );
 /* The handlers above are the ESP target. The micro:bit target (micropython-microbit.ts) installs its own over
    them for one run; this snapshot puts the ESP handlers back, so the targets never leak into each other.
@@ -513,6 +525,98 @@ gen.forBlock['x_sonar_distance'] = (b: B) => {
   );
   return [`sonar_cm(${outPin(trig.gpio)}, ${inPin(echo.gpio)})`, Order.FUNCTION_CALL];
 };
+
+/* ---------- the other built-in extensions (micropython-drivers.ts) ---------- */
+/** the board's I2C bus on its own SDA/SCL pins (pin metadata, R4.4) */
+const i2cBus = (): string | null => {
+  const pinOf = (role: PinChoiceRole) =>
+    pinsWithRole(target, role)
+      .map((name) => pinProfileOf(target, name)?.gpio)
+      .find((g) => g !== undefined);
+  const sda = pinOf('i2c-sda');
+  const scl = pinOf('i2c-scl');
+  if (sda === undefined || scl === undefined) return null;
+  machine.add('Pin');
+  if (isRp2()) {
+    machine.add('I2C');
+    return use('_i2c', `_i2c = I2C(0, scl=Pin(${scl}), sda=Pin(${sda}))`);
+  }
+  machine.add('SoftI2C');
+  return use('_i2c', `_i2c = SoftI2C(scl=Pin(${scl}), sda=Pin(${sda}))`);
+};
+const espBus: Bus = {
+  write: (addr, data) => `_i2c.writeto(${addr}, ${data})`,
+  sleepMs: (ms) => `time.sleep_ms(${ms})`,
+  say: (text) => `print(${text})`
+};
+const addHelpers = (list: [string, string][]) => {
+  for (const [name, text] of list) if (!helpers.has(name)) helpers.set(name, text);
+};
+const colorTuple = (hex: string): string => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  const n = m ? parseInt(m[1] ?? '0', 16) : 0;
+  return `(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
+};
+const neopixelReady = () => {
+  modules.add('neopixel');
+  use(...NEOPIXEL_SETUP);
+  addHelpers(NEOPIXEL);
+};
+gen.forBlock['x_neopixel_init'] = (b: B, g: Gen) => {
+  const p = resolvePin(f(b, 'A0'), ['digital-out']);
+  if (p?.gpio === undefined) return standIn(b);
+  machine.add('Pin');
+  neopixelReady();
+  return `_np_start(Pin(${p.gpio}), ${v(b, g, 'A1', '8')})\n`;
+};
+gen.forBlock['x_neopixel_pixel'] = (b: B, g: Gen) => (
+  neopixelReady(),
+  `_np_pixel(${v(b, g, 'A0', '0')}, ${colorTuple(f(b, 'A1'))})\n`
+);
+gen.forBlock['x_neopixel_fill'] = (b: B) => (neopixelReady(), `_np_fill(${colorTuple(f(b, 'A0'))})\n`);
+gen.forBlock['x_neopixel_clear'] = () => (neopixelReady(), '_np_fill((0, 0, 0))\n');
+gen.forBlock['x_servo_angle'] = (b: B, g: Gen) => {
+  const p = resolvePin(f(b, 'A0'), ['pwm']);
+  return p?.gpio === undefined ? standIn(b) : `servo_angle(${servo(p.gpio)}, ${v(b, g, 'A1', '90')})\n`;
+};
+gen.forBlock['x_servo_stop'] = (b: B) => {
+  const p = resolvePin(f(b, 'A0'), ['pwm']);
+  if (p?.gpio === undefined) return standIn(b);
+  /* no pulses: the servo goes limp */
+  return `${servo(p.gpio)}.${isRp2() ? 'duty_u16' : 'duty'}(0)\n`;
+};
+const dhtRead = (what: string) => (b: B) => {
+  const p = resolvePin(f(b, 'A0'), ['digital-in']);
+  if (p?.gpio === undefined) return standIn(b);
+  machine.add('Pin');
+  modules.add('dht');
+  modules.add('time');
+  use('_dht', '_dht = {}');
+  addHelpers([DHT]);
+  return [`_dht_read(${p.gpio}, '${what}')`, Order.FUNCTION_CALL] as [string, number];
+};
+gen.forBlock['x_dht_temp'] = dhtRead('t');
+gen.forBlock['x_dht_hum'] = dhtRead('h');
+const lcdReady = (b: B, code: () => string) => {
+  if (!i2cBus()) return standIn(b);
+  modules.add('time');
+  use(...LCD_SETUP);
+  addHelpers(lcd(espBus));
+  return code();
+};
+gen.forBlock['x_lcd_show'] = (b: B, g: Gen) =>
+  lcdReady(b, () => `_lcd_show(${v(b, g, 'A0', "''")}, ${v(b, g, 'A1', '1')})\n`);
+gen.forBlock['x_lcd_clear'] = (b: B) => lcdReady(b, () => '_lcd_clear()\n');
+const oledReady = (b: B, code: () => string) => {
+  if (!i2cBus()) return standIn(b);
+  modules.add('framebuf');
+  use(...OLED_SETUP);
+  addHelpers(oled(espBus));
+  return code();
+};
+gen.forBlock['x_oled_text'] = (b: B, g: Gen) =>
+  oledReady(b, () => `_oled_text(${v(b, g, 'A0', "''")}, ${v(b, g, 'A1', '0')}, ${v(b, g, 'A2', '0')})\n`);
+gen.forBlock['x_oled_clear'] = (b: B) => oledReady(b, () => '_oled_clear()\n');
 
 const espHandlers = { ...gen.forBlock };
 const espReserved = (gen as unknown as { RESERVED_WORDS_: string }).RESERVED_WORDS_;

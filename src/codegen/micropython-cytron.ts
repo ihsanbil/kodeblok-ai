@@ -1,15 +1,17 @@
-/* Cytron's micro:bit kits on a real micro:bit (MicroPython): REKA:BIT and ZOOM:BIT, the robot car built on it.
-   Every register, pin and number follows the makers' own MakeCode extensions, CytronTechnologies/pxt-rekabit and
-   pxt-zoombit (MIT License, Copyright (c) 2021 Cytron Technologies), so a program does on the board what it does
-   in their guides:
-   - REKA:BIT's driver chip sits on I2C address 0x08. Servos S1-S4 are registers 1-4 (0 = off, else the pulse
-     position * 20 / 18 + 50); motor M1 is registers 5/6 and M2 7/8 (forward = A at speed, backward = B at speed,
-     both 0 = brake); power state 13, low battery 14, input voltage 12 (tenths of a volt). At the start the motors
-     brake and the servos switch off, so a robot never drives on with the last program's speed.
-   - The two colour LEDs are a NeoPixel strip on P8 that takes red, green, blue in that order (MicroPython's
-     neopixel sends green first, so the first two are swapped); brightness 0-255 starts at 25.
+/* Cytron's micro:bit kits on a real micro:bit (MicroPython): REKA:BIT, ZOOM:BIT (the robot car built on REKA:BIT)
+   and EDU:BIT. Every register, pin and number follows the makers' own MakeCode extensions, CytronTechnologies/
+   pxt-rekabit, pxt-zoombit and pxt-edubit (MIT License, Copyright (c) 2020-2021 Cytron Technologies), so a program
+   does on the board what it does in their guides:
+   - Both boards have a driver chip on I2C address 0x08 with its own register map (BOARDS below). Servos are 0 = off,
+     else the pulse position * 20 / 18 + 50; a motor is two registers (forward = A at speed, backward = B at speed,
+     both 0 = brake); input voltage is in tenths of a volt. At the start the motors brake and the servos switch
+     off, so a robot never drives on with the last program's speed.
+   - The colour LEDs are a NeoPixel strip in red, green, blue order (MicroPython's neopixel sends green first, so the
+     first two are swapped); brightness 0-255 starts at 25.
    - ZOOM:BIT: left motor M1, right motor M2; headlights P13 (left) and P15 (right); the Maker Line sensor gives
      one analog value on P1; the ultrasonic sensor is trig P2, echo P12.
+   - EDU:BIT: traffic light red P14, yellow P15, green P16; sound sensor P1 and potentiometer P2 (analog); IR sensor
+     P8 (triggered when it reads 1).
    When the robot's power switch is off the chip does not answer: the micro:bit says so on its screen once,
    instead of stopping with an error. Called by installMicrobit for one run. */
 import { Order } from 'blockly/python';
@@ -29,162 +31,269 @@ const rgbTuple = (hex: string): string => {
   return `(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
 };
 
+/** one Cytron driver board: its register map and colour LEDs (from pxt-rekabit main.ts/rgb.ts, pxt-edubit
+    main.ts/rgb_bit.ts) */
+interface Board {
+  /** prefix of the generated names, so two boards' helpers never mix */
+  p: string;
+  name: string;
+  servos: number[];
+  /** register A of M1 (B is the next one; M2 follows) */
+  m1: number;
+  power: number;
+  lowBattery: number;
+  vin: number;
+  stripPin: number;
+  stripLength: number;
+}
+const REKABIT: Board = {
+  p: '_rk',
+  name: 'REKA:BIT',
+  servos: [1, 2, 3, 4],
+  m1: 5,
+  power: 13,
+  lowBattery: 14,
+  vin: 12,
+  stripPin: 8,
+  stripLength: 2
+};
+const EDUBIT: Board = {
+  p: '_eb',
+  name: 'EDU:BIT',
+  servos: [1, 2, 3],
+  m1: 4,
+  power: 12,
+  lowBattery: 13,
+  vin: 11,
+  stripPin: 13,
+  stripLength: 4
+};
+/** EDU:BIT's rainbow: red, yellow, green, indigo */
+const RAINBOW = ['#FF0000', '#FFFF00', '#00FF00', '#4B0082'];
+
+/** names a student's variable may never take (added to the micro:bit's reserved words) */
+export const CYTRON_NAMES = [REKABIT, EDUBIT]
+  .flatMap(({ p }) =>
+    ['ok', 'reg', 'write', 'motor', 'read', 'np', 'colors', 'bright', 'show', 'pixel', 'fill', 'brightness'].map(
+      (n) => `${p}_${n}`
+    )
+  )
+  .concat(['_zb_lights', '_zb_lights_show', '_zb_line', '_zb_line_pos', '_zb_cm', '_zb_at', '_zoombit_cm'])
+  .concat(['_eb_leds', '_eb_leds_show', 'neopixel'])
+  .join(',');
+
 export function installCytron(ctx: MicrobitContext, on: (type: string, fn: Handler) => void): void {
   const { v, f, clamp, use, helpers, modules } = ctx;
   const line = (...l: string[]) => l.join('\n');
-  /* ---------- the REKA:BIT driver chip ---------- */
-  const chip = () => {
-    use(
-      '_rk_ok',
-      line(
-        '# REKA:BIT driver chip (I2C 0x08): start with the motors braked and the servos off',
-        'try:',
-        '    for _rk_reg in (5, 6, 7, 8, 1, 2, 3, 4):',
-        '        i2c.write(0x08, bytes([_rk_reg, 0]))',
-        '    _rk_ok = True',
-        'except OSError:',
-        '    _rk_ok = False',
-        `    display.scroll(${JSON.stringify(t('Turn on the robot power'))})`
-      )
-    );
-    helpers.set(
-      '_rk_write',
-      line(
-        'def _rk_write(reg, value):',
-        '    global _rk_ok',
-        '    try:',
-        '        i2c.write(0x08, bytes([reg, max(0, min(255, int(value)))]))',
-        '        _rk_ok = True',
-        '    except OSError:',
-        '        # the power switch is off: say it once, then keep trying',
-        '        if _rk_ok:',
-        `            display.scroll(${JSON.stringify(t('Turn on the robot power'))})`,
-        '        _rk_ok = False'
-      )
-    );
-  };
-  const motor = () => {
-    chip();
-    helpers.set(
-      '_rk_motor',
-      line(
-        'def _rk_motor(m, speed):',
-        '    # m: 0 = M1, 1 = M2; speed -255 to 255, below 0 runs backward, 0 brakes',
-        '    s = max(-255, min(255, int(speed)))',
-        '    _rk_write(5 + 2 * m, s if s > 0 else 0)',
-        '    _rk_write(6 + 2 * m, -s if s < 0 else 0)'
-      )
-    );
-  };
-  const reader = () => {
-    chip();
-    helpers.set(
-      '_rk_read',
-      line(
-        'def _rk_read(reg):',
-        '    try:',
-        '        i2c.write(0x08, bytes([reg]), repeat=True)',
-        '        return i2c.read(0x08, 1)[0]',
-        '    except OSError:',
-        '        return 0'
-      )
-    );
-  };
-  const strip = () => {
-    modules.add('neopixel');
-    use('_rk_np', '_rk_np = neopixel.NeoPixel(pin8, 2)\n_rk_np.clear()');
-    use('_rk_colors', '_rk_colors = [(0, 0, 0), (0, 0, 0)]');
-    use('_rk_bright', '_rk_bright = 25');
-    helpers.set(
-      '_rk_show',
-      line(
-        'def _rk_show():',
-        '    # the LEDs take red, green, blue in that order: neopixel sends green first, so swap the first two',
-        '    for i in range(2):',
-        '        r, g, b = _rk_colors[i]',
-        '        _rk_np[i] = (g * _rk_bright // 255, r * _rk_bright // 255, b * _rk_bright // 255)',
-        '    _rk_np.show()'
-      )
-    );
-  };
+  const powerHint = JSON.stringify(t('Turn on the robot power'));
+
+  /** the driver chip and colour LEDs of one board, and the blocks every Cytron board shares */
+  function board(k: Board, kits: string[]) {
+    const { p } = k;
+    const all = [k.m1, k.m1 + 1, k.m1 + 2, k.m1 + 3, ...k.servos];
+    const chip = () => {
+      use(
+        `${p}_ok`,
+        line(
+          `# ${k.name} driver chip (I2C 0x08): start with the motors braked and the servos off`,
+          'try:',
+          `    for ${p}_reg in (${all.join(', ')}):`,
+          `        i2c.write(0x08, bytes([${p}_reg, 0]))`,
+          `    ${p}_ok = True`,
+          'except OSError:',
+          `    ${p}_ok = False`,
+          `    display.scroll(${powerHint})`
+        )
+      );
+      helpers.set(
+        `${p}_write`,
+        line(
+          `def ${p}_write(reg, value):`,
+          `    global ${p}_ok`,
+          '    try:',
+          '        i2c.write(0x08, bytes([reg, max(0, min(255, int(value)))]))',
+          `        ${p}_ok = True`,
+          '    except OSError:',
+          '        # the power switch is off: say it once, then keep trying',
+          `        if ${p}_ok:`,
+          `            display.scroll(${powerHint})`,
+          `        ${p}_ok = False`
+        )
+      );
+    };
+    const motor = () => {
+      chip();
+      helpers.set(
+        `${p}_motor`,
+        line(
+          `def ${p}_motor(m, speed):`,
+          '    # m: 0 = M1, 1 = M2; speed -255 to 255, below 0 runs backward, 0 brakes',
+          '    s = max(-255, min(255, int(speed)))',
+          `    ${p}_write(${k.m1} + 2 * m, s if s > 0 else 0)`,
+          `    ${p}_write(${k.m1 + 1} + 2 * m, -s if s < 0 else 0)`
+        )
+      );
+    };
+    const reader = () => {
+      chip();
+      helpers.set(
+        `${p}_read`,
+        line(
+          `def ${p}_read(reg):`,
+          '    try:',
+          '        i2c.write(0x08, bytes([reg]), repeat=True)',
+          '        return i2c.read(0x08, 1)[0]',
+          '    except OSError:',
+          '        return 0'
+        )
+      );
+    };
+    const n = k.stripLength;
+    const strip = () => {
+      modules.add('neopixel');
+      use(`${p}_np`, `${p}_np = neopixel.NeoPixel(pin${k.stripPin}, ${n})\n${p}_np.clear()`);
+      use(`${p}_colors`, `${p}_colors = [${Array(n).fill('(0, 0, 0)').join(', ')}]`);
+      use(`${p}_bright`, `${p}_bright = 25`);
+      helpers.set(
+        `${p}_show`,
+        line(
+          `def ${p}_show():`,
+          '    # the LEDs take red, green, blue in that order: neopixel sends green first, so swap the first two',
+          `    for i in range(${n}):`,
+          `        r, g, b = ${p}_colors[i]`,
+          `        ${p}_np[i] = (g * ${p}_bright // 255, r * ${p}_bright // 255, b * ${p}_bright // 255)`,
+          `    ${p}_np.show()`
+        )
+      );
+    };
+    const fill = () => {
+      strip();
+      helpers.set(
+        `${p}_fill`,
+        line(`def ${p}_fill(color):`, `    for i in range(${n}):`, `        ${p}_colors[i] = color`, `    ${p}_show()`)
+      );
+    };
+    const motorsOf = (which: string) => (which === 'M1' ? [0] : which === 'M2' ? [1] : [0, 1]);
+    const servosOf = (which: string) => {
+      const s = /^S(\d)$/.exec(which);
+      return s && k.servos.includes(Number(s[1])) ? [Number(s[1])] : k.servos;
+    };
+    for (const kit of kits) {
+      const x = (id: string, fn: Handler) => on(`x_${kit}_${id}`, fn);
+      x('rgbfill', (b) => (fill(), `${p}_fill(${rgbTuple(f(b, 'A0'))})\n`));
+      x('rgbclear', () => (fill(), `${p}_fill((0, 0, 0))\n`));
+      x('rgbrainbow', () => {
+        strip();
+        return RAINBOW.slice(0, n)
+          .map((c, i) => `${p}_colors[${i}] = ${rgbTuple(c)}\n`)
+          .join('')
+          .concat(`${p}_show()\n`);
+      });
+      x('rgbpixel', (b, g) => {
+        strip();
+        helpers.set(
+          `${p}_pixel`,
+          line(
+            `def ${p}_pixel(i, color):`,
+            '    i = int(i)',
+            `    if 0 <= i < ${n}:`,
+            `        ${p}_colors[i] = color`,
+            `        ${p}_show()`
+          )
+        );
+        return `${p}_pixel(${v(b, g, 'A0', '0')}, ${rgbTuple(f(b, 'A1'))})\n`;
+      });
+      x('rgbbright', (b, g) => {
+        strip();
+        helpers.set(
+          `${p}_brightness`,
+          line(`def ${p}_brightness(value):`, `    global ${p}_bright`, `    ${p}_bright = value`, `    ${p}_show()`)
+        );
+        return `${p}_brightness(${clamp(v(b, g, 'A0', '25'), 0, 255)})\n`;
+      });
+      x('run', (b, g) => {
+        motor();
+        const s = speed(b, g, 'A2', f(b, 'A1') === 'backward');
+        return motorsOf(f(b, 'A0'))
+          .map((m) => `${p}_motor(${m}, ${s})\n`)
+          .join('');
+      });
+      x(
+        'brake',
+        (b) => (
+          motor(),
+          motorsOf(f(b, 'A0'))
+            .map((m) => `${p}_motor(${m}, 0)\n`)
+            .join('')
+        )
+      );
+      x('servo', (b, g) => {
+        chip();
+        const pos = clamp(v(b, g, 'A1', '90'), 0, 180);
+        const pulse = NUM.test(pos) ? String(Math.trunc((Number(pos) * 20) / 18 + 50)) : `${pos} * 20 / 18 + 50`;
+        return servosOf(f(b, 'A0'))
+          .map((s) => `${p}_write(${s}, ${pulse})\n`)
+          .join('');
+      });
+      x(
+        'servooff',
+        (b) => (
+          chip(),
+          servosOf(f(b, 'A0'))
+            .map((s) => `${p}_write(${s}, 0)\n`)
+            .join('')
+        )
+      );
+      x('poweron', () => (reader(), [`${p}_read(${k.power}) != 0`, Order.RELATIONAL]));
+      x('lowbatt', () => (reader(), [`${p}_read(${k.lowBattery}) != 0`, Order.RELATIONAL]));
+      x('vin', () => (reader(), [`${p}_read(${k.vin}) / 10`, Order.MULTIPLICATIVE]));
+    }
+    return { motor };
+  }
   /** a speed from a socket, kept to 0-255; backward makes it negative */
   const speed = (b: B, g: Gen, name: string, backward: boolean) => {
     const s = clamp(v(b, g, name, '128'), 0, 255);
     if (!backward) return s;
     return NUM.test(s) ? String(-Number(s)) : `-(${s})`;
   };
-  const motorsOf = (which: string) => (which === 'M1' ? [0] : which === 'M2' ? [1] : [0, 1]);
-  const servosOf = (which: string) => (/^S[1-4]$/.test(which) ? [Number(which.slice(1))] : [1, 2, 3, 4]);
 
-  for (const kit of ['rekabit', 'zoombit']) {
-    const x = (id: string, fn: Handler) => on(`x_${kit}_${id}`, fn);
-    /* the colour LEDs: REKA:BIT and ZOOM:BIT share the strip on P8 */
-    x('rgbfill', (b) => {
-      strip();
-      return `_rk_colors[0] = _rk_colors[1] = ${rgbTuple(f(b, 'A0'))}\n_rk_show()\n`;
-    });
-    x('rgbpixel', (b, g) => {
-      strip();
-      helpers.set(
-        '_rk_pixel',
-        line(
-          'def _rk_pixel(i, color):',
-          '    i = int(i)',
-          '    if 0 <= i < 2:',
-          '        _rk_colors[i] = color',
-          '        _rk_show()'
-        )
-      );
-      return `_rk_pixel(${v(b, g, 'A0', '0')}, ${rgbTuple(f(b, 'A1'))})\n`;
-    });
-    x('rgbbright', (b, g) => {
-      strip();
-      helpers.set(
-        '_rk_brightness',
-        line('def _rk_brightness(value):', '    global _rk_bright', '    _rk_bright = value', '    _rk_show()')
-      );
-      return `_rk_brightness(${clamp(v(b, g, 'A0', '25'), 0, 255)})\n`;
-    });
-    x('rgbclear', () => (strip(), '_rk_colors[0] = _rk_colors[1] = (0, 0, 0)\n_rk_show()\n'));
-  }
+  const rk = board(REKABIT, ['rekabit', 'zoombit']);
+  board(EDUBIT, ['edubit']);
+  const motor = rk.motor;
 
-  /* ---------- REKA:BIT ---------- */
-  on('x_rekabit_run', (b, g) => {
-    motor();
-    const s = speed(b, g, 'A2', f(b, 'A1') === 'backward');
-    return motorsOf(f(b, 'A0'))
-      .map((m) => `_rk_motor(${m}, ${s})\n`)
-      .join('');
+  /* ---------- EDU:BIT: traffic light, sound, potentiometer, IR ---------- */
+  const leds = () => {
+    use('_eb_leds', '_eb_leds = [0, 0, 0]');
+    helpers.set(
+      '_eb_leds_show',
+      line(
+        'def _eb_leds_show():',
+        '    pin14.write_digital(_eb_leds[0])',
+        '    pin15.write_digital(_eb_leds[1])',
+        '    pin16.write_digital(_eb_leds[2])'
+      )
+    );
+  };
+  const colorsOf = (which: string) =>
+    which === 'red' ? [0] : which === 'yellow' ? [1] : which === 'green' ? [2] : [0, 1, 2];
+  on('x_edubit_led', (b) => {
+    leds();
+    const state = f(b, 'A1') === 'on' ? 1 : 0;
+    return colorsOf(f(b, 'A0'))
+      .map((i) => `_eb_leds[${i}] = ${state}\n`)
+      .join('')
+      .concat('_eb_leds_show()\n');
   });
-  on(
-    'x_rekabit_brake',
-    (b) => (
-      motor(),
-      motorsOf(f(b, 'A0'))
-        .map((m) => `_rk_motor(${m}, 0)\n`)
-        .join('')
-    )
-  );
-  on('x_rekabit_servo', (b, g) => {
-    chip();
-    const pos = clamp(v(b, g, 'A1', '90'), 0, 180);
-    const pulse = NUM.test(pos) ? String(Math.trunc((Number(pos) * 20) / 18 + 50)) : `${pos} * 20 / 18 + 50`;
-    return servosOf(f(b, 'A0'))
-      .map((s) => `_rk_write(${s}, ${pulse})\n`)
-      .join('');
+  on('x_edubit_toggle', (b) => {
+    leds();
+    return colorsOf(f(b, 'A0'))
+      .map((i) => `_eb_leds[${i}] ^= 1\n`)
+      .join('')
+      .concat('_eb_leds_show()\n');
   });
-  on(
-    'x_rekabit_servooff',
-    (b) => (
-      chip(),
-      servosOf(f(b, 'A0'))
-        .map((s) => `_rk_write(${s}, 0)\n`)
-        .join('')
-    )
-  );
-  on('x_rekabit_poweron', () => (reader(), ['_rk_read(13) != 0', Order.RELATIONAL]));
-  on('x_rekabit_lowbatt', () => (reader(), ['_rk_read(14) != 0', Order.RELATIONAL]));
-  on('x_rekabit_vin', () => (reader(), ['_rk_read(12) / 10', Order.MULTIPLICATIVE]));
+  on('x_edubit_sound', () => ['pin1.read_analog()', Order.FUNCTION_CALL]);
+  on('x_edubit_pot', () => ['pin2.read_analog()', Order.FUNCTION_CALL]);
+  on('x_edubit_ir', () => ['pin8.read_digital() != 0', Order.RELATIONAL]);
 
   /* ---------- ZOOM:BIT: left motor M1, right motor M2 ---------- */
   on('x_zoombit_move', (b, g) => {

@@ -17,14 +17,15 @@ is **not tested on real hardware**; the blocks work in the simulator.
 | NeoPixel | micro:bit, ESP32, ESP8266, Pico | our own | — | ESP32 and micro:bit possible with a strip |
 | Servo, ultrasonic, DHT, LCD, OLED, robot motors | per extension | our own | — | needs the module |
 
-On a real micro:bit (MicroPython, `src/codegen/micropython-cytron.ts`): **every REKA:BIT and ZOOM:BIT block**, with
-the registers, pins and numbers of Cytron's own extensions (pxt-rekabit, pxt-zoombit):
+On a real micro:bit (MicroPython, `src/codegen/micropython-cytron.ts`): **every REKA:BIT, ZOOM:BIT and EDU:BIT block**,
+with the registers, pins and numbers of Cytron's own extensions (pxt-rekabit, pxt-zoombit, pxt-edubit):
 
 | Part | On the board |
 | --- | --- |
 | Driver chip | I2C 0x08; servos S1–S4 = registers 1–4 (pulse `position * 20 / 18 + 50`, 0 = off); M1 = 5/6, M2 = 7/8 (A forward, B backward, both 0 = brake); power 13, low battery 14, input voltage 12 (÷ 10). Motors brake and servos switch off when the program starts |
 | Colour LEDs | NeoPixel strip of 2 on P8 in RGB order (red and green swapped for MicroPython's neopixel); brightness 0–255, starts at 25 |
 | ZOOM:BIT | left motor M1, right M2; headlights P13/P15; Maker Line analog on P1 (Cytron's ranges); ultrasonic trig P2, echo P12, 255 cm with no echo, one reading per 200 ms |
+| EDU:BIT | its own register map on the same I2C 0x08: servos S1–S3 = 1–3, M1 = 4/5, M2 = 6/7, input voltage 11, power 12, low battery 13; traffic light P14/P15/P16; sound P1 and potentiometer P2 (analog); IR P8 (1 = triggered); 4 colour LEDs on P13, rainbow red, yellow, green, indigo |
 
 When the robot's power switch is off the chip does not answer: the micro:bit scrolls "Turn on the robot power" once
 instead of stopping with an error. One change from Cytron: "line position" reports 0 (the middle) when no sensor or
@@ -34,8 +35,24 @@ off and on again.
 
 The Ultrasonic extension's distance block also runs on real boards (micro:bit, ESP32/ESP8266, Pico; trig and echo may
 be one pin on a micro:bit). Distance blocks report the far end, never 0, when nothing is in front (HARDWARE.md §5).
-**Not yet tested on a real kit.** EDU:BIT and the other extensions still run in the simulator only and are listed in
-the "do not run on the real board yet" note.
+**Not yet tested on a real kit.**
+
+The other built-in extensions on real boards (`src/codegen/micropython-drivers.ts`, drivers written for EduBlock from
+the chips' datasheets):
+
+| Extension | micro:bit | ESP32/ESP8266/Pico |
+| --- | --- | --- |
+| NeoPixel | ✅ (the "NeoPixel at pin" block starts the strip) | ✅ |
+| Servo | ✅ 0.5–2.5 ms pulse; stop = no pulse | ✅ same |
+| Ultrasonic | ✅ | ✅ (separate trig and echo pins) |
+| DHT | — (not offered) | ✅ DHT11, at most one reading per second |
+| LCD 16×2 | ✅ I2C backpack PCF8574 at 0x27 or 0x3F | ✅ on the board's own SDA/SCL pins |
+| OLED | ⬜ stand-in: the micro:bit's MicroPython has no framebuf | ✅ SSD1306 128×64 at 0x3C |
+| Robot motors | ⬜ stand-in: the block names no driver and no pins | ⬜ same |
+
+A screen that does not answer says "Check the screen cable" once (on the micro:bit's display, or in the Console)
+instead of stopping the program. DHT22 is not read yet (its data format differs). Arduino boards (C++) are not
+covered. Not yet tested on real modules.
 
 Not yet in the kits: EDU:BIT's event blocks ("on IR sensor triggered", "on potentiometer…"); they need event
 blocks in extensions (next step).

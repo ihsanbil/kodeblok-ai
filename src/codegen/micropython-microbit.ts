@@ -14,7 +14,8 @@
 import type * as Blockly from 'blockly/core';
 import { Order, type pythonGenerator } from 'blockly/python';
 import { HAT_KINDS, type HatKind } from '../blocks/catalog';
-import { installCytron } from './micropython-cytron';
+import { CYTRON_NAMES, installCytron } from './micropython-cytron';
+import { DRIVER_NAMES, LCD_SETUP, NEOPIXEL, NEOPIXEL_SETUP, lcd, type Bus } from './micropython-drivers';
 
 type Gen = typeof pythonGenerator;
 type B = Blockly.Block;
@@ -68,9 +69,9 @@ export const MICROBIT_RESERVED = [
   'display,sleep,button_a,button_b,accelerometer,compass,temperature,running_time,Image',
   'music,radio,i2c,spi,uart,microphone,speaker,audio,pin_logo',
   [...Array.from({ length: 17 }, (_, n) => `pin${n}`), 'pin19', 'pin20'].join(','),
-  '_tempo,_radio_num,_radio_str,_logo_ok,_pin_state,_mb_now,_mb_msg,_sonar_cm,_zoombit_cm,_zb_cm,_zb_at,machine,utime',
-  '_rk_ok,_rk_reg,_rk_write,_rk_motor,_rk_read,_rk_np,_rk_colors,_rk_bright,_rk_show,_rk_pixel,_rk_brightness',
-  '_zb_lights,_zb_lights_show,_zb_line,_zb_line_pos,neopixel',
+  '_tempo,_radio_num,_radio_str,_logo_ok,_pin_state,_mb_now,_mb_msg,_sonar_cm,machine,utime',
+  CYTRON_NAMES,
+  DRIVER_NAMES,
   '_show_number,_bar_graph,_toggle_pixel,_accel_strength,_servo_write,_radio_number',
   EVENT_STATES.flatMap((s) => [s, ...[2, 3, 4, 5, 6, 7, 8].map((n) => `${s}_${n}`)]).join(','),
   Array.from({ length: 16 }, (_, n) => `_every${n}`).join(','),
@@ -433,6 +434,9 @@ export function installMicrobit(ctx: MicrobitContext, tops: readonly B[]): Micro
         : `pin${n}.write_digital(${value})\n`;
     })
   );
+  /* extension blocks: an ESP handler never runs for the micro:bit (its code needs Pin(), framebuf, SoftI2C...).
+     Every x_* block is a stand-in here unless this target gives it MicroPython of its own below. */
+  for (const type of Object.keys(gen.forBlock)) if (type.startsWith('x_')) gen.forBlock[type] = standIn;
   /* extension: ultrasonic distance (HC-SR04). The same pin may be trig and echo (3-pin modules): read_digital()
      after the trigger turns it into an input. No echo is the sensor's far end, 400 cm, never 0. */
   on('x_sonar_distance', (b) => {
@@ -456,6 +460,62 @@ export function installMicrobit(ctx: MicrobitContext, tops: readonly B[]): Micro
   });
   /* Cytron's REKA:BIT and ZOOM:BIT kits (micropython-cytron.ts) */
   installCytron(ctx, on);
+  /* the built-in extensions (micropython-drivers.ts). The OLED needs framebuf, which the micro:bit's MicroPython
+     does not have: its blocks stay a stand-in with a note. */
+  const addHelpers = (list: [string, string][]) => {
+    for (const [name, text] of list) if (!helpers.has(name)) helpers.set(name, text);
+  };
+  const colorTuple = (hex: string): string => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+    const n = m ? parseInt(m[1] ?? '0', 16) : 0;
+    return `(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
+  };
+  const neopixelReady = () => {
+    modules.add('neopixel');
+    use(...NEOPIXEL_SETUP);
+    addHelpers(NEOPIXEL);
+  };
+  on('x_neopixel_init', (b, g) => {
+    const n = pinNumber(f(b, 'A0'));
+    if (n === null) return standIn(b);
+    neopixelReady();
+    return `_np_start(pin${n}, ${v(b, g, 'A1', '8')})\n`;
+  });
+  on('x_neopixel_pixel', (b, g) => (neopixelReady(), `_np_pixel(${v(b, g, 'A0', '0')}, ${colorTuple(f(b, 'A1'))})\n`));
+  on('x_neopixel_fill', (b) => (neopixelReady(), `_np_fill(${colorTuple(f(b, 'A0'))})\n`));
+  on('x_neopixel_clear', () => (neopixelReady(), '_np_fill((0, 0, 0))\n'));
+  const servoHelper = () =>
+    helpers.set(
+      '_servo_write',
+      [
+        'def _servo_write(pin, angle):',
+        '    # 0 degrees = 0.5 ms, 180 degrees = 2.5 ms of every 20 ms',
+        '    pin.set_analog_period(20)',
+        '    pin.write_analog(int(26 + max(0, min(180, angle)) * 102 / 180))'
+      ].join('\n')
+    );
+  on('x_servo_angle', (b, g) => {
+    const n = pinNumber(f(b, 'A0'));
+    if (n === null) return standIn(b);
+    servoHelper();
+    return `_servo_write(pin${n}, ${v(b, g, 'A1', '90')})\n`;
+  });
+  /* no pulses: the servo goes limp */
+  on('x_servo_stop', (b) => {
+    const n = pinNumber(f(b, 'A0'));
+    return n === null ? standIn(b) : `pin${n}.write_digital(0)\n`;
+  });
+  const microbitBus: Bus = {
+    write: (addr, data) => `i2c.write(${addr}, ${data})`,
+    sleepMs: (ms) => `sleep(${ms})`,
+    say: (text) => `display.scroll(${text})`
+  };
+  const lcdReady = () => {
+    use(...LCD_SETUP);
+    addHelpers(lcd(microbitBus));
+  };
+  on('x_lcd_show', (b, g) => (lcdReady(), `_lcd_show(${v(b, g, 'A0', "''")}, ${v(b, g, 'A1', '1')})\n`));
+  on('x_lcd_clear', () => (lcdReady(), '_lcd_clear()\n'));
   on(
     'pn_dread',
     withPin((_b, _g, n) => [`pin${n}.read_digital()`, Order.FUNCTION_CALL])

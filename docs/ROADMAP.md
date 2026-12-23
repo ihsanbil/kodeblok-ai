@@ -115,8 +115,8 @@ Adding R4.4–R4.9 does not change the exit criteria of earlier phases.
 
 | # | Work | Status |
 | --- | --- | --- |
-| R6.1 | Common modules: ultrasonic, servo, DHT, I2C LCD/OLED, buzzer, relay; map existing extensions onto guided component cards (PRD B13, ADR-0011) while extensions remain data-only block categories and old projects keep opening | 🟡 extensions in the simulator (R0.12); ultrasonic distance (Ultrasonic extension and ZOOM:BIT) runs on real boards in MicroPython, never 0 with nothing in front (class feedback 2026-12; not yet tested on a real board); ⬜ component-card integration not started |
-| R6.2 | Robot kits the class owns, as a layer on top of the board drivers | 🟡 Cytron kits in the simulator (R0.12); REKA:BIT and ZOOM:BIT run on a real micro:bit in MicroPython (every block; not yet tested on a real kit); EDU:BIT next; more kits by priority in docs/KITS.md; event blocks in extensions next |
+| R6.1 | Common modules: ultrasonic, servo, DHT, I2C LCD/OLED, buzzer, relay; map existing extensions onto guided component cards (PRD B13, ADR-0011) while extensions remain data-only block categories and old projects keep opening | 🟡 extensions in the simulator (R0.12); NeoPixel, servo, ultrasonic, DHT11, LCD and OLED (ESP/Pico) run on real boards in MicroPython (docs/KITS.md; distance never 0 with nothing in front, class feedback 2026-12; not yet tested on real modules); robot motors need a driver choice first; ⬜ component-card integration not started |
+| R6.2 | Robot kits the class owns, as a layer on top of the board drivers | 🟡 Cytron kits in the simulator (R0.12); REKA:BIT, ZOOM:BIT and EDU:BIT run on a real micro:bit in MicroPython (every block; not yet tested on a real kit); more kits by priority in docs/KITS.md; event blocks in extensions next |
 | R6.3 | micro:bit Bluetooth (UART service) for tablets | ⬜ |
 | R6.4 | Lesson packs and interactive tutorials for boards | ⬜ |
 
