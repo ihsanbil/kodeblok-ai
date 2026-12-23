@@ -23,7 +23,7 @@ Consequences:
 
 | Board | Phase | Live | Upload | Transport | Live firmware | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| micro:bit V2 | 1–2 | KSP | MicroPython | WebUSB (DAPLink), BLE | MicroPython + KSP `main.py` (USB); CODAL/MakeCode + BLE UART [spike] | Speaker, microphone, touch logo |
+| micro:bit V2 (the class's board, owner 2026-12) | 1–2 | KSP | MicroPython | WebUSB (DAPLink), BLE | MicroPython + KSP `main.py` (USB); CODAL/MakeCode + BLE UART [spike] | Speaker, microphone, touch logo |
 | micro:bit V1 | 1–2 | KSP | MicroPython | WebUSB | same, memory-saving version | 16 KB RAM: firmware must be small |
 | ESP32 DevKit | 4 | KSP | MicroPython | Web Serial | MicroPython (installed via `esptool-js`) + KSP `main.py` | Windows may need CP210x/CH340 drivers |
 | Arduino Uno/Nano | 4 | Firmata | C++ (compile server) | Web Serial | StandardFirmata | CH340 clones need a driver; old Nano bootloader uses a different baud rate |
@@ -72,6 +72,23 @@ The order is decided by the kits the **class owns** (PRD Q3).
 | Generic ESP32/Arduino-based kits | ESP32/Arduino | Medium | Depends on the motor driver module |
 | Kits with vendor-specific firmware/protocols | various | Low–uncertain | Needs official protocol documentation; don't reverse-engineer closed firmware |
 
+### Sensor blocks: rules for every board and kit
+
+Lesson from class feedback (2026-12): with a cheap ultrasonic sensor (HC-SR04 and similar), "if distance < 20 → LED on"
+kept the LED on when **nothing** was in front. The sensor's echo never came back, the library returned **0**, and 0 is
+"less than 20". Our blocks must not set that trap:
+
+- **A distance block never reports 0 for "nothing in front".** On an echo timeout or an out-of-range reading it reports
+  the sensor's maximum range (e.g. 400 cm for HC-SR04), so "is something close?" stays false. 0 is only reported for
+  a real reading of 0.
+- Readings outside the sensor's range are clamped to that range; one wild reading is not passed on as a real value
+  (take the median of a few readings within one block call).
+- Every actuator that a block can switch on has a block to switch it off (LED, buzzer, motor), like the Virtual Robot's
+  "light off" (PRD A9).
+- The block's help text and an example project show the full pattern: `forever` + `if … else` that turns the output
+  off again.
+- Unit tests with `MockTransport` cover a timeout (no echo) and an out-of-range reading for every distance sensor.
+
 Use kit/brand names only to state compatibility ("compatible with …"), never as feature/product names.
 Follow the Micro:bit Educational Foundation brand guidelines when writing "micro:bit".
 
@@ -83,6 +100,7 @@ Run on: Windows 10/11 + Chrome, Windows + Edge, Chromebook, Android tablet (Blue
 - [ ] Connect a board with old firmware → an update is offered.
 - [ ] All sensor blocks return sensible values; all actuator blocks work.
 - [ ] Events (buttons, shake) trigger hat blocks in ≤ 100 ms and feel instant.
+- [ ] Distance sensors with nothing in front report their maximum range, never 0 (§5 sensor block rules).
 - [ ] Unplug the cable while a program runs → status "Disconnected", no unhandled errors; plug it back in → reconnects.
 - [ ] Two tabs open the same board → a clear message, not a crash.
 - [ ] Upload an example program → the board runs after unplugging (on battery).
