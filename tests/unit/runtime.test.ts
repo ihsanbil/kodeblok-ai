@@ -125,3 +125,60 @@ describe('stage sharpness', () => {
     expect(stageScale(0, 0)).toBe(1); /* not laid out yet */
   });
 });
+
+describe('virtual robot: distance sensor and light', () => {
+  beforeEach(() => {
+    stopAll();
+    vi.mocked(host.error).mockClear();
+  });
+
+  it('measures from the front of the sprite to the nearest sprite or stage edge straight ahead', async () => {
+    const { sensorDistance } = await import('../../src/runtime/engine');
+    expect(sensorDistance(0, 0, 90, 0, [])).toBe(240); /* right edge */
+    expect(sensorDistance(0, 0, 0, 0, [])).toBe(180); /* top edge */
+    expect(sensorDistance(0, 0, 90, 34, [])).toBe(206); /* from the sprite's front */
+    expect(sensorDistance(0, 0, 90, 34, [{ x: 120, y: 0, r: 34 }])).toBe(52);
+    expect(sensorDistance(0, 0, -90, 34, [{ x: 120, y: 0, r: 34 }])).toBe(206); /* obstacle behind */
+    expect(sensorDistance(0, 0, 90, 0, [{ x: 100, y: 80, r: 34 }])).toBe(240); /* beside the beam */
+    expect(sensorDistance(0, 0, 90, 34, [{ x: 20, y: 0, r: 34 }])).toBe(0); /* already touching */
+    expect(sensorDistance(300, 0, 90, 0, [])).toBe(0); /* off the stage */
+  });
+
+  it('the distance block sees other visible sprites; "light off" really switches the light off', async () => {
+    const led = vi.spyOn(host, 'led');
+    const p = project(
+      onFlag(
+        chain(
+          blk('sc_set', val('N', blk('rb_dist'))),
+          blk('rb_led', '<field name="C">#ff0000</field>'),
+          blk('rb_ledoff')
+        )
+      ),
+      ''
+    );
+    const other = p.sprites[1];
+    if (other) other.live.x = other.home.x = 120;
+    await runAll(p);
+    expect(rt.score).toBe(52);
+    expect(led.mock.calls.map((c) => c[0])).toEqual(['#ff0000', '']);
+    led.mockRestore();
+    expect(host.error).not.toHaveBeenCalled();
+  });
+
+  it('"Robot avoids obstacles" example: the light goes on near the tree and off again away from it', async () => {
+    const led = vi.spyOn(host, 'led');
+    const ex = EXAMPLES.sensor?.() as { sprites: { xml?: string; x: number }[] };
+    const p = project(ex.sprites[0]?.xml ?? '', '');
+    const [robot, tree] = p.sprites;
+    if (!robot || !tree) throw new Error('sprites missing');
+    robot.live.x = robot.home.x = -150;
+    tree.live.x = tree.home.x = 150;
+    await runAll(p, 2500);
+    const calls = led.mock.calls.map((c) => c[0]);
+    expect(calls).toContain('#ff3b30');
+    expect(calls.lastIndexOf('')).toBeGreaterThan(calls.indexOf('#ff3b30')); /* off again after the obstacle */
+    expect(robot.live.x).toBeLessThan(150 - 34 - 34); /* never drove into the tree */
+    led.mockRestore();
+    expect(host.error).not.toHaveBeenCalled();
+  });
+});

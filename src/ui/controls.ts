@@ -103,7 +103,7 @@ const host: RuntimeHost = {
     };
   },
   led: (c) => {
-    $('led').style.background = c;
+    $('led').style.background = c || '#ddd'; /* '' = light off */
   },
   note: (t) => {
     $('note').textContent = t;

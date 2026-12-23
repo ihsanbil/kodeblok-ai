@@ -241,5 +241,29 @@ export const EXAMPLES: Record<string, () => Record<string, unknown>> = {
         ])
       }
     ]
+  }),
+  sensor: () => ({
+    name: t('Robot avoids obstacles'),
+    backdrop: 'putih',
+    ext: ['rb'],
+    sprites: [
+      {
+        name: 'Blip',
+        c: 'blip',
+        x: -150,
+        y: -20,
+        xml: X([
+          'ev_start',
+          '',
+          chain(
+            blk('mo_rotstyle', fld('R', 'lr')),
+            forever(
+              `<block type="controls_if"><mutation else="1"></mutation>${val('IF0', cmp('LT', blk('rb_dist'), nb(40)))}<statement name="DO0">${chain(blk('rb_led', fld('C', '#ff3b30')), blk('rb_face', fld('F', 'wow')), blk('rb_beep', fld('N', '523.25') + val('S', nb(0.2))), blk('mo_turn_r', val('N', nb(180))))}</statement><statement name="ELSE">${chain(blk('rb_ledoff'), blk('rb_face', fld('F', 'smile')), blk('mo_move', val('N', nb(4))))}</statement></block>`
+            )
+          )
+        ])
+      },
+      { name: t('Tree'), c: 'pohon', x: 150, y: -20 }
+    ]
   })
 };

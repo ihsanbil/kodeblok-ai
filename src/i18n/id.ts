@@ -6,8 +6,8 @@ export const ID: Readonly<Record<string, string>> = {
   '%1 of %2': '%1 dari %2',
   '%1 scoreboard': '%1 papan skor',
   '(empty)': '(kosong)',
-  '8×8 LED face, color light and buzzer, like an educational robot.':
-    'Wajah LED 8×8, lampu warna, dan buzzer ala robot edukasi.',
+  '8×8 LED face, color light, distance sensor and buzzer, like an educational robot.':
+    'Wajah LED 8×8, lampu warna, sensor jarak, dan buzzer ala robot edukasi.',
   'A ready-made scoreboard and lives for making games.': 'Papan skor dan nyawa otomatis untuk membuat game.',
   abs: 'nilai mutlak',
   Add: 'Tambahkan',
@@ -77,6 +77,7 @@ export const ID: Readonly<Record<string, string>> = {
   Castle: 'Kastil',
   cat: 'kucing',
   'Catch the stars': 'Game tangkap bintang',
+  'Robot avoids obstacles': 'Robot menghindari halangan',
   ceiling: 'bulatkan ke atas',
   Chalkboard: 'Papan tulis',
   'change %1 effect by %2': 'ubah efek %1 sebesar %2',
@@ -445,6 +446,8 @@ export const ID: Readonly<Record<string, string>> = {
   'robot: beep note %1 for %2 seconds': 'robot: bunyi nada %1 selama %2 detik',
   'robot: face %1': 'robot: wajah %1',
   'robot: light color %1': 'robot: lampu warna %1',
+  'robot: light off': 'robot: matikan lampu',
+  'robot: distance to obstacle': 'robot: jarak ke halangan',
   Rocket: 'Roket',
   Run: 'Jalankan',
   'Run button': 'Tombol Jalankan',

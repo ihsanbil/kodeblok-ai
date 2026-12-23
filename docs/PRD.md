@@ -91,6 +91,7 @@ The Phase column refers to the [ROADMAP](ROADMAP.md).
 | A6 | Costume paint editor — replaced by G1 | – | – |
 | A7 | Partial import of Scratch `.sb3` projects (sprites, costumes, sounds; supported blocks only) | P1 | 0C |
 | A8 | Two UI languages: English (default) and Bahasa Indonesia, switchable in the app | P0 | ✅ 0B |
+| A9 | Virtual Robot extension works like a classroom robot without hardware: LED face, colour light that can be switched off, a distance sensor (like an ultrasonic sensor: distance from the sprite's front to the nearest sprite or stage edge straight ahead) and a buzzer; an "avoid obstacles" example (owner's request after class feedback, 2026-12) | P1 | ✅ 0B |
 
 ### B. Hardware — general
 | ID | Requirement | Prio | Phase |

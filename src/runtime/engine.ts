@@ -17,6 +17,7 @@ export interface RuntimeHost {
   highlight(blockId: string): void;
   /** show the answer box; call onOk with the answer. Returns a function that closes it. */
   openAsk(onOk: (answer: string) => void): () => void;
+  /** the robot's light: a colour, or '' for off */
   led(colour: string): void;
   note(text: string): void;
   caption(text: string): void;
@@ -76,6 +77,34 @@ function targetPos(t: unknown): [number, number] | null {
   if (t === '_random_') return [Math.round((Math.random() - 0.5) * 480), Math.round((Math.random() - 0.5) * 360)];
   const s = spriteNamed(t);
   return s ? [s.live.x, s.live.y] : null;
+}
+/** A distance sensor (like an ultrasonic one) on a sprite at (x, y), radius r, facing dir (Scratch degrees: 90 = right).
+ *  Returns the distance from the sprite's front to the nearest obstacle straight ahead: another sprite (a circle) or
+ *  the stage edge. 0 when something already touches the front. */
+export function sensorDistance(
+  x: number,
+  y: number,
+  dir: number,
+  r: number,
+  obstacles: readonly { x: number; y: number; r: number }[]
+): number {
+  const a = (dir * Math.PI) / 180,
+    dx = Math.sin(a),
+    dy = Math.cos(a);
+  const edge = (p: number, d: number, lim: number) =>
+    d > 1e-9 ? (lim - p) / d : d < -1e-9 ? (-lim - p) / d : Infinity;
+  let best = Math.max(0, Math.min(edge(x, dx, 240), edge(y, dy, 180)));
+  for (const o of obstacles) {
+    const fx = o.x - x,
+      fy = o.y - y;
+    const b = fx * dx + fy * dy,
+      c = fx * fx + fy * fy - o.r * o.r;
+    if (c <= 0) return 0; /* overlapping */
+    const disc = b * b - c;
+    if (b <= 0 || disc < 0) continue; /* behind or beside the beam */
+    best = Math.min(best, b - Math.sqrt(disc));
+  }
+  return Math.max(0, Math.round(best - r));
 }
 const MATH: Record<string, (x: number) => number> = {
   abs: Math.abs,
@@ -790,6 +819,20 @@ function makeApi(sp: Target, ctx: Ctx) {
       chk();
       host.led(String(c));
     },
+    async ledOff() {
+      chk();
+      host.led('');
+    },
+    sensorDist: () =>
+      sensorDistance(
+        L.x,
+        L.y,
+        L.dir,
+        (34 * L.size) / 100,
+        actors()
+          .filter((o) => o !== sp && o.live.show)
+          .map((o) => ({ x: o.live.x, y: o.live.y, r: (34 * o.live.size) / 100 }))
+      ),
     async beep(freq: unknown, sec: unknown) {
       chk();
       const s = Math.max(0.05, num(sec));

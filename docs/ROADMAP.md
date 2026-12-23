@@ -59,6 +59,7 @@ tablets, in English or Indonesian. Work from the top down.
 | 0B.2 | Editor redesign: a familiar layout (palette left, stage top right, sprite list bottom right), bigger and easier-to-read blocks, consistent category colors, our own icons & illustrations (no copying Scratch's assets or distinctive look — ADR-0001) | ✅ |
 | 0B.2a | Menus at least as complete as Scratch & PictoBlox (owner's request): Settings → block size; File → save a picture of the stage; Edit → fold/unfold all blocks, bring back a deleted sprite, Turbo mode; a Help menu (tutorial, keyboard shortcuts, About with version & licenses). Still to do: export/import one sprite, recent projects, high-contrast blocks | 🟨 |
 | 0B.3 | Tablet/touch Chromebook layout: touch targets ≥ 44 px, comfortable block dragging, full-screen stage | ⬜ |
+| 0B.4a | Virtual Robot: "light off" block and a distance sensor block, example "Robot avoids obstacles" (PRD A9) | ✅ |
 | 0B.4 | Game block pack: collisions, scrolling backgrounds, automatic costume animation, game timer, levels | ⬜ |
 | 0B.5 | ~~PictoBlox-style AI extensions~~ — moved to Phase 0C (camera) and Phase 5 (ML, after its ADR) | – |
 

@@ -396,6 +396,9 @@ export const ROWS: Row[] = [
     's'
   ],
   ['rb_led', 'robot: light color %1', [COL('C', '#00cc66')], 'rb', 'led', 's'],
+  ['rb_ledoff', 'robot: light off', [], 'rb', 'ledOff', 's'],
+  /* like an ultrasonic sensor: how far the nearest sprite or the stage edge is in front of the sprite */
+  ['rb_dist', 'robot: distance to obstacle', [], 'rb', 'sensorDist', 'r', 'Number'],
   [
     'rb_beep',
     'robot: beep note %1 for %2 seconds',
@@ -713,7 +716,7 @@ export const CATS: Category[] = [
     ext: 1,
     items: ['ai_sentiment', 'ai_category', 'ai_translate', 'ai_words', 'ai_reply']
   },
-  { id: 'rb', name: 'Robot', c: col('rb'), ext: 1, items: ['rb_face', 'rb_led', 'rb_beep'] },
+  { id: 'rb', name: 'Robot', c: col('rb'), ext: 1, items: ['rb_face', 'rb_led', 'rb_ledoff', 'rb_dist', 'rb_beep'] },
   { id: 'sh', name: 'Shapes', c: col('sh'), ext: 1, items: ['sh_rect', 'sh_circle', 'sh_line', 'sh_text'] },
   {
     id: 'sc',
@@ -773,7 +776,7 @@ export const EXTS: Extension[] = [
     id: 'rb',
     name: 'Virtual Robot',
     c: col('rb'),
-    d: '8×8 LED face, color light and buzzer, like an educational robot.',
+    d: '8×8 LED face, color light, distance sensor and buzzer, like an educational robot.',
     icon: 'M6 8h12v10H6zM12 3v5M9 13h.01M15 13h.01'
   },
   {
