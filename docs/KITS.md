@@ -17,10 +17,25 @@ is **not tested on real hardware**; the blocks work in the simulator.
 | NeoPixel | micro:bit, ESP32, ESP8266, Pico | our own | — | ESP32 and micro:bit possible with a strip |
 | Servo, ultrasonic, DHT, LCD, OLED, robot motors | per extension | our own | — | needs the module |
 
-On a real board (MicroPython): the Ultrasonic extension's distance block (micro:bit, ESP32/ESP8266, Pico; trig and echo
-may be one pin on a micro:bit) and ZOOM:BIT's ultrasonic distance (trig P2, echo P12, from pxt-zoombit). Both report
-the far end, never 0, when nothing is in front (HARDWARE.md §5). Not yet tested on a real board. The other extension
-blocks still run in the simulator only and are listed in the "do not run on the real board yet" note.
+On a real micro:bit (MicroPython, `src/codegen/micropython-cytron.ts`): **every REKA:BIT and ZOOM:BIT block**, with
+the registers, pins and numbers of Cytron's own extensions (pxt-rekabit, pxt-zoombit):
+
+| Part | On the board |
+| --- | --- |
+| Driver chip | I2C 0x08; servos S1–S4 = registers 1–4 (pulse `position * 20 / 18 + 50`, 0 = off); M1 = 5/6, M2 = 7/8 (A forward, B backward, both 0 = brake); power 13, low battery 14, input voltage 12 (÷ 10). Motors brake and servos switch off when the program starts |
+| Colour LEDs | NeoPixel strip of 2 on P8 in RGB order (red and green swapped for MicroPython's neopixel); brightness 0–255, starts at 25 |
+| ZOOM:BIT | left motor M1, right M2; headlights P13/P15; Maker Line analog on P1 (Cytron's ranges); ultrasonic trig P2, echo P12, 255 cm with no echo, one reading per 200 ms |
+
+When the robot's power switch is off the chip does not answer: the micro:bit scrolls "Turn on the robot power" once
+instead of stopping with an error. One change from Cytron: "line position" reports 0 (the middle) when no sensor or
+every sensor sees the line, as their comment says, where their code returns 512, outside the -100 to 100 range.
+Not done from Cytron's extension: the background check that restarts the micro:bit when the power switch is turned
+off and on again.
+
+The Ultrasonic extension's distance block also runs on real boards (micro:bit, ESP32/ESP8266, Pico; trig and echo may
+be one pin on a micro:bit). Distance blocks report the far end, never 0, when nothing is in front (HARDWARE.md §5).
+**Not yet tested on a real kit.** EDU:BIT and the other extensions still run in the simulator only and are listed in
+the "do not run on the real board yet" note.
 
 Not yet in the kits: EDU:BIT's event blocks ("on IR sensor triggered", "on potentiometer…"); they need event
 blocks in extensions (next step).

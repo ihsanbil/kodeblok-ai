@@ -14,6 +14,7 @@
 import type * as Blockly from 'blockly/core';
 import { Order, type pythonGenerator } from 'blockly/python';
 import { HAT_KINDS, type HatKind } from '../blocks/catalog';
+import { installCytron } from './micropython-cytron';
 
 type Gen = typeof pythonGenerator;
 type B = Blockly.Block;
@@ -68,6 +69,8 @@ export const MICROBIT_RESERVED = [
   'music,radio,i2c,spi,uart,microphone,speaker,audio,pin_logo',
   [...Array.from({ length: 17 }, (_, n) => `pin${n}`), 'pin19', 'pin20'].join(','),
   '_tempo,_radio_num,_radio_str,_logo_ok,_pin_state,_mb_now,_mb_msg,_sonar_cm,_zoombit_cm,_zb_cm,_zb_at,machine,utime',
+  '_rk_ok,_rk_reg,_rk_write,_rk_motor,_rk_read,_rk_np,_rk_colors,_rk_bright,_rk_show,_rk_pixel,_rk_brightness',
+  '_zb_lights,_zb_lights_show,_zb_line,_zb_line_pos,neopixel',
   '_show_number,_bar_graph,_toggle_pixel,_accel_strength,_servo_write,_radio_number',
   EVENT_STATES.flatMap((s) => [s, ...[2, 3, 4, 5, 6, 7, 8].map((n) => `${s}_${n}`)]).join(','),
   Array.from({ length: 16 }, (_, n) => `_every${n}`).join(','),
@@ -451,36 +454,8 @@ export function installMicrobit(ctx: MicrobitContext, tops: readonly B[]): Micro
     );
     return [`_sonar_cm(pin${trig}, pin${echo})`, Order.FUNCTION_CALL];
   });
-  /* ZOOM:BIT's ultrasonic sensor, as Cytron's own extension reads it (CytronTechnologies/pxt-zoombit, MIT): trig P2,
-     echo P12, 1-255 cm, 255 when no echo comes back, at most one reading per 200 ms (RCWL-9610); in between the
-     last reading is given again. */
-  on('x_zoombit_distance', () => {
-    modules.add('machine');
-    modules.add('utime');
-    use('_zb_cm', '_zb_cm = 255');
-    use('_zb_at', '_zb_at = None');
-    helpers.set(
-      '_zoombit_cm',
-      [
-        'def _zoombit_cm():',
-        '    # ZOOM:BIT ultrasonic: 1-255 cm; no echo (nothing in front) is 255, never 0',
-        '    global _zb_cm, _zb_at',
-        '    if _zb_at is not None and utime.ticks_diff(utime.ticks_ms(), _zb_at) < 200:',
-        '        return _zb_cm',
-        '    pin2.write_digital(0)',
-        '    utime.sleep_us(2)',
-        '    pin2.write_digital(1)',
-        '    utime.sleep_us(10)',
-        '    pin2.write_digital(0)',
-        '    pin12.read_digital()',
-        '    t = machine.time_pulse_us(pin12, 1, 255 * 58 + 20000)',
-        '    _zb_cm = 255 if t <= 0 else max(1, min(255, t // 58))',
-        '    _zb_at = utime.ticks_ms()',
-        '    return _zb_cm'
-      ].join('\n')
-    );
-    return ['_zoombit_cm()', Order.FUNCTION_CALL];
-  });
+  /* Cytron's REKA:BIT and ZOOM:BIT kits (micropython-cytron.ts) */
+  installCytron(ctx, on);
   on(
     'pn_dread',
     withPin((_b, _g, n) => [`pin${n}.read_digital()`, Order.FUNCTION_CALL])

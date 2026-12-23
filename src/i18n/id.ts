@@ -712,6 +712,7 @@ export const ID: Readonly<Record<string, string>> = {
     'Memasukkan programmu ke micro:bit… {pct}% Jangan cabut kabelnya dulu.',
   'That does not look like a micro:bit. Unplug it, then connect your micro:bit.':
     'Itu sepertinya bukan micro:bit. Cabut, lalu sambungkan micro:bit-mu.',
+  'Turn on the robot power': 'Nyalakan daya robot',
   'The .hex file could not be made. Try again.': 'File .hex tidak bisa dibuat. Coba lagi.',
   '.hex file downloaded. Drag it onto the MICROBIT drive.': 'File .hex terunduh. Seret file itu ke drive MICROBIT.',
   'The micro:bit is in use by another app or tab. Close it, then try again.':
