@@ -17,6 +17,11 @@ is **not tested on real hardware**; the blocks work in the simulator.
 | NeoPixel | micro:bit, ESP32, ESP8266, Pico | our own | — | ESP32 and micro:bit possible with a strip |
 | Servo, ultrasonic, DHT, LCD, OLED, robot motors | per extension | our own | — | needs the module |
 
+On a real board (MicroPython): the Ultrasonic extension's distance block (micro:bit, ESP32/ESP8266, Pico; trig and echo
+may be one pin on a micro:bit) and ZOOM:BIT's ultrasonic distance (trig P2, echo P12, from pxt-zoombit). Both report
+the far end, never 0, when nothing is in front (HARDWARE.md §5). Not yet tested on a real board. The other extension
+blocks still run in the simulator only and are listed in the "do not run on the real board yet" note.
+
 Not yet in the kits: EDU:BIT's event blocks ("on IR sensor triggered", "on potentiometer…"); they need event
 blocks in extensions (next step).
 

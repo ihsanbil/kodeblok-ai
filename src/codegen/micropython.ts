@@ -461,12 +461,59 @@ gen.forBlock['my_argb'] = myArg('False');
 gen.INDENT = '    ';
 /* names the program uses itself: a variable of the student never takes them */
 gen.addReservedWords(
-  'machine,Pin,ADC,PWM,TouchPad,time,random,math,esp32,network,wlan,hotspot,start_ms,servo_angle,play_tone,wifi_connect,inputs,now'
+  'machine,Pin,ADC,PWM,TouchPad,time,random,math,esp32,network,wlan,hotspot,start_ms,servo_angle,play_tone,wifi_connect,inputs,now,sonar_cm,time_pulse_us'
 );
 /* The handlers above are the ESP target. The micro:bit target (micropython-microbit.ts) installs its own over
    them for one run; this snapshot puts the ESP handlers back, so the targets never leak into each other.
    The reserved words work the same way: the micro:bit names (display, sleep, pin0, ...) are only reserved
    for a micro:bit run, so a student's variable keeps its name on the ESP32. */
+/* ---------- extension: ultrasonic distance sensor (HC-SR04), x_sonar_distance ---------- */
+/** Lines of the shared distance helper. With nothing in front the echo never comes back and time_pulse_us gives a
+    negative number: that is the sensor's far end (400 cm), never 0, so "if distance < 20" stays false when the way
+    is clear (class feedback 2026-12: the LED stayed on because a missing reading counted as 0). The median of three
+    readings drops one wild echo; 60 ms between pings (the HC-SR04 datasheet's cycle) so an old echo is not read again. Shared with the micro:bit target, which passes its own pin calls. */
+export const sonarHelper = (
+  name: string,
+  o: { low: string; high: string; arm: string; pulse: string; us: string; ms: string }
+) =>
+  [
+    `def ${name}(trig, echo):`,
+    '    # distance in cm, 2-400; no echo (nothing in front) is 400, never 0',
+    '    found = []',
+    '    for _ in range(3):',
+    `        ${o.low}`,
+    `        ${o.us}(2)`,
+    `        ${o.high}`,
+    `        ${o.us}(10)`,
+    `        ${o.low}`,
+    ...(o.arm ? [`        ${o.arm}`] : []),
+    `        t = ${o.pulse}(echo, 1, 30000)`,
+    '        found.append(400 if t < 0 else max(2, min(400, round(t / 58))))',
+    `        ${o.ms}(60)`,
+    '    found.sort()',
+    '    return found[1]'
+  ].join('\n');
+gen.forBlock['x_sonar_distance'] = (b: B) => {
+  const trig = resolvePin(f(b, 'A0'), ['digital-out']);
+  const echo = resolvePin(f(b, 'A1'), ['digital-in']);
+  /* one pin for both jobs needs a pin that switches direction: only the micro:bit target does that */
+  if (trig?.gpio === undefined || echo?.gpio === undefined || trig.gpio === echo.gpio) return standIn(b);
+  machine.add('time_pulse_us');
+  modules.add('time');
+  helpers.set(
+    'sonar_cm',
+    sonarHelper('sonar_cm', {
+      low: 'trig.value(0)',
+      high: 'trig.value(1)',
+      arm: '',
+      pulse: 'time_pulse_us',
+      us: 'time.sleep_us',
+      ms: 'time.sleep_ms'
+    })
+  );
+  return [`sonar_cm(${outPin(trig.gpio)}, ${inPin(echo.gpio)})`, Order.FUNCTION_CALL];
+};
+
 const espHandlers = { ...gen.forBlock };
 const espReserved = (gen as unknown as { RESERVED_WORDS_: string }).RESERVED_WORDS_;
 const ESP_HATS: ReadonlySet<string> = new Set(['start', 'forever', 'every', 'touch']);
@@ -561,7 +608,7 @@ export function toMicroPython(
     Object.assign(gen.forBlock, espHandlers);
     const mb: MicrobitTarget | null = isMicrobit
       ? installMicrobit(
-          { gen, v, f, clamp, int, standIn, unsupported, use, helpers, modules, loopState },
+          { gen, v, f, clamp, int, standIn, unsupported, use, helpers, modules, loopState, sonarHelper },
           hw.getTopBlocks(true)
         )
       : null;

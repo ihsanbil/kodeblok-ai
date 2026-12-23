@@ -100,6 +100,23 @@ The order is decided by the kits the **class owns** (PRD Q3).
 | Generic ESP32/Arduino-based kits | ESP32/Arduino | Medium | Depends on the motor driver module |
 | Kits with vendor-specific firmware/protocols | various | Low–uncertain | Needs official protocol documentation; don't reverse-engineer closed firmware |
 
+### Sensor blocks: rules for every board and kit
+
+Lesson from class feedback (2026-12): on a real micro:bit, "if distance < 20 → LED on, else LED off" kept the LED on
+with **nothing** in front. The ultrasonic block had no MicroPython yet, so it was sent to the board as the stand-in
+**0**, and 0 is "less than 20". Many sensor libraries make the same trap by reporting 0 when the echo never comes back.
+
+- **A distance block never reports 0 for "nothing in front".** On an echo timeout it reports the sensor's far end:
+  400 cm for the Ultrasonic extension (HC-SR04), 255 cm for ZOOM:BIT (as Cytron's own extension does), so "is
+  something close?" stays false.
+- Readings are clamped to the sensor's range. The Ultrasonic block takes the median of three pings, 60 ms apart (the
+  HC-SR04 cycle), so one wild echo is not passed on; ZOOM:BIT reads at most every 200 ms (RCWL-9610).
+- A sensor reporter must never be a silent stand-in on a real board when a program decides with it: give it
+  MicroPython, or it stays in the "Some blocks do not run on the real board yet" note.
+- Every actuator a block can switch on has a block to switch it off (LED, buzzer, motor), and examples show the full
+  `forever` + `if … else` pattern that turns the output off again.
+- Unit tests cover a timeout (no echo) for every distance sensor (`tests/unit/sonar.test.ts`).
+
 Use kit/brand names only to state compatibility ("compatible with …"), never as feature/product names.
 Follow the Micro:bit Educational Foundation brand guidelines when writing "micro:bit".
 
@@ -115,6 +132,7 @@ Run on: Windows 10/11 + Chrome, Windows + Edge, Chromebook, Android tablet (Blue
 - [ ] Connect a board with old firmware → an update is offered.
 - [ ] All sensor blocks return sensible values; all actuator blocks work.
 - [ ] Events (buttons, shake) trigger hat blocks in ≤ 100 ms and feel instant.
+- [ ] Distance sensors with nothing in front report their far end (400 cm, ZOOM:BIT 255 cm), never 0 (§5 sensor rules).
 - [ ] Unplug the cable while a program runs → status "Disconnected", no unhandled errors; plug it back in → reconnects.
 - [ ] Two tabs open the same board → a clear message, not a crash.
 - [ ] Upload an example program → the board runs after unplugging (on battery).

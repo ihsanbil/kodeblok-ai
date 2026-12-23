@@ -115,7 +115,7 @@ Adding R4.4–R4.9 does not change the exit criteria of earlier phases.
 
 | # | Work | Status |
 | --- | --- | --- |
-| R6.1 | Common modules: ultrasonic, servo, DHT, I2C LCD/OLED, buzzer, relay; map existing extensions onto guided component cards (PRD B13, ADR-0011) while extensions remain data-only block categories and old projects keep opening | 🟡 extensions in the simulator (R0.12); ⬜ component-card integration not started |
+| R6.1 | Common modules: ultrasonic, servo, DHT, I2C LCD/OLED, buzzer, relay; map existing extensions onto guided component cards (PRD B13, ADR-0011) while extensions remain data-only block categories and old projects keep opening | 🟡 extensions in the simulator (R0.12); ultrasonic distance (Ultrasonic extension and ZOOM:BIT) runs on real boards in MicroPython, never 0 with nothing in front (class feedback 2026-12; not yet tested on a real board); ⬜ component-card integration not started |
 | R6.2 | Robot kits the class owns, as a layer on top of the board drivers | 🟡 Cytron kits in the simulator (R0.12); more kits by priority in docs/KITS.md; event blocks in extensions next |
 | R6.3 | micro:bit Bluetooth (UART service) for tablets | ⬜ |
 | R6.4 | Lesson packs and interactive tutorials for boards | ⬜ |
