@@ -112,7 +112,8 @@ test('a program with blocks that have no Python yet is read only there, and edit
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await boot(page);
-  await page.selectOption('#boardSel', 'esp32');
+  /* "set brightness" has no MicroPython on the micro:bit yet */
+  await page.selectOption('#boardSel', 'microbit');
   await page.waitForTimeout(300);
   await page.evaluate(() => {
     type Blk = {
@@ -127,17 +128,17 @@ test('a program with blocks that have no Python yet is read only there, and edit
       newBlock(t: string): Blk;
     };
     const start = ws.getTopBlocks(false).find((b) => b.type === 'mb_onstart');
-    const b = ws.newBlock('mq_sub');
+    const b = ws.newBlock('ld_setbright');
     b.initSvg();
     b.render();
     start?.getInput('DO').connection.connect(b.previousConnection);
   });
   await page.click('#pyTab');
   await expect(page.locator('#pyNote')).toHaveAttribute('data-state', 'readonly', { timeout: 4000 });
-  await expect(page.locator('#pyNoteText')).toContainText('MQTT subscribe');
+  await expect(page.locator('#pyNoteText')).toContainText('set brightness');
   await expect(page.locator('#pyCode .cm-content')).toHaveAttribute('contenteditable', 'false');
   await page.click('#jsTab');
   await expect(page.locator('#pyNote')).toHaveAttribute('data-state', 'ok', { timeout: 4000 });
-  await expect(page.locator('#pyCode')).toContainText('mqtt.mqttSubscribe(');
+  await expect(page.locator('#pyCode')).toContainText('led.setBrightness(');
   expect(errors).toEqual([]);
 });

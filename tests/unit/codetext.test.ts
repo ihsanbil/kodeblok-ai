@@ -250,12 +250,13 @@ describe('editing code never deletes what it does not show', () => {
   });
 
   it('a program with a block the text has no form for stays read only', () => {
-    useBoard('esp32');
+    /* the Pico without W has no WiFi: MQTT has no Python there */
+    useBoard('pico');
     const json = fromXml(
       '<xml><block type="mb_forever"><statement name="DO"><block type="mq_sub"></block></statement></block></xml>'
     );
-    expect(canEditAs('py', json, 'esp32')).toBe(false);
-    expect(canEditAs('js', json, 'esp32')).toBe(true);
+    expect(canEditAs('py', json, 'pico')).toBe(false);
+    expect(canEditAs('js', json, 'pico')).toBe(true);
   });
 
   it('places of events stay', () => {

@@ -162,7 +162,11 @@ describe('MicroPython for the ESP32', () => {
   });
 
   it('blocks the board cannot run yet become a note and "pass", so the code still runs', () => {
-    const { code, unsupported } = py(xml(top('mb_onstart', blk('mq_connect', val('H', txt('x')) + val('P', num(1))))));
+    /* the Pico without W has no WiFi, so MQTT cannot run on it */
+    const { code, unsupported } = py(
+      xml(top('mb_onstart', blk('mq_connect', val('H', txt('x')) + val('P', num(1))))),
+      'pico'
+    );
     expect(unsupported).toEqual(['mq_connect']);
     expect(code).toContain('pass  # mq_connect');
     expect(code).toMatch(/^# .*MQTT connect to …/m);

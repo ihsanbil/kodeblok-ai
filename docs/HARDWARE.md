@@ -138,6 +138,11 @@ Run on: Windows 10/11 + Chrome, Windows + Edge, Chromebook, Android tablet (Blue
 - [ ] Upload an example program → the board runs after unplugging (on battery).
 - [ ] Power-only cable (not a data cable) → the right help message.
 - [ ] Unsupported browser (Firefox) → explanation + alternative.
+- [ ] WiFi, web, MQTT (ESP32, ESP8266, Pico W): connect to the class network and the teacher's broker; "web get"
+      prints the reply; a message published from a phone app reaches "on MQTT message"; with WiFi off the board says
+      "Connect to WiFi first" and keeps running.
+- [ ] Bluetooth (ESP32, Pico W): the board shows up under its name in a phone's Bluetooth terminal app (UART
+      service); text sent from the phone reaches "on Bluetooth received"; "Bluetooth send" shows on the phone.
 - [ ] Every message checked in English and Indonesian.
 
 ## 7. Spike notes

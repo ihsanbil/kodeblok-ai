@@ -528,6 +528,220 @@ gen.forBlock['x_sonar_distance'] = (b: B) => {
   return [`sonar_cm(${outPin(trig.gpio)}, ${inPin(echo.gpio)})`, Order.FUNCTION_CALL];
 };
 
+/* ---------- web, MQTT and Bluetooth (the simulator's messages and limits, src/runtime/engine.ts) ---------- */
+/** what the board prints when a step is missing or fails: the next step, in the student's language */
+const say = {
+  get wifi() {
+    return JSON.stringify(t('Connect to WiFi first'));
+  },
+  get web() {
+    return JSON.stringify(t('The website did not answer. Check the address and the WiFi.'));
+  },
+  get noMqtt() {
+    return JSON.stringify(t('This board has no MQTT yet. Install MicroPython again from EduBlock.'));
+  },
+  get mqttOk() {
+    return JSON.stringify(t('MQTT is connected'));
+  },
+  get mqttFail() {
+    return JSON.stringify(t('MQTT did not connect. Check the broker address with your teacher.'));
+  },
+  get mqtt() {
+    return JSON.stringify(t('Connect to MQTT first'));
+  },
+  get mqttLost() {
+    return JSON.stringify(t('The MQTT message did not go out. Check the WiFi.'));
+  },
+  get ble() {
+    return JSON.stringify(t('Start Bluetooth first'));
+  }
+};
+const L = (...l: string[]) => l.join('\n');
+gen.forBlock['ht_get'] = wifi((b, g) => [`web('GET', ${v(b, g, 'U', "''")}, None)`, Order.FUNCTION_CALL]);
+gen.forBlock['ht_post'] = wifi((b, g) => `web('POST', ${v(b, g, 'U', "''")}, ${v(b, g, 'D', "''")})\n`);
+const webHelper = () => {
+  const w = wlan();
+  modules.add('socket');
+  modules.add('ssl');
+  helpers.set(
+    'web',
+    L(
+      'def web(method, url, data):',
+      '    # a small web client (http:// and https://): the reply as text, at most 2000 letters; "" when it fails',
+      `    if not ${w}.isconnected():`,
+      `        print(${say.wifi})`,
+      "        return ''",
+      '    try:',
+      "        scheme, _, rest = str(url).partition('://')",
+      "        host, _, path = rest.partition('/')",
+      "        port = 443 if scheme == 'https' else 80",
+      "        if ':' in host:",
+      "            host, port = host.split(':', 1)[0], int(host.split(':', 1)[1])",
+      '        s = socket.socket()',
+      '        s.settimeout(5)',
+      '        s.connect(socket.getaddrinfo(host, port)[0][-1])',
+      "        if scheme == 'https':",
+      '            s = ssl.wrap_socket(s, server_hostname=host)',
+      "        body = str(data).encode() if data is not None else b''",
+      "        head = '%s /%s HTTP/1.0\\r\\nHost: %s\\r\\nUser-Agent: EduBlock\\r\\n' % (method, path, host)",
+      '        if data is not None:',
+      "            head += 'Content-Type: text/plain\\r\\nContent-Length: %d\\r\\n' % len(body)",
+      "        s.write(head.encode() + b'\\r\\n' + body)",
+      "        reply = b''",
+      '        while len(reply) < 6000:',
+      '            part = s.read(512)',
+      '            if not part:',
+      '                break',
+      '            reply += part',
+      '        s.close()',
+      "        text = reply.split(b'\\r\\n\\r\\n', 1)[-1]",
+      '        try:',
+      '            return text.decode()[:2000]',
+      '        except UnicodeError:',
+      "            return ''",
+      '    except Exception:',
+      `        print(${say.web})`,
+      "        return ''"
+    )
+  );
+};
+for (const type of ['ht_get', 'ht_post']) {
+  const inner = gen.forBlock[type];
+  gen.forBlock[type] = (b: B, g: Gen) => {
+    if (target.caps.includes('wifi')) webHelper();
+    return inner?.call(gen, b, g) ?? standIn(b);
+  };
+}
+/* MQTT: umqtt.simple from the board's MicroPython; one check for new messages per round of the loop */
+const mqttReady = () => {
+  const w = wlan();
+  modules.add('machine');
+  modules.add('ubinascii');
+  use('_mq', "_mq = None\n_mq_msg = ''\n_mq_topic = ''\n_mq_new = False\n_mq_got = False");
+  helpers.set(
+    '_mq_connect',
+    L(
+      'def _mq_seen(topic, msg):',
+      '    global _mq_msg, _mq_topic, _mq_new',
+      '    _mq_topic, _mq_msg, _mq_new = topic.decode(), msg.decode(), True',
+      '',
+      'def _mq_connect(host, port):',
+      '    global _mq',
+      `    if not ${w}.isconnected():`,
+      `        print(${say.wifi})`,
+      '        return',
+      '    try:',
+      '        from umqtt.simple import MQTTClient',
+      '    except ImportError:',
+      `        print(${say.noMqtt})`,
+      '        return',
+      '    try:',
+      "        _mq = MQTTClient(b'edublock-' + ubinascii.hexlify(machine.unique_id()), str(host), port=int(port), keepalive=60)",
+      '        _mq.set_callback(_mq_seen)',
+      '        _mq.connect()',
+      `        print(${say.mqttOk})`,
+      '    except Exception:',
+      '        _mq = None',
+      `        print(${say.mqttFail})`,
+      '',
+      'def _mq_send(msg, topic):',
+      '    if _mq is None:',
+      `        print(${say.mqtt})`,
+      '        return',
+      '    try:',
+      '        _mq.publish(str(topic)[:80], str(msg)[:200])',
+      '    except Exception:',
+      `        print(${say.mqttLost})`,
+      '',
+      'def _mq_listen(topic):',
+      '    if _mq is None:',
+      `        print(${say.mqtt})`,
+      '        return',
+      '    try:',
+      '        _mq.subscribe(str(topic)[:80])',
+      '    except Exception:',
+      `        print(${say.mqttLost})`,
+      '',
+      'def _mq_poll():',
+      '    # one look for a new message; True when one came',
+      '    global _mq_new',
+      '    if _mq is not None:',
+      '        try:',
+      '            _mq.check_msg()',
+      '        except Exception:',
+      '            pass',
+      '    got, _mq_new = _mq_new, False',
+      '    return got'
+    )
+  );
+};
+const mqtt = (fn: (b: B, g: Gen) => string | [string, number]) => wifi((b, g) => (mqttReady(), fn(b, g)));
+gen.forBlock['mq_connect'] = mqtt((b, g) => `_mq_connect(${v(b, g, 'H', "''")}, ${v(b, g, 'P', '1883')})\n`);
+gen.forBlock['mq_pub'] = mqtt((b, g) => `_mq_send(${v(b, g, 'M', "''")}, ${v(b, g, 'T', "''")})\n`);
+gen.forBlock['mq_sub'] = mqtt((b, g) => `_mq_listen(${v(b, g, 'T', "''")})\n`);
+gen.forBlock['mq_msg'] = mqtt(() => ['_mq_msg', Order.ATOMIC]);
+gen.forBlock['mq_topic'] = mqtt(() => ['_mq_topic', Order.ATOMIC]);
+/* Bluetooth Low Energy: the usual "UART" service (Nordic UART UUIDs), so a phone's Bluetooth terminal app can
+   talk to the board; the name is advertised, a lost connection advertises again */
+const NUS = '6E40000%s-B5A3-F393-E0A9-E50E24DCCA9E';
+const bleReady = () => {
+  modules.add('bluetooth');
+  use('_bt', "_bt = None\n_bt_conn = None\n_bt_name = 'EduBlock'\n_bt_msg = ''\n_bt_new = False\n_bt_got = False");
+  helpers.set(
+    '_bt_start',
+    L(
+      'def _bt_irq(event, data):',
+      '    global _bt_conn, _bt_msg, _bt_new',
+      '    if event == 1:  # a phone connected',
+      '        _bt_conn = data[0]',
+      '    elif event == 2:  # it went away: be findable again',
+      '        _bt_conn = None',
+      '        _bt_advertise()',
+      '    elif event == 3 and data[1] == _bt_rx:  # it wrote text',
+      '        try:',
+      '            _bt_msg = _bt.gatts_read(_bt_rx).decode().strip()',
+      '            _bt_new = True',
+      '        except UnicodeError:',
+      '            pass',
+      '',
+      'def _bt_advertise():',
+      '    name = _bt_name.encode()',
+      '    _bt.gap_advertise(100000, bytes([2, 1, 6, len(name) + 1, 9]) + name)',
+      '',
+      'def _bt_start(name):',
+      '    global _bt, _bt_tx, _bt_rx, _bt_name',
+      "    _bt_name = str(name)[:20] or 'EduBlock'",
+      '    if _bt is None:',
+      '        _bt = bluetooth.BLE()',
+      '        _bt.active(True)',
+      '        _bt.irq(_bt_irq)',
+      `        uart = bluetooth.UUID('${NUS.replace('%s', '1')}')`,
+      `        tx = (bluetooth.UUID('${NUS.replace('%s', '3')}'), bluetooth.FLAG_READ + bluetooth.FLAG_NOTIFY)`,
+      `        rx = (bluetooth.UUID('${NUS.replace('%s', '2')}'), bluetooth.FLAG_WRITE + bluetooth.FLAG_WRITE_NO_RESPONSE)`,
+      '        handles = _bt.gatts_register_services(((uart, (tx, rx)),))',
+      '        _bt_tx = handles[0][0]',
+      '        _bt_rx = handles[0][1]',
+      '        _bt.gatts_set_buffer(_bt_rx, 100)',
+      '    _bt_advertise()',
+      '',
+      'def _bt_send(text):',
+      '    if _bt is None:',
+      `        print(${say.ble})`,
+      '    elif _bt_conn is not None:',
+      '        try:',
+      '            _bt.gatts_notify(_bt_conn, _bt_tx, str(text).encode()[:100])',
+      '        except OSError:',
+      '            pass'
+    )
+  );
+};
+const ble = (fn: (b: B, g: Gen) => string | [string, number]) => (b: B, g: Gen) =>
+  target.caps.includes('ble') ? (bleReady(), fn(b, g)) : standIn(b);
+gen.forBlock['bt_start'] = ble((b, g) => `_bt_start(${v(b, g, 'N', "'EduBlock'")})\n`);
+gen.forBlock['bt_send'] = ble((b, g) => `_bt_send(${v(b, g, 'T', "''")})\n`);
+gen.forBlock['bt_ok'] = ble(() => ['_bt_conn is not None', Order.RELATIONAL]);
+gen.forBlock['bt_msg'] = ble(() => ['_bt_msg', Order.ATOMIC]);
+
 /* ---------- the other built-in extensions (micropython-drivers.ts) ---------- */
 /** the board's I2C bus on its own SDA/SCL pins (pin metadata, R4.4) */
 const i2cBus = (): string | null => {
@@ -643,7 +857,7 @@ gen.forBlock['x_motor_stop'] = () => (motorReady(), '_motor(0, 0)\n_motor(1, 0)\
 
 const espHandlers = { ...gen.forBlock };
 const espReserved = (gen as unknown as { RESERVED_WORDS_: string }).RESERVED_WORDS_;
-const ESP_HATS: ReadonlySet<string> = new Set(['start', 'forever', 'every', 'touch']);
+const ESP_HATS: ReadonlySet<string> = new Set(['start', 'forever', 'every', 'touch', 'mqtt', 'ble']);
 
 export interface MicroPython {
   /** the program, ready to send to the board */
@@ -665,6 +879,8 @@ export interface ProgramParts {
   loop: string[];
   /** state kept between rounds of the main loop, by name */
   loopState: [string, string][];
+  /** lines at the top of every round, before the loop entries (indented one level) */
+  round: string[];
 }
 type Handler = (b: B, g: Gen) => string | [string, number] | null;
 
@@ -711,6 +927,8 @@ export function toMicroPython(
   const isMicrobit = target.family === 'microbit';
   for (const s of [machine, modules, notes]) s.clear();
   for (const m of [setup, helpers, loopState]) m.clear();
+  /** lines at the top of every round, before the loop entries (new MQTT and Bluetooth messages) */
+  const round: string[] = [];
   /* the pin lists of the board, so the project's pin names load as they were saved. The general list also
      carries every other board's pin names: loading widens the dropdowns to the union (withLegacyPinOptions),
      so a pin from another board's project (GPIO2 on a micro:bit, P0 on an ESP32) survives loading and is then
@@ -757,6 +975,8 @@ export function toMicroPython(
       .map((x) => `${gen.getVariableName(x.getId())} = ${x.getType() === 'List' ? '[]' : '0'}`)
       .join('\n');
     let n = 0;
+    let hasMqttHat = false;
+    let hasBleHat = false;
     for (const b of hw.getTopBlocks(true)) {
       if (!b.isEnabled() || b.isShadow()) continue;
       if (b.type === 'my_define') {
@@ -800,8 +1020,19 @@ export function toMicroPython(
             gen.prefixLines(code || gen.INDENT + 'pass\n', gen.INDENT) +
             `${gen.INDENT}${was} = now\n`
         );
+      } else if (kind === 'mqtt' && target.caps.includes('wifi')) {
+        mqttReady();
+        hasMqttHat = true;
+        loop.push(`${gen.INDENT}if _mq_got:\n` + gen.prefixLines(code || gen.INDENT + 'pass\n', gen.INDENT));
+      } else if (kind === 'ble' && target.caps.includes('ble')) {
+        bleReady();
+        hasBleHat = true;
+        loop.push(`${gen.INDENT}if _bt_got:\n` + gen.prefixLines(code || gen.INDENT + 'pass\n', gen.INDENT));
       } else unsupported(b);
     }
+    /* new MQTT and Bluetooth messages are taken once at the start of every round, for every event block */
+    if (hasMqttHat) round.push(`${gen.INDENT}_mq_got = _mq_poll()\n`);
+    if (hasBleHat) round.push(`${gen.INDENT}_bt_got, _bt_new = _bt_new, False\n`);
     /* radio receive is checked first in every round of the loop */
     if (mb) loop.unshift(...mb.loopPrefix(loop.length > 0));
   } finally {
@@ -831,6 +1062,7 @@ export function toMicroPython(
   if (start.some(Boolean)) sec([`# ${t('on start')}`, ...start.map((s) => s.trimEnd()).filter(Boolean)]);
   if (loop.length) {
     if (!isMicrobit) modules.add('time');
+    loop.unshift(...round);
     sec([
       ...loopState.values(),
       `# ${t('forever')}`,
@@ -847,18 +1079,45 @@ export function toMicroPython(
       setup: [...setup.entries()],
       helpers: [...helpers.entries()],
       start: start.slice(),
-      loop: loop.slice(),
+      loop: loop.filter((l) => !round.includes(l)),
+      round: round.slice(),
       loopState: [...loopState.entries()]
     }
   };
 }
 
 /** the words of blocks, as the student sees them (e.g. "web get …") */
+/** the words on a block that is not in the table (event blocks, My Blocks): its labels, "…" for each choice or
+ *  input, so a note never shows an internal name such as mq_onmsg */
+function blockText(type: string): string {
+  if (!Blockly.Blocks[type]) return type;
+  const ws = new Blockly.Workspace();
+  try {
+    const b = ws.newBlock(type);
+    const words: string[] = [];
+    for (const input of b.inputList) {
+      if (input.type === Blockly.inputs.inputTypes.STATEMENT) break;
+      for (const f of input.fieldRow) words.push(f instanceof Blockly.FieldLabel ? f.getText() : '…');
+      if (input.type === Blockly.inputs.inputTypes.VALUE) words.push('…');
+    }
+    return (
+      words
+        .map((w) => w.trim())
+        .filter(Boolean)
+        .join(' ') || type
+    );
+  } catch {
+    return type;
+  } finally {
+    ws.dispose();
+  }
+}
+
 export const blockNames = (types: readonly string[]): string =>
   types
     .map((type) => {
       const row = ROWS.find((r) => r[0] === type);
-      return row ? t(row[1]).replace(/%\d+/g, '…') : type;
+      return row ? t(row[1]).replace(/%\d+/g, '…') : blockText(type);
     })
     .join(', ');
 

@@ -715,6 +715,17 @@ export const ID: Readonly<Record<string, string>> = {
   'Turn on the robot power': 'Nyalakan daya robot',
   'Check the screen cable': 'Periksa kabel layar',
   'Add the motor pins block first': 'Pasang dulu blok pin motor',
+  'Connect to WiFi first': 'Sambungkan WiFi dulu',
+  'The website did not answer. Check the address and the WiFi.':
+    'Situs web tidak menjawab. Periksa alamat dan WiFi-nya.',
+  'This board has no MQTT yet. Install MicroPython again from EduBlock.':
+    'Papan ini belum punya MQTT. Pasang ulang MicroPython dari EduBlock.',
+  'MQTT is connected': 'MQTT tersambung',
+  'MQTT did not connect. Check the broker address with your teacher.':
+    'MQTT tidak tersambung. Periksa alamat broker bersama gurumu.',
+  'Connect to MQTT first': 'Sambungkan MQTT dulu',
+  'The MQTT message did not go out. Check the WiFi.': 'Pesan MQTT tidak terkirim. Periksa WiFi-nya.',
+  'Start Bluetooth first': 'Nyalakan Bluetooth dulu',
   'The .hex file could not be made. Try again.': 'File .hex tidak bisa dibuat. Coba lagi.',
   '.hex file downloaded. Drag it onto the MICROBIT drive.': 'File .hex terunduh. Seret file itu ke drive MICROBIT.',
   'The micro:bit is in use by another app or tab. Close it, then try again.':

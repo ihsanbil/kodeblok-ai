@@ -749,6 +749,8 @@ export function fromPython(code: string, board: string, old: JWorkspace | null):
       list.pop();
     let i = 0;
     if (radioPrefix(list)) i = 2;
+    /* the lines that take new MQTT and Bluetooth messages belong to their event blocks */
+    while (i < list.length && T.round.has(keyOf(list[i] as Stmt))) i++;
     while (i < list.length) {
       const s = list[i] as Stmt;
       if (s.k === 'pass') {

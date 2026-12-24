@@ -76,6 +76,8 @@ export interface BoardTemplates {
   setup: Set<string>;
   /** helper functions the generator writes itself (servo_angle, _show_number, …) */
   helpers: Set<string>;
+  /** the keys of the lines at the top of every round of the loop (new MQTT and Bluetooth messages) */
+  round: Set<string>;
 }
 
 /** a key for comparing code: the tree without line numbers */
@@ -130,7 +132,9 @@ const HAT_SPECS: Spec[] = [
   { type: 'mb_onpin', kind: 's', args: [], stmts: ['DO'] },
   { type: 'mb_onlogo', kind: 's', args: [], stmts: ['DO'] },
   { type: 'lp_every', kind: 's', args: [{ type: 'input_value', name: 'MS' }], stmts: ['DO'] },
-  { type: 'bd_ontouch', kind: 's', args: [], stmts: ['DO'] }
+  { type: 'bd_ontouch', kind: 's', args: [], stmts: ['DO'] },
+  { type: 'mq_onmsg', kind: 's', args: [], stmts: ['DO'] },
+  { type: 'bt_onrecv', kind: 's', args: [], stmts: ['DO'] }
 ];
 
 const options = (a: Arg): DropdownOptions =>
@@ -226,6 +230,7 @@ function build(board: string): BoardTemplates {
     hats: [],
     canonical: new Map(),
     setup: new Set(),
+    round: new Set(),
     helpers: new Set()
   };
   const seen = new Set<string>();
@@ -245,7 +250,11 @@ function build(board: string): BoardTemplates {
         /* a setup line the reader can't read is never typed back either */
       }
     }
-    for (const [name] of parts.helpers) out.helpers.add(name);
+    /* a helper can hold several functions (MQTT: connect, send, listen, poll): each is the program's own */
+    for (const [name, text] of parts.helpers) {
+      out.helpers.add(name);
+      for (const m of String(text).matchAll(/^def (\w+)\(/gm)) if (m[1]) out.helpers.add(m[1]);
+    }
   };
 
   /* ---------- statements and reporters: one run per batch, the variants split by marker lines ---------- */
@@ -340,6 +349,12 @@ function build(board: string): BoardTemplates {
       const res = toMicroPython(ws, board, PROBES);
       if (res.unsupported.length || res.parts.loop.length !== 1) continue;
       collectSetup(res.parts);
+      for (const line of res.parts.round)
+        try {
+          for (const s of parsePython(dedent(line)).body) out.round.add(keyOf(s));
+        } catch {
+          /* never typed back either */
+        }
       let body: Stmt[];
       try {
         body = parsePython(dedent(res.parts.loop[0] as string)).body;
